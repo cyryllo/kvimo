@@ -1,0 +1,32 @@
+[build-system]
+requires = ["setuptools>=77"]  # 77+: pole license jako tekst SPDX
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kvimo"
+version = "0.0.1"
+description = "Okienkowy menedżer maszyn wirtualnych na KVM/QEMU i libvirt"
+readme = "README.md"
+license = "GPL-3.0-or-later"
+requires-python = ">=3.11"
+# libvirt-python celowo nie jest tutaj: na Debianie instaluje się go z apt
+# (python3-libvirt), bo wersja z pip wymaga kompilacji z nagłówkami libvirt.
+dependencies = ["PyQt6>=6.4"]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.gui-scripts]
+kvimo = "kvimo.main:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+"kvimo.resources" = ["*.svg"]
+"kvimo.i18n" = ["*.qm"]
+"kvimo.templates" = ["*.xml"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
