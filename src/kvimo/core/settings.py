@@ -20,11 +20,15 @@ from kvimo.core.usb import UsbRule
 
 log = logging.getLogger(__name__)
 
+# Języki interfejsu. Pusty napis: jak w systemie (zmienne LANG/LANGUAGE).
+LANGUAGES = ("pl", "en")
+
 
 @dataclass
 class Settings:
     show_console_tips: bool = True   # okno z podpowiedzią przed "Otwórz ekran"
     close_to_tray: bool = True       # zamknięcie okna chowa program do zasobnika
+    language: str = ""               # "", "pl" albo "en"; pusty: jak w systemie
     usb_rules: list[UsbRule] = field(default_factory=list)   # "zawsze do tej maszyny"
 
     def rule_for(self, vendor_id: int, product_id: int) -> UsbRule | None:
@@ -58,6 +62,8 @@ def load(path: Path | None = None) -> Settings:
     for name in ("show_console_tips", "close_to_tray"):
         if isinstance(data.get(name), bool):
             setattr(settings, name, data[name])
+    if data.get("language") in LANGUAGES:
+        settings.language = data["language"]
     for rule in data.get("usb_rule", []):
         try:
             settings.usb_rules.append(UsbRule(int(rule["vendor"]), int(rule["product"]),
@@ -77,6 +83,8 @@ def save(settings: Settings, path: Path | None = None) -> None:
     lines = ["# Ustawienia programu Kvimo",
              f"show_console_tips = {flag(settings.show_console_tips)}",
              f"close_to_tray = {flag(settings.close_to_tray)}"]
+    if settings.language in LANGUAGES:
+        lines.append(f'language = "{settings.language}"')
     for rule in settings.usb_rules:
         # UUID ma tylko cyfry szesnastkowe i myślniki, więc cudzysłów wystarczy.
         lines += ["", "[[usb_rule]]  # urządzenie USB zawsze do tej maszyny",

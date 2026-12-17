@@ -27,15 +27,22 @@ def _parse_args(argv: list[str]) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _install_translator(app: QApplication) -> None:
+def _install_translator(app: QApplication, language: str = "") -> None:
     """Ładuje tłumaczenie kvimo_<język>.qm z pakietu i18n, jeśli istnieje.
 
+    language: "pl", "en" albo pusty napis (jak w systemie, wg LANG/LANGUAGE).
     DLACZEGO tak: teksty w kodzie są po polsku i idą przez tr(), więc polski
-    działa bez plików .qm. Angielski dojdzie jako kvimo_en.qm.
+    działa bez plików .qm, a pozostałe języki to pliki kvimo_<język>.qm.
     """
+    locale = QLocale(language) if language else QLocale()
+    if language:
+        # Ten sam język także dla dat i liczb w okienkach Qt.
+        QLocale.setDefault(locale)
+    if locale.language() == QLocale.Language.Polish:
+        return
     translator = QTranslator(app)
     i18n_dir = str(resources.files("kvimo.i18n"))
-    if translator.load(QLocale(), "kvimo", "_", i18n_dir):
+    if translator.load(locale, "kvimo", "_", i18n_dir):
         app.installTranslator(translator)
 
 
@@ -60,6 +67,7 @@ def main(argv: list[str] | None = None) -> int:
     )
 
     # Import okna dopiero tutaj, żeby --help i --version działały bez Qt w pamięci.
+    from kvimo.core import settings
     from kvimo.ui import theme
     from kvimo.ui.main_window import MainWindow
 
@@ -69,7 +77,7 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationDisplayName("Kvimo")
     app.setApplicationVersion(__version__)
     app.setDesktopFileName("kvimo")
-    _install_translator(app)
+    _install_translator(app, settings.load().language)
     theme.apply(app)
 
     # Okno może być schowane do zasobnika; program kończy MainWindow (quit_app/closeEvent).

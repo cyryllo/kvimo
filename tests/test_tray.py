@@ -72,3 +72,20 @@ def test_settings_dialog(app: QApplication) -> None:
     assert s.close_to_tray is False and s.show_console_tips is True
     no_tray = SettingsDialog(None, settings.Settings(), tray_available=False)
     assert not no_tray.close_to_tray.isEnabled()
+
+
+def test_settings_language(tmp_path: Path, app: QApplication) -> None:
+    from kvimo.ui.settings_dialog import SettingsDialog
+    path = tmp_path / "settings.toml"
+    assert settings.load(path).language == ""                 # domyślnie: jak w systemie
+    s = settings.Settings(language="en")
+    settings.save(s, path)
+    assert settings.load(path).language == "en"
+    path.write_text('language = "xx"\n', encoding="utf-8")   # nieznany: jak w systemie
+    assert settings.load(path).language == ""
+
+    dialog = SettingsDialog(None, s, tray_available=True)
+    assert dialog.language.currentData() == "en"
+    dialog.language.setCurrentIndex(dialog.language.findData("pl"))
+    dialog.apply_to(s)
+    assert s.language == "pl"

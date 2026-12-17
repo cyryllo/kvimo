@@ -3,9 +3,9 @@
 from __future__ import annotations
 
 from PyQt6.QtCore import QCoreApplication, QSize
-from PyQt6.QtWidgets import QCheckBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtWidgets import QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
-from kvimo.core.settings import Settings
+from kvimo.core.settings import LANGUAGES, Settings
 from kvimo.ui import icons, theme
 
 
@@ -41,6 +41,24 @@ class SettingsDialog(QDialog):
         self.console_tips.setChecked(settings.show_console_tips)
         col.addWidget(self.console_tips)
 
+        # Język: nazwy języków zawsze w ich własnym języku, żeby dało się je
+        # rozpoznać niezależnie od obecnego tłumaczenia.
+        lang_row = QHBoxLayout()
+        lang_row.addWidget(QLabel(_tr("Język programu")))
+        self.language = QComboBox()
+        self.language.addItem(_tr("Jak w systemie"), "")
+        for code, name in zip(LANGUAGES, ("Polski", "English")):
+            self.language.addItem(name, code)
+        self.language.setCurrentIndex(max(0, self.language.findData(settings.language)))
+        lang_row.addWidget(self.language)
+        lang_row.addStretch(1)
+        col.addSpacing(4)
+        col.addLayout(lang_row)
+        lang_note = QLabel(_tr("Nowy język pojawi się po ponownym uruchomieniu Kvimo."),
+                           objectName="cardNote")
+        lang_note.setWordWrap(True)
+        col.addWidget(lang_note)
+
         buttons = QHBoxLayout()
         buttons.addStretch(1)
         cancel = QPushButton(icons.icon("close"), _tr("Anuluj"))
@@ -58,3 +76,4 @@ class SettingsDialog(QDialog):
     def apply_to(self, settings: Settings) -> None:
         settings.close_to_tray = self.close_to_tray.isChecked()
         settings.show_console_tips = self.console_tips.isChecked()
+        settings.language = self.language.currentData()

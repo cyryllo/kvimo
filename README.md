@@ -100,7 +100,8 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
   działają dalej. Ikona pokazuje okno, jej menu ma „Zakończ” (także Ctrl+Q).
 - **Ustawienia:** chowanie do zasobnika i podpowiedź przed otwarciem ekranu
   można wyłączyć w oknie „Ustawienia”.
-- **Język:** polski i angielski. Program wybiera język systemu.
+- **Język:** polski i angielski. Domyślnie jak w systemie; inny można wybrać
+  w oknie „Ustawienia” (zadziała po ponownym uruchomieniu).
 
 ## Co jeszcze będzie
 
