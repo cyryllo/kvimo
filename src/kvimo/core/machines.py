@@ -16,6 +16,7 @@ DLACZEGO tak:
 from __future__ import annotations
 
 import logging
+import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum, auto
@@ -115,7 +116,7 @@ def _libvirt() -> ModuleType:
     return connection._load_libvirt()
 
 
-def _call(what: str, action: Callable[[], T]) -> T:
+def call(what: str, action: Callable[[], T]) -> T:
     """Wykonuje wywołanie libvirt i zamienia jego błąd na MachineError z kategorią."""
     libvirt = _libvirt()
     try:
@@ -128,19 +129,19 @@ def _call(what: str, action: Callable[[], T]) -> T:
         raise MachineError(problem, message) from exc
 
 
-def _domain(conn: LibvirtConnection, uuid: str) -> Any:
+def lookup(conn: LibvirtConnection, uuid: str) -> Any:
     """Obiekt maszyny z libvirt albo MachineError(NOT_FOUND)."""
-    return _call(f"Szukanie maszyny {uuid}", lambda: conn.raw.lookupByUUIDString(uuid))
+    return call(f"Szukanie maszyny {uuid}", lambda: conn.raw.lookupByUUIDString(uuid))
 
 
-def _state_of(dom: Any) -> MachineState:
-    code, _reason = _call(f"Stan maszyny {dom.UUIDString()}", dom.state)
+def domain_state(dom: Any) -> MachineState:
+    code, _reason = call(f"Stan maszyny {dom.UUIDString()}", dom.state)
     return state_from_code(_libvirt(), code)
 
 
-def _require(dom: Any, allowed: set[MachineState], action: str) -> None:
+def require_state(dom: Any, allowed: set[MachineState], action: str) -> None:
     """Zgłasza WRONG_STATE, jeśli maszyna jest w stanie, w którym akcja nie ma sensu."""
-    state = _state_of(dom)
+    state = domain_state(dom)
     if state not in allowed:
         raise MachineError(
             MachineProblem.WRONG_STATE,
@@ -165,11 +166,11 @@ def _info(dom: Any) -> MachineInfo:
 
 def list_machines(conn: LibvirtConnection) -> list[MachineInfo]:
     """Wszystkie maszyny (włączone i wyłączone), posortowane po nazwie."""
-    domains = _call("Lista maszyn", lambda: conn.raw.listAllDomains(0))
+    domains = call("Lista maszyn", lambda: conn.raw.listAllDomains(0))
     machines: list[MachineInfo] = []
     for dom in domains:
         try:
-            machines.append(_call(f"Dane maszyny {dom.UUIDString()}", lambda d=dom: _info(d)))
+            machines.append(call(f"Dane maszyny {dom.UUIDString()}", lambda d=dom: _info(d)))
         except MachineError as exc:
             # DLACZEGO pomijamy: maszyna mogła zniknąć między listą a odczytem
             # (usunięta w innym programie). Reszta listy jest nadal ważna.
@@ -180,31 +181,170 @@ def list_machines(conn: LibvirtConnection) -> list[MachineInfo]:
 
 def get_machine(conn: LibvirtConnection, uuid: str) -> MachineInfo:
     """Aktualne dane jednej maszyny."""
-    dom = _domain(conn, uuid)
-    return _call(f"Dane maszyny {uuid}", lambda: _info(dom))
+    dom = lookup(conn, uuid)
+    return call(f"Dane maszyny {uuid}", lambda: _info(dom))
+
+
+# --- szczegóły -------------------------------------------------------------
+
+# Przestrzeń nazw libosinfo w metadanych maszyny. Używają jej też virt-manager
+# i GNOME Boxes, więc system wpisany przez nas widzą inne programy i odwrotnie.
+LIBOSINFO_NS = "http://libosinfo.org/xmlns/libvirt/domain/1.0"
+
+
+class NetworkKind(Enum):
+    """Rodzaj połączenia karty sieciowej, jak w planie (trzy rodzaje + inne)."""
+
+    NAT = auto()        # jak przez router
+    BRIDGE = auto()     # jak zwykła karta
+    INTERNAL = auto()   # sieć wewnętrzna
+    OTHER = auto()
+
+
+@dataclass(frozen=True)
+class DiskInfo:
+    target: str                 # nazwa w maszynie, np. "vda", "sda"
+    device: str                 # "disk" albo "cdrom"
+    path: str                   # plik na hoście; pusty, gdy napęd bez płyty
+    capacity_bytes: int | None  # rozmiar widziany przez maszynę; None, gdy nieznany
+
+
+@dataclass(frozen=True)
+class NicInfo:
+    kind: NetworkKind
+    source: str   # nazwa sieci libvirt albo karty hosta
+    mac: str
+
+
+@dataclass(frozen=True)
+class MachineDetails:
+    info: MachineInfo
+    disks: tuple[DiskInfo, ...]
+    nics: tuple[NicInfo, ...]
+    uefi: bool
+    memory_locked: bool
+    os_id: str | None   # identyfikator libosinfo, np. "http://microsoft.com/win/11"
+
+
+@dataclass(frozen=True)
+class _ParsedXml:
+    """Wynik czytania XML maszyny, zanim dopytamy usługę o rozmiary i sieci."""
+
+    disks: tuple[tuple[str, str, str], ...]        # (target, device, path)
+    nics: tuple[tuple[str, str, str], ...]         # (typ, źródło, mac)
+    uefi: bool
+    memory_locked: bool
+    os_id: str | None
+
+
+def parse_domain_xml(xml: str) -> _ParsedXml:
+    """Wyciąga z XML maszyny to, co pokazuje okno. Bez libvirt, łatwe do testów."""
+    root = ET.fromstring(xml)
+    disks = []
+    for disk in root.findall("./devices/disk"):
+        target = disk.find("target")
+        source = disk.find("source")
+        path = ""
+        if source is not None:
+            # Plik ("file"), urządzenie ("dev") albo wolumin w magazynie ("volume").
+            path = source.get("file") or source.get("dev") or source.get("volume") or ""
+        disks.append((target.get("dev", "") if target is not None else "",
+                      disk.get("device", "disk"), path))
+    nics = []
+    for nic in root.findall("./devices/interface"):
+        source = nic.find("source")
+        mac = nic.find("mac")
+        src = ""
+        if source is not None:
+            src = source.get("network") or source.get("bridge") or source.get("dev") or ""
+        nics.append((nic.get("type", ""), src, mac.get("address", "") if mac is not None else ""))
+    os_el = root.find("os")
+    uefi = False
+    if os_el is not None:
+        loader = os_el.find("loader")
+        uefi = os_el.get("firmware") == "efi" or (
+            loader is not None and loader.get("type") == "pflash")
+    os_id = None
+    osinfo = root.find(f"./metadata/{{{LIBOSINFO_NS}}}libosinfo/{{{LIBOSINFO_NS}}}os")
+    if osinfo is not None:
+        os_id = osinfo.get("id")
+    return _ParsedXml(
+        disks=tuple(disks),
+        nics=tuple(nics),
+        uefi=uefi,
+        memory_locked=root.find("./memoryBacking/locked") is not None,
+        os_id=os_id,
+    )
+
+
+def _network_kind(conn: LibvirtConnection, nic_type: str, source: str) -> NetworkKind:
+    """Rodzaj sieci. Dla sieci libvirt decyduje jej tryb (forward), więc pytamy usługę."""
+    if nic_type in ("bridge", "direct"):
+        return NetworkKind.BRIDGE
+    if nic_type == "user":
+        return NetworkKind.NAT
+    if nic_type != "network" or not source:
+        return NetworkKind.OTHER
+    try:
+        net_xml = conn.raw.networkLookupByName(source).XMLDesc(0)
+    except _libvirt().libvirtError:
+        return NetworkKind.OTHER
+    forward = ET.fromstring(net_xml).find("forward")
+    mode = forward.get("mode", "nat") if forward is not None else None
+    if mode is None:
+        return NetworkKind.INTERNAL     # bez <forward>: sieć izolowana
+    if mode == "nat":
+        return NetworkKind.NAT
+    if mode == "bridge":
+        return NetworkKind.BRIDGE
+    return NetworkKind.OTHER
+
+
+def _capacity(dom: Any, target: str) -> int | None:
+    # blockInfo zwraca [pojemność, zajęte, fizycznie]; dla napędu bez płyty
+    # albo brakującego pliku zgłasza błąd, wtedy rozmiar jest nieznany.
+    try:
+        return int(dom.blockInfo(target, 0)[0])
+    except _libvirt().libvirtError:
+        return None
+
+
+def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
+    """Pełne dane do panelu szczegółów: zasoby, dyski, sieć, firmware, system."""
+    dom = lookup(conn, uuid)
+    info = call(f"Dane maszyny {uuid}", lambda: _info(dom))
+    parsed = parse_domain_xml(call(f"XML maszyny {uuid}", lambda: dom.XMLDesc(0)))
+    disks = tuple(
+        DiskInfo(target, device, path,
+                 _capacity(dom, target) if path and device == "disk" else None)
+        for target, device, path in parsed.disks
+    )
+    nics = tuple(NicInfo(_network_kind(conn, t, src), src, mac) for t, src, mac in parsed.nics)
+    return MachineDetails(info=info, disks=disks, nics=nics, uefi=parsed.uefi,
+                          memory_locked=parsed.memory_locked, os_id=parsed.os_id)
 
 
 # --- akcje -----------------------------------------------------------------
 
 def start(conn: LibvirtConnection, uuid: str) -> None:
     """Włącza wyłączoną maszynę."""
-    dom = _domain(conn, uuid)
-    _require(dom, {MachineState.SHUTOFF}, "Start")
-    _call(f"Start maszyny {uuid}", dom.create)
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.SHUTOFF}, "Start")
+    call(f"Start maszyny {uuid}", dom.create)
 
 
 def pause(conn: LibvirtConnection, uuid: str) -> None:
     """Wstrzymuje działającą maszynę. Pamięć zostaje zajęta, procesor stoi."""
-    dom = _domain(conn, uuid)
-    _require(dom, {MachineState.RUNNING}, "Wstrzymanie")
-    _call(f"Wstrzymanie maszyny {uuid}", dom.suspend)
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.RUNNING}, "Wstrzymanie")
+    call(f"Wstrzymanie maszyny {uuid}", dom.suspend)
 
 
 def resume(conn: LibvirtConnection, uuid: str) -> None:
     """Wznawia wstrzymaną maszynę."""
-    dom = _domain(conn, uuid)
-    _require(dom, {MachineState.PAUSED}, "Wznowienie")
-    _call(f"Wznowienie maszyny {uuid}", dom.resume)
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.PAUSED}, "Wznowienie")
+    call(f"Wznowienie maszyny {uuid}", dom.resume)
 
 
 def shutdown(conn: LibvirtConnection, uuid: str) -> None:
@@ -213,17 +353,17 @@ def shutdown(conn: LibvirtConnection, uuid: str) -> None:
     Funkcja wraca od razu, maszyna wyłącza się chwilę później. System gościa
     może prośbę zignorować; wtedy zostaje force_off().
     """
-    dom = _domain(conn, uuid)
-    _require(dom, {MachineState.RUNNING}, "Wyłączenie")
-    _call(f"Wyłączenie maszyny {uuid}", dom.shutdown)
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.RUNNING}, "Wyłączenie")
+    call(f"Wyłączenie maszyny {uuid}", dom.shutdown)
 
 
 def force_off(conn: LibvirtConnection, uuid: str) -> None:
     """Wyłącza maszynę natychmiast, jak wyciągnięcie wtyczki. Niezapisane dane w maszynie giną."""
-    dom = _domain(conn, uuid)
-    _require(dom, {MachineState.RUNNING, MachineState.PAUSED, MachineState.OTHER},
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.RUNNING, MachineState.PAUSED, MachineState.OTHER},
              "Wymuszone wyłączenie")
-    _call(f"Wymuszone wyłączenie maszyny {uuid}", dom.destroy)
+    call(f"Wymuszone wyłączenie maszyny {uuid}", dom.destroy)
 
 
 # Co usuwamy razem z maszyną. Wszystko to są dane, które bez maszyny są
@@ -252,8 +392,8 @@ def delete(conn: LibvirtConnection, uuid: str) -> None:
     w tymczasową, która znika po wyłączeniu), ale dla użytkownika to pułapka.
     Kasowanie dysków będzie osobną funkcją, wołaną dopiero po pytaniu w oknie.
     """
-    dom = _domain(conn, uuid)
-    _require(dom, {MachineState.SHUTOFF}, "Usunięcie")
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.SHUTOFF}, "Usunięcie")
     flags = undefine_flags(_libvirt(), conn.info.hypervisor)
-    _call(f"Usunięcie maszyny {uuid}", lambda: dom.undefineFlags(flags))
+    call(f"Usunięcie maszyny {uuid}", lambda: dom.undefineFlags(flags))
     log.info("Usunięto maszynę %s (%s), dyski zostały na miejscu", dom.name(), uuid)

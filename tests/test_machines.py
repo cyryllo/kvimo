@@ -164,3 +164,49 @@ def test_unknown_machine_reports_not_found(conn: LibvirtConnection) -> None:
         machines.start(conn, missing)
     assert info.value.problem is MachineProblem.NOT_FOUND
     assert info.value.details
+
+
+# --- szczegóły ---------------------------------------------------------------
+
+_SAMPLE_XML = f"""
+<domain type='kvm'>
+  <name>kvimo-test-xml</name>
+  <metadata>
+    <libosinfo:libosinfo xmlns:libosinfo="{machines.LIBOSINFO_NS}">
+      <libosinfo:os id="http://microsoft.com/win/11"/>
+    </libosinfo:libosinfo>
+  </metadata>
+  <memoryBacking><locked/></memoryBacking>
+  <os firmware='efi'><type>hvm</type></os>
+  <devices>
+    <disk type='file' device='disk'><source file='/var/lib/libvirt/images/a.qcow2'/>
+      <target dev='sda' bus='sata'/></disk>
+    <disk type='file' device='cdrom'><target dev='sdb' bus='sata'/></disk>
+    <interface type='network'><mac address='52:54:00:aa:bb:cc'/><source network='default'/></interface>
+    <interface type='bridge'><source bridge='br0'/></interface>
+  </devices>
+</domain>
+"""
+
+
+def test_parse_domain_xml() -> None:
+    parsed = machines.parse_domain_xml(_SAMPLE_XML)
+    assert parsed.disks == (("sda", "disk", "/var/lib/libvirt/images/a.qcow2"),
+                            ("sdb", "cdrom", ""))
+    assert parsed.nics == (("network", "default", "52:54:00:aa:bb:cc"), ("bridge", "br0", ""))
+    assert parsed.uefi
+    assert parsed.memory_locked
+    assert parsed.os_id == "http://microsoft.com/win/11"
+
+
+def test_parse_minimal_xml() -> None:
+    parsed = machines.parse_domain_xml("<domain><name>x</name><os><type>hvm</type></os></domain>")
+    assert parsed.disks == () and parsed.nics == ()
+    assert not parsed.uefi and not parsed.memory_locked and parsed.os_id is None
+
+
+def test_get_details_on_test_driver(conn: LibvirtConnection, vm: str) -> None:
+    details = machines.get_details(conn, vm)
+    assert details.info.uuid == vm
+    assert details.info.vcpus == 2
+    assert details.disks == ()
