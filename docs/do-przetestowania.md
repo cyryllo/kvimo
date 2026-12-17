@@ -63,6 +63,14 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
 - [x] Sieć wewnętrzna z dwiema maszynami: widzą się nawzajem i komputer, nie mają
       internetu (próba automatyczna).
 
+## Obrazy płyt i napędy CD/DVD
+
+- [x] Biblioteka: wgranie obrazu, informacja o użyciu, odmowa usunięcia używanego,
+      usunięcie nieużywanego; napęd: zmiana i wysunięcie płyty na żywo, dodanie
+      i usunięcie napędu (próba na QEMU 10.0 na obrazie testowym, 17.12.2026).
+- [ ] Okno „Obrazy płyt”: dodanie dużego ISO z paskiem postępu i przerwanie.
+- [ ] Zmiana płyty w działającym Windows (np. włożenie virtio-win po instalacji).
+
 ## Snapshoty
 
 - [x] Snapshot działającego Linuksa z systemem: przywrócenie cofa zmianę (próba

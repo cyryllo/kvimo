@@ -66,7 +66,7 @@ def test_wizard_creates_machine(app: QApplication, window: MainWindow, tmp_path:
     iso = tmp_path / "Win11_24H2_Polish_x64.iso"
     iso.write_bytes(b"x")
     wizard.set_iso(str(iso))
-    assert "bez kopiowania" in wizard.iso_note.text()
+    assert "Win11_24H2_Polish_x64.iso" in wizard.iso_note.text()
     wizard.b_next.click()
 
     # Krok 3: propozycja jak w makiecie i blokada strefy zabronionej.
@@ -144,4 +144,29 @@ def test_drivers_box_only_for_windows(app: QApplication, window: MainWindow, tmp
     drivers.write_bytes(b"x")
     wizard._set_drivers(str(drivers))
     assert wizard.spec().drivers_iso == str(drivers)
+    wizard.reject()
+
+
+def test_iso_step_uses_library(app: QApplication, window: MainWindow,
+                               monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvimo.core import isos
+    images = [isos.IsoImage("debian-13.2.0-amd64-netinst.iso", "/pool/debian.iso", 700 * 2**20, ()),
+              isos.IsoImage("virtio-win-0.1.271.iso", "/pool/virtio-win.iso", 800 * 2**20, ()),
+              isos.IsoImage("Win11_24H2_Polish_x64.iso", "/pool/win11.iso", 6 * GIB, ())]
+    monkeypatch.setattr(isos, "list_images", lambda conn, pool_name="default": images)
+    monkeypatch.setattr(storage, "pool_info", lambda conn, name="default": storage.PoolInfo(
+        storage.PoolStatus.READY, "/pool", 100 * GIB))
+    host = HostResources(cpus=8, memory_mib=16 * 1024, free_disk_bytes=200 * GIB)
+    wizard = _wizard(app, window, host, monkeypatch)
+    assert wait_until(app, lambda: wizard.iso_list.count() == 3)
+    [b for b in wizard._profiles.buttons() if b.property("profile") == "windows11"][0].click()
+    wizard.b_next.click()
+    assert not wizard.b_next.isEnabled()                     # nic nie wybrano
+    wizard.iso_list.item(2).setSelected(True)
+    assert wizard.iso_path == "/pool/win11.iso"
+    assert wizard.iso_copy is False                          # obraz z biblioteki: bez kopii
+    assert wizard.name_edit.text() == "Windows 11"           # nazwa z pliku
+    assert wizard.drivers_iso == "/pool/virtio-win.iso"      # virtio-win zaznaczona sama
+    assert not wizard.drivers_link.isVisibleTo(wizard)
+    assert wizard.b_next.isEnabled()
     wizard.reject()

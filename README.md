@@ -49,8 +49,16 @@ Do tego są inne narzędzia.
 Linux, Windows 10 i Windows 11. Program sam proponuje zasoby dopasowane do
 komputera. Suwaki pokazują, co jest bezpieczne, przy czym komputer może zwolnić,
 a co musi zostać dla niego. Windows 11 dostaje automatycznie UEFI z Secure Boot
-i moduł TPM 2.0. Plik ISO z katalogu domowego jest kopiowany tam, gdzie usługa
-maszyn ma do niego dostęp.
+i moduł TPM 2.0. Instalator Windows startuje z płyty sam: Kvimo naciska za Ciebie
+klawisz „Press any key to boot from CD or DVD”.
+
+### Obrazy płyt
+
+Biblioteka obrazów ISO wspólna dla wszystkich maszyn (przycisk „Obrazy płyt”).
+Dodany obraz jest wgrywany do magazynu maszyn, bo maszyny nie mają dostępu do
+katalogu domowego; usunąć można obraz, którego nie używa żadna maszyna.
+W panelu maszyny karta „Napędy CD/DVD”: zmiana i wysunięcie płyty (także na
+włączonej maszynie), dodanie i usunięcie napędu.
 
 ![Kreator nowej maszyny: zasoby](docs/screenshots/kreator-zasoby.png)
 

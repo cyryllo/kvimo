@@ -39,287 +39,307 @@
   <context>
     <name>MainWindow</name>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="372" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="379" />
       <source>Adres połączenia: {uri}</source>
       <translation>Connection address: {uri}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="370" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="464" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="377" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="471" />
       <source>Brak połączenia</source>
       <translation>Not connected</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="388" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="395" />
       <source>Brak uprawnień do zarządzania maszynami</source>
       <translation>No permission to manage machines</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="384" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="391" />
       <source>Brakuje biblioteki libvirt dla Pythona</source>
       <translation>The libvirt library for Python is missing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1263" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1340" />
       <source>Brakuje programu do wyświetlania ekranu</source>
       <translation>The screen viewer program is missing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="389" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="396" />
       <source>Dodaj swoje konto do grupy libvirt, a potem wyloguj się i zaloguj ponownie:
 sudo usermod -aG libvirt $USER</source>
       <translation>Add your account to the libvirt group, then log out and log in again:
 sudo usermod -aG libvirt $USER</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="972" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1049" />
       <source>Folder jest zapisany w ustawieniach maszyny. Pojawi się w niej po ponownym uruchomieniu (wyłącz maszynę i uruchom ją znowu).</source>
       <translation>The folder is saved in the machine settings. It will appear in the machine after a restart (shut the machine down and start it again).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1217" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1294" />
       <source>Instalator Windows prosi o naciśnięcie klawisza, żeby uruchomić się z płyty. Kvimo zrobi to za Ciebie, poczekaj kilka sekund.</source>
       <translation>The Windows installer asks for a key press to start from the disc. Kvimo will do it for you, wait a few seconds.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1225" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1302" />
       <source>Instalator Windows uruchamia się z płyty.</source>
       <translation>The Windows installer is starting from the disc.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1228" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1305" />
       <source>Instalator nie uruchomił się z płyty. Wymuś wyłączenie maszyny i uruchom ją ponownie. Jeśli to nie pomoże, otwórz ekran i naciśnij dowolny klawisz, gdy zobaczysz „Press any key to boot from CD or DVD”.</source>
       <translation>The installer did not start from the disc. Force the machine off and start it again. If that does not help, open the screen and press any key when you see “Press any key to boot from CD or DVD”.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="838" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="847" />
       <source>Karty {iface} nie obsługuje NetworkManager, więc program nie utworzy mostu.</source>
       <translation>NetworkManager does not manage the {iface} card, so Kvimo will not create a bridge.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="311" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="318" />
       <source>Kliknij "Nowa maszyna" na górze okna. Wystarczy plik ISO z instalatorem systemu.</source>
       <translation>Click "New machine" at the top of the window. All you need is an ISO file with a system installer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="467" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="474" />
       <source>Kliknij "Spróbuj ponownie", gdy usługa znów działa.</source>
       <translation>Click "Try again" once the service is running again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1374" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1451" />
       <source>Kvimo działa dalej w zasobniku systemowym. Kliknij ikonę, żeby wrócić, albo wybierz z jej menu „Zakończ”.</source>
       <translation>Kvimo keeps running in the system tray. Click the icon to come back, or choose “Quit” from its menu.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="382" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="389" />
       <source>Kvimo działa na Linuksie z KVM. Tutaj możesz tylko obejrzeć okno programu.</source>
       <translation>Kvimo runs on Linux with KVM. Here you can only look at the program window.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="381" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="388" />
       <source>Kvimo nie działa na tym systemie</source>
       <translation>Kvimo does not work on this system</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1017" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1094" />
       <source>Maszyna przestanie widzieć ten folder. Pliki na tym komputerze zostają nietknięte.</source>
       <translation>The machine will no longer see this folder. The files on this computer are not touched.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="869" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="878" />
       <source>Maszyna straci połączenie przez tę kartę.</source>
       <translation>The machine will lose its connection through this card.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1306" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1383" />
       <source>Maszyna usunięta, ale nie wszystkie dyski</source>
       <translation>Machine deleted, but not all of its disks</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1080" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1157" />
       <source>Maszyna wróci do stanu z chwili snapshotu. Wszystko, co zmieniło się od tamtej pory, przepadnie, chyba że najpierw zrobisz nowy snapshot.</source>
       <translation>The machine will go back to the state it was in when the snapshot was taken. Everything that changed since then will be lost, unless you take a new snapshot first.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1282" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1359" />
       <source>Maszyna zniknie z listy razem ze snapshotami. Pliki dysków zostaną, chyba że zaznaczysz pole poniżej. Tego nie da się cofnąć.</source>
       <translation>The machine will disappear from the list together with its snapshots. The disk files will stay unless you tick the box below. This cannot be undone.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1091" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1168" />
       <source>Maszyna zostanie w obecnym stanie. Do tego snapshotu nie da się już wrócić.</source>
       <translation>The machine stays as it is now. You will not be able to go back to this snapshot.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1000" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1077" />
       <source>Maszyna „{name}” zobaczy folder {path} i wszystko, co w nim jest.</source>
       <translation>Machine “{name}” will see the folder {path} and everything in it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="899" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="908" />
       <source>Maszyny podłączone do tej sieci stracą przez nią połączenie, dopóki nie wybierzesz im innej sieci.</source>
       <translation>Machines connected to this network will lose that connection until you choose another network for them.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="832" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="841" />
       <source>Most wymaga programu NetworkManager (nmcli).</source>
       <translation>A bridge requires NetworkManager (nmcli).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="820" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1017" />
+      <source>Napęd zniknie z maszyny. Obraz płyty zostaje w bibliotece.</source>
+      <translation>The drive will be removed from the machine. The disc image stays in the library.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="829" />
       <source>Nazwa może mieć litery bez polskich znaków, cyfry, „-” i „_” (do 31 znaków).</source>
       <translation>The name can contain plain letters, digits, “-” and “_” (up to 31 characters).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="840" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="849" />
       <source>NetworkManager odmówił. Poprzednie połączenie zostało przywrócone.</source>
       <translation>NetworkManager refused. The previous connection has been restored.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="541" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="548" />
       <source>Nie ma sieci wirtualnej „default”, więc maszyny nie będą miały internetu. Program może ją założyć.</source>
       <translation>There is no “default” virtual network, so machines will have no internet. Kvimo can create it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="310" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="317" />
       <source>Nie masz jeszcze żadnej maszyny</source>
       <translation>You don't have any machines yet</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="983" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1060" />
       <source>Nie można udostępnić tego folderu</source>
       <translation>This folder cannot be shared</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="936" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="945" />
       <source>Nie można utworzyć mostu</source>
       <translation>Cannot create a bridge</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="862" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="871" />
       <source>Nie udało się dodać karty</source>
       <translation>Could not add the card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="762" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="771" />
       <source>Nie udało się dodać konsoli</source>
       <translation>Could not add the console</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="580" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1010" />
+      <source>Nie udało się dodać napędu</source>
+      <translation>Could not add the drive</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="587" />
       <source>Nie udało się odczytać listy maszyn</source>
       <translation>Could not read the list of machines</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="708" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="717" />
       <source>Nie udało się odpiąć urządzenia</source>
       <translation>Could not detach the device</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1266" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1343" />
       <source>Nie udało się otworzyć ekranu maszyny</source>
       <translation>Could not open the machine screen</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="707" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="716" />
       <source>Nie udało się podpiąć urządzenia</source>
       <translation>Could not attach the device</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="395" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="402" />
       <source>Nie udało się połączyć z libvirt</source>
       <translation>Could not connect to libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1086" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1163" />
       <source>Nie udało się przywrócić snapshotu</source>
       <translation>Could not restore the snapshot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1204" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1281" />
       <source>Nie udało się uruchomić maszyny</source>
       <translation>Could not start the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="875" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="884" />
       <source>Nie udało się usunąć karty</source>
       <translation>Could not remove the card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1312" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1389" />
       <source>Nie udało się usunąć maszyny</source>
       <translation>Could not delete the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="951" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="960" />
       <source>Nie udało się usunąć mostu</source>
       <translation>Could not remove the bridge</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="904" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1028" />
+      <source>Nie udało się usunąć napędu</source>
+      <translation>Could not remove the drive</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="913" />
       <source>Nie udało się usunąć sieci</source>
       <translation>Could not delete the network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1096" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1173" />
       <source>Nie udało się usunąć snapshotu</source>
       <translation>Could not delete the snapshot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="933" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="942" />
       <source>Nie udało się utworzyć mostu</source>
       <translation>Could not create the bridge</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="891" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="900" />
       <source>Nie udało się utworzyć sieci</source>
       <translation>Could not create the network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1162" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1239" />
       <source>Nie udało się wstrzymać maszyny</source>
       <translation>Could not pause the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1164" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1165" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1241" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1242" />
       <source>Nie udało się wyłączyć maszyny</source>
       <translation>Could not shut down the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1163" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1240" />
       <source>Nie udało się wznowić maszyny</source>
       <translation>Could not resume the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1047" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1124" />
       <source>Nie udało się włączyć schowka</source>
       <translation>Could not enable the clipboard</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="571" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="578" />
       <source>Nie udało się włączyć sieci</source>
       <translation>Could not enable the network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="724" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1363" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="733" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1440" />
       <source>Nie udało się zapisać ustawień</source>
       <translation>Could not save the settings</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="853" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="862" />
       <source>Nie udało się zmienić połączenia</source>
       <translation>Could not change the connection</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="985" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="997" />
+      <source>Nie udało się zmienić płyty</source>
+      <translation>Could not change the disc</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1062" />
       <source>Nie udało się zmienić wspólnych folderów</source>
       <translation>Could not change the shared folders</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1075" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1152" />
       <source>Nie udało się zrobić snapshotu</source>
       <translation>Could not take the snapshot</translation>
     </message>
@@ -329,40 +349,45 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>New machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="701" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="145" />
+      <source>Obrazy płyt</source>
+      <translation>Disc images</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="710" />
       <source>Podepnij</source>
       <translation>Attach</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="697" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="706" />
       <source>Podpiąć „{name}” do maszyny?</source>
       <translation>Attach “{name}” to the machine?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1325" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1402" />
       <source>Pokaż Kvimo</source>
       <translation>Show Kvimo</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="237" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="336" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="402" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="239" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="343" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="409" />
       <source>Pokaż szczegóły</source>
       <translation>Show details</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="465" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="472" />
       <source>Połączenie z libvirt zostało przerwane</source>
       <translation>The connection to libvirt was lost</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="357" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="358" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="364" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="365" />
       <source>Połączono z libvirt</source>
       <translation>Connected to libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="920" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="929" />
       <source>Program przełączy połączenie „{old}” (karta {iface}) na most {bridge}. Na kilka sekund komputer straci sieć, potem dostanie ten sam adres co teraz.
 
 Przed zmianą program zapisze kopię ustawień połączenia w ~/.config/kvimo/kopie/. Most usuniesz przyciskiem „Usuń most…”, który przywraca poprzednie połączenie.
@@ -377,12 +402,12 @@ Commands that will be run:
 {commands}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="944" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="953" />
       <source>Program przywróci poprzednie połączenie komputera. Na kilka sekund komputer straci sieć. Maszyny podłączone do mostu stracą połączenie, dopóki nie wybierzesz im innego trybu.</source>
       <translation>Kvimo will restore the computer's previous connection. The computer will lose the network for a few seconds. Machines on the bridge will lose their connection until you choose another mode for them.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="561" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="568" />
       <source>Program włączy sieć wirtualną „default” i ustawi, żeby startowała razem z komputerem. Maszyny dostaną adresy 192.168.122.x i wyjdą do internetu przez ten komputer, jak przez router (NAT).
 
 Usługa libvirt założy w tym celu wirtualną kartę sieciową virbr0 i reguły zapory. Możesz to później wyłączyć poleceniem:
@@ -393,289 +418,299 @@ To do this, the libvirt service will create a virtual network interface virbr0 a
 virsh -c qemu:///system net-destroy default</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1016" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1093" />
       <source>Przestać udostępniać folder?</source>
       <translation>Stop sharing the folder?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1018" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1095" />
       <source>Przestań udostępniać</source>
       <translation>Stop sharing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1079" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1156" />
       <source>Przywrócić snapshot „{name}”?</source>
       <translation>Restore snapshot “{name}”?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1082" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1159" />
       <source>Przywróć</source>
       <translation>Restore</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="822" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="831" />
       <source>Sieć o tej nazwie już jest.</source>
       <translation>A network with this name already exists.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="544" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="551" />
       <source>Sieć wirtualna „default” jest wyłączona, więc maszyny nie będą miały internetu.</source>
       <translation>The “default” virtual network is off, so machines will have no internet.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="547" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="554" />
       <source>Sieć wirtualna „default” nie włączy się sama po ponownym uruchomieniu komputera.</source>
       <translation>The “default” virtual network will not start by itself after the computer restarts.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="393" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="400" />
       <source>Sprawdź, czy pakiet libvirt-daemon-system jest zainstalowany i czy usługa libvirt jest uruchomiona.</source>
       <translation>Check that the libvirt-daemon-system package is installed and that the libvirt service is running.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="240" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="242" />
       <source>Spróbuj ponownie</source>
       <translation>Try again</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="396" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="725" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1267" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1364" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="403" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="734" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1344" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1441" />
       <source>Szczegóły techniczne są pod przyciskiem poniżej.</source>
       <translation>Technical details are under the button below.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="978" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1055" />
       <source>Tego katalogu nie ma albo to nie jest katalog.</source>
       <translation>This folder does not exist or is not a folder.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="981" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1058" />
       <source>Ten katalog jest już udostępniony tej maszynie.</source>
       <translation>This folder is already shared with this machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="833" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="842" />
       <source>Ten komputer nie ma teraz połączenia z siecią.</source>
       <translation>This computer is not connected to a network right now.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="834" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="843" />
       <source>Ten komputer łączy się przez Wi-Fi ({iface}). Most przez Wi-Fi zwykle nie działa: punkt dostępowy odrzuca obce adresy. Podłącz kabel albo użyj trybu „Jak przez router”.</source>
       <translation>This computer is connected over Wi-Fi ({iface}). A bridge over Wi-Fi usually does not work: the access point rejects foreign addresses. Plug in a cable or use “Like through a router”.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="824" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="833" />
       <source>Ten zakres nachodzi na sieć, która już jest na tym komputerze ({net}). Wybierz inny.</source>
       <translation>This range overlaps a network that already exists on this computer ({net}). Choose another one.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="979" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1056" />
       <source>To katalog systemowy. Maszyna mogłaby zepsuć w nim system tego komputera, więc program go nie udostępnia.</source>
       <translation>This is a system folder. The machine could break this computer's system through it, so Kvimo does not share it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="698" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="707" />
       <source>To urządzenie wygląda na klawiaturę, mysz albo odbiornik bezprzewodowy. Po podpięciu przestanie działać na tym komputerze, dopóki go nie odepniesz w Kvimo albo nie wyłączysz maszyny.</source>
       <translation>This device looks like a keyboard, a mouse or a wireless receiver. Once attached, it stops working on this computer until you detach it in Kvimo or shut the machine down.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1307" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1384" />
       <source>Tych plików program nie może usunąć, bo nie leżą w magazynie dysków. Usuń je ręcznie, jeśli nie są potrzebne:
 {paths}</source>
       <translation>Kvimo cannot delete these files because they are not in the disk storage. Delete them yourself if you no longer need them:
 {paths}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1003" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1080" />
       <source>Tylko do odczytu (maszyna nie zmieni ani nie usunie plików)</source>
       <translation>Read-only (the machine cannot change or delete files)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1002" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1079" />
       <source>Udostępnij</source>
       <translation>Share</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="999" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1076" />
       <source>Udostępnić folder maszynie?</source>
       <translation>Share the folder with the machine?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="402" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="409" />
       <source>Ukryj szczegóły</source>
       <translation>Hide details</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="146" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="148" />
       <source>Ustawienia</source>
       <translation>Settings</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1043" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1120" />
       <source>Ustawienie zostało zapisane. Wyłącz maszynę i uruchom ją ponownie, żeby włączyć wspólny schowek.</source>
       <translation>The setting has been saved. Shut the machine down and start it again to enable the shared clipboard.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="868" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="877" />
       <source>Usunąć kartę sieciową?</source>
       <translation>Remove the network card?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1281" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1358" />
       <source>Usunąć maszynę „{name}”?</source>
       <translation>Delete machine “{name}”?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="943" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="952" />
       <source>Usunąć most z tego komputera?</source>
       <translation>Remove the bridge from this computer?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="898" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1016" />
+      <source>Usunąć napęd CD/DVD?</source>
+      <translation>Remove the CD/DVD drive?</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="907" />
       <source>Usunąć sieć „{name}”?</source>
       <translation>Delete network “{name}”?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1090" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1167" />
       <source>Usunąć snapshot „{name}”?</source>
       <translation>Delete snapshot “{name}”?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="870" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="879" />
       <source>Usuń kartę</source>
       <translation>Remove card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1284" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1361" />
       <source>Usuń maszynę</source>
       <translation>Delete machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="946" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="955" />
       <source>Usuń most</source>
       <translation>Remove bridge</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="900" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1018" />
+      <source>Usuń napęd</source>
+      <translation>Remove drive</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="909" />
       <source>Usuń sieć</source>
       <translation>Delete network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1092" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1169" />
       <source>Usuń snapshot</source>
       <translation>Delete snapshot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1275" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1352" />
       <source>Usuń też dysk maszyny</source>
       <translation>Also delete the machine's disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1274" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1351" />
       <source>Usuń też dysk maszyny ({size})</source>
       <translation>Also delete the machine's disk ({size})</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="466" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="473" />
       <source>Usługa libvirt mogła zostać zatrzymana albo uruchomiona ponownie.</source>
       <translation>The libvirt service may have been stopped or restarted.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="392" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="399" />
       <source>Usługa libvirt nie działa</source>
       <translation>The libvirt service is not running</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="919" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="928" />
       <source>Utworzyć most na tym komputerze?</source>
       <translation>Create a bridge on this computer?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="929" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="938" />
       <source>Utwórz most</source>
       <translation>Create bridge</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="915" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="924" />
       <source>Uwaga: zapora tego komputera filtruje ruch mostów (często po instalacji Dockera). Maszyny w moście mogą nie mieć sieci, dopóki to się nie zmieni.</source>
       <translation>Note: this computer's firewall filters bridge traffic (often after installing Docker). Machines on the bridge may have no network until that changes.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="994" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1071" />
       <source>Wybierz folder do udostępnienia</source>
       <translation>Choose a folder to share</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="261" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="567" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="263" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="574" />
       <source>Włącz sieć</source>
       <translation>Enable network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="560" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="567" />
       <source>Włączyć sieć dla maszyn?</source>
       <translation>Enable the network for machines?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="826" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="835" />
       <source>Z tej sieci korzysta działająca maszyna „{name}”. Najpierw ją wyłącz.</source>
       <translation>The running machine “{name}” uses this network. Shut it down first.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="804" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="969" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1042" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="813" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1046" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1119" />
       <source>Zadziała po ponownym uruchomieniu maszyny</source>
       <translation>Takes effect after the machine restarts</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="385" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="392" />
       <source>Zainstaluj pakiet python3-libvirt, a potem uruchom program ponownie:
 sudo apt install python3-libvirt</source>
       <translation>Install the python3-libvirt package, then start the program again:
 sudo apt install python3-libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1264" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1341" />
       <source>Zainstaluj pakiet virt-viewer:
 sudo apt install virt-viewer</source>
       <translation>Install the virt-viewer package:
 sudo apt install virt-viewer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="1327" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1404" />
       <source>Zakończ</source>
       <translation>Quit</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="823" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="832" />
       <source>Zakres adresów wpisz jak w przykładzie: 10.10.10.0/24.</source>
       <translation>Enter the address range like in the example: 10.10.10.0/24.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="805" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="814" />
       <source>Zmiana jest zapisana w ustawieniach maszyny. Wyłącz maszynę i uruchom ją znowu, żeby zaczęła działać.</source>
       <translation>The change is saved in the machine settings. Shut the machine down and start it again for it to take effect.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="970" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="1047" />
       <source>Zmiana jest zapisana. Folder zniknie z maszyny po jej ponownym uruchomieniu.</source>
       <translation>The change is saved. The folder will disappear from the machine after it restarts.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="359" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="366" />
       <source>{hv} {hv_ver} · libvirt {lv_ver} · {uri}</source>
       <translation>{hv} {hv_ver} · libvirt {lv_ver} · {uri}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="350" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="357" />
       <source>Łączenie z libvirt…</source>
       <translation>Connecting to libvirt…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="349" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="356" />
       <source>Łączenie…</source>
       <translation>Connecting…</translation>
     </message>
@@ -864,6 +899,196 @@ sudo apt install virt-viewer</translation>
       <location filename="../../../src/kvimo/ui/dialogs.py" line="45" />
       <source>Zwolnij miejsce na dysku komputera albo wybierz mniejszy dysk maszyny.</source>
       <translation>Free up space on the computer's disk or choose a smaller machine disk.</translation>
+    </message>
+  </context>
+  <context>
+    <name>isos</name>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="138" />
+      <source>Anuluj</source>
+      <translation>Cancel</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="181" />
+      <source>Biblioteka jest pusta. Kliknij „Dodaj obraz…”.</source>
+      <translation>The library is empty. Click “Add image…”.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="299" />
+      <source>Dodaj napęd</source>
+      <translation>Add drive</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="125" />
+      <source>Dodaj obraz…</source>
+      <translation>Add image…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="260" />
+      <source>Najpierw wysuń płytę w maszynach: {names}.</source>
+      <translation>First eject the disc in these machines: {names}.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="293" />
+      <source>Napędy CD/DVD</source>
+      <translation>CD/DVD drives</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="178" />
+      <source>Nie ma jeszcze magazynu maszyn. Kvimo założy go w /var/lib/libvirt/images (tam trafią też dyski maszyn).</source>
+      <translation>There is no machine storage yet. Kvimo will create it in /var/lib/libvirt/images (machine disks go there too).</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="243" />
+      <source>Nie udało się dodać obrazu</source>
+      <translation>Could not add the image</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="187" />
+      <source>Nie udało się odczytać biblioteki obrazów</source>
+      <translation>Could not read the image library</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="263" />
+      <source>Nie udało się usunąć obrazu</source>
+      <translation>Could not delete the image</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="212" />
+      <source>Nie udało się założyć magazynu</source>
+      <translation>Could not create the storage</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="234" />
+      <source>Obraz dodany.</source>
+      <translation>Image added.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="105" />
+      <source>Obrazy ISO dostępne dla wszystkich maszyn. Dodany obraz jest wgrywany do magazynu maszyn (/var/lib/libvirt/images), bo maszyny nie mają dostępu do Twojego katalogu domowego.</source>
+      <translation>ISO images available to all machines. An added image is uploaded to the machine storage (/var/lib/libvirt/images), because machines cannot access your home folder.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="99" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="104" />
+      <source>Obrazy płyt</source>
+      <translation>Disc images</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="45" />
+      <source>Obrazy płyt (*.iso *.ISO);;Wszystkie pliki (*)</source>
+      <translation>Disc images (*.iso *.ISO);;All files (*)</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="252" />
+      <source>Plik zniknie z biblioteki. Oryginał, z którego go dodałeś, zostaje na swoim miejscu.</source>
+      <translation>The file will be removed from the library. The original you added it from stays where it is.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="131" />
+      <source>Przerwij</source>
+      <translation>Stop</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="226" />
+      <source>Przerywam…</source>
+      <translation>Stopping…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="309" />
+      <source>Ta maszyna nie ma napędu CD/DVD.</source>
+      <translation>This machine has no CD/DVD drive.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="259" />
+      <source>Ten obraz jest w napędzie maszyny</source>
+      <translation>This image is in a machine's drive</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="251" />
+      <source>Usunąć obraz „{name}”?</source>
+      <translation>Delete image “{name}”?</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="129" />
+      <source>Usuń</source>
+      <translation>Delete</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="328" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="329" />
+      <source>Usuń napęd</source>
+      <translation>Remove drive</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="253" />
+      <source>Usuń obraz</source>
+      <translation>Delete image</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="230" />
+      <source>Wgrywam obraz: {done} z {total}</source>
+      <translation>Uploading image: {done} of {total}</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="218" />
+      <source>Wgrywam {name}…</source>
+      <translation>Uploading {name}…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="240" />
+      <source>Wgrywanie przerwane. Niepełny plik został usunięty.</source>
+      <translation>Upload stopped. The incomplete file has been removed.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="44" />
+      <source>Wybierz obraz płyty</source>
+      <translation>Choose a disc image</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="324" />
+      <source>Wysuń</source>
+      <translation>Eject</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="142" />
+      <source>Włóż do napędu</source>
+      <translation>Insert into drive</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="320" />
+      <source>Włóż płytę…</source>
+      <translation>Insert disc…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="138" />
+      <source>Zamknij</source>
+      <translation>Close</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="127" />
+      <source>Załóż magazyn maszyn</source>
+      <translation>Create machine storage</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="320" />
+      <source>Zmień płytę…</source>
+      <translation>Change disc…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="171" />
+      <source>nieużywany</source>
+      <translation>not used</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="315" />
+      <source>pusty napęd</source>
+      <translation>empty drive</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="170" />
+      <source>używa: {names}</source>
+      <translation>used by: {names}</translation>
     </message>
   </context>
   <context>
@@ -1570,7 +1795,7 @@ sudo apt install openssh-client</translation>
       <translation>Screen in a separate window. {keys} releases the mouse and keyboard, {full} toggles full screen.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="386" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="389" />
       <source>Foldery</source>
       <translation>Folders</translation>
     </message>
@@ -1590,17 +1815,17 @@ sudo apt install openssh-client</translation>
       <translation>Like a regular network card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="433" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="436" />
       <source>Kliknij "Otwórz ekran", żeby pracować w maszynie. {keys} zwalnia mysz i klawiaturę.</source>
       <translation>Click "Open screen" to work in the machine. {keys} releases the mouse and keyboard.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="428" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="431" />
       <source>Kliknij "Uruchom", żeby ją włączyć.</source>
       <translation>Click "Start" to turn it on.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="427" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="430" />
       <source>Maszyna jest wyłączona.</source>
       <translation>The machine is shut off.</translation>
     </message>
@@ -1615,7 +1840,7 @@ sudo apt install openssh-client</translation>
       <translation>Memory</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="431" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="434" />
       <source>Pobieram obraz ekranu…</source>
       <translation>Getting the screen image…</translation>
     </message>
@@ -1641,7 +1866,7 @@ sudo apt install openssh-client</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/vm_details.py" line="167" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="380" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="383" />
       <source>Sieć</source>
       <translation>Network</translation>
     </message>
@@ -1651,7 +1876,7 @@ sudo apt install openssh-client</translation>
       <translation>Internal network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="389" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="392" />
       <source>Snapshoty</source>
       <translation>Snapshots</translation>
     </message>
@@ -1661,12 +1886,12 @@ sudo apt install openssh-client</translation>
       <translation>This machine uses a VNC screen. The shared clipboard only works with a SPICE screen.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="378" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="381" />
       <source>Terminal</source>
       <translation>Terminal</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="382" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="385" />
       <source>USB</source>
       <translation>USB</translation>
     </message>
@@ -1789,17 +2014,12 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
   <context>
     <name>wizard</name>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="341" />
-      <source> (zostanie skopiowana do magazynu maszyn)</source>
-      <translation> (will be copied to the machine storage)</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="552" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="637" />
       <source> (zostanie skopiowany do magazynu maszyn)</source>
       <translation> (will be copied to the machine storage)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="553" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="638" />
       <source>, zablokowana</source>
       <translation>, locked</translation>
     </message>
@@ -1829,18 +2049,18 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="307" />
-      <source>Bez płyty</source>
-      <translation>No disc</translation>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="417" />
+      <source>Bez płyty ze sterownikami</source>
+      <translation>No driver disc</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="344" />
-      <source>Bez płyty ze sterownikami.</source>
-      <translation>No driver disc.</translation>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="363" />
+      <source>Biblioteka jest pusta. Kliknij „Dodaj obraz z dysku…”.</source>
+      <translation>The library is empty. Click “Add image from disk…”.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="166" />
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="701" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="786" />
       <source>Dalej</source>
       <translation>Next</translation>
     </message>
@@ -1850,8 +2070,13 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>Debian, Ubuntu, Fedora, Mint and others. Fast virtio devices.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="400" />
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="560" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="278" />
+      <source>Dodaj obraz z dysku…</source>
+      <translation>Add image from disk…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="484" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="645" />
       <source>Dysk</source>
       <translation>Disk</translation>
     </message>
@@ -1866,12 +2091,12 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>virtio disk and network card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="491" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="576" />
       <source>Gotowe rozmiary zamiast płynnego suwaka.</source>
       <translation>Ready-made sizes instead of a smooth slider.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="203" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="204" />
       <source>Jaki system zainstalujesz?</source>
       <translation>Which system will you install?</translation>
     </message>
@@ -1882,7 +2107,7 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>Shared clipboard channel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="588" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="673" />
       <source>Kliknięcie „Utwórz maszynę” oznacza zgodę na te zmiany. Program nie zmienia niczego więcej.</source>
       <translation>Clicking “Create machine” means you agree to these changes. Kvimo changes nothing else.</translation>
     </message>
@@ -1892,79 +2117,84 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>Serial console</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="668" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="753" />
       <source>Kopiuję plik ISO do magazynu maszyn: {done} z {total}</source>
       <translation>Copying the ISO file to the machine storage: {done} of {total}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="670" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="755" />
       <source>Kopiuję płytę virtio-win do magazynu maszyn: {done} z {total}</source>
       <translation>Copying the virtio-win disc to the machine storage: {done} of {total}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="258" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="259" />
       <source>Maszyna o tej nazwie już jest.</source>
       <translation>A machine with this name already exists.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="368" />
-      <source>Maszyna użyje tego pliku bezpośrednio, bez kopiowania.</source>
-      <translation>The machine will use this file directly, without copying.</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="513" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="598" />
       <source>Na dysku komputera jest za mało miejsca dla {system}.</source>
       <translation>There is not enough space on the computer's disk for {system}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="481" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="566" />
       <source>Najmniej {min} (wymóg {system}).</source>
       <translation>At least {min} ({system} requirement).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="555" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="640" />
       <source>Nazwa</source>
       <translation>Name</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="256" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="257" />
       <source>Nazwa jest za długa.</source>
       <translation>The name is too long.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="221" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="222" />
       <source>Nazwa maszyny</source>
       <translation>Machine name</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="257" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="258" />
       <source>Nazwa nie może zawierać ukośnika „/”.</source>
       <translation>The name cannot contain a slash “/”.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="196" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="359" />
+      <source>Nie ma jeszcze magazynu maszyn, w którym Kvimo trzyma obrazy płyt i dyski. Kliknij „Załóż magazyn maszyn” (katalog /var/lib/libvirt/images).</source>
+      <translation>There is no machine storage yet, where Kvimo keeps disc images and disks. Click “Create machine storage” (folder /var/lib/libvirt/images).</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="405" />
+      <source>Nie udało się dodać obrazu</source>
+      <translation>Could not add the image</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="367" />
+      <source>Nie udało się odczytać biblioteki obrazów</source>
+      <translation>Could not read the image library</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="197" />
       <source>Nie udało się sprawdzić komputera</source>
       <translation>Could not check the computer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="195" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="196" />
       <source>Nie udało się sprawdzić komputera.</source>
       <translation>Could not check the computer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="654" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="739" />
       <source>Nie udało się utworzyć maszyny</source>
       <translation>Could not create the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="272" />
-      <source>Nie wybrano pliku.</source>
-      <translation>No file selected.</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="300" />
-      <source>Nie znaleziono pliku virtio-win.iso. Pobierz go ze strony projektu: &lt;a href="{url}"&gt;virtio-win.iso&lt;/a&gt; i wskaż poniżej.</source>
-      <translation>No virtio-win.iso file was found. Download it from the project website: &lt;a href="{url}"&gt;virtio-win.iso&lt;/a&gt; and choose it below.</translation>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="382" />
+      <source>Nie udało się założyć magazynu</source>
+      <translation>Could not create the storage</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="108" />
@@ -1973,56 +2203,55 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>New machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="322" />
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="332" />
-      <source>Obrazy płyt (*.iso *.ISO);;Wszystkie pliki (*)</source>
-      <translation>Disc images (*.iso *.ISO);;All files (*)</translation>
-    </message>
-    <message>
       <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="60" />
       <source>Oddawanie wolnej pamięci hostowi</source>
       <translation>Free memory returned to the host</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="399" />
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="559" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="483" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="644" />
       <source>Pamięć</source>
       <translation>Memory</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="498" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="583" />
       <source>Plik dysku rośnie w miarę zapełniania.</source>
       <translation>The disk file grows as it fills up.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="264" />
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="557" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="267" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="642" />
       <source>Plik instalacyjny</source>
       <translation>Installation file</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="398" />
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="558" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="482" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="643" />
       <source>Procesor</source>
       <translation>Processor</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="733" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="282" />
+      <source>Przerwij</source>
+      <translation>Stop</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="818" />
       <source>Przerywam…</source>
       <translation>Stopping…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="664" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="749" />
       <source>Przygotowuję UEFI…</source>
       <translation>Preparing UEFI…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="564" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="649" />
       <source>Płyta virtio-win</source>
       <translation>virtio-win disc</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="285" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="302" />
       <source>Płyta ze sterownikami virtio-win (zalecana)</source>
       <translation>virtio-win driver disc (recommended)</translation>
     </message>
@@ -2033,52 +2262,52 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>NAT network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="478" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="563" />
       <source>Skok co 1 rdzeń. Najwyżej {max}, bo {reserve} zawsze zostają dla hosta.</source>
       <translation>Steps of 1 core. At most {max}, because {reserve} always stay for the host.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="484" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="569" />
       <source>Skok co {step} GB. Najmniej {min} GB, najwyżej {max} GB, bo {reserve} GB zawsze zostają dla hosta.</source>
       <translation>Steps of {step} GB. At least {min} GB, at most {max} GB, because {reserve} GB always stay for the host.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="230" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="231" />
       <source>Sprawdzam ten komputer…</source>
       <translation>Checking this computer…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="524" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="609" />
       <source>Sprawdź i utwórz maszynę</source>
       <translation>Review and create the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="556" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="641" />
       <source>System</source>
       <translation>System</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="287" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="304" />
       <source>Są na niej narzędzia dla Windows w maszynie: wspólny schowek, dopasowanie rozdzielczości, wspólne foldery i szybsze sterowniki. Instalator Windows działa i bez niej.</source>
       <translation>It has tools for Windows in the machine: shared clipboard, matching the resolution, shared folders and faster drivers. The Windows installer works without it too.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="511" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="596" />
       <source>Ten komputer ma za mało pamięci dla {system}.</source>
       <translation>This computer does not have enough memory for {system}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="516" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="601" />
       <source>Ten komputer ma za mało rdzeni procesora dla {system}.</source>
       <translation>This computer does not have enough processor cores for {system}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="663" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="748" />
       <source>Tworzę dysk maszyny…</source>
       <translation>Creating the machine disk…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="596" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="681" />
       <source>Tworzę maszynę…</source>
       <translation>Creating the machine…</translation>
     </message>
@@ -2103,29 +2332,44 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>UEFI with Secure Boot and a TPM 2.0 module.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="540" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="625" />
       <source>Uruchom maszynę i otwórz jej ekran po utworzeniu</source>
       <translation>Start the machine and open its screen after creating it</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="561" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="646" />
       <source>Ustawione automatycznie</source>
       <translation>Set automatically</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="501" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="586" />
       <source>Ustawione automatycznie dla {system}</source>
       <translation>Set automatically for {system}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="362" />
-      <source>Usługa maszyn nie ma dostępu do tego katalogu (to zwykłe zabezpieczenie katalogu domowego), więc przy tworzeniu maszyny plik zostanie skopiowany do magazynu maszyn ({size}). Kopia zostaje do użycia przy kolejnych maszynach.</source>
-      <translation>The machine service cannot access this folder (a normal protection of the home folder), so the file will be copied to the machine storage when the machine is created ({size}). The copy stays there for future machines.</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="701" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="786" />
       <source>Utwórz maszynę</source>
       <translation>Create machine</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="316" />
+      <source>W bibliotece nie ma płyty virtio-win. Pobierz &lt;a href="{url}"&gt;virtio-win.iso&lt;/a&gt; i dodaj go przyciskiem „Dodaj obraz z dysku…”.</source>
+      <translation>There is no virtio-win disc in the library. Download &lt;a href="{url}"&gt;virtio-win.iso&lt;/a&gt; and add it with “Add image from disk…”.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="397" />
+      <source>Wgrywam obraz do biblioteki: {done} z {total}</source>
+      <translation>Uploading the image to the library: {done} of {total}</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="391" />
+      <source>Wgrywam {name} do biblioteki…</source>
+      <translation>Uploading {name} to the library…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="403" />
+      <source>Wgrywanie przerwane.</source>
+      <translation>Upload stopped.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="62" />
@@ -2133,7 +2377,7 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>Virtual TPM 2.0 module</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="255" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="256" />
       <source>Wpisz nazwę maszyny.</source>
       <translation>Enter a machine name.</translation>
     </message>
@@ -2143,127 +2387,117 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>Back</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="322" />
-      <source>Wybierz plik ISO</source>
-      <translation>Choose an ISO file</translation>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="268" />
+      <source>Wybierz obraz płyty z biblioteki Kvimo albo dodaj nowy z dysku. Dodany obraz zostaje w bibliotece dla kolejnych maszyn.</source>
+      <translation>Choose a disc image from the Kvimo library or add a new one from disk. An added image stays in the library for future machines.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="265" />
-      <source>Wybierz plik ISO z instalatorem systemu, np. pobrany ze strony Debiana albo Microsoftu.</source>
-      <translation>Choose an ISO file with a system installer, e.g. one downloaded from the Debian or Microsoft website.</translation>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="451" />
+      <source>Wybrany obraz: {name} ({size}).</source>
+      <translation>Selected image: {name} ({size}).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="269" />
-      <source>Wybierz plik ISO…</source>
-      <translation>Choose ISO file…</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="305" />
-      <source>Wybierz plik…</source>
-      <translation>Choose file…</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="331" />
-      <source>Wybierz płytę virtio-win</source>
-      <translation>Choose the virtio-win disc</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="454" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="538" />
       <source>Wyłączone: maszyna oddaje hostowi pamięć, której akurat nie używa.</source>
       <translation>Off: the machine gives back to the host the memory it is not using.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="662" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="747" />
       <source>Włączam sieć „default”…</source>
       <translation>Enabling the “default” network…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="452" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="536" />
       <source>Włączone: maszyna dostaje całą pamięć od razu i host jej nie odbierze.</source>
       <translation>On: the machine gets all its memory right away and the host will not take it back.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="411" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="495" />
       <source>Zablokuj tę pamięć dla maszyny</source>
       <translation>Lock this memory for the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="661" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="746" />
       <source>Zakładam magazyn dysków…</source>
       <translation>Creating the disk storage…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="665" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="750" />
       <source>Zapisuję maszynę…</source>
       <translation>Saving the machine…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="534" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="280" />
+      <source>Załóż magazyn maszyn</source>
+      <translation>Create machine storage</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="619" />
       <source>Zmiany w systemie</source>
       <translation>Changes to the system</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="566" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="651" />
       <source>bez płyty</source>
       <translation>no disc</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="384" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="468" />
       <source>bezpiecznie</source>
       <translation>safe</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="385" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="469" />
       <source>host może zwolnić</source>
       <translation>host may slow down</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="386" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="470" />
       <source>zablokowane, zostaje dla hosta</source>
       <translation>blocked, stays for the host</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="560" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="645" />
       <source>{n} GB (plik rośnie w miarę zapełniania)</source>
       <translation>{n} GB (the file grows as it fills up)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="448" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="532" />
       <source>{n} z {total:.0f} GB</source>
       <translation>{n} of {total:.0f} GB</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="444" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="528" />
       <source>{n} z {total}</source>
       <translation>{n} of {total}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="493" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="578" />
       <source>{size} GB jest zablokowane, bo na dysku hosta jest {free} GB wolnego.</source>
       <translation>{size} GB is blocked because the host disk has {free} GB free.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="496" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="581" />
       <source>{system} potrzebuje co najmniej {min} GB.</source>
       <translation>{system} needs at least {min} GB.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="475" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="560" />
       <source>{system} z pliku {iso}. Wartości poniżej to propozycja dopasowana do tego komputera, możesz je zmienić.</source>
       <translation>{system} from the file {iso}. The values below are a suggestion matched to this computer; you can change them.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="582" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="667" />
       <source>• Włączy magazyn dysków maszyn i ustawi jego automatyczny start.</source>
       <translation>• Will enable the machine disk storage and make it start automatically.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="584" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="669" />
       <source>• Włączy sieć wirtualną „default” (NAT, adresy 192.168.122.x) i ustawi jej automatyczny start. Usługa libvirt założy kartę virbr0 i reguły zapory.</source>
       <translation>• Will enable the “default” virtual network (NAT, 192.168.122.x addresses) and make it start automatically. The libvirt service will create the virbr0 interface and firewall rules.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="579" />
+      <location filename="../../../src/kvimo/ui/wizard_new_vm.py" line="664" />
       <source>• Założy magazyn dysków maszyn w katalogu {path} (usługa libvirt tworzy tam pliki dysków).</source>
       <translation>• Will create the machine disk storage in {path} (the libvirt service creates disk files there).</translation>
     </message>

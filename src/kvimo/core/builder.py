@@ -384,14 +384,16 @@ def create_machine(conn: LibvirtConnection, spec: MachineSpec,
                            "Brak firmware UEFI (OVMF). Zainstaluj pakiet ovmf.")
 
     iso = spec.iso_path
-    if iso_needs_copy(iso):
+    # Obraz z biblioteki (magazyn libvirt) nie wymaga kopiowania; kopia tylko
+    # dla pliku spoza magazynu, którego usługa maszyn nie przeczyta.
+    if not storage.is_managed(conn, iso) and iso_needs_copy(iso):
         report(Stage.COPY_ISO, 0, os.path.getsize(iso))
         iso = storage.copy_iso_to_pool(
             conn, iso, progress=lambda d, t: report(Stage.COPY_ISO, d, t),
             cancelled=cancelled, pool_name=pool_name)
 
     drivers = spec.drivers_iso if PROFILES[spec.profile].template == "windows.xml" else ""
-    if drivers and iso_needs_copy(drivers):
+    if drivers and not storage.is_managed(conn, drivers) and iso_needs_copy(drivers):
         report(Stage.COPY_DRIVERS, 0, os.path.getsize(drivers))
         drivers = storage.copy_iso_to_pool(
             conn, drivers, progress=lambda d, t: report(Stage.COPY_DRIVERS, d, t),

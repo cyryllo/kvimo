@@ -362,6 +362,9 @@ class VmDetails(QWidget):
         # a na końcu schowek (nowa karta etapu 2).
         self.usb_card = UsbCard()
         self.overview.add_card(self.usb_card)
+        from kvimo.ui.iso_library import CdDrivesCard
+        self.cd_card = CdDrivesCard()
+        self.overview.add_card(self.cd_card)
         self.shares_card = SharesCard()
         self.shares_card.add_requested.connect(self.share_add_requested)
         self.overview.add_card(self.shares_card)

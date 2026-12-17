@@ -24,8 +24,8 @@ from PyQt6.QtWidgets import (
 )
 
 from kvimo.core import (
-    console, guest, hostbridge, machines, networks, screen, settings, shares, snapshots, storage,
-    terminal, usb,
+    console, guest, hostbridge, isos, machines, networks, screen, settings, shares, snapshots,
+    storage, terminal, usb,
 )
 from kvimo.hw import hostnet
 from kvimo.core.connection import (
@@ -142,6 +142,8 @@ class MainWindow(QMainWindow):
 
         self.b_new = self.add_header_button(self.tr("Nowa maszyna"), "plus", primary=True)
         self.b_new.clicked.connect(self.new_machine)
+        self.b_isos = self.add_header_button(self.tr("Obrazy płyt"), "disc")
+        self.b_isos.clicked.connect(self.open_iso_library)
         # Ustawienia działają też bez połączenia z libvirt.
         self.b_settings = self.add_header_button(self.tr("Ustawienia"), "settings")
         self.b_settings.setProperty("always", True)
@@ -283,6 +285,11 @@ class MainWindow(QMainWindow):
         self.details.usb_rule_changed.connect(self._on_usb_rule_changed)
         self.details.share_add_requested.connect(self._add_share)
         self.details.share_remove_requested.connect(self._remove_share)
+        cd = self.details.cd_card
+        cd.change_requested.connect(self._cd_change)
+        cd.eject_requested.connect(lambda target: self._cd_set(target, ""))
+        cd.remove_requested.connect(self._cd_remove)
+        cd.add_requested.connect(self._cd_add)
         self.details.terminal_tab.add_serial_requested.connect(self._add_serial)
         nt = self.details.network_tab
         nt.apply_requested.connect(self._nic_apply)
@@ -600,6 +607,7 @@ class MainWindow(QMainWindow):
         self._load_details(uuid)
         self._load_snapshots(uuid)
         self._load_shares(uuid)
+        self._load_drives(uuid)
         self._show_usb()
         self._refresh_screen(uuid)
 
@@ -637,6 +645,7 @@ class MainWindow(QMainWindow):
                 self._load_details(info.uuid)
                 self._load_snapshots(info.uuid)
                 self._load_shares(info.uuid)
+                self._load_drives(info.uuid)
             elif self.machine_list.count() == 1:
                 self.machine_list.select(info.uuid)
             if info.state in (MachineState.RUNNING, MachineState.PAUSED):
@@ -949,6 +958,74 @@ class MainWindow(QMainWindow):
         uuid = info.uuid
         self.run_task(hostbridge.remove, lambda _r: self._load_network(uuid),
                       lambda exc: self._network_error(exc, self.tr("Nie udało się usunąć mostu")))
+
+    # --- obrazy płyt i napędy CD/DVD ------------------------------------------------
+
+    def open_iso_library(self) -> None:
+        from kvimo.ui.iso_library import IsoLibraryDialog
+
+        IsoLibraryDialog(self).exec()
+        if self.details.info is not None:
+            self._load_drives(self.details.info.uuid)
+
+    def _load_drives(self, uuid: str) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+
+        def done(drives: list) -> None:
+            if self.details.info is not None and self.details.info.uuid == uuid:
+                self.details.cd_card.set_drives(drives)
+
+        self.run_task(lambda: isos.list_drives(conn, uuid), done,
+                      lambda exc: log.warning("Napędy maszyny %s: %r", uuid, exc))
+
+    def _cd_change(self, target: str) -> None:
+        from kvimo.ui.iso_library import IsoLibraryDialog
+
+        dialog = IsoLibraryDialog(self, pick=True)
+        if dialog.exec() == dialog.DialogCode.Accepted and dialog.selected:
+            self._cd_set(target, dialog.selected)
+
+    def _cd_set(self, target: str, path: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: isos.change_media(conn, uuid, target, path),
+                      lambda _r: self._load_drives(uuid),
+                      lambda exc: show_error(self, exc, self.tr("Nie udało się zmienić płyty")))
+
+    def _cd_add(self) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+
+        def done(needs_restart: bool) -> None:
+            self._load_drives(uuid)
+            self._restart_info(needs_restart)
+
+        self.run_task(lambda: isos.add_drive(conn, uuid), done,
+                      lambda exc: show_error(self, exc, self.tr("Nie udało się dodać napędu")))
+
+    def _cd_remove(self, target: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        dialog = ConfirmDialog(self, self.tr("Usunąć napęd CD/DVD?"),
+                               self.tr("Napęd zniknie z maszyny. Obraz płyty zostaje w bibliotece."),
+                               self.tr("Usuń napęd"), danger=True)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        uuid = info.uuid
+
+        def done(needs_restart: bool) -> None:
+            self._load_drives(uuid)
+            self._restart_info(needs_restart)
+
+        self.run_task(lambda: isos.remove_drive(conn, uuid, target), done,
+                      lambda exc: show_error(self, exc, self.tr("Nie udało się usunąć napędu")))
 
     # --- wspólne foldery --------------------------------------------------------
 

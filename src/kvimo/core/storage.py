@@ -279,6 +279,15 @@ def create_nvram(conn: LibvirtConnection, machine_name: str, template: str,
     return path
 
 
+def is_managed(conn: LibvirtConnection, path: str) -> bool:
+    """Czy plik leży w magazynie libvirt (wtedy maszyny mają do niego dostęp)."""
+    try:
+        conn.raw.storageVolLookupByPath(path)
+        return True
+    except _libvirt().libvirtError:
+        return False
+
+
 class DiskNotManaged(Exception):
     """Plik dysku nie należy do żadnego magazynu libvirt, więc program go nie usunie."""
 

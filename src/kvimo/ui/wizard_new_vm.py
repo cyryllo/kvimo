@@ -18,12 +18,12 @@ from typing import Any
 
 from PyQt6.QtCore import QCoreApplication, QObject, QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QButtonGroup, QCheckBox, QDialog, QFileDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
-    QLineEdit, QProgressBar, QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout,
-    QWidget,
+    QButtonGroup, QCheckBox, QComboBox, QDialog, QFrame, QGridLayout, QHBoxLayout, QLabel,
+    QLineEdit, QListWidget, QListWidgetItem, QProgressBar, QPushButton, QScrollArea, QSizePolicy,
+    QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from kvimo.core import builder, machines, networks, storage
+from kvimo.core import builder, isos, machines, networks, storage
 from kvimo.core.builder import (
     PROFILES, HostResources, MachineSpec, NameProblem, ResourceLimits, Stage,
 )
@@ -187,6 +187,7 @@ class NewMachineWizard(QDialog):
         def done(state: HostState) -> None:
             self.host = state
             self.loading.hide()
+            self._load_images()
             if not self._name_edited:
                 self._suggest_name(profile_label(self.profile()))
             self._update()
@@ -261,18 +262,34 @@ class NewMachineWizard(QDialog):
     # --- krok 2: plik ISO -------------------------------------------------------------
 
     def _build_iso(self, col: QVBoxLayout) -> None:
+        from kvimo.ui.iso_library import ImageUploader
+
         col.addWidget(QLabel(_tr("Plik instalacyjny"), objectName="cardHeading"))
-        intro = QLabel(_tr("Wybierz plik ISO z instalatorem systemu, np. pobrany ze strony "
-                           "Debiana albo Microsoftu."), objectName="muted")
+        intro = QLabel(_tr("Wybierz obraz płyty z biblioteki Kvimo albo dodaj nowy z dysku. "
+                           "Dodany obraz zostaje w bibliotece dla kolejnych maszyn."),
+                       objectName="muted")
         intro.setWordWrap(True)
         col.addWidget(intro)
-        pick = _button(_tr("Wybierz plik ISO…"), "disc")
-        pick.clicked.connect(self._pick_iso)
-        col.addWidget(pick, 0, Qt.AlignmentFlag.AlignLeft)
-        self.iso_label = QLabel(_tr("Nie wybrano pliku."), objectName="rowValue")
-        self.iso_label.setWordWrap(True)
-        self.iso_label.setTextFormat(Qt.TextFormat.PlainText)
-        col.addWidget(self.iso_label)
+        self.iso_list = QListWidget()
+        self.iso_list.setMinimumHeight(150)
+        self.iso_list.itemSelectionChanged.connect(self._on_iso_selected)
+        col.addWidget(self.iso_list)
+        row = QHBoxLayout()
+        self.b_add_iso = _button(_tr("Dodaj obraz z dysku…"), "plus")
+        self.b_add_iso.clicked.connect(self._add_iso)
+        self.b_pool = _button(_tr("Załóż magazyn maszyn"), "plus")
+        self.b_pool.clicked.connect(self._make_pool)
+        self.b_stop_iso = _button(_tr("Przerwij"), "close")
+        self.b_stop_iso.clicked.connect(lambda: self.uploader.cancel())
+        for b in (self.b_add_iso, self.b_pool, self.b_stop_iso):
+            row.addWidget(b)
+        row.addStretch(1)
+        col.addLayout(row)
+        self.iso_bar = QProgressBar()
+        self.iso_bar.setTextVisible(False)
+        self.iso_bar.setRange(0, 1000)
+        self.iso_bar.hide()
+        col.addWidget(self.iso_bar)
         self.iso_note = QLabel(objectName="cardNote")
         self.iso_note.setWordWrap(True)
         col.addWidget(self.iso_note)
@@ -289,83 +306,150 @@ class NewMachineWizard(QDialog):
                           "Instalator Windows działa i bez niej."), objectName="cardNote")
         info.setWordWrap(True)
         dcol.addWidget(info)
-        self.drivers_label = QLabel(objectName="rowValue")
-        self.drivers_label.setWordWrap(True)
-        self.drivers_label.setTextFormat(Qt.TextFormat.PlainText)
-        dcol.addWidget(self.drivers_label)
+        self.drivers_combo = QComboBox()
+        self.drivers_combo.currentIndexChanged.connect(self._on_drivers_changed)
+        dcol.addWidget(self.drivers_combo)
         self.drivers_link = QLabel(objectName="cardNote")
         self.drivers_link.setTextFormat(Qt.TextFormat.RichText)
         self.drivers_link.setOpenExternalLinks(True)   # przeglądarka dopiero po kliknięciu
         self.drivers_link.setWordWrap(True)
-        self.drivers_link.setText(_tr('Nie znaleziono pliku virtio-win.iso. Pobierz go ze strony '
-                                      'projektu: <a href="{url}">virtio-win.iso</a> i wskaż poniżej.'
-                                      ).format(url=builder.VIRTIO_WIN_URL))
+        self.drivers_link.setText(_tr('W bibliotece nie ma płyty virtio-win. Pobierz '
+                                      '<a href="{url}">virtio-win.iso</a> i dodaj go przyciskiem '
+                                      '„Dodaj obraz z dysku…”.').format(url=builder.VIRTIO_WIN_URL))
         dcol.addWidget(self.drivers_link)
-        drow = QHBoxLayout()
-        pick_drivers = _button(_tr("Wybierz plik…"), "disc")
-        pick_drivers.clicked.connect(self._pick_drivers)
-        self.drivers_none = _button(_tr("Bez płyty"), "close")
-        self.drivers_none.clicked.connect(lambda: self._set_drivers(""))
-        drow.addWidget(pick_drivers)
-        drow.addWidget(self.drivers_none)
-        drow.addStretch(1)
-        dcol.addLayout(drow)
         col.addWidget(self.drivers_box)
         self.drivers_iso = ""
-        self._drivers_searched = False
+        self._drivers_chosen = False
+        self._images: list = []
+        self._pool_ready = True
 
-    def _pick_iso(self) -> None:
-        start = os.path.expanduser("~/Pobrane")
-        if not os.path.isdir(start):
-            start = os.path.expanduser("~")
-        path, _ = QFileDialog.getOpenFileName(
-            self, _tr("Wybierz plik ISO"), start, _tr("Obrazy płyt (*.iso *.ISO);;Wszystkie pliki (*)"))
-        if path:
-            self.set_iso(path)
+        self.uploader = ImageUploader(self._window)
+        self.uploader.progress.connect(self._on_upload_progress)
+        self.uploader.finished.connect(lambda path: self._load_images(select=path))
+        self.uploader.failed.connect(self._on_upload_failed)
 
-    def _pick_drivers(self) -> None:
-        start = os.path.expanduser("~/Pobrane")
-        if not os.path.isdir(start):
-            start = os.path.expanduser("~")
-        path, _ = QFileDialog.getOpenFileName(
-            self, _tr("Wybierz płytę virtio-win"), start,
-            _tr("Obrazy płyt (*.iso *.ISO);;Wszystkie pliki (*)"))
-        if path:
-            self._set_drivers(path)
+    # --- biblioteka obrazów w kroku 2 ---------------------------------------------------
 
-    def _set_drivers(self, path: str) -> None:
-        self.drivers_iso = path
-        if path:
-            text = os.path.basename(path)
-            if builder.iso_needs_copy(path):
-                text += _tr(" (zostanie skopiowana do magazynu maszyn)")
-            self.drivers_label.setText(text)
-        else:
-            self.drivers_label.setText(_tr("Bez płyty ze sterownikami."))
-        self.drivers_link.setVisible(not path)
-        self.drivers_none.setVisible(bool(path))
+    def _load_images(self, select: str = "") -> None:
+        conn = self._window.connection
+        if conn is None:
+            return
+
+        def work() -> tuple[bool, list]:
+            ready = storage.pool_info(conn).status is storage.PoolStatus.READY
+            return ready, isos.list_images(conn) if ready else []
+
+        def done(result: tuple[bool, list]) -> None:
+            self._pool_ready, self._images = result
+            keep = select or self.iso_path
+            self.iso_list.blockSignals(True)
+            self.iso_list.clear()
+            for img in self._images:
+                item = QListWidgetItem(f"{img.name}  ·  {size_text(img.size)}")
+                item.setData(Qt.ItemDataRole.UserRole, img.path)
+                self.iso_list.addItem(item)
+                if img.path == keep:
+                    item.setSelected(True)
+            self.iso_list.blockSignals(False)
+            self._fill_drivers()
+            self._update_iso_buttons()
+            if select:
+                self.set_iso(select)
+            elif not self._pool_ready:
+                self.iso_note.setText(_tr("Nie ma jeszcze magazynu maszyn, w którym Kvimo trzyma "
+                                          "obrazy płyt i dyski. Kliknij „Załóż magazyn maszyn” "
+                                          "(katalog /var/lib/libvirt/images)."))
+            elif not self._images:
+                self.iso_note.setText(_tr("Biblioteka jest pusta. Kliknij „Dodaj obraz z dysku…”."))
+            self._update()
+
+        self._window.run_task(work, done, lambda exc: show_error(
+            self, exc, _tr("Nie udało się odczytać biblioteki obrazów")))
+
+    def _update_iso_buttons(self) -> None:
+        busy = self.uploader.busy
+        self.b_add_iso.setVisible(self._pool_ready)
+        self.b_add_iso.setEnabled(not busy)
+        self.b_pool.setVisible(not self._pool_ready)
+        self.b_stop_iso.setVisible(busy)
+        self.iso_bar.setVisible(busy)
+
+    def _make_pool(self) -> None:
+        conn = self._window.connection
+        if conn is None:
+            return
+        self._window.run_task(lambda: storage.prepare_pool(conn), lambda _r: self._load_images(),
+                              lambda exc: show_error(self, exc, _tr("Nie udało się założyć magazynu")))
+
+    def _add_iso(self) -> None:
+        from kvimo.ui.iso_library import pick_iso_file
+
+        path = pick_iso_file(self)
+        if not path:
+            return
+        self.iso_bar.setValue(0)
+        self.iso_note.setText(_tr("Wgrywam {name} do biblioteki…").format(name=os.path.basename(path)))
+        self.uploader.start(path)
+        self._update_iso_buttons()
+
+    def _on_upload_progress(self, done: int, total: int) -> None:
+        self.iso_bar.setValue(int(done * 1000 / total) if total else 0)
+        self.iso_note.setText(_tr("Wgrywam obraz do biblioteki: {done} z {total}").format(
+            done=size_text(done), total=size_text(total)))
+
+    def _on_upload_failed(self, exc: Exception) -> None:
+        self._update_iso_buttons()
+        if isinstance(exc, InterruptedError):
+            self.iso_note.setText(_tr("Wgrywanie przerwane."))
+            return
+        show_error(self, exc, _tr("Nie udało się dodać obrazu"))
+
+    def _on_iso_selected(self) -> None:
+        items = self.iso_list.selectedItems()
+        if items:
+            self.set_iso(items[0].data(Qt.ItemDataRole.UserRole))
+
+    def _fill_drivers(self) -> None:
+        """Lista płyt do drugiego napędu (Windows); virtio-win zaznaczona, jeśli jest."""
+        current = self.drivers_iso
+        self.drivers_combo.blockSignals(True)
+        self.drivers_combo.clear()
+        self.drivers_combo.addItem(_tr("Bez płyty ze sterownikami"), "")
+        virtio = [i for i in self._images if i.name.lower().startswith("virtio-win")]
+        for img in self._images:
+            self.drivers_combo.addItem(img.name, img.path)
+        if not self._drivers_chosen and virtio:
+            current = virtio[-1].path
+        index = self.drivers_combo.findData(current)
+        self.drivers_combo.setCurrentIndex(max(index, 0))
+        self.drivers_combo.blockSignals(False)
+        self.drivers_iso = self.drivers_combo.currentData() or ""
+        self.drivers_link.setVisible(not virtio)
+
+    def _on_drivers_changed(self, _index: int) -> None:
+        self._drivers_chosen = True
+        self.drivers_iso = self.drivers_combo.currentData() or ""
 
     def _update_drivers_box(self) -> None:
-        windows = PROFILES[self.profile()].template == "windows.xml"
-        self.drivers_box.setVisible(windows)
-        if windows and not self._drivers_searched:
-            self._drivers_searched = True
-            self._set_drivers(builder.find_virtio_win(self._window.connection))
+        self.drivers_box.setVisible(PROFILES[self.profile()].template == "windows.xml")
+
+    def _set_drivers(self, path: str) -> None:
+        """Ustawia płytę ze sterownikami (także spoza biblioteki, np. w testach)."""
+        self._drivers_chosen = True
+        if self.drivers_combo.findData(path) < 0 and path:
+            self.drivers_combo.addItem(os.path.basename(path), path)
+        self.drivers_combo.setCurrentIndex(max(self.drivers_combo.findData(path), 0))
+        self.drivers_iso = path
 
     def set_iso(self, path: str) -> None:
         self.iso_path = path
-        size = os.path.getsize(path)
-        self.iso_copy = builder.iso_needs_copy(path)
-        self.iso_label.setText(f"{os.path.basename(path)}  ·  {size_text(size)}")
-        self.iso_label.setToolTip(path)
-        if self.iso_copy:
-            self.iso_note.setText(_tr(
-                "Usługa maszyn nie ma dostępu do tego katalogu (to zwykłe zabezpieczenie "
-                "katalogu domowego), więc przy tworzeniu maszyny plik zostanie skopiowany "
-                "do magazynu maszyn ({size}). Kopia zostaje do użycia przy kolejnych maszynach."
-            ).format(size=size_text(size)))
-        else:
-            self.iso_note.setText(_tr("Maszyna użyje tego pliku bezpośrednio, bez kopiowania."))
+        in_library = path in {img.path for img in self._images}
+        # Obraz z biblioteki leży w magazynie, więc maszyna ma do niego dostęp.
+        self.iso_copy = False if in_library else builder.iso_needs_copy(path)
+        size = next((img.size for img in self._images if img.path == path), 0) or \
+            (os.path.getsize(path) if os.path.exists(path) else 0)
+        self.iso_note.setText(_tr("Wybrany obraz: {name} ({size}).").format(
+            name=os.path.basename(path), size=size_text(size)))
         guess = builder.guess_from_iso(path)
         if guess is not None and not self._name_edited:
             self._suggest_name(guess[0])
@@ -460,8 +544,9 @@ class NewMachineWizard(QDialog):
         key = self.profile()
         profile = PROFILES[key]
         extra = os.path.getsize(self.iso_path) if (self.iso_copy and self.iso_path) else 0
+        library = {img.path for img in self._images}
         if self.drivers_iso and PROFILES[key].template == "windows.xml" \
-                and builder.iso_needs_copy(self.drivers_iso):
+                and self.drivers_iso not in library and builder.iso_needs_copy(self.drivers_iso):
             extra += os.path.getsize(self.drivers_iso)
         old = self.limits
         self.limits = builder.resource_limits(self.host.resources, profile, extra_disk_bytes=extra)
@@ -548,7 +633,7 @@ class NewMachineWizard(QDialog):
                 widget.deleteLater()
         key = self.profile()
         iso = os.path.basename(self.iso_path)
-        if self.iso_copy:
+        if self.iso_copy:   # tylko obraz spoza biblioteki
             iso += _tr(" (zostanie skopiowany do magazynu maszyn)")
         memory = f"{self.ram.value()} GB" + (_tr(", zablokowana") if self.lock.isChecked() else "")
         rows = [
