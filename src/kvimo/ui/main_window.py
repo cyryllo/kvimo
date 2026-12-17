@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from kvimo.core import console, machines, screen, snapshots, storage
+from kvimo.core import console, machines, networks, screen, snapshots, storage
 from kvimo.core.connection import (
     DEFAULT_URI, ConnectionFailed, ConnectionInfo, ConnectionProblem, LibvirtConnection,
 )
@@ -38,6 +38,19 @@ from kvimo.ui.vm_details import VmDetails, size_text
 log = logging.getLogger(__name__)
 
 SCREEN_REFRESH_MS = 5000   # plan: podgląd ekranu co 5 s
+
+
+def centered(widget: QWidget) -> QHBoxLayout:
+    """Wiersz z widżetem pośrodku.
+
+    DLACZEGO rozpychacze, a nie AlignHCenter: przy wyrównaniu Qt nie liczy
+    wysokości zawijanego tekstu w karcie o stałej szerokości i ucina ostatnie linie.
+    """
+    row = QHBoxLayout()
+    row.addStretch(1)
+    row.addWidget(widget)
+    row.addStretch(1)
+    return row
 
 
 def app_icon() -> QIcon:
@@ -110,6 +123,7 @@ class MainWindow(QMainWindow):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self._build_header())
+        layout.addWidget(self._build_network_banner())
         self._pages = QStackedWidget()
         self._pages.addWidget(self._build_connection_page())   # 0
         self._pages.addWidget(self._build_machines_page())     # 1
@@ -204,9 +218,25 @@ class MainWindow(QMainWindow):
         buttons.addWidget(self._retry_button)
         col.addLayout(buttons)
 
-        outer.addWidget(card, 0, Qt.AlignmentFlag.AlignHCenter)
+        outer.addLayout(centered(card))
         outer.addStretch(2)
         return body
+
+    def _build_network_banner(self) -> QWidget:
+        """Pasek pod nagłówkiem, gdy sieć "default" nie działa (maszyny bez internetu)."""
+        self._network_banner = QFrame(objectName="topBanner")
+        row = QHBoxLayout(self._network_banner)
+        row.setContentsMargins(20, 10, 20, 10)
+        row.setSpacing(12)
+        self._network_text = QLabel(objectName="topBannerText")
+        self._network_text.setWordWrap(True)
+        row.addWidget(self._network_text, 1)
+        button = QPushButton(icons.icon("network"), self.tr("Włącz sieć"))
+        button.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        button.clicked.connect(self._enable_network)
+        row.addWidget(button)
+        self._network_banner.hide()
+        return self._network_banner
 
     def _build_machines_page(self) -> QWidget:
         page = QWidget(objectName="page")
@@ -240,7 +270,7 @@ class MainWindow(QMainWindow):
                               "z instalatorem systemu."), objectName="cardBody")
         text.setWordWrap(True)
         col.addWidget(text)
-        outer.addWidget(card, 0, Qt.AlignmentFlag.AlignHCenter)
+        outer.addLayout(centered(card))
         outer.addStretch(2)
         return page
 
@@ -374,10 +404,7 @@ class MainWindow(QMainWindow):
         self.show_connected(conn.info)
         self._reload_list()
         self._screen_timer.start()
-        self.connected_hook()
-
-    def connected_hook(self) -> None:
-        """Miejsce na sprawdzenia po połączeniu (sieć, magazyn). Nadpisywane niżej w pliku."""
+        self.check_network()
 
     @pyqtSlot()
     def _on_thread_finished(self) -> None:
@@ -428,6 +455,51 @@ class MainWindow(QMainWindow):
                 show_error(self, exc)
 
         self._tasks.run(fn, done, error)
+
+    # --- sieć "default" ----------------------------------------------------------
+
+    def check_network(self) -> None:
+        """Sprawdza sieć "default" w tle i pokazuje albo chowa pasek z propozycją włączenia."""
+        conn = self._connection
+        if conn is None:
+            return
+
+        def done(info: networks.NetworkInfo) -> None:
+            if info.status is networks.NetworkStatus.READY:
+                self._network_banner.hide()
+                return
+            if info.status is networks.NetworkStatus.MISSING:
+                text = self.tr("Nie ma sieci wirtualnej „default”, więc maszyny nie będą miały "
+                               "internetu. Program może ją założyć.")
+            elif not info.active:
+                text = self.tr("Sieć wirtualna „default” jest wyłączona, więc maszyny nie będą "
+                               "miały internetu.")
+            else:
+                text = self.tr("Sieć wirtualna „default” nie włączy się sama po ponownym "
+                               "uruchomieniu komputera.")
+            self._network_text.setText(text)
+            self._network_banner.show()
+
+        self.run_task(lambda: networks.network_info(conn), done,
+                      lambda exc: log.warning("Sprawdzenie sieci: %r", exc))
+
+    def _enable_network(self) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+        dialog = ConfirmDialog(
+            self, self.tr("Włączyć sieć dla maszyn?"),
+            self.tr("Program włączy sieć wirtualną „default” i ustawi, żeby startowała razem "
+                    "z komputerem. Maszyny dostaną adresy 192.168.122.x i wyjdą do internetu "
+                    "przez ten komputer, jak przez router (NAT).\n\n"
+                    "Usługa libvirt założy w tym celu wirtualną kartę sieciową virbr0 "
+                    "i reguły zapory. Możesz to później wyłączyć poleceniem:\n"
+                    "virsh -c qemu:///system net-destroy default"),
+            self.tr("Włącz sieć"))
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        self.run_task(lambda: networks.enable_network(conn), lambda _r: self.check_network(),
+                      lambda exc: show_error(self, exc, self.tr("Nie udało się włączyć sieci")))
 
     # --- lista i szczegóły ---------------------------------------------------
 
@@ -611,14 +683,15 @@ class MainWindow(QMainWindow):
         def done(_result: object) -> None:
             if action == "shutdown":
                 self.details.show_shutdown_banner()
+
+        def error(exc: Exception) -> None:
+            show_error(self, exc, failure)
             if action == "start":
-                self.start_hook(uuid)
+                # Najczęstsza przyczyna: wyłączona sieć "default". Pasek to pokaże.
+                self.check_network()
 
         # Nowy stan przyjdzie zdarzeniem libvirt, więc tutaj tylko błędy.
-        self.run_task(lambda: fn(conn, uuid), done, lambda exc: show_error(self, exc, failure))
-
-    def start_hook(self, uuid: str) -> None:
-        """Wołane po udanym starcie maszyny (np. sprawdzenie sieci)."""
+        self.run_task(lambda: fn(conn, uuid), done, error)
 
     def _open_screen(self, conn: LibvirtConnection, uuid: str) -> None:
         try:

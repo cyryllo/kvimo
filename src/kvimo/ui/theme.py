@@ -291,6 +291,13 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         border: 1px solid {p.border};
         border-radius: {m.radius_item}px;
     }}
+    #topBanner {{
+        background: {p.pill_warn_bg};
+        border-bottom: 1px solid {p.border};
+    }}
+    #topBannerText {{
+        color: {p.pill_warn_text};
+    }}
     #pill[kind="ok"] {{
         background: {p.pill_ok_bg};
         color: {p.pill_ok_text};

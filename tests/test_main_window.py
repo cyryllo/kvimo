@@ -120,3 +120,24 @@ def test_relative_time() -> None:
     assert relative_time(now - timedelta(hours=3), now) == "dzisiaj, 17:00"
     assert relative_time(now - timedelta(days=1), now) == "wczoraj"
     assert relative_time(now - timedelta(days=3), now) == "3 dni temu"
+
+
+def test_network_banner(app: QApplication, window: MainWindow) -> None:
+    from kvimo.core import networks
+    net = window.connection.raw.networkLookupByName("default")
+    was_active, was_autostart = net.isActive(), net.autostart()
+    try:
+        if net.isActive():
+            net.destroy()
+        window.check_network()
+        # Czekamy na tekst, nie na samą widoczność: pasek mógł być widoczny już
+        # wcześniej (sieć testowa nie ma automatycznego startu), z innym tekstem.
+        assert wait_until(app, lambda: "wyłączona" in window._network_text.text())
+        assert window._network_banner.isVisibleTo(window)
+        networks.enable_network(window.connection)
+        window.check_network()
+        assert wait_until(app, lambda: not window._network_banner.isVisibleTo(window))
+    finally:
+        net.setAutostart(was_autostart)
+        if was_active and not net.isActive():
+            net.create()
