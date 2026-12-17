@@ -7,7 +7,7 @@ Panel nie woła core: wysyła sygnał `action_requested`, a resztę robi okno g�
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QCoreApplication, QSize, Qt, pyqtSignal
+from PyQt6.QtCore import QCoreApplication, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy,
@@ -338,6 +338,16 @@ class VmDetails(QWidget):
         self.banner.hide()
         col.addWidget(self.banner)
 
+        # Ogólny pasek informacji (np. pomocnik instalatora Windows).
+        self.info_banner = QLabel(objectName="infoBanner")
+        self.info_banner.setWordWrap(True)
+        self.info_banner.hide()
+        self._info_uuid = ""
+        self._info_timer = QTimer(self)
+        self._info_timer.setSingleShot(True)
+        self._info_timer.timeout.connect(self.info_banner.hide)
+        col.addWidget(self.info_banner)
+
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         self.overview = OverviewTab()
@@ -407,6 +417,8 @@ class VmDetails(QWidget):
         self.b_delete.setVisible(off)
         if changed_machine or not running:
             self.banner.hide()
+        if changed_machine:
+            self.info_banner.setVisible(info.uuid == self._info_uuid and bool(self.info_banner.text()))
 
         if not (running or paused):
             self.overview.screen.show_message(_tr("Maszyna jest wyłączona."))
@@ -442,6 +454,15 @@ class VmDetails(QWidget):
         if self.info is not None and self.info.uuid == uuid:
             self.snapshots_card.set_snapshots(items)
             self.snapshots_tab.set_snapshots(items)
+
+    def show_info(self, uuid: str, text: str, hide_after_ms: int = 0) -> None:
+        """Pasek informacji dla maszyny `uuid` (znika przy wyborze innej maszyny)."""
+        self._info_uuid = uuid
+        self.info_banner.setText(text)
+        self.info_banner.setVisible(self.info is not None and self.info.uuid == uuid)
+        self._info_timer.stop()
+        if hide_after_ms:
+            self._info_timer.start(hide_after_ms)
 
     def show_shutdown_banner(self) -> None:
         self.banner.show()

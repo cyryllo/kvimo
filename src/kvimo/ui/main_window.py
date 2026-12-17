@@ -122,6 +122,7 @@ class MainWindow(QMainWindow):
         self._bridge.closed.connect(self._on_connection_lost)
         self._bridge.device.connect(self._on_device_event)
         self._usb_devices: list[usb.UsbDevice] = []
+        self._installer_helpers: dict[str, Any] = {}
 
         self.setWindowTitle("Kvimo")
         self.setWindowIcon(app_icon())
@@ -508,9 +509,7 @@ class MainWindow(QMainWindow):
 
         self.run_task(lambda: machines.get_machine(conn, uuid), show)
         if start:
-            self.run_task(lambda: machines.start(conn, uuid),
-                          lambda _r: self._open_screen(conn, uuid),
-                          lambda exc: show_error(self, exc, self.tr("Nie udało się uruchomić maszyny")))
+            self.start_machine(uuid, open_screen=True)
 
     # --- sieć "default" ----------------------------------------------------------
 
@@ -1138,8 +1137,10 @@ class MainWindow(QMainWindow):
         if action == "delete":
             self._delete(conn, info)
             return
+        if action == "start":
+            self.start_machine(uuid, open_screen=False)
+            return
         simple = {
-            "start": (machines.start, self.tr("Nie udało się uruchomić maszyny")),
             "pause": (machines.pause, self.tr("Nie udało się wstrzymać maszyny")),
             "resume": (machines.resume, self.tr("Nie udało się wznowić maszyny")),
             "shutdown": (machines.shutdown, self.tr("Nie udało się wyłączyć maszyny")),
@@ -1154,31 +1155,89 @@ class MainWindow(QMainWindow):
             if action == "shutdown":
                 self.details.show_shutdown_banner()
 
-        def error(exc: Exception) -> None:
-            show_error(self, exc, failure)
-            if action == "start":
-                # Najczęstsza przyczyna: wyłączona sieć "default". Pasek to pokaże.
-                self.check_network()
-
         # Nowy stan przyjdzie zdarzeniem libvirt, więc tutaj tylko błędy.
-        self.run_task(lambda: fn(conn, uuid), done, error)
+        self.run_task(lambda: fn(conn, uuid), done, lambda exc: show_error(self, exc, failure))
+
+    def start_machine(self, uuid: str, open_screen: bool) -> None:
+        """Uruchamia maszynę; na życzenie otwiera ekran, a przed instalacją Windows
+        pomaga nacisnąć klawisz "Press any key to boot from CD or DVD".
+
+        DLACZEGO podpowiedź o ekranie przed startem, a nie po: komunikat instalatora
+        Windows czeka tylko ok. 4 s, a okno z podpowiedzią zabierało ten czas.
+        """
+        conn = self._connection
+        if conn is None:
+            return
+        if open_screen and not self._confirm_screen_tips(uuid):
+            open_screen = False
+
+        def work() -> MachineDetails:
+            machines.start(conn, uuid)
+            return machines.get_details(conn, uuid)
+
+        def done(details: MachineDetails) -> None:
+            self._details_cache[uuid] = details
+            if machines.installer_pending(details):
+                self._run_installer_helper(uuid)
+            if open_screen:
+                self._launch_viewer(conn, uuid)
+
+        def error(exc: Exception) -> None:
+            show_error(self, exc, self.tr("Nie udało się uruchomić maszyny"))
+            # Najczęstsza przyczyna: wyłączona sieć "default". Pasek to pokaże.
+            self.check_network()
+
+        self.run_task(work, done, error)
+
+    def _run_installer_helper(self, uuid: str) -> None:
+        from kvimo.ui.boot_helper import InstallerKeyHelper
+
+        if uuid in self._installer_helpers:
+            return
+        helper = InstallerKeyHelper(self, uuid)
+        self._installer_helpers[uuid] = helper
+        self.details.show_info(uuid, self.tr(
+            "Instalator Windows prosi o naciśnięcie klawisza, żeby uruchomić się z płyty. "
+            "Kvimo zrobi to za Ciebie, poczekaj kilka sekund."))
+
+        def finished(ok: bool) -> None:
+            self._installer_helpers.pop(uuid, None)
+            helper.deleteLater()
+            if ok:
+                self.details.show_info(uuid, self.tr("Instalator Windows uruchamia się z płyty."),
+                                       hide_after_ms=15000)
+            else:
+                self.details.show_info(uuid, self.tr(
+                    "Instalator nie uruchomił się z płyty. Wymuś wyłączenie maszyny i uruchom ją "
+                    "ponownie. Jeśli to nie pomoże, otwórz ekran i naciśnij dowolny klawisz, gdy "
+                    "zobaczysz „Press any key to boot from CD or DVD”."))
+
+        helper.finished.connect(finished)
+        helper.start()
 
     def _open_screen(self, conn: LibvirtConnection, uuid: str) -> None:
-        if self.settings.show_console_tips:
-            # Przed pierwszym otwarciem: jak mysz i klawiatura przechodzą do maszyny
-            # i jak z niej wrócić (Ctrl+Alt). Można wyłączyć polem w oknie.
-            from kvimo.ui.console_tips import ConsoleTipsDialog
-            info = self.machine_list.info(uuid)
-            dialog = ConsoleTipsDialog(self, info.name if info else "")
-            accepted = dialog.exec() == dialog.DialogCode.Accepted
-            if dialog.dont_show_again():
-                self.settings.show_console_tips = False
-                try:
-                    settings.save(self.settings)
-                except OSError:
-                    log.warning("Nie udało się zapisać ustawień", exc_info=True)
-            if not accepted:
-                return
+        if self._confirm_screen_tips(uuid):
+            self._launch_viewer(conn, uuid)
+
+    def _confirm_screen_tips(self, uuid: str) -> bool:
+        """Podpowiedź przed otwarciem ekranu: jak mysz i klawiatura przechodzą do
+        maszyny i jak z niej wrócić (Ctrl+Alt). Można ją wyłączyć polem w oknie.
+        False: użytkownik zrezygnował z otwarcia ekranu."""
+        if not self.settings.show_console_tips:
+            return True
+        from kvimo.ui.console_tips import ConsoleTipsDialog
+        info = self.machine_list.info(uuid)
+        dialog = ConsoleTipsDialog(self, info.name if info else "")
+        accepted = dialog.exec() == dialog.DialogCode.Accepted
+        if dialog.dont_show_again():
+            self.settings.show_console_tips = False
+            try:
+                settings.save(self.settings)
+            except OSError:
+                log.warning("Nie udało się zapisać ustawień", exc_info=True)
+        return accepted
+
+    def _launch_viewer(self, conn: LibvirtConnection, uuid: str) -> None:
         try:
             # Samo uruchomienie procesu, bez czekania: bezpieczne w wątku okna.
             console.open_viewer(conn.info.uri, uuid)

@@ -227,6 +227,7 @@ class DiskInfo:
     device: str                 # "disk" albo "cdrom"
     path: str                   # plik na hoście; pusty, gdy napęd bez płyty
     capacity_bytes: int | None  # rozmiar widziany przez maszynę; None, gdy nieznany
+    allocation_bytes: int | None = None   # ile miejsca plik naprawdę zajmuje
 
 
 @dataclass(frozen=True)
@@ -340,13 +341,14 @@ def _network_kind(conn: LibvirtConnection, nic_type: str, source: str) -> Networ
     return NetworkKind.OTHER
 
 
-def _capacity(dom: Any, target: str) -> int | None:
+def _block_info(dom: Any, target: str) -> tuple[int | None, int | None]:
     # blockInfo zwraca [pojemność, zajęte, fizycznie]; dla napędu bez płyty
     # albo brakującego pliku zgłasza błąd, wtedy rozmiar jest nieznany.
     try:
-        return int(dom.blockInfo(target, 0)[0])
+        info = dom.blockInfo(target, 0)
+        return int(info[0]), int(info[1])
     except _libvirt().libvirtError:
-        return None
+        return None, None
 
 
 def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
@@ -356,7 +358,7 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
     parsed = parse_domain_xml(call(f"XML maszyny {uuid}", lambda: dom.XMLDesc(0)))
     disks = tuple(
         DiskInfo(target, device, path,
-                 _capacity(dom, target) if path and device == "disk" else None)
+                 *(_block_info(dom, target) if path and device == "disk" else (None, None)))
         for target, device, path in parsed.disks
     )
     nics = tuple(NicInfo(_network_kind(conn, t, src), src, mac) for t, src, mac in parsed.nics)
@@ -364,6 +366,42 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
                           memory_locked=parsed.memory_locked, os_id=parsed.os_id,
                           channels=parsed.channels, graphics=parsed.graphics,
                           serial=parsed.serial)
+
+
+# --- pierwsze uruchomienie instalatora Windows ---------------------------------
+
+# Dysk, na którym jeszcze nic nie zainstalowano, zajmuje kilka MB (sam nagłówek
+# qcow2). Po instalacji Windows to kilkanaście GB, więc próg 1 GiB jest bezpieczny.
+EMPTY_DISK_BYTES = 1024 ** 3
+KEY_SPACE = 57          # kod klawisza spacji w zestawie Linuksa (linux/input-event-codes.h)
+
+
+def installer_pending(details: MachineDetails) -> bool:
+    """Czy to Windows przed instalacją: pusty dysk i płyta w napędzie.
+
+    DLACZEGO: płyta Windows w trybie UEFI pokazuje "Press any key to boot from CD
+    or DVD" tylko przez kilka sekund i bez naciśnięcia klawisza nie startuje
+    (sprawdzone na Windows 11 i OVMF z Debiana 13). Dla takiej maszyny okno
+    pomaga nacisnąć klawisz w odpowiedniej chwili (ui/boot_helper.py).
+    """
+    if not details.is_windows:
+        return False
+    disks = [d for d in details.disks if d.device == "disk" and d.path]
+    has_cd = any(d.device == "cdrom" and d.path for d in details.disks)
+    empty = bool(disks) and all(d.allocation_bytes is not None
+                                and d.allocation_bytes < EMPTY_DISK_BYTES for d in disks)
+    return has_cd and empty
+
+
+def send_key(conn: LibvirtConnection, uuid: str, keycode: int = KEY_SPACE,
+             hold_ms: int = 800) -> None:
+    """Naciska klawisz w maszynie. Przytrzymanie ok. 0,8 s, bo program startowy
+    płyty Windows sprawdza stan klawisza co chwilę i krótkie naciśnięcie przegapia
+    (sprawdzone: 50 ms nie działało, 800 ms działa)."""
+    libvirt = _libvirt()
+    dom = lookup(conn, uuid)
+    call("Naciśnięcie klawisza",
+         lambda: dom.sendKey(libvirt.VIR_KEYCODE_SET_LINUX, hold_ms, [keycode], 1, 0))
 
 
 # --- akcje -----------------------------------------------------------------
