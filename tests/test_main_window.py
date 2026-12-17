@@ -95,3 +95,28 @@ def test_removed_machine_disappears(app: QApplication, window: MainWindow, vm: s
     assert wait_until(app, lambda: window.machine_list.info(vm) is not None)
     window.connection.raw.lookupByUUIDString(vm).undefine()
     assert wait_until(app, lambda: window.machine_list.info(vm) is None)
+
+
+def test_snapshots_shown_for_selected_machine(app: QApplication, window: MainWindow, vm: str) -> None:
+    from kvimo.core import snapshots
+    snapshots.create_snapshot(window.connection, vm, "Czysta instalacja")
+    assert wait_until(app, lambda: window.machine_list.info(vm) is not None)
+    window.machine_list.select(vm)
+    tab = window.details.snapshots_tab
+    assert wait_until(app, lambda: tab.list.count() == 1)
+    assert tab.list.item(0).text().startswith("Czysta instalacja")
+    window.connection.raw.lookupByUUIDString(vm).snapshotLookupByName("Czysta instalacja").delete(0)
+
+
+def test_relative_time() -> None:
+    from datetime import datetime, timedelta
+
+    from kvimo.ui.snapshots_tab import relative_time
+    now = datetime(2026, 12, 17, 20, 0)
+    assert relative_time(now - timedelta(seconds=10), now) == "przed chwilą"
+    assert relative_time(now - timedelta(minutes=1), now) == "1 minutę temu"
+    assert relative_time(now - timedelta(minutes=3), now) == "3 minuty temu"
+    assert relative_time(now - timedelta(minutes=25), now) == "25 minut temu"
+    assert relative_time(now - timedelta(hours=3), now) == "dzisiaj, 17:00"
+    assert relative_time(now - timedelta(days=1), now) == "wczoraj"
+    assert relative_time(now - timedelta(days=3), now) == "3 dni temu"

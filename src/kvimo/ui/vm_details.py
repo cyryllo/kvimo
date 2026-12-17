@@ -195,9 +195,11 @@ class OverviewTab(QScrollArea):
 
 class VmDetails(QWidget):
     """Panel wybranej maszyny. `action_requested(nazwa)`: open_screen, start, pause,
-    resume, shutdown, force_off, delete."""
+    resume, shutdown, force_off, delete. `snapshot_requested(akcja, nazwa)`: create,
+    revert, delete."""
 
     action_requested = pyqtSignal(str)
+    snapshot_requested = pyqtSignal(str, str)
 
     def __init__(self) -> None:
         super().__init__()
@@ -266,6 +268,14 @@ class VmDetails(QWidget):
         self.tabs.setDocumentMode(True)
         self.overview = OverviewTab()
         self.tabs.addTab(self.overview, _tr("Przegląd"))
+        # Import tutaj: snapshots_tab korzysta z funkcji tego modułu (card, plural_pl).
+        from kvimo.ui.snapshots_tab import SnapshotsCard, SnapshotsTab
+        self.snapshots_card = SnapshotsCard()
+        self.snapshots_card.requested.connect(self.snapshot_requested)
+        self.overview.add_card(self.snapshots_card)
+        self.snapshots_tab = SnapshotsTab()
+        self.snapshots_tab.requested.connect(self.snapshot_requested)
+        self.tabs.addTab(self.snapshots_tab, _tr("Snapshoty"))
         col.addWidget(self.tabs, 1)
 
         self.info: MachineInfo | None = None
@@ -308,6 +318,11 @@ class VmDetails(QWidget):
         if self.info is not None and details.info.uuid == self.info.uuid:
             self.set_info(details.info)
             self.overview.set_details(details)
+
+    def set_snapshots(self, uuid: str, items: list) -> None:
+        if self.info is not None and self.info.uuid == uuid:
+            self.snapshots_card.set_snapshots(items)
+            self.snapshots_tab.set_snapshots(items)
 
     def show_shutdown_banner(self) -> None:
         self.banner.show()

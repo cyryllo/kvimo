@@ -33,6 +33,13 @@ def describe_error(exc: Exception) -> tuple[str, str]:
             return (_tr("Brak uprawnień"),
                     _tr("Twoje konto nie może wykonać tej akcji. Sprawdź, czy należy "
                         "do grupy libvirt."))
+        if exc.problem is MachineProblem.NOT_SUPPORTED:
+            return (_tr("Ta maszyna tego nie obsługuje"),
+                    _tr("Jeśli to snapshot działającej maszyny, wyłącz ją i spróbuj ponownie. "
+                        "Szczegóły są pod przyciskiem poniżej."))
+        if exc.problem is MachineProblem.ALREADY_EXISTS:
+            return (_tr("Ta nazwa jest już zajęta"),
+                    _tr("Wybierz inną nazwę."))
         if exc.problem is MachineProblem.NO_SPACE:
             return (_tr("Za mało miejsca na dysku"),
                     _tr("Zwolnij miejsce na dysku komputera albo wybierz mniejszy dysk maszyny."))

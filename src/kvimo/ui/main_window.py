@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from kvimo.core import console, machines, screen, storage
+from kvimo.core import console, machines, screen, snapshots, storage
 from kvimo.core.connection import (
     DEFAULT_URI, ConnectionFailed, ConnectionInfo, ConnectionProblem, LibvirtConnection,
 )
@@ -31,6 +31,7 @@ from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
 from kvimo.ui import icons, theme
 from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
 from kvimo.ui.machine_list import MachineList
+from kvimo.ui.snapshots_tab import CreateSnapshotDialog
 from kvimo.ui.tasks import TaskRunner
 from kvimo.ui.vm_details import VmDetails, size_text
 
@@ -219,6 +220,7 @@ class MainWindow(QMainWindow):
         self._right = QStackedWidget()
         self.details = VmDetails()
         self.details.action_requested.connect(self._on_action)
+        self.details.snapshot_requested.connect(self._on_snapshot_action)
         self._right.addWidget(self._build_empty_state())  # 0
         self._right.addWidget(self.details)                # 1
         row.addWidget(self._right, 1)
@@ -455,6 +457,7 @@ class MainWindow(QMainWindow):
         if cached is not None:
             self.details.set_details(cached)
         self._load_details(uuid)
+        self._load_snapshots(uuid)
         self._refresh_screen(uuid)
 
     def _load_details(self, uuid: str) -> None:
@@ -487,11 +490,11 @@ class MainWindow(QMainWindow):
             if self.machine_list.current_uuid() == info.uuid:
                 self.details.set_info(info)
                 self._load_details(info.uuid)
+                self._load_snapshots(info.uuid)
             elif self.machine_list.count() == 1:
                 self.machine_list.select(info.uuid)
             if info.state in (MachineState.RUNNING, MachineState.PAUSED):
                 self._refresh_screen(info.uuid)
-            self.machine_changed(info)
 
         def error(exc: Exception) -> None:
             # Maszyna mogła zniknąć zaraz po zdarzeniu; usunięcie przyjdzie osobno.
@@ -499,8 +502,52 @@ class MainWindow(QMainWindow):
 
         self.run_task(lambda: machines.get_machine(conn, event.uuid), done, error)
 
-    def machine_changed(self, info: MachineInfo) -> None:
-        """Wołane po każdej zmianie maszyny. Zakładki (np. snapshoty) mogą się podpiąć."""
+    # --- snapshoty -------------------------------------------------------------
+
+    def _load_snapshots(self, uuid: str) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+        self.run_task(lambda: snapshots.list_snapshots(conn, uuid),
+                      lambda items: self.details.set_snapshots(uuid, items),
+                      lambda exc: log.warning("Snapshoty maszyny %s: %r", uuid, exc))
+
+    @pyqtSlot(str, str)
+    def _on_snapshot_action(self, action: str, name: str) -> None:
+        conn = self._connection
+        info = self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        reload = lambda _result=None: self._load_snapshots(uuid)  # noqa: E731
+
+        if action == "create":
+            running = info.state in (MachineState.RUNNING, MachineState.PAUSED)
+            dialog = CreateSnapshotDialog(self, info.name, running)
+            if dialog.exec() != dialog.DialogCode.Accepted:
+                return
+            snap_name, desc = dialog.name.text(), dialog.description.text()
+            self.run_task(lambda: snapshots.create_snapshot(conn, uuid, snap_name, desc), reload,
+                          lambda exc: show_error(self, exc, self.tr("Nie udało się zrobić snapshotu")))
+        elif action == "revert" and name:
+            dialog = ConfirmDialog(
+                self, self.tr("Przywrócić snapshot „{name}”?").format(name=name),
+                self.tr("Maszyna wróci do stanu z chwili snapshotu. Wszystko, co zmieniło się "
+                        "od tamtej pory, przepadnie, chyba że najpierw zrobisz nowy snapshot."),
+                self.tr("Przywróć"), danger=True)
+            if dialog.exec() != dialog.DialogCode.Accepted:
+                return
+            self.run_task(lambda: snapshots.revert(conn, uuid, name), reload,
+                          lambda exc: show_error(self, exc, self.tr("Nie udało się przywrócić snapshotu")))
+        elif action == "delete" and name:
+            dialog = ConfirmDialog(
+                self, self.tr("Usunąć snapshot „{name}”?").format(name=name),
+                self.tr("Maszyna zostanie w obecnym stanie. Do tego snapshotu nie da się "
+                        "już wrócić."), self.tr("Usuń snapshot"), danger=True)
+            if dialog.exec() != dialog.DialogCode.Accepted:
+                return
+            self.run_task(lambda: snapshots.delete_snapshot(conn, uuid, name), reload,
+                          lambda exc: show_error(self, exc, self.tr("Nie udało się usunąć snapshotu")))
 
     # --- obraz ekranu ------------------------------------------------------------
 

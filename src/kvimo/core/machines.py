@@ -47,6 +47,8 @@ class MachineProblem(Enum):
     WRONG_STATE = auto()        # akcja nie pasuje do stanu, np. start działającej
     PERMISSION_DENIED = auto()
     NO_SPACE = auto()           # za mało miejsca na dysk maszyny
+    NOT_SUPPORTED = auto()      # ta maszyna albo sterownik tego nie obsługuje
+    ALREADY_EXISTS = auto()     # np. snapshot albo maszyna o tej nazwie już jest
     UNKNOWN = auto()
 
 
@@ -82,8 +84,15 @@ _STATE_NAMES: dict[str, MachineState] = {
     "VIR_DOMAIN_SHUTOFF": MachineState.SHUTOFF,
 }
 
-_NOT_FOUND_CODES = frozenset({"VIR_ERR_NO_DOMAIN"})
+_NOT_FOUND_CODES = frozenset({"VIR_ERR_NO_DOMAIN", "VIR_ERR_NO_DOMAIN_SNAPSHOT"})
 _WRONG_STATE_CODES = frozenset({"VIR_ERR_OPERATION_INVALID"})
+_NOT_SUPPORTED_CODES = frozenset({
+    "VIR_ERR_OPERATION_UNSUPPORTED",
+    "VIR_ERR_NO_SUPPORT",
+    "VIR_ERR_ARGUMENT_UNSUPPORTED",
+    "VIR_ERR_CONFIG_UNSUPPORTED",
+})
+_EXISTS_CODES = frozenset({"VIR_ERR_DOM_EXIST", "VIR_ERR_STORAGE_VOL_EXIST"})
 _PERMISSION_CODES = frozenset({
     "VIR_ERR_OPERATION_DENIED",
     "VIR_ERR_ACCESS_DENIED",
@@ -107,6 +116,10 @@ def classify_error(code_names: set[str] | frozenset[str]) -> MachineProblem:
         return MachineProblem.WRONG_STATE
     if code_names & _PERMISSION_CODES:
         return MachineProblem.PERMISSION_DENIED
+    if code_names & _NOT_SUPPORTED_CODES:
+        return MachineProblem.NOT_SUPPORTED
+    if code_names & _EXISTS_CODES:
+        return MachineProblem.ALREADY_EXISTS
     return MachineProblem.UNKNOWN
 
 
