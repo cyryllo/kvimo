@@ -54,6 +54,24 @@ Testy z prawdziwym libvirt używają sterownika `test:///default` (bez prawdziwy
 maszyn i plików) i są pomijane, gdy biblioteki `libvirt` nie ma. Test XML maszyn
 korzysta z `virt-xml-validate` (pakiet libvirt-clients).
 
+## Tłumaczenia
+
+Teksty w kodzie są po polsku i idą przez mechanizm tłumaczeń Qt. Angielski jest
+w `src/kvimo/i18n/kvimo_en.ts` (źródło, można edytować w Qt Linguist)
+i `kvimo_en.qm` (skompilowany). Program wybiera język systemu; po angielsku:
+`LANGUAGE=en python -m kvimo`.
+
+Po dodaniu albo zmianie tekstów w interfejsie:
+
+```bash
+python tools/i18n.py update    # dopisuje nowe teksty do .ts
+# przetłumacz wpisy oznaczone type="unfinished"
+python tools/i18n.py release   # kompiluje .qm (pakiet qt6-l10n-tools)
+```
+
+Test `tests/test_i18n.py` nie przejdzie, gdy jakiś tekst nie ma tłumaczenia
+albo `.qm` jest starszy niż `.ts`.
+
 ## Licencja
 
 GPL v3 lub nowsza (wymóg PyQt6). Zobacz [LICENSE](LICENSE).
