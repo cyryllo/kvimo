@@ -40,7 +40,8 @@ Do tego są inne narzędzia.
 - Lista maszyn ze stanem odświeżanym na żywo i miniaturą ekranu działającej maszyny.
 - Start, wstrzymanie, wyłączenie (także wymuszone) i usuwanie z pytaniem, czy skasować dysk.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
-  i klawiaturą do swojego komputera.
+  i klawiaturą do swojego komputera, i opisem przycisków na pasku tego okna
+  (zawsze pod ręką w menu „⋯” → „Pomoc: okno ekranu”).
 - Snapshoty: zapisanie stanu maszyny i powrót do niego, także dla działającej
   maszyny z UEFI.
 
@@ -93,9 +94,13 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 
 ![Zakładka Sieć](docs/screenshots/siec.png)
 
-### Język
+### Wygoda
 
-Polski i angielski. Program wybiera język systemu.
+- **Zasobnik systemowy:** zamknięcie okna chowa Kvimo do zasobnika, a maszyny
+  działają dalej. Ikona pokazuje okno, jej menu ma „Zakończ” (także Ctrl+Q).
+- **Ustawienia:** chowanie do zasobnika i podpowiedź przed otwarciem ekranu
+  można wyłączyć w oknie „Ustawienia”.
+- **Język:** polski i angielski. Program wybiera język systemu.
 
 ## Co jeszcze będzie
 
@@ -167,14 +172,20 @@ Python 3 i PyQt6, a maszynami steruje libvirt-python. Kod dzieli się na trzy cz
 - `src/kvimo/core/`: cała rozmowa z libvirt (maszyny, snapshoty, sieci, USB...),
 - `src/kvimo/hw/`: odczyt informacji o komputerze (firmware UEFI, sieć hosta),
 - `src/kvimo/ui/`: okna. Nie wołają libvirt bezpośrednio, tylko funkcje z `core`,
-  zawsze w wątku tła.
+  zawsze w wątku tła (`ui/tasks.py`). Okno główne (`ui/main_window.py`) składa się
+  z części w `ui/window/`: akcje na maszynie, sieć, urządzenia (USB, napędy,
+  foldery, terminal, schowek), snapshoty, zasobnik i ustawienia.
+- `src/kvimo/templates/`: szablony XML maszyn (Linux, Windows).
+- `tools/`: narzędzia programisty (tłumaczenia).
 
-Plan budowy i projekt interfejsu są w [`docs/`](docs/).
+Plan budowy i projekt interfejsu są w [`docs/`](docs/), a lista rzeczy do
+sprawdzenia ręcznie w [`docs/do-przetestowania.md`](docs/do-przetestowania.md).
 
-### Testy
+### Testy i sprawdzanie kodu
 
 ```bash
 pytest
+python -m pyflakes src tests   # nieużywane importy, niezdefiniowane nazwy
 ```
 
 Testy z libvirt używają sterownika `test:///default` (bez prawdziwych maszyn
