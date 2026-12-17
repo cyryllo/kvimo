@@ -17,10 +17,10 @@ from importlib import resources
 from typing import Any
 
 from PyQt6.QtCore import QObject, QSize, Qt, QThread, QTimer, pyqtSignal, pyqtSlot
-from PyQt6.QtGui import QCloseEvent, QIcon, QImage
+from PyQt6.QtGui import QAction, QCloseEvent, QIcon, QImage, QKeySequence
 from PyQt6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QMainWindow, QPlainTextEdit, QPushButton, QStackedWidget,
-    QVBoxLayout, QWidget,
+    QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QPlainTextEdit, QPushButton,
+    QStackedWidget, QSystemTrayIcon, QVBoxLayout, QWidget,
 )
 
 from kvimo.core import (
@@ -142,6 +142,20 @@ class MainWindow(QMainWindow):
 
         self.b_new = self.add_header_button(self.tr("Nowa maszyna"), "plus", primary=True)
         self.b_new.clicked.connect(self.new_machine)
+        # Ustawienia działają też bez połączenia z libvirt.
+        self.b_settings = self.add_header_button(self.tr("Ustawienia"), "settings")
+        self.b_settings.setProperty("always", True)
+        self.b_settings.setEnabled(True)
+        self.b_settings.clicked.connect(self.open_settings)
+
+        # Ctrl+Q kończy program (także gdy zamknięcie okna chowa go do zasobnika).
+        quit_action = QAction(self)
+        quit_action.setShortcut(QKeySequence.StandardKey.Quit)
+        quit_action.triggered.connect(self.quit_app)
+        self.addAction(quit_action)
+        self._quitting = False
+        self._tray_hint_shown = False
+        self.tray = self._build_tray()
 
         self._screen_timer = QTimer(self)
         self._screen_timer.setInterval(SCREEN_REFRESH_MS)
@@ -326,7 +340,7 @@ class MainWindow(QMainWindow):
         self._pages.setCurrentIndex(1 if connected else 0)
         for i in range(self._header_buttons.count()):
             widget = self._header_buttons.itemAt(i).widget()
-            if widget is not None:
+            if widget is not None and not widget.property("always"):
                 widget.setEnabled(connected)
 
     def show_connecting(self) -> None:
@@ -1295,7 +1309,70 @@ class MainWindow(QMainWindow):
 
     # --- zamykanie ---------------------------------------------------------------
 
+    # --- zasobnik systemowy i ustawienia ----------------------------------------------
+
+    def _build_tray(self) -> QSystemTrayIcon | None:
+        """Ikona w zasobniku: kliknięcie pokazuje/chowa okno, menu: Pokaż, Zakończ."""
+        if not QSystemTrayIcon.isSystemTrayAvailable():
+            return None
+        tray = QSystemTrayIcon(app_icon(), self)
+        tray.setToolTip("Kvimo")
+        menu = QMenu(self)
+        menu.addAction(self.tr("Pokaż Kvimo"), self.show_from_tray)
+        menu.addSeparator()
+        menu.addAction(self.tr("Zakończ"), self.quit_app)
+        tray.setContextMenu(menu)
+        tray.activated.connect(self._on_tray_activated)
+        tray.show()
+        return tray
+
+    def _on_tray_activated(self, reason: QSystemTrayIcon.ActivationReason) -> None:
+        if reason == QSystemTrayIcon.ActivationReason.Trigger:
+            if self.isVisible() and not self.isMinimized():
+                self.hide()
+            else:
+                self.show_from_tray()
+
+    def show_from_tray(self) -> None:
+        self.showNormal()
+        self.raise_()
+        self.activateWindow()
+
+    def tray_active(self) -> bool:
+        return self.tray is not None and self.tray.isVisible()
+
+    def quit_app(self) -> None:
+        """Kończy program naprawdę (z menu zasobnika albo Ctrl+Q)."""
+        self._quitting = True
+        self.close()
+
+    def open_settings(self) -> None:
+        from kvimo.ui.settings_dialog import SettingsDialog
+
+        dialog = SettingsDialog(self, self.settings, self.tray_active())
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        dialog.apply_to(self.settings)
+        try:
+            settings.save(self.settings)
+        except OSError as exc:
+            ErrorDialog(self, self.tr("Nie udało się zapisać ustawień"),
+                        self.tr("Szczegóły techniczne są pod przyciskiem poniżej."), repr(exc)).exec()
+
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (nazwa z Qt)
+        if not self._quitting and self.settings.close_to_tray and self.tray_active():
+            # Zamknięcie okna chowa program do zasobnika; maszyny i połączenie działają dalej.
+            event.ignore()
+            self.hide()
+            if not self._tray_hint_shown:
+                self._tray_hint_shown = True
+                self.tray.showMessage(
+                    "Kvimo", self.tr("Kvimo działa dalej w zasobniku systemowym. Kliknij ikonę, "
+                                     "żeby wrócić, albo wybierz z jej menu „Zakończ”."),
+                    app_icon(), 6000)
+            return
+        if self.tray is not None:
+            self.tray.hide()
         self.details.terminal_tab.disconnect_session()
         # Czekamy na wątek łączenia, bo Qt nie pozwala zniszczyć działającego
         # QThread. libvirt.open() nie da się przerwać z zewnątrz.
@@ -1305,3 +1382,8 @@ class MainWindow(QMainWindow):
         self._drop_connection()
         self._tasks.wait(5000)
         super().closeEvent(event)
+        # Program nie kończy się sam po zamknięciu ostatniego okna (main.py),
+        # bo okno bywa tylko schowane do zasobnika. Tu kończymy go jawnie.
+        app = QApplication.instance()
+        if app is not None and self.property("main_window"):
+            app.quit()

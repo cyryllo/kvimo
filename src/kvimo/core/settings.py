@@ -24,6 +24,7 @@ log = logging.getLogger(__name__)
 @dataclass
 class Settings:
     show_console_tips: bool = True   # okno z podpowiedzią przed "Otwórz ekran"
+    close_to_tray: bool = True       # zamknięcie okna chowa program do zasobnika
     usb_rules: list[UsbRule] = field(default_factory=list)   # "zawsze do tej maszyny"
 
     def rule_for(self, vendor_id: int, product_id: int) -> UsbRule | None:
@@ -54,8 +55,9 @@ def load(path: Path | None = None) -> Settings:
     except (OSError, tomllib.TOMLDecodeError) as exc:
         log.warning("Nie udało się odczytać ustawień %s: %s", path, exc)
         return settings
-    if isinstance(data.get("show_console_tips"), bool):
-        settings.show_console_tips = data["show_console_tips"]
+    for name in ("show_console_tips", "close_to_tray"):
+        if isinstance(data.get(name), bool):
+            setattr(settings, name, data[name])
     for rule in data.get("usb_rule", []):
         try:
             settings.usb_rules.append(UsbRule(int(rule["vendor"]), int(rule["product"]),
@@ -69,8 +71,12 @@ def save(settings: Settings, path: Path | None = None) -> None:
     """Zapisuje ustawienia (najpierw do pliku tymczasowego, potem podmiana)."""
     path = path or settings_path()
     path.parent.mkdir(parents=True, exist_ok=True)
+    def flag(value: bool) -> str:
+        return "true" if value else "false"
+
     lines = ["# Ustawienia programu Kvimo",
-             f"show_console_tips = {'true' if settings.show_console_tips else 'false'}"]
+             f"show_console_tips = {flag(settings.show_console_tips)}",
+             f"close_to_tray = {flag(settings.close_to_tray)}"]
     for rule in settings.usb_rules:
         # UUID ma tylko cyfry szesnastkowe i myślniki, więc cudzysłów wystarczy.
         lines += ["", "[[usb_rule]]  # urządzenie USB zawsze do tej maszyny",

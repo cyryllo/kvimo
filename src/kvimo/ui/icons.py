@@ -39,6 +39,8 @@ _SHAPES: dict[str, str] = {
                 'height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/>'
                 '<path d="M12 8v4M6 16v-2h12v2"/>'),
     "chevron_down": '<path d="M6 9l6 6 6-6"/>',
+    "settings": ('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/>'
+                 '<circle cx="8" cy="17" r="2"/>'),
 }
 
 

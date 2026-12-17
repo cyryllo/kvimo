@@ -72,7 +72,10 @@ def main(argv: list[str] | None = None) -> int:
     _install_translator(app)
     theme.apply(app)
 
+    # Okno może być schowane do zasobnika; program kończy MainWindow (quit_app/closeEvent).
+    app.setQuitOnLastWindowClosed(False)
     window = MainWindow(uri=args.uri)
+    window.setProperty("main_window", True)
     window.show()
     return app.exec()
 
