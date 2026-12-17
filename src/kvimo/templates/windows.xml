@@ -72,6 +72,14 @@
       <model type='e1000e'/>
     </interface>
     <input type='tablet' bus='usb'/>
+    <!-- Wspólny schowek i dopasowanie rozdzielczości (spice-vdagent w maszynie) -->
+    <channel type='spicevmc'>
+      <target type='virtio' name='com.redhat.spice.0'/>
+    </channel>
+    <!-- Agent QEMU (qemu-guest-agent w maszynie): m.in. adres IP maszyny -->
+    <channel type='unix'>
+      <target type='virtio' name='org.qemu.guest_agent.0'/>
+    </channel>
     <graphics type='spice' autoport='yes'>
       <listen type='address' address='127.0.0.1'/>
       <image compression='off'/>

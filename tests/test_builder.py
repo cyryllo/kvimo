@@ -113,6 +113,8 @@ def test_rendered_xml_content() -> None:
     assert linux.find("./devices/tpm") is None
     assert linux.find("./features/smm") is None
     assert linux.find("./devices/memballoon").get("freePageReporting") == "on"
+    names = {c.find("target").get("name") for c in linux.findall("./devices/channel")}
+    assert names == {"com.redhat.spice.0", "org.qemu.guest_agent.0"}
 
 
 # --- sterownik testowy: sprzątanie po nieudanym zapisie -----------------------

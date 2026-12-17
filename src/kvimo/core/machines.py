@@ -18,7 +18,7 @@ from __future__ import annotations
 import logging
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from enum import Enum, auto
 from types import ModuleType
 from typing import Any, TypeVar
@@ -244,6 +244,13 @@ class MachineDetails:
     uefi: bool
     memory_locked: bool
     os_id: str | None   # identyfikator libosinfo, np. "http://microsoft.com/win/11"
+    # Kanały virtio (nazwa -> stan "connected"/"disconnected"; None, gdy maszyna nie działa)
+    channels: dict[str, str | None] = field(default_factory=dict)
+    graphics: tuple[str, ...] = ()   # rodzaje ekranu, np. ("spice",)
+
+    @property
+    def is_windows(self) -> bool:
+        return bool(self.os_id and "microsoft.com/win" in self.os_id)
 
 
 @dataclass(frozen=True)
@@ -255,6 +262,8 @@ class _ParsedXml:
     uefi: bool
     memory_locked: bool
     os_id: str | None
+    channels: dict[str, str | None] = field(default_factory=dict)
+    graphics: tuple[str, ...] = ()
 
 
 def parse_domain_xml(xml: str) -> _ParsedXml:
@@ -288,12 +297,20 @@ def parse_domain_xml(xml: str) -> _ParsedXml:
     osinfo = root.find(f"./metadata/{{{LIBOSINFO_NS}}}libosinfo/{{{LIBOSINFO_NS}}}os")
     if osinfo is not None:
         os_id = osinfo.get("id")
+    channels: dict[str, str | None] = {}
+    for channel in root.findall("./devices/channel"):
+        target = channel.find("target")
+        if target is not None and target.get("type") == "virtio" and target.get("name"):
+            channels[target.get("name", "")] = target.get("state")
+    graphics = tuple(g.get("type", "") for g in root.findall("./devices/graphics"))
     return _ParsedXml(
         disks=tuple(disks),
         nics=tuple(nics),
         uefi=uefi,
         memory_locked=root.find("./memoryBacking/locked") is not None,
         os_id=os_id,
+        channels=channels,
+        graphics=graphics,
     )
 
 
@@ -341,7 +358,8 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
     )
     nics = tuple(NicInfo(_network_kind(conn, t, src), src, mac) for t, src, mac in parsed.nics)
     return MachineDetails(info=info, disks=disks, nics=nics, uefi=parsed.uefi,
-                          memory_locked=parsed.memory_locked, os_id=parsed.os_id)
+                          memory_locked=parsed.memory_locked, os_id=parsed.os_id,
+                          channels=parsed.channels, graphics=parsed.graphics)
 
 
 # --- akcje -----------------------------------------------------------------

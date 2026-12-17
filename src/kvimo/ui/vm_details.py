@@ -195,6 +195,70 @@ class OverviewTab(QScrollArea):
         self.firmware.value.setText("UEFI" if details.uefi else "BIOS")
 
 
+def guest_tools_hint(windows: bool) -> str:
+    if windows:
+        return _tr("Zainstaluj w maszynie program virtio-win-guest-tools z płyty ze "
+                   "sterownikami virtio-win.")
+    return _tr("Zainstaluj w maszynie pakiety spice-vdagent i qemu-guest-agent, np.:\n"
+               "sudo apt install spice-vdagent qemu-guest-agent")
+
+
+class GuestCard(QWidget):
+    """Karta "Schowek i rozdzielczość": czy działa wspólny schowek i co doinstalować."""
+
+    enable_requested = pyqtSignal()
+
+    def __init__(self) -> None:
+        super().__init__()
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        frame, col = card(_tr("Schowek i rozdzielczość"))
+        outer.addWidget(frame)
+        self.pill = QLabel(objectName="pill")
+        col.addWidget(self.pill, 0, Qt.AlignmentFlag.AlignLeft)
+        self.text = QLabel(objectName="muted")
+        self.text.setWordWrap(True)
+        self.text.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        col.addWidget(self.text)
+        col.addStretch(1)
+        self.enable = QPushButton(icons.icon("check"), _tr("Włącz"))
+        self.enable.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        self.enable.clicked.connect(self.enable_requested)
+        col.addWidget(self.enable, 0, Qt.AlignmentFlag.AlignLeft)
+
+    def _pill(self, kind: str, text: str) -> None:
+        self.pill.setProperty("kind", kind)
+        self.pill.setText(text)
+        self.pill.setVisible(bool(text))
+        repolish(self.pill)
+
+    def set_details(self, details: MachineDetails) -> None:
+        from kvimo.core.guest import integration_from
+
+        running = details.info.state in (MachineState.RUNNING, MachineState.PAUSED)
+        g = integration_from(details.channels, details.graphics, running)
+        self.enable.setVisible(g.spice_graphics and not (g.spice_channel and g.agent_channel))
+        if not g.spice_graphics:
+            self._pill("", "")
+            self.text.setText(_tr("Ta maszyna ma ekran VNC. Wspólny schowek działa tylko "
+                                  "z ekranem SPICE."))
+        elif not g.spice_channel:
+            self._pill("warn", _tr("Wyłączone"))
+            self.text.setText(_tr("Wspólny schowek i dopasowanie rozdzielczości do okna są "
+                                  "wyłączone w ustawieniach tej maszyny."))
+        elif g.spice_connected:
+            self._pill("ok", _tr("Działa"))
+            self.text.setText(_tr("Wspólny schowek i dopasowanie rozdzielczości do okna "
+                                  "są aktywne."))
+        elif running:
+            self._pill("warn", _tr("Brakuje programu w maszynie"))
+            self.text.setText(guest_tools_hint(details.is_windows))
+        else:
+            self._pill("", "")
+            self.text.setText(_tr("Zadziała po uruchomieniu maszyny, jeśli jest w niej "
+                                  "odpowiedni program.") + "\n" + guest_tools_hint(details.is_windows))
+
+
 class VmDetails(QWidget):
     """Panel wybranej maszyny. `action_requested(nazwa)`: open_screen, start, pause,
     resume, shutdown, force_off, delete. `snapshot_requested(akcja, nazwa)`: create,
@@ -202,6 +266,7 @@ class VmDetails(QWidget):
 
     action_requested = pyqtSignal(str)
     snapshot_requested = pyqtSignal(str, str)
+    guest_channels_requested = pyqtSignal()
 
     def __init__(self) -> None:
         super().__init__()
@@ -275,6 +340,9 @@ class VmDetails(QWidget):
         self.tabs.addTab(self.overview, _tr("Przegląd"))
         # Import tutaj: snapshots_tab korzysta z funkcji tego modułu (card, plural_pl).
         from kvimo.ui.snapshots_tab import SnapshotsCard, SnapshotsTab
+        self.guest_card = GuestCard()
+        self.guest_card.enable_requested.connect(self.guest_channels_requested)
+        self.overview.add_card(self.guest_card)
         self.snapshots_card = SnapshotsCard()
         self.snapshots_card.requested.connect(self.snapshot_requested)
         self.overview.add_card(self.snapshots_card)
@@ -325,6 +393,7 @@ class VmDetails(QWidget):
         if self.info is not None and details.info.uuid == self.info.uuid:
             self.set_info(details.info)
             self.overview.set_details(details)
+            self.guest_card.set_details(details)
 
     def set_snapshots(self, uuid: str, items: list) -> None:
         if self.info is not None and self.info.uuid == uuid:

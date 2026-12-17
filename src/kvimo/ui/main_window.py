@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from kvimo.core import console, machines, networks, screen, settings, snapshots, storage
+from kvimo.core import console, guest, machines, networks, screen, settings, snapshots, storage
 from kvimo.core.connection import (
     DEFAULT_URI, ConnectionFailed, ConnectionInfo, ConnectionProblem, LibvirtConnection,
 )
@@ -255,6 +255,7 @@ class MainWindow(QMainWindow):
         self.details = VmDetails()
         self.details.action_requested.connect(self._on_action)
         self.details.snapshot_requested.connect(self._on_snapshot_action)
+        self.details.guest_channels_requested.connect(self._enable_guest_channels)
         self._right.addWidget(self._build_empty_state())  # 0
         self._right.addWidget(self.details)                # 1
         row.addWidget(self._right, 1)
@@ -605,6 +606,30 @@ class MainWindow(QMainWindow):
 
         self.run_task(lambda: machines.get_machine(conn, event.uuid), done, error)
 
+    # --- schowek i agent w maszynie ---------------------------------------------
+
+    def _enable_guest_channels(self) -> None:
+        conn = self._connection
+        info = self.details.info
+        if conn is None or info is None:
+            return
+        details = self._details_cache.get(info.uuid)
+        state = guest.integration_from(details.channels, details.graphics, False) if details \
+            else None
+        spice = not (state and state.spice_channel)
+        agent = not (state and state.agent_channel)
+        uuid = info.uuid
+
+        def done(needs_restart: bool) -> None:
+            self._load_details(uuid)
+            if needs_restart:
+                ErrorDialog(self, self.tr("Zadziała po ponownym uruchomieniu maszyny"),
+                            self.tr("Ustawienie zostało zapisane. Wyłącz maszynę i uruchom ją "
+                                    "ponownie, żeby włączyć wspólny schowek.")).exec()
+
+        self.run_task(lambda: guest.add_channels(conn, uuid, spice=spice, agent=agent), done,
+                      lambda exc: show_error(self, exc, self.tr("Nie udało się włączyć schowka")))
+
     # --- snapshoty -------------------------------------------------------------
 
     def _load_snapshots(self, uuid: str) -> None:
@@ -659,6 +684,12 @@ class MainWindow(QMainWindow):
     def _refresh_screens(self) -> None:
         if not self.isVisible() or self.isMinimized():
             return  # nie pobieramy obrazów, gdy nikt na nie nie patrzy
+        # Szczegóły działającej maszyny też co 5 s: stan agenta w maszynie
+        # (schowek) zmienia się bez zdarzenia libvirt.
+        current = self.machine_list.current_uuid()
+        info = self.machine_list.info(current) if current else None
+        if info is not None and info.state in (MachineState.RUNNING, MachineState.PAUSED):
+            self._load_details(current)
         for uuid in self.machine_list.uuids():
             info = self.machine_list.info(uuid)
             if info is not None and info.state in (MachineState.RUNNING, MachineState.PAUSED):
