@@ -39,6 +39,9 @@ DISK_SIZES_GIB = (20, 40, 80, 160, 320, 500)
 HOST_RESERVE_CPUS = 2
 HOST_RESERVE_RAM_GIB = 4
 MAX_NAME = 50
+# Gniazda PCIe w nowej maszynie. Szablon zajmuje ich ok. 7 (dysk, sieć, ekran,
+# USB, kanały, balon, losowość); reszta zostaje na podłączanie na żywo.
+PCIE_PORTS = 14
 
 
 @dataclass(frozen=True)
@@ -300,6 +303,7 @@ def render_xml(spec: MachineSpec, *, disk: str, iso: str, nvram: str,
         disk=_attr(disk),
         iso=_attr(iso),
         network=_attr(network),
+        pcie_ports="\n    ".join(["<controller type='pci' model='pcie-root-port'/>"] * PCIE_PORTS),
     )
 
 

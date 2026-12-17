@@ -269,6 +269,8 @@ class VmDetails(QWidget):
     guest_channels_requested = pyqtSignal()
     usb_toggled = pyqtSignal(object, bool)        # (UsbDevice, podpiąć?)
     usb_rule_changed = pyqtSignal(object, bool)   # (UsbDevice, zawsze do tej maszyny?)
+    share_add_requested = pyqtSignal()
+    share_remove_requested = pyqtSignal(str)      # tag folderu
 
     def __init__(self) -> None:
         super().__init__()
@@ -342,11 +344,15 @@ class VmDetails(QWidget):
         self.tabs.addTab(self.overview, _tr("Przegląd"))
         # Import tutaj: snapshots_tab korzysta z funkcji tego modułu (card, plural_pl).
         from kvimo.ui.snapshots_tab import SnapshotsCard, SnapshotsTab
+        from kvimo.ui.shares_tab import SharesCard, SharesTab
         from kvimo.ui.usb_tab import UsbCard, UsbTab
         # Karty w kolejności z makiety: Ekran, Zasoby, USB, Foldery, Snapshoty,
         # a na końcu schowek (nowa karta etapu 2).
         self.usb_card = UsbCard()
         self.overview.add_card(self.usb_card)
+        self.shares_card = SharesCard()
+        self.shares_card.add_requested.connect(self.share_add_requested)
+        self.overview.add_card(self.shares_card)
         self.snapshots_card = SnapshotsCard()
         self.snapshots_card.requested.connect(self.snapshot_requested)
         self.overview.add_card(self.snapshots_card)
@@ -356,6 +362,10 @@ class VmDetails(QWidget):
 
         self.usb_tab = UsbTab()
         self.tabs.addTab(self.usb_tab, _tr("USB"))
+        self.shares_tab = SharesTab()
+        self.shares_tab.add_requested.connect(self.share_add_requested)
+        self.shares_tab.remove_requested.connect(self.share_remove_requested)
+        self.tabs.addTab(self.shares_tab, _tr("Foldery"))
         self.snapshots_tab = SnapshotsTab()
         self.snapshots_tab.requested.connect(self.snapshot_requested)
         self.tabs.addTab(self.snapshots_tab, _tr("Snapshoty"))
@@ -416,6 +426,11 @@ class VmDetails(QWidget):
         for usb_list in (self.usb_card.list, self.usb_tab.list):
             usb_list.set_data(devices, self.info.uuid, running, rules, names)
         self.usb_tab.set_running(running)
+
+    def set_shares(self, uuid: str, items: list, windows: bool) -> None:
+        if self.info is not None and self.info.uuid == uuid:
+            self.shares_card.list.set_shares(items)
+            self.shares_tab.set_shares(items, windows)
 
     def set_snapshots(self, uuid: str, items: list) -> None:
         if self.info is not None and self.info.uuid == uuid:

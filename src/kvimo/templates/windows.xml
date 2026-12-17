@@ -67,6 +67,11 @@
       <boot order='2'/>
     </disk>
     <controller type='usb' model='qemu-xhci' ports='15'/>
+    <!-- Gniazda PCIe (builder.PCIE_PORTS): libvirt sadza na nich zwykłe urządzenia
+         i nie dokłada nowych, więc musi ich być więcej niż urządzeń, żeby dało się
+         podłączać na żywo (np. wspólne foldery). Tak samo robi virt-manager. -->
+    <controller type='pci' index='0' model='pcie-root'/>
+    ${pcie_ports}
     <interface type='network'>
       <source network='${network}'/>
       <model type='e1000e'/>

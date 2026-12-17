@@ -11,6 +11,7 @@ zdarzenia libvirt; co 5 s pobieramy tylko obrazy ekranu działających maszyn.
 from __future__ import annotations
 
 import logging
+import os
 import sys
 from importlib import resources
 from typing import Any
@@ -23,7 +24,7 @@ from PyQt6.QtWidgets import (
 )
 
 from kvimo.core import (
-    console, guest, machines, networks, screen, settings, snapshots, storage, usb,
+    console, guest, machines, networks, screen, settings, shares, snapshots, storage, usb,
 )
 from kvimo.core.connection import (
     DEFAULT_URI, ConnectionFailed, ConnectionInfo, ConnectionProblem, LibvirtConnection,
@@ -263,6 +264,8 @@ class MainWindow(QMainWindow):
         self.details.guest_channels_requested.connect(self._enable_guest_channels)
         self.details.usb_toggled.connect(self._on_usb_toggled)
         self.details.usb_rule_changed.connect(self._on_usb_rule_changed)
+        self.details.share_add_requested.connect(self._add_share)
+        self.details.share_remove_requested.connect(self._remove_share)
         self._right.addWidget(self._build_empty_state())  # 0
         self._right.addWidget(self.details)                # 1
         row.addWidget(self._right, 1)
@@ -571,6 +574,7 @@ class MainWindow(QMainWindow):
             self.details.set_details(cached)
         self._load_details(uuid)
         self._load_snapshots(uuid)
+        self._load_shares(uuid)
         self._show_usb()
         self._refresh_screen(uuid)
 
@@ -605,6 +609,7 @@ class MainWindow(QMainWindow):
                 self.details.set_info(info)
                 self._load_details(info.uuid)
                 self._load_snapshots(info.uuid)
+                self._load_shares(info.uuid)
             elif self.machine_list.count() == 1:
                 self.machine_list.select(info.uuid)
             if info.state in (MachineState.RUNNING, MachineState.PAUSED):
@@ -693,6 +698,78 @@ class MainWindow(QMainWindow):
                         self.tr("Szczegóły techniczne są pod przyciskiem poniżej."), repr(exc)).exec()
         # Reguła działa od razu, jeśli maszyna działa i urządzenie jest wolne.
         self._apply_usb_rules()
+
+    # --- wspólne foldery --------------------------------------------------------
+
+    def _load_shares(self, uuid: str) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+        details = self._details_cache.get(uuid)
+        windows = bool(details and details.is_windows)
+        self.run_task(lambda: shares.share_status(conn, uuid),
+                      lambda items: self.details.set_shares(uuid, items, windows),
+                      lambda exc: log.warning("Wspólne foldery %s: %r", uuid, exc))
+
+    def _shares_done(self, uuid: str, needs_restart: bool, removed: bool) -> None:
+        self._load_shares(uuid)
+        if needs_restart:
+            ErrorDialog(
+                self, self.tr("Zadziała po ponownym uruchomieniu maszyny"),
+                self.tr("Zmiana jest zapisana. Folder zniknie z maszyny po jej ponownym "
+                        "uruchomieniu.") if removed else
+                self.tr("Folder jest zapisany w ustawieniach maszyny. Pojawi się w niej po "
+                        "ponownym uruchomieniu (wyłącz maszynę i uruchom ją znowu).")).exec()
+
+    def _share_error(self, exc: Exception) -> None:
+        if isinstance(exc, shares.ShareProblem):
+            text = {
+                "missing": self.tr("Tego katalogu nie ma albo to nie jest katalog."),
+                "system": self.tr("To katalog systemowy. Maszyna mogłaby zepsuć w nim system "
+                                  "tego komputera, więc program go nie udostępnia."),
+                "exists": self.tr("Ten katalog jest już udostępniony tej maszynie."),
+            }[exc.reason]
+            ErrorDialog(self, self.tr("Nie można udostępnić tego folderu"), text).exec()
+        else:
+            show_error(self, exc, self.tr("Nie udało się zmienić wspólnych folderów"))
+
+    def _add_share(self) -> None:
+        from PyQt6.QtWidgets import QFileDialog
+
+        conn = self._connection
+        info = self.details.info
+        if conn is None or info is None:
+            return
+        path = QFileDialog.getExistingDirectory(self, self.tr("Wybierz folder do udostępnienia"),
+                                                os.path.expanduser("~"))
+        if not path:
+            return
+        dialog = ConfirmDialog(
+            self, self.tr("Udostępnić folder maszynie?"),
+            self.tr("Maszyna „{name}” zobaczy folder {path} i wszystko, co w nim jest.").format(
+                name=info.name, path=path),
+            self.tr("Udostępnij"),
+            checkbox=self.tr("Tylko do odczytu (maszyna nie zmieni ani nie usunie plików)"))
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        readonly, uuid = dialog.checked(), info.uuid
+        self.run_task(lambda: shares.add_share(conn, uuid, path, readonly),
+                      lambda restart: self._shares_done(uuid, restart, False), self._share_error)
+
+    def _remove_share(self, tag: str) -> None:
+        conn = self._connection
+        info = self.details.info
+        if conn is None or info is None:
+            return
+        dialog = ConfirmDialog(
+            self, self.tr("Przestać udostępniać folder?"),
+            self.tr("Maszyna przestanie widzieć ten folder. Pliki na tym komputerze zostają "
+                    "nietknięte."), self.tr("Przestań udostępniać"))
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: shares.remove_share(conn, uuid, tag),
+                      lambda restart: self._shares_done(uuid, restart, True), self._share_error)
 
     # --- schowek i agent w maszynie ---------------------------------------------
 
