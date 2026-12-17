@@ -29,3 +29,21 @@ theme.apply(_app)
 @pytest.fixture(scope="session")
 def app() -> QApplication:
     return _app
+
+
+@pytest.fixture(autouse=True)
+def shown_errors(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, str]]:
+    """Okna błędów nie blokują testów: zamiast exec() zapisujemy (tytuł, szczegóły).
+
+    DLACZEGO: modalne okno w trybie bez ekranu czekałoby na kliknięcie bez końca.
+    """
+    from kvimo.ui import dialogs
+
+    errors: list[tuple[str, str]] = []
+
+    def fake_exec(self: dialogs.ErrorDialog) -> int:
+        errors.append((self.windowTitle(), self._details.toPlainText()))
+        return 0
+
+    monkeypatch.setattr(dialogs.ErrorDialog, "exec", fake_exec)
+    return errors

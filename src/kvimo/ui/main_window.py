@@ -130,6 +130,9 @@ class MainWindow(QMainWindow):
         layout.addWidget(self._pages, 1)
         self.setCentralWidget(central)
 
+        self.b_new = self.add_header_button(self.tr("Nowa maszyna"), "plus", primary=True)
+        self.b_new.clicked.connect(self.new_machine)
+
         self._screen_timer = QTimer(self)
         self._screen_timer.setInterval(SCREEN_REFRESH_MS)
         self._screen_timer.timeout.connect(self._refresh_screens)
@@ -455,6 +458,33 @@ class MainWindow(QMainWindow):
                 show_error(self, exc)
 
         self._tasks.run(fn, done, error)
+
+    # --- nowa maszyna --------------------------------------------------------------
+
+    def new_machine(self) -> None:
+        """Otwiera kreator. Po utworzeniu wybiera maszynę, a na życzenie ją uruchamia."""
+        conn = self._connection
+        if conn is None:
+            return
+        from kvimo.ui.wizard_new_vm import NewMachineWizard  # okno ładowane dopiero tutaj
+
+        wizard = NewMachineWizard(self)
+        if wizard.exec() != wizard.DialogCode.Accepted or not wizard.created_uuid:
+            self.check_network()
+            return
+        uuid, start = wizard.created_uuid, wizard.start_after
+        self.check_network()   # kreator mógł właśnie włączyć sieć
+
+        def show(info: MachineInfo) -> None:
+            self.machine_list.upsert(info)
+            self._update_right()
+            self.machine_list.select(uuid)
+
+        self.run_task(lambda: machines.get_machine(conn, uuid), show)
+        if start:
+            self.run_task(lambda: machines.start(conn, uuid),
+                          lambda _r: self._open_screen(conn, uuid),
+                          lambda exc: show_error(self, exc, self.tr("Nie udało się uruchomić maszyny")))
 
     # --- sieć "default" ----------------------------------------------------------
 

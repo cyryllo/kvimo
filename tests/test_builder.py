@@ -183,3 +183,15 @@ def test_failed_define_cleans_up(conn, fake_nvram: list[str], monkeypatch: pytes
     names = _volumes(conn)
     assert "kvimo-test-build.qcow2" not in names
     assert fake_nvram and Path(fake_nvram[0]).name not in names
+
+
+@pytest.mark.parametrize(("filename", "expected"), [
+    ("debian-13.2.0-amd64-netinst.iso", ("Debian 13", "linux")),
+    ("ubuntu-24.04.3-desktop-amd64.iso", ("Ubuntu 24.04", "linux")),
+    ("Fedora-Workstation-Live-x86_64-43-1.6.iso", ("Fedora 43", "linux")),
+    ("Win11_24H2_Polish_x64.iso", ("Windows 11", "windows11")),
+    ("/home/x/Pobrane/Win10_22H2_English_x64v1.iso", ("Windows 10", "windows10")),
+    ("cos-innego.iso", None),
+])
+def test_guess_from_iso(filename: str, expected: tuple[str, str] | None) -> None:
+    assert builder.guess_from_iso(filename) == expected

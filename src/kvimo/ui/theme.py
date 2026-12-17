@@ -156,6 +156,7 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     #cardNote, #muted {{
         font-size: {m.font_size_small}px;
     }}
+    #cardNote[state="error"] {{ color: {p.error}; }}
     #cardHeading {{
         font-size: {m.font_size_card_title}px;
         font-weight: 600;
@@ -352,6 +353,27 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         font-size: {m.font_size_tiny}px;
     }}
     QProgressBar::chunk {{ background: {p.accent}; border-radius: 5px; }}
+
+    /* --- suwaki zasobów --- */
+    QSlider {{ min-height: {m.button_min_height}px; }}
+    QSlider::groove:horizontal {{
+        height: 6px;
+        background: {p.border};
+        border-radius: 3px;
+    }}
+    QSlider::sub-page:horizontal {{
+        background: {p.accent};
+        border-radius: 3px;
+    }}
+    QSlider::handle:horizontal {{
+        width: 20px;
+        height: 20px;
+        margin: -8px 0;
+        border-radius: 10px;
+        background: {p.accent};
+        border: 2px solid {p.surface};
+    }}
+    QSlider::handle:horizontal:disabled {{ background: {p.control_border}; }}
 
     /* --- kreator --- */
     #wizardTitle {{

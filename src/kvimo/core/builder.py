@@ -17,6 +17,7 @@ from __future__ import annotations
 import logging
 import math
 import os
+import re
 import shutil
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -208,6 +209,31 @@ def unique_name(base: str, existing: set[str]) -> str:
     while f"{base} ({n})".casefold() in taken:
         n += 1
     return f"{base} ({n})"
+
+
+# Nazwy systemów rozpoznawane w nazwie pliku ISO: (wzorzec, nazwa, profil).
+_ISO_PATTERNS: tuple[tuple[str, str, str], ...] = (
+    (r"win(?:dows)?[-_ ]?11", "Windows 11", "windows11"),
+    (r"win(?:dows)?[-_ ]?10", "Windows 10", "windows10"),
+    (r"debian[-_]?(\d+)", "Debian {0}", "linux"),
+    (r"ubuntu[-_]?(\d+\.\d+)", "Ubuntu {0}", "linux"),
+    (r"kubuntu[-_]?(\d+\.\d+)", "Kubuntu {0}", "linux"),
+    (r"linuxmint[-_]?(\d+(?:\.\d+)?)", "Linux Mint {0}", "linux"),
+    # Numer wydania między myślnikami ("-43-"), żeby nie złapać "64" z "x86_64".
+    (r"fedora.*?-(\d{2})-", "Fedora {0}", "linux"),
+    (r"archlinux", "Arch Linux", "linux"),
+    (r"opensuse", "openSUSE", "linux"),
+)
+
+
+def guess_from_iso(path: str) -> tuple[str, str] | None:
+    """(proponowana nazwa, profil) z nazwy pliku ISO albo None, gdy nie rozpoznano."""
+    filename = os.path.basename(path).lower()
+    for pattern, name, profile in _ISO_PATTERNS:
+        match = re.search(pattern, filename)
+        if match:
+            return name.format(*match.groups()), profile
+    return None
 
 
 # --- XML -------------------------------------------------------------------
