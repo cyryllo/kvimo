@@ -10,6 +10,12 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
       to boot from CD or DVD”), sterowniki z płyty virtio-win (17.12.2026)
 - [x] Wspólny schowek Windows 11: kopiowanie tekstu w obie strony (17.12.2026)
 - [x] Agent QEMU w Windows: adres IP maszyny widoczny w Kvimo (17.12.2026)
+- [x] Próba automatyczna na Debianie 13 (obraz chmurowy, 2 maszyny z szablonu Kvimo,
+      21 sprawdzeń przez funkcje Kvimo, 17.12.2026): wspólny folder w Linuksie
+      (zapis w obie strony, tylko do odczytu, dodanie i usunięcie na żywo), konsola
+      szeregowa (logowanie i polecenie), SSH w pseudoterminalu (z rozmiarem okna),
+      sieć wewnętrzna z dwiema maszynami (widzą się i komputer, bez internetu),
+      adres IP z DHCP i z agenta QEMU, snapshot działającej maszyny z systemem
 
 ## Wspólne foldery
 
@@ -23,9 +29,9 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
      ze składnikiem VirtIO-FS.
   4. Folder powinien pojawić się jako nowy dysk (zwykle Z:). Sprawdź zapis
      w obie strony i tryb „tylko do odczytu”.
-- [ ] **Linux**: `sudo mount -t virtiofs <nazwa> /mnt/<nazwa>` (polecenie pokazuje
-      zakładka „Foldery”), zapis w obie strony, wpis w `/etc/fstab`.
-- [ ] Dodanie i usunięcie folderu na działającej maszynie (na żywo).
+- [x] **Linux**: montowanie, zapis w obie strony, tylko do odczytu (próba automatyczna).
+- [ ] Linux: wpis w `/etc/fstab` (montowanie przy starcie).
+- [x] Dodanie i usunięcie folderu na działającej maszynie (na żywo, próba automatyczna).
 
 ## USB
 
@@ -41,10 +47,11 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
 
 ## Terminal
 
-- [ ] Linux: konsola szeregowa, pisanie w niej (po
-      `sudo systemctl enable --now serial-getty@ttyS0.service` w maszynie).
-- [ ] SSH do maszyny z zakładki „Terminal” (Linux z serwerem SSH, Windows
-      z OpenSSH Server).
+- [x] Linux: konsola szeregowa, logowanie i polecenia (próba automatyczna; Debian
+      z obrazu chmurowego ma konsolę włączoną).
+- [x] Sesja SSH w pseudoterminalu (próba automatyczna).
+- [ ] Zakładka „Terminal” w oknie: SSH z hasłem i pytaniem o klucz hosta, Windows
+      z OpenSSH Server.
 
 ## Sieć
 
@@ -53,8 +60,11 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
 - [ ] Pełny most (zmienia połączenie komputera na kilka sekund): utworzenie,
       maszyna widoczna w sieci domowej i z tego komputera, „Usuń most…”
       przywraca poprzednie połączenie. Kopia ustawień w `~/.config/kvimo/kopie/`.
-- [ ] Sieć wewnętrzna z dwiema maszynami: widzą się nawzajem, nie mają internetu.
+- [x] Sieć wewnętrzna z dwiema maszynami: widzą się nawzajem i komputer, nie mają
+      internetu (próba automatyczna).
 
 ## Snapshoty
 
+- [x] Snapshot działającego Linuksa z systemem: przywrócenie cofa zmianę (próba
+      automatyczna).
 - [ ] Snapshot działającego Windows 11 (UEFI + TPM), przywrócenie, usunięcie.
