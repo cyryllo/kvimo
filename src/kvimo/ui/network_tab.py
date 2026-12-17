@@ -350,7 +350,7 @@ class NetworkTab(QScrollArea):
         self.setFrameShape(QFrame.Shape.NoFrame)
         body = QWidget(objectName="scrollBody")
         col = QVBoxLayout(body)
-        col.setContentsMargins(0, theme.METRICS.gap, 0, 0)
+        col.setContentsMargins(0, theme.METRICS.gap, theme.METRICS.scroll_gap, 0)  # odstęp od paska przewijania
         col.setSpacing(theme.METRICS.gap)
         self.intro = QLabel(objectName="muted")
         self.intro.setWordWrap(True)

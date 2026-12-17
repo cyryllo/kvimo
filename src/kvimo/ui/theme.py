@@ -95,6 +95,8 @@ class Metrics:
     toggle_height: int = 28
     zone_bar_height: int = 8
     wizard_width: int = 860
+    scrollbar_width: int = 10
+    scroll_gap: int = 14             # odstęp treści od paska przewijania
 
 
 LIGHT = Palette()
@@ -214,6 +216,28 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     }}
     QPushButton[danger="true"]:hover {{ background: {p.error_hover}; }}
     QToolButton#action::menu-indicator {{ image: none; width: 0; }}
+
+    /* --- paski przewijania: cienkie, zaokrąglone, bez strzałek --- */
+    QScrollBar:vertical {{
+        background: transparent;
+        width: {m.scrollbar_width}px;
+        margin: 2px 0;
+    }}
+    QScrollBar:horizontal {{
+        background: transparent;
+        height: {m.scrollbar_width}px;
+        margin: 0 2px;
+    }}
+    QScrollBar::handle:vertical, QScrollBar::handle:horizontal {{
+        background: {p.control_border};
+        border-radius: {m.scrollbar_width // 2 - 1}px;
+        margin: 1px;
+    }}
+    QScrollBar::handle:vertical {{ min-height: 32px; }}
+    QScrollBar::handle:horizontal {{ min-width: 32px; }}
+    QScrollBar::handle:hover {{ background: {p.tick}; }}
+    QScrollBar::add-line, QScrollBar::sub-line {{ width: 0; height: 0; border: 0; }}
+    QScrollBar::add-page, QScrollBar::sub-page {{ background: transparent; }}
 
     /* --- lista maszyn --- */
     #sidebar {{

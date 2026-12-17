@@ -148,7 +148,7 @@ class OverviewTab(QScrollArea):
         self.setWidgetResizable(True)
         body = QWidget(objectName="scrollBody")
         self._grid = QGridLayout(body)
-        self._grid.setContentsMargins(0, theme.METRICS.gap, 0, 0)
+        self._grid.setContentsMargins(0, theme.METRICS.gap, theme.METRICS.scroll_gap, 0)  # odstęp od paska przewijania
         self._grid.setSpacing(theme.METRICS.gap)
         self.setWidget(body)
 
