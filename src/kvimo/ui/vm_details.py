@@ -360,6 +360,9 @@ class VmDetails(QWidget):
         self.guest_card.enable_requested.connect(self.guest_channels_requested)
         self.overview.add_card(self.guest_card)
 
+        from kvimo.ui.network_tab import NetworkTab
+        self.network_tab = NetworkTab()
+        self.tabs.addTab(self.network_tab, _tr("Sieć"))
         self.usb_tab = UsbTab()
         self.tabs.addTab(self.usb_tab, _tr("USB"))
         self.shares_tab = SharesTab()

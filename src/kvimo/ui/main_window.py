@@ -24,8 +24,10 @@ from PyQt6.QtWidgets import (
 )
 
 from kvimo.core import (
-    console, guest, machines, networks, screen, settings, shares, snapshots, storage, usb,
+    console, guest, hostbridge, machines, networks, screen, settings, shares, snapshots, storage,
+    usb,
 )
+from kvimo.hw import hostnet
 from kvimo.core.connection import (
     DEFAULT_URI, ConnectionFailed, ConnectionInfo, ConnectionProblem, LibvirtConnection,
 )
@@ -266,6 +268,15 @@ class MainWindow(QMainWindow):
         self.details.usb_rule_changed.connect(self._on_usb_rule_changed)
         self.details.share_add_requested.connect(self._add_share)
         self.details.share_remove_requested.connect(self._remove_share)
+        nt = self.details.network_tab
+        nt.apply_requested.connect(self._nic_apply)
+        nt.remove_requested.connect(self._nic_remove)
+        nt.add_requested.connect(self._nic_add)
+        nt.bridge_create_requested.connect(self._bridge_create)
+        nt.bridge_remove_requested.connect(self._bridge_remove)
+        nt.section.create_requested.connect(self._network_create)
+        nt.section.delete_requested.connect(self._network_delete)
+        self.details.tabs.currentChanged.connect(self._on_tab_changed)
         self._right.addWidget(self._build_empty_state())  # 0
         self._right.addWidget(self.details)                # 1
         row.addWidget(self._right, 1)
@@ -699,6 +710,195 @@ class MainWindow(QMainWindow):
         # Reguła działa od razu, jeśli maszyna działa i urządzenie jest wolne.
         self._apply_usb_rules()
 
+    # --- sieć maszyny i sieci wirtualne --------------------------------------------
+
+    def _on_tab_changed(self, _index: int) -> None:
+        if self.details.tabs.currentWidget() is self.details.network_tab and self.details.info:
+            self._load_network(self.details.info.uuid)
+
+    def _load_network(self, uuid: str) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+        from kvimo.ui.network_tab import NetworkView
+
+        def work() -> NetworkView:
+            info = machines.get_machine(conn, uuid)
+            return NetworkView(
+                nics=networks.list_nics(conn, uuid),
+                networks=networks.list_networks(conn),
+                uplink=hostnet.uplink(),
+                bridge_exists=hostbridge.bridge_exists(),
+                bridge_active=hostbridge.bridge_active(),
+                suggested_subnet=networks.suggest_subnet(hostnet.used_subnets()),
+                bridge_filtered=hostnet.bridge_traffic_filtered(),
+                running=info.state in (MachineState.RUNNING, MachineState.PAUSED),
+            )
+
+        def done(view: NetworkView) -> None:
+            info = self.details.info
+            # Nie przebudowujemy kart, gdy użytkownik właśnie coś w nich wybiera
+            # (odświeżanie co 5 s); wystarczy, że adresy się zgadzają.
+            tab = self.details.network_tab
+            if info is not None and info.uuid == uuid:
+                if getattr(tab, "_view", None) != view:
+                    tab._view = view
+                    tab.set_view(info.name, view)
+                    self.check_network()
+
+        self.run_task(work, done, lambda exc: log.warning("Sieć maszyny %s: %r", uuid, exc))
+
+    def _restart_info(self, needs_restart: bool) -> None:
+        if needs_restart:
+            ErrorDialog(self, self.tr("Zadziała po ponownym uruchomieniu maszyny"),
+                        self.tr("Zmiana jest zapisana w ustawieniach maszyny. Wyłącz maszynę "
+                                "i uruchom ją znowu, żeby zaczęła działać.")).exec()
+
+    def _network_op(self, fn: Any, failure: str, uuid: str, restart_info: bool = True) -> None:
+        def done(result: object) -> None:
+            if restart_info and isinstance(result, bool):
+                self._restart_info(result)
+            self._load_network(uuid)
+            self._load_details(uuid)
+
+        self.run_task(fn, done, lambda exc: self._network_error(exc, failure))
+
+    def _network_error(self, exc: Exception, failure: str) -> None:
+        if isinstance(exc, networks.NetworkProblem):
+            text = {
+                "name": self.tr("Nazwa może mieć litery bez polskich znaków, cyfry, „-” i „_” "
+                                "(do 31 znaków)."),
+                "name_taken": self.tr("Sieć o tej nazwie już jest."),
+                "subnet": self.tr("Zakres adresów wpisz jak w przykładzie: 10.10.10.0/24."),
+                "overlap": self.tr("Ten zakres nachodzi na sieć, która już jest na tym komputerze "
+                                   "({net}). Wybierz inny.").format(net=exc.details),
+                "in_use": self.tr("Z tej sieci korzysta działająca maszyna „{name}”. Najpierw ją "
+                                  "wyłącz.").format(name=exc.details),
+            }[exc.reason]
+            ErrorDialog(self, failure, text).exec()
+        elif isinstance(exc, hostbridge.BridgeProblem):
+            text = {
+                "no_nmcli": self.tr("Most wymaga programu NetworkManager (nmcli)."),
+                "no_uplink": self.tr("Ten komputer nie ma teraz połączenia z siecią."),
+                "wifi": self.tr("Ten komputer łączy się przez Wi-Fi ({iface}). Most przez Wi-Fi "
+                                "zwykle nie działa: punkt dostępowy odrzuca obce adresy. "
+                                "Podłącz kabel albo użyj trybu „Jak przez router”."
+                                ).format(iface=exc.details),
+                "not_managed": self.tr("Karty {iface} nie obsługuje NetworkManager, więc program "
+                                       "nie utworzy mostu.").format(iface=exc.details),
+                "failed": self.tr("NetworkManager odmówił. Poprzednie połączenie zostało "
+                                  "przywrócone."),
+            }[exc.reason]
+            ErrorDialog(self, failure, text, exc.details).exec()
+        else:
+            show_error(self, exc, failure)
+
+    def _nic_apply(self, mac: str, target: networks.NicTarget) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self._network_op(lambda: networks.set_nic_target(conn, uuid, mac, target),
+                         self.tr("Nie udało się zmienić połączenia"), uuid)
+
+    def _nic_add(self) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        target = networks.NicTarget("network", networks.DEFAULT_NETWORK)
+        self._network_op(lambda: networks.add_nic(conn, uuid, target),
+                         self.tr("Nie udało się dodać karty"), uuid)
+
+    def _nic_remove(self, mac: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        dialog = ConfirmDialog(self, self.tr("Usunąć kartę sieciową?"),
+                               self.tr("Maszyna straci połączenie przez tę kartę."),
+                               self.tr("Usuń kartę"), danger=True)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        uuid = info.uuid
+        self._network_op(lambda: networks.remove_nic(conn, uuid, mac),
+                         self.tr("Nie udało się usunąć karty"), uuid)
+
+    def _network_create(self, name: str, internet: bool, subnet: str, dhcp: bool) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+
+        def work() -> None:
+            networks.create_network(conn, name, internet, subnet, dhcp, hostnet.used_subnets())
+
+        def done(_r: object) -> None:
+            self.details.network_tab.section.reset_form()
+            self._load_network(uuid)
+
+        self.run_task(work, done,
+                      lambda exc: self._network_error(exc, self.tr("Nie udało się utworzyć sieci")))
+
+    def _network_delete(self, name: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        dialog = ConfirmDialog(
+            self, self.tr("Usunąć sieć „{name}”?").format(name=name),
+            self.tr("Maszyny podłączone do tej sieci stracą przez nią połączenie, dopóki nie "
+                    "wybierzesz im innej sieci."), self.tr("Usuń sieć"), danger=True)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        self._network_op(lambda: networks.delete_network(conn, name),
+                         self.tr("Nie udało się usunąć sieci"), info.uuid, restart_info=False)
+
+    def _bridge_create(self) -> None:
+        info = self.details.info
+        if info is None:
+            return
+        uuid = info.uuid
+
+        def show_plan(plan: hostbridge.BridgePlan) -> None:
+            warning = ""
+            if hostnet.bridge_traffic_filtered():
+                warning = "\n\n" + self.tr(
+                    "Uwaga: zapora tego komputera filtruje ruch mostów (często po instalacji "
+                    "Dockera). Maszyny w moście mogą nie mieć sieci, dopóki to się nie zmieni.")
+            dialog = ConfirmDialog(
+                self, self.tr("Utworzyć most na tym komputerze?"),
+                self.tr("Program przełączy połączenie „{old}” (karta {iface}) na most {bridge}. "
+                        "Na kilka sekund komputer straci sieć, potem dostanie ten sam adres "
+                        "co teraz.\n\n"
+                        "Przed zmianą program zapisze kopię ustawień połączenia w "
+                        "~/.config/kvimo/kopie/. Most usuniesz przyciskiem „Usuń most…”, "
+                        "który przywraca poprzednie połączenie.\n\n"
+                        "Polecenia, które zostaną wykonane:\n{commands}").format(
+                    old=plan.old_name, iface=plan.uplink, bridge=hostbridge.BRIDGE,
+                    commands=hostbridge.preview(plan)) + warning,
+                self.tr("Utwórz most"))
+            if dialog.exec() != dialog.DialogCode.Accepted:
+                return
+            self.run_task(lambda: hostbridge.apply(plan), lambda _r: self._load_network(uuid),
+                          lambda exc: self._network_error(exc, self.tr("Nie udało się utworzyć mostu")))
+
+        self.run_task(hostbridge.plan, show_plan,
+                      lambda exc: self._network_error(exc, self.tr("Nie można utworzyć mostu")))
+
+    def _bridge_remove(self) -> None:
+        info = self.details.info
+        if info is None:
+            return
+        dialog = ConfirmDialog(
+            self, self.tr("Usunąć most z tego komputera?"),
+            self.tr("Program przywróci poprzednie połączenie komputera. Na kilka sekund komputer "
+                    "straci sieć. Maszyny podłączone do mostu stracą połączenie, dopóki nie "
+                    "wybierzesz im innego trybu."), self.tr("Usuń most"), danger=True)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        uuid = info.uuid
+        self.run_task(hostbridge.remove, lambda _r: self._load_network(uuid),
+                      lambda exc: self._network_error(exc, self.tr("Nie udało się usunąć mostu")))
+
     # --- wspólne foldery --------------------------------------------------------
 
     def _load_shares(self, uuid: str) -> None:
@@ -855,6 +1055,9 @@ class MainWindow(QMainWindow):
         info = self.machine_list.info(current) if current else None
         if info is not None and info.state in (MachineState.RUNNING, MachineState.PAUSED):
             self._load_details(current)
+            # Adres IP pojawia się, gdy system w maszynie pobierze go z DHCP.
+            if self.details.tabs.currentWidget() is self.details.network_tab:
+                self._load_network(current)
         for uuid in self.machine_list.uuids():
             info = self.machine_list.info(uuid)
             if info is not None and info.state in (MachineState.RUNNING, MachineState.PAUSED):

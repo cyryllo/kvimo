@@ -15,7 +15,7 @@ from collections.abc import Callable
 from PyQt6.QtCore import QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPaintEvent
 from PyQt6.QtWidgets import (
-    QAbstractButton, QHBoxLayout, QLabel, QSizePolicy, QSlider, QVBoxLayout, QWidget,
+    QAbstractButton, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSlider, QVBoxLayout, QWidget,
 )
 
 from kvimo.core.builder import SliderLimits, Zone
@@ -203,3 +203,41 @@ class ToggleSwitch(QAbstractButton):
                                     m.toggle_height / 2 + 2)
             painter.setPen(pen)
         painter.end()
+
+
+class ChoiceButton(QPushButton):
+    """Kafelek wyboru z tytułem i opisem (jak "Zwykła" / "Karta dedykowana" w makiecie)."""
+
+    def __init__(self, title: str, description: str) -> None:
+        super().__init__(objectName="choice")
+        self.setCheckable(True)
+        col = QVBoxLayout(self)
+        col.setContentsMargins(16, 14, 16, 14)
+        col.setSpacing(6)
+        t = QLabel(title, objectName="cardHeading")
+        d = QLabel(description, objectName="cardNote")
+        d.setWordWrap(True)
+        for label in (t, d):
+            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+            col.addWidget(label)
+        self._column = col
+        self.setAccessibleName(f"{title}. {description}")
+        # Wysokość zależy od szerokości (zawijany opis). Qt pyta o nią przycisk,
+        # nie układ w środku, więc przekazujemy pytanie do układu.
+        policy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (nazwa z Qt)
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        return self._column.totalHeightForWidth(width)
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        # Ta sama podstawowa szerokość dla każdego kafelka: siatka dzieli resztę
+        # miejsca po równo, niezależnie od długości opisu.
+        return QSize(200, self.heightForWidth(200))
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802
+        return QSize(160, self.heightForWidth(160))
