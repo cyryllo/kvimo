@@ -1,0 +1,79 @@
+"""Ikony kreskowe przycisków, w jednym stylu (jak w makiecie w docs/).
+
+CO: icon("play") zwraca QIcon narysowany z SVG w kolorze tekstu przycisku.
+DLACZEGO SVG w kodzie, a nie pliki: kolor kreski musi pochodzić z motywu
+(theme.py), a Qt nie obsługuje "currentColor". Rysujemy więc SVG z kolorem
+wstawionym z palety, osobno dla przycisku aktywnego i wyłączonego.
+"""
+
+from __future__ import annotations
+
+from functools import lru_cache
+
+from PyQt6.QtCore import QByteArray, QRectF, Qt
+from PyQt6.QtGui import QIcon, QPainter, QPixmap
+from PyQt6.QtSvg import QSvgRenderer
+
+from kvimo.ui import theme
+
+# Kształty w siatce 24x24, kreska 2 px, zaokrąglone końce.
+_SHAPES: dict[str, str] = {
+    "plus": '<path d="M12 5v14M5 12h14"/>',
+    "monitor": '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+    "pause": '<path d="M9 5v14M15 5v14"/>',
+    "play": '<path d="M8 5.5v13l10.5-6.5z"/>',
+    "power": '<path d="M12 3v9"/><path d="M6.3 7.5a8 8 0 1 0 11.4 0"/>',
+    "stop": '<rect x="6" y="6" width="12" height="12" rx="1.5"/>',
+    "trash": '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    "camera": ('<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9'
+               'a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'),
+    "restore": '<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>',
+    "refresh": '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+    "close": '<path d="M6 6l12 12M18 6L6 18"/>',
+    "back": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
+    "next": '<path d="M5 12h14M13 6l6 6-6 6"/>',
+    "check": '<path d="M5 12.5l4.5 4.5L19 7.5"/>',
+    "disc": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
+    "folder": '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
+    "network": ('<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" '
+                'height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/>'
+                '<path d="M12 8v4M6 16v-2h12v2"/>'),
+    "chevron_down": '<path d="M6 9l6 6 6-6"/>',
+}
+
+
+def _svg(shape: str, color: str) -> bytes:
+    return (
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" '
+        f'stroke="{color}" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+        f'{_SHAPES[shape]}</svg>'
+    ).encode()
+
+
+def _pixmap(shape: str, color: str, size: int) -> QPixmap:
+    # Rysujemy w 2x, żeby ikona była ostra na ekranach o dużej gęstości.
+    scale = 2
+    pixmap = QPixmap(size * scale, size * scale)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    renderer = QSvgRenderer(QByteArray(_svg(shape, color)))
+    painter = QPainter(pixmap)
+    renderer.render(painter, QRectF(0, 0, size * scale, size * scale))
+    painter.end()
+    pixmap.setDevicePixelRatio(scale)
+    return pixmap
+
+
+@lru_cache(maxsize=None)
+def icon(shape: str, on_accent: bool = False) -> QIcon:
+    """Ikona `shape` dla zwykłego przycisku albo (on_accent=True) przycisku w kolorze akcentu."""
+    p = theme.LIGHT
+    size = theme.METRICS.icon_size
+    result = QIcon()
+    result.addPixmap(_pixmap(shape, p.on_accent if on_accent else p.text, size),
+                     QIcon.Mode.Normal)
+    result.addPixmap(_pixmap(shape, p.text_disabled, size), QIcon.Mode.Disabled)
+    return result
+
+
+def names() -> list[str]:
+    return sorted(_SHAPES)

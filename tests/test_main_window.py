@@ -1,12 +1,27 @@
-"""Test dymny okna głównego: stany połączenia bez prawdziwego libvirt."""
+"""Testy okna głównego: stany połączenia i lista maszyn na sterowniku testowym."""
 
 from __future__ import annotations
+
+import time
+from collections.abc import Callable, Iterator
 
 import pytest
 from PyQt6.QtWidgets import QApplication
 
 from kvimo.core.connection import ConnectionFailed, ConnectionInfo, ConnectionProblem
+from kvimo.core.machines import MachineState
 from kvimo.ui.main_window import MainWindow
+
+
+def wait_until(app: QApplication, condition: Callable[[], bool], timeout: float = 5.0) -> bool:
+    """Obsługuje zdarzenia Qt, aż warunek będzie spełniony (zadania w tle, zdarzenia libvirt)."""
+    end = time.monotonic() + timeout
+    while time.monotonic() < end:
+        app.processEvents()
+        if condition():
+            return True
+        time.sleep(0.01)
+    return False
 
 
 def test_connected_state_shows_qemu_version(app: QApplication) -> None:
@@ -25,3 +40,58 @@ def test_every_problem_has_message(app: QApplication, problem: ConnectionProblem
     assert window._status_text.text() == "Brak połączenia"
     assert not window._retry_button.isHidden()
     assert window._details.toPlainText() == "szczegóły techniczne"
+
+
+# --- sterownik testowy -------------------------------------------------------
+
+libvirt = pytest.importorskip("libvirt", reason="brak libvirt-python (python3-libvirt)")
+
+
+@pytest.fixture
+def window(app: QApplication) -> Iterator[MainWindow]:
+    w = MainWindow(uri="test:///default")
+    w.show()
+    assert wait_until(app, lambda: w.connection is not None and w.machine_list.count() > 0)
+    yield w
+    w.close()
+
+
+@pytest.fixture
+def vm(window: MainWindow) -> Iterator[str]:
+    raw = window.connection.raw
+    xml = ("<domain type='test'><name>kvimo-test-window</name><memory unit='MiB'>256</memory>"
+           "<vcpu>3</vcpu><os><type>hvm</type></os></domain>")
+    uuid = raw.defineXML(xml).UUIDString()
+    yield uuid
+    try:
+        dom = raw.lookupByUUIDString(uuid)
+    except libvirt.libvirtError:
+        return
+    if dom.isActive():
+        dom.destroy()
+    dom.undefine()
+
+
+def test_list_follows_events(app: QApplication, window: MainWindow, vm: str) -> None:
+    # Nowa maszyna pojawia się na liście sama, ze zdarzenia "dodano".
+    assert wait_until(app, lambda: window.machine_list.info(vm) is not None)
+    window.machine_list.select(vm)
+    assert wait_until(app, lambda: window.details.overview.cpu.value.text() == "3 rdzenie")
+    assert window.details.b_start.isVisibleTo(window)
+
+    window.details.action_requested.emit("start")
+    assert wait_until(app, lambda: window.machine_list.info(vm).state is MachineState.RUNNING)
+    assert window.details.b_pause.isVisibleTo(window)
+    assert not window.details.b_start.isVisibleTo(window)
+    # Miniatura ekranu: sterownik testowy oddaje obrazek PNG.
+    assert wait_until(app, lambda: window.details.overview.screen.pixmap() is not None
+                      and not window.details.overview.screen.pixmap().isNull())
+
+    window.details.action_requested.emit("force_off")
+    assert wait_until(app, lambda: window.machine_list.info(vm).state is MachineState.SHUTOFF)
+
+
+def test_removed_machine_disappears(app: QApplication, window: MainWindow, vm: str) -> None:
+    assert wait_until(app, lambda: window.machine_list.info(vm) is not None)
+    window.connection.raw.lookupByUUIDString(vm).undefine()
+    assert wait_until(app, lambda: window.machine_list.info(vm) is None)

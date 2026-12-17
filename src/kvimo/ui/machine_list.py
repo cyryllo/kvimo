@@ -1,0 +1,228 @@
+"""Lewa kolumna okna głównego: lista maszyn ze stanem i miniaturą ekranu.
+
+Każda maszyna to przycisk (do wyboru myszą i klawiaturą). Wyłączona maszyna
+ma plakietkę z inicjałami, działająca pokazuje miniaturę ekranu (plan, etap 1).
+"""
+
+from __future__ import annotations
+
+from PyQt6.QtCore import QCoreApplication, Qt, pyqtSignal
+from PyQt6.QtGui import QImage, QPixmap
+from PyQt6.QtWidgets import (
+    QButtonGroup, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+)
+
+from kvimo.core.machines import MachineInfo, MachineState
+from kvimo.ui import theme
+
+
+def state_text(state: MachineState) -> str:
+    """Stan maszyny po polsku, jak w makiecie."""
+    tr = QCoreApplication.translate
+    return {
+        MachineState.RUNNING: tr("machine", "Działa"),
+        MachineState.PAUSED: tr("machine", "Wstrzymana"),
+        MachineState.SHUTOFF: tr("machine", "Wyłączona"),
+        MachineState.OTHER: tr("machine", "Wymaga uwagi"),
+    }[state]
+
+
+def state_key(state: MachineState) -> str:
+    """Wartość właściwości "state" dla arkusza stylów (kolor tekstu stanu)."""
+    return state.name.lower()
+
+
+def initials(name: str) -> str:
+    """Dwie litery na plakietkę: "Debian 13" -> "De", jak w makiecie."""
+    letters = [c for c in name if c.isalnum()]
+    if not letters:
+        return "?"
+    return (letters[0].upper() + (letters[1].lower() if len(letters) > 1 else ""))
+
+
+def repolish(widget: QWidget) -> None:
+    """Qt nie przelicza stylu sam po zmianie właściwości używanej w arkuszu."""
+    widget.style().unpolish(widget)
+    widget.style().polish(widget)
+
+
+class MachineItem(QPushButton):
+    """Jedna maszyna na liście."""
+
+    def __init__(self, info: MachineInfo) -> None:
+        super().__init__(objectName="machineItem")
+        self.setCheckable(True)
+        self.uuid = info.uuid
+        m = theme.METRICS
+
+        row = QHBoxLayout(self)
+        row.setContentsMargins(12, 8, 12, 8)
+        row.setSpacing(12)
+        self._badge = QLabel(objectName="badge")
+        self._badge.setFixedSize(m.thumb_width, m.thumb_height)
+        self._badge.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        row.addWidget(self._badge)
+
+        text = QVBoxLayout()
+        text.setSpacing(2)
+        self._name = QLabel(objectName="machineName")
+        self._name.setTextFormat(Qt.TextFormat.PlainText)
+        self._state = QLabel(objectName="machineState")
+        text.addWidget(self._name)
+        text.addWidget(self._state)
+        row.addLayout(text, 1)
+
+        # Kliknięcie w etykietę ma trafić do przycisku.
+        for label in (self._badge, self._name, self._state):
+            label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
+
+        self.info = info
+        self.update_info(info)
+
+    def update_info(self, info: MachineInfo) -> None:
+        self.info = info
+        self._name.setText(info.name)
+        self._state.setText(state_text(info.state))
+        self._state.setProperty("state", state_key(info.state))
+        repolish(self._state)
+        self.setAccessibleName(f"{info.name}, {state_text(info.state)}")
+        if info.state not in (MachineState.RUNNING, MachineState.PAUSED):
+            self.show_badge()
+
+    def show_badge(self) -> None:
+        self._badge.setObjectName("badge")
+        self._badge.setPixmap(QPixmap())
+        self._badge.setText(initials(self.info.name))
+        # Kolor plakietki z palety motywu (theme.badge_color), nie wpisany tutaj.
+        self._badge.setStyleSheet(f"background: {theme.badge_color(self.info.name)};")
+        repolish(self._badge)
+
+    def show_thumbnail(self, image: QImage) -> None:
+        """Miniatura ekranu zamiast plakietki (tylko działająca maszyna)."""
+        if self.info.state not in (MachineState.RUNNING, MachineState.PAUSED):
+            return
+        m = theme.METRICS
+        dpr = self.devicePixelRatioF()
+        scaled = image.scaled(int(m.thumb_width * dpr), int(m.thumb_height * dpr),
+                              Qt.AspectRatioMode.KeepAspectRatioByExpanding,
+                              Qt.TransformationMode.SmoothTransformation)
+        pixmap = QPixmap.fromImage(scaled)
+        pixmap.setDevicePixelRatio(dpr)
+        self._badge.setObjectName("thumb")
+        self._badge.setStyleSheet("")
+        self._badge.setText("")
+        self._badge.setPixmap(pixmap)
+        repolish(self._badge)
+
+
+class MachineList(QWidget):
+    """Lista maszyn. Wysyła `selected(uuid)` po wyborze maszyny."""
+
+    selected = pyqtSignal(str)
+
+    def __init__(self) -> None:
+        super().__init__(objectName="sidebar")
+        self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground)
+        self.setFixedWidth(theme.METRICS.sidebar_width)
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(16, 16, 16, 16)
+        outer.setSpacing(8)
+        outer.addWidget(QLabel(self.tr("MASZYNY"), objectName="sectionLabel"))
+
+        scroll = QScrollArea()
+        scroll.setWidgetResizable(True)
+        scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        body = QWidget(objectName="scrollBody")
+        self._column = QVBoxLayout(body)
+        self._column.setContentsMargins(0, 0, 0, 0)
+        self._column.setSpacing(8)
+        self._column.addStretch(1)
+        scroll.setWidget(body)
+        outer.addWidget(scroll, 1)
+
+        self._group = QButtonGroup(self)
+        self._group.setExclusive(True)
+        self._items: dict[str, MachineItem] = {}
+
+    # --- dane ----------------------------------------------------------------
+
+    def set_machines(self, machines: list[MachineInfo]) -> None:
+        """Zastępuje całą listę (po połączeniu). Zachowuje wybór, jeśli maszyna jest dalej."""
+        current = self.current_uuid()
+        for uuid in list(self._items):
+            self.remove(uuid)
+        for info in machines:
+            self.upsert(info)
+        if current and current in self._items:
+            self.select(current)
+        elif machines:
+            self.select(machines[0].uuid)
+
+    def upsert(self, info: MachineInfo) -> None:
+        """Dodaje maszynę albo odświeża jej stan. Kolejność: alfabetycznie po nazwie."""
+        item = self._items.get(info.uuid)
+        if item is not None:
+            renamed = item.info.name != info.name
+            item.update_info(info)
+            if not renamed:
+                return
+            self._column.removeWidget(item)
+        else:
+            item = MachineItem(info)
+            item.clicked.connect(lambda _=False, u=info.uuid: self.selected.emit(u))
+            self._group.addButton(item)
+            self._items[info.uuid] = item
+        self._column.insertWidget(self._position_for(info.name, info.uuid), item)
+
+    def _position_for(self, name: str, uuid: str) -> int:
+        others = sorted((i.info.name.casefold(), u) for u, i in self._items.items() if u != uuid)
+        return sum(1 for other in others if other < (name.casefold(), uuid))
+
+    def remove(self, uuid: str) -> None:
+        item = self._items.pop(uuid, None)
+        if item is None:
+            return
+        was_selected = item.isChecked()
+        self._group.removeButton(item)
+        self._column.removeWidget(item)
+        item.deleteLater()
+        if was_selected:
+            first = self.first_uuid()
+            if first:
+                self.select(first)
+            else:
+                self.selected.emit("")
+
+    def select(self, uuid: str) -> None:
+        item = self._items.get(uuid)
+        if item is not None:
+            item.setChecked(True)
+            self.selected.emit(uuid)
+
+    def set_thumbnail(self, uuid: str, image: QImage) -> None:
+        item = self._items.get(uuid)
+        if item is not None:
+            item.show_thumbnail(image)
+
+    # --- odczyt --------------------------------------------------------------
+
+    def current_uuid(self) -> str:
+        item = self._group.checkedButton()
+        return item.uuid if isinstance(item, MachineItem) else ""
+
+    def first_uuid(self) -> str:
+        for i in range(self._column.count()):
+            widget = self._column.itemAt(i).widget()
+            if isinstance(widget, MachineItem):
+                return widget.uuid
+        return ""
+
+    def info(self, uuid: str) -> MachineInfo | None:
+        item = self._items.get(uuid)
+        return item.info if item is not None else None
+
+    def uuids(self) -> list[str]:
+        return list(self._items)
+
+    def count(self) -> int:
+        return len(self._items)

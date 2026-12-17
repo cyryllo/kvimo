@@ -3,12 +3,12 @@
 DLACZEGO: później dojdzie ciemny motyw jako drugi zestaw wartości. Okienka
 nie mogą mieć kolorów wpisanych na sztywno, tylko nazwy obiektów (objectName)
 i właściwości, do których odwołuje się arkusz stylów poniżej.
-Wartości pochodzą z mockupu okna głównego (docs/).
+Wartości pochodzą z makiety w docs/mockup.html.
 """
 
 from __future__ import annotations
 
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from PyQt6.QtGui import QFont, QFontDatabase
 from PyQt6.QtWidgets import QApplication
@@ -18,33 +18,77 @@ from PyQt6.QtWidgets import QApplication
 class Palette:
     background: str = "#EEF1F5"     # tło okna
     surface: str = "#FFFFFF"        # karty, górny pasek
-    sidebar: str = "#F7F8FA"        # lewa kolumna (etap 1)
+    sidebar: str = "#F7F8FA"        # lewa kolumna, ramki informacyjne
     border: str = "#D9DEE7"         # ramki kart
     control_border: str = "#C5CCD8" # ramki przycisków drugorzędnych
     text: str = "#1B2230"
     text_muted: str = "#4A5464"
+    text_disabled: str = "#9AA3B2"
     accent: str = "#2456D6"
     accent_hover: str = "#173C9C"
     on_accent: str = "#FFFFFF"
     ok: str = "#1B7F4B"             # kropka "Połączono"
     error: str = "#B42318"
+    error_hover: str = "#8E1B13"
     pending: str = "#8A94A6"        # kropka "Łączenie..."
     console_bg: str = "#111827"     # tło pola ze szczegółami technicznymi
     console_text: str = "#E5E7EB"
+    # Stany maszyn (tekst pod nazwą)
+    state_running: str = "#17683E"
+    state_paused: str = "#8A5A00"
+    state_off: str = "#4A5464"
+    state_other: str = "#B42318"
+    # Plakietki (pigułki) i ramki informacyjne
+    pill_ok_bg: str = "#E3F3EA"
+    pill_ok_text: str = "#17683E"
+    pill_warn_bg: str = "#FDF3D8"
+    pill_warn_text: str = "#7A4E00"
+    step_todo_bg: str = "#EEF1F5"
+    # Suwaki zasobów w kreatorze: strefy i podziałka
+    zone_safe: str = "#2E9E63"
+    zone_warn: str = "#F0C45A"
+    zone_blocked: str = "#8E1F1C"
+    tick: str = "#8A93A3"
+    tick_blocked: str = "#6B7280"
+    toggle_off: str = "#8A93A3"
+    # Ekran maszyny, gdy nie ma jeszcze zrzutu
+    screen_bg: str = "#1E2A44"
+    screen_text: str = "#C5CCD8"
+    # Kolory plakietek z inicjałami maszyn (wybierane po nazwie)
+    badges: tuple[str, ...] = field(default=(
+        "#C9302C", "#1F5FBF", "#2B4A8B", "#B5471B", "#0F766E", "#7C3AED", "#9D174D", "#3F6212",
+    ))
 
 
 @dataclass(frozen=True)
 class Metrics:
     radius_button: int = 8
     radius_card: int = 12
+    radius_item: int = 10
     button_min_height: int = 44
     font_size: int = 14
     font_size_small: int = 13
+    font_size_tiny: int = 12
     font_size_title: int = 20
+    font_size_page_title: int = 26
+    font_size_dialog_title: int = 24
+    font_size_card_title: int = 15
     font_size_brand: int = 16
     icon_brand: int = 28
+    icon_size: int = 18
     card_width: int = 600
     status_dot: int = 10
+    sidebar_width: int = 300
+    item_min_height: int = 60
+    thumb_width: int = 56
+    thumb_height: int = 36
+    page_padding: int = 24
+    card_padding: int = 20
+    gap: int = 16
+    toggle_width: int = 52
+    toggle_height: int = 28
+    zone_bar_height: int = 8
+    wizard_width: int = 860
 
 
 LIGHT = Palette()
@@ -54,6 +98,11 @@ METRICS = Metrics()
 FONT_FAMILIES = ["Inter", "Noto Sans", "Cantarell", "Segoe UI", "sans-serif"]
 
 
+def badge_color(name: str, p: Palette = LIGHT) -> str:
+    """Kolor plakietki maszyny. Stały dla danej nazwy (suma znaków, bez losowania)."""
+    return p.badges[sum(map(ord, name)) % len(p.badges)]
+
+
 def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     """Arkusz stylów Qt dla całego programu."""
     return f"""
@@ -61,8 +110,15 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         color: {p.text};
         font-size: {m.font_size}px;
     }}
-    QMainWindow, #central {{
+    QMainWindow, #central, #page {{
         background: {p.background};
+    }}
+    QDialog {{
+        background: {p.surface};
+    }}
+    QScrollArea, #scrollBody {{
+        background: transparent;
+        border: 0;
     }}
     #header {{
         background: {p.surface};
@@ -94,8 +150,18 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         font-weight: 600;
     }}
     #cardTitle[state="error"] {{ color: {p.error}; }}
-    #cardBody, #cardHint {{
+    #cardBody, #cardHint, #cardNote, #rowLabel, #muted {{
         color: {p.text_muted};
+    }}
+    #cardNote, #muted {{
+        font-size: {m.font_size_small}px;
+    }}
+    #cardHeading {{
+        font-size: {m.font_size_card_title}px;
+        font-weight: 600;
+    }}
+    #rowValue {{
+        font-weight: 500;
     }}
     #details {{
         background: {p.console_bg};
@@ -104,7 +170,9 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         font-size: {m.font_size_small}px;
         padding: 8px;
     }}
-    QPushButton {{
+
+    /* --- przyciski --- */
+    QPushButton, QToolButton#action {{
         min-height: {m.button_min_height}px;
         padding: 0 18px;
         border: 1px solid {p.control_border};
@@ -112,7 +180,8 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         background: {p.surface};
         font-weight: 500;
     }}
-    QPushButton:hover {{ border-color: {p.accent}; }}
+    QPushButton:hover, QToolButton#action:hover {{ border-color: {p.accent}; }}
+    QPushButton:disabled {{ color: {p.text_disabled}; border-color: {p.border}; }}
     QPushButton[primary="true"] {{
         background: {p.accent};
         color: {p.on_accent};
@@ -120,6 +189,195 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         font-weight: 600;
     }}
     QPushButton[primary="true"]:hover {{ background: {p.accent_hover}; }}
+    QPushButton[primary="true"]:disabled {{ background: {p.control_border}; color: {p.surface}; }}
+    QPushButton[danger="true"] {{
+        background: {p.error};
+        color: {p.on_accent};
+        border: 0;
+        font-weight: 600;
+    }}
+    QPushButton[danger="true"]:hover {{ background: {p.error_hover}; }}
+    QToolButton#action::menu-indicator {{ image: none; width: 0; }}
+
+    /* --- lista maszyn --- */
+    #sidebar {{
+        background: {p.sidebar};
+        border-right: 1px solid {p.border};
+    }}
+    #sectionLabel {{
+        font-size: {m.font_size_tiny}px;
+        font-weight: 600;
+        color: {p.text_muted};
+        padding: 4px 8px;
+    }}
+    QPushButton#machineItem {{
+        min-height: {m.item_min_height}px;
+        padding: 8px 12px;
+        border: 1px solid {p.border};
+        border-radius: {m.radius_item}px;
+        background: {p.surface};
+        text-align: left;
+    }}
+    QPushButton#machineItem:checked {{
+        border: 2px solid {p.accent};
+        padding: 7px 11px;
+    }}
+    #machineName {{
+        font-size: {m.font_size}px;
+        font-weight: 600;
+    }}
+    #machineState {{
+        font-size: {m.font_size_tiny}px;
+    }}
+    #badge {{
+        border-radius: 6px;
+        color: {p.on_accent};
+        font-weight: 700;
+        font-size: {m.font_size}px;
+    }}
+    #thumb {{
+        border-radius: 6px;
+        background: {p.screen_bg};
+    }}
+
+    /* --- stany maszyn (lista i nagłówek szczegółów) --- */
+    #machineState[state="running"], #vmState[state="running"] {{ color: {p.state_running}; }}
+    #machineState[state="paused"], #vmState[state="paused"] {{ color: {p.state_paused}; }}
+    #machineState[state="shutoff"], #vmState[state="shutoff"] {{ color: {p.state_off}; }}
+    #machineState[state="other"], #vmState[state="other"] {{ color: {p.state_other}; }}
+    #vmTitle {{
+        font-size: {m.font_size_page_title}px;
+        font-weight: 700;
+    }}
+    #vmState {{
+        font-weight: 500;
+    }}
+    #emptyTitle {{
+        font-size: {m.font_size_title}px;
+        font-weight: 600;
+    }}
+
+    /* --- zakładki --- */
+    QTabWidget::pane {{
+        border: 0;
+        border-top: 1px solid {p.border};
+        top: -1px;
+    }}
+    QTabBar::tab {{
+        min-height: {m.button_min_height}px;
+        padding: 0 16px;
+        border: 0;
+        border-bottom: 3px solid transparent;
+        background: transparent;
+        color: {p.text_muted};
+    }}
+    QTabBar::tab:selected {{
+        border-bottom: 3px solid {p.accent};
+        color: {p.text};
+        font-weight: 600;
+    }}
+
+    /* --- ekran maszyny --- */
+    #screen {{
+        background: {p.screen_bg};
+        border-radius: {m.radius_button}px;
+        color: {p.screen_text};
+        font-size: {m.font_size_small}px;
+    }}
+
+    /* --- ramki informacyjne i pigułki --- */
+    #banner, #infoBox {{
+        background: {p.sidebar};
+        border: 1px solid {p.border};
+        border-radius: {m.radius_item}px;
+    }}
+    #pill[kind="ok"] {{
+        background: {p.pill_ok_bg};
+        color: {p.pill_ok_text};
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-size: {m.font_size_small}px;
+        font-weight: 600;
+    }}
+    #pill[kind="warn"] {{
+        background: {p.pill_warn_bg};
+        color: {p.pill_warn_text};
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-size: {m.font_size_small}px;
+        font-weight: 600;
+    }}
+
+    /* --- listy w kartach (snapshoty, dyski) --- */
+    QListWidget {{
+        border: 1px solid {p.border};
+        border-radius: {m.radius_button}px;
+        background: {p.surface};
+        padding: 4px;
+    }}
+    QListWidget::item {{
+        min-height: 40px;
+        padding: 4px 8px;
+        border-radius: 6px;
+    }}
+    QListWidget::item:selected {{
+        background: {p.pill_ok_bg};
+        color: {p.text};
+    }}
+
+    /* --- pola formularzy --- */
+    QLineEdit, QComboBox {{
+        min-height: 40px;
+        padding: 0 10px;
+        border: 1px solid {p.control_border};
+        border-radius: {m.radius_button}px;
+        background: {p.surface};
+    }}
+    QLineEdit:focus, QComboBox:focus {{ border-color: {p.accent}; }}
+    QCheckBox {{ spacing: 8px; }}
+    QProgressBar {{
+        border: 1px solid {p.border};
+        border-radius: 6px;
+        background: {p.sidebar};
+        min-height: 12px;
+        max-height: 12px;
+        text-align: center;
+        font-size: {m.font_size_tiny}px;
+    }}
+    QProgressBar::chunk {{ background: {p.accent}; border-radius: 5px; }}
+
+    /* --- kreator --- */
+    #wizardTitle {{
+        font-size: {m.font_size_dialog_title}px;
+        font-weight: 700;
+    }}
+    #step {{
+        padding: 6px 12px;
+        border-radius: 13px;
+        font-size: {m.font_size_small}px;
+        background: {p.step_todo_bg};
+        color: {p.text_muted};
+        font-weight: 500;
+    }}
+    #step[status="done"] {{ background: {p.pill_ok_bg}; color: {p.pill_ok_text}; font-weight: 600; }}
+    #step[status="current"] {{ background: {p.accent}; color: {p.on_accent}; font-weight: 600; }}
+    #wizardFooter {{ border-top: 1px solid {p.border}; }}
+    #sliderTitle, #sliderValue {{
+        font-size: {m.font_size_card_title}px;
+        font-weight: 600;
+    }}
+    QPushButton#choice {{
+        text-align: left;
+        padding: 14px 16px;
+        border: 1px solid {p.control_border};
+        border-radius: {m.radius_item}px;
+        background: {p.surface};
+    }}
+    QPushButton#choice:checked {{
+        border: 2px solid {p.accent};
+        padding: 13px 15px;
+    }}
+    QPushButton#choice:disabled {{ color: {p.text_disabled}; }}
     """
 
 

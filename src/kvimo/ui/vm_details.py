@@ -1,0 +1,318 @@
+"""Prawa część okna głównego: wybrana maszyna, przyciski akcji i zakładki.
+
+Zakładki w etapie 1: Przegląd i Snapshoty. Terminal, Sieć, USB, Foldery
+i Grafika z makiety dochodzą w etapach 2 i 3.
+Panel nie woła core: wysyła sygnał `action_requested`, a resztę robi okno główne.
+"""
+
+from __future__ import annotations
+
+from PyQt6.QtCore import QCoreApplication, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QImage, QPixmap
+from PyQt6.QtWidgets import (
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy,
+    QTabWidget, QToolButton, QVBoxLayout, QWidget,
+)
+
+from kvimo.core.machines import MachineDetails, MachineInfo, MachineState, NetworkKind
+from kvimo.ui import icons, theme
+from kvimo.ui.machine_list import repolish, state_key, state_text
+
+GB = 1024 ** 3
+
+
+def _tr(text: str) -> str:
+    return QCoreApplication.translate("vm_details", text)
+
+
+def plural_pl(n: int, one: str, few: str, many: str) -> str:
+    """Polska odmiana po liczbie: 1 rdzeń, 2-4 rdzenie, 5+ rdzeni (12-14 też "rdzeni")."""
+    if n == 1:
+        return one
+    if n % 10 in (2, 3, 4) and n % 100 not in (12, 13, 14):
+        return few
+    return many
+
+
+def cores_text(n: int) -> str:
+    return f"{n} " + plural_pl(n, _tr("rdzeń"), _tr("rdzenie"), _tr("rdzeni"))
+
+
+def memory_text(mib: int) -> str:
+    if mib >= 1024:
+        gib = mib / 1024
+        return f"{gib:.0f} GB" if gib == int(gib) else f"{gib:.1f} GB"
+    return f"{mib} MB"
+
+
+def size_text(size: int) -> str:
+    gib = size / GB
+    if gib >= 1:
+        return f"{gib:.0f} GB" if abs(gib - round(gib)) < 0.05 else f"{gib:.1f} GB"
+    return f"{size // (1024 ** 2)} MB"
+
+
+def network_text(kind: NetworkKind | None) -> str:
+    return {
+        NetworkKind.NAT: _tr("Jak przez router (NAT)"),
+        NetworkKind.BRIDGE: _tr("Jak zwykła karta"),
+        NetworkKind.INTERNAL: _tr("Sieć wewnętrzna"),
+        NetworkKind.OTHER: _tr("Inna"),
+        None: _tr("Brak"),
+    }[kind]
+
+
+class ScreenView(QLabel):
+    """Podgląd ekranu w proporcji 16:10. Bez zrzutu pokazuje krótki opis."""
+
+    def __init__(self) -> None:
+        super().__init__(objectName="screen")
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.setWordWrap(True)
+        self.setMinimumHeight(120)
+        policy = QSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
+        self._image: QImage | None = None
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (nazwa z Qt)
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        return width * 10 // 16
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return QSize(320, 200)
+
+    def show_message(self, text: str) -> None:
+        self._image = None
+        self.setPixmap(QPixmap())
+        self.setText(text)
+
+    def show_image(self, image: QImage) -> None:
+        self._image = image
+        self.setText("")
+        self._render()
+
+    def resizeEvent(self, event) -> None:  # noqa: ANN001, N802
+        super().resizeEvent(event)
+        self._render()
+
+    def _render(self) -> None:
+        if self._image is None or self.width() <= 0:
+            return
+        dpr = self.devicePixelRatioF()
+        scaled = self._image.scaled(int(self.width() * dpr), int(self.height() * dpr),
+                                    Qt.AspectRatioMode.KeepAspectRatio,
+                                    Qt.TransformationMode.SmoothTransformation)
+        pixmap = QPixmap.fromImage(scaled)
+        pixmap.setDevicePixelRatio(dpr)
+        self.setPixmap(pixmap)
+
+
+def card(title: str, note: str = "") -> tuple[QFrame, QVBoxLayout]:
+    """Biała karta z tytułem (jak sekcje w makiecie). Zwraca ramkę i jej układ."""
+    frame = QFrame(objectName="card")
+    layout = QVBoxLayout(frame)
+    pad = theme.METRICS.card_padding
+    layout.setContentsMargins(pad, pad, pad, pad)
+    layout.setSpacing(12)
+    head = QHBoxLayout()
+    head.addWidget(QLabel(title, objectName="cardHeading"))
+    head.addStretch(1)
+    if note:
+        head.addWidget(QLabel(note, objectName="cardNote"))
+    layout.addLayout(head)
+    return frame, layout
+
+
+class ResourceRow(QWidget):
+    def __init__(self, label: str) -> None:
+        super().__init__()
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.addWidget(QLabel(label, objectName="rowLabel"))
+        row.addStretch(1)
+        self.value = QLabel("—", objectName="rowValue")
+        self.value.setTextFormat(Qt.TextFormat.PlainText)
+        row.addWidget(self.value)
+
+
+class OverviewTab(QScrollArea):
+    """Zakładka "Przegląd": karty Ekran i Zasoby (+ karty dokładane z zewnątrz)."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self.setWidgetResizable(True)
+        body = QWidget(objectName="scrollBody")
+        self._grid = QGridLayout(body)
+        self._grid.setContentsMargins(0, theme.METRICS.gap, 0, 0)
+        self._grid.setSpacing(theme.METRICS.gap)
+        self.setWidget(body)
+
+        screen_card, screen_layout = card(_tr("Ekran"), _tr("podgląd na żywo, co 5 s"))
+        self.screen = ScreenView()
+        screen_layout.addWidget(self.screen)
+        self.screen_hint = QLabel(objectName="cardNote")
+        self.screen_hint.setWordWrap(True)
+        screen_layout.addWidget(self.screen_hint)
+
+        res_card, res_layout = card(_tr("Zasoby"))
+        res_layout.setSpacing(14)
+        self.cpu = ResourceRow(_tr("Procesor"))
+        self.memory = ResourceRow(_tr("Pamięć"))
+        self.disk = ResourceRow(_tr("Dysk"))
+        self.network = ResourceRow(_tr("Sieć"))
+        self.firmware = ResourceRow(_tr("Uruchamianie"))
+        for row in (self.cpu, self.memory, self.disk, self.network, self.firmware):
+            res_layout.addWidget(row)
+        res_layout.addStretch(1)
+
+        self._grid.addWidget(screen_card, 0, 0)
+        self._grid.addWidget(res_card, 0, 1)
+        self._grid.setColumnStretch(0, 1)
+        self._grid.setColumnStretch(1, 1)
+        self._next = 2   # następne wolne miejsce w siatce (2 kolumny)
+        self._grid.setRowStretch(10, 1)
+
+    def add_card(self, widget: QWidget) -> None:
+        self._grid.addWidget(widget, self._next // 2, self._next % 2)
+        self._next += 1
+
+    def set_details(self, details: MachineDetails) -> None:
+        info = details.info
+        self.cpu.value.setText(cores_text(info.vcpus))
+        memory = memory_text(info.memory_mib)
+        if details.memory_locked:
+            memory += _tr(", zablokowana")
+        self.memory.value.setText(memory)
+        sizes = [d.capacity_bytes for d in details.disks if d.device == "disk"]
+        known = [s for s in sizes if s]
+        self.disk.value.setText(size_text(sum(known)) if known else (_tr("brak") if not sizes else "—"))
+        self.network.value.setText(network_text(details.nics[0].kind if details.nics else None))
+        self.firmware.value.setText("UEFI" if details.uefi else "BIOS")
+
+
+class VmDetails(QWidget):
+    """Panel wybranej maszyny. `action_requested(nazwa)`: open_screen, start, pause,
+    resume, shutdown, force_off, delete."""
+
+    action_requested = pyqtSignal(str)
+
+    def __init__(self) -> None:
+        super().__init__()
+        pad = theme.METRICS.page_padding
+        col = QVBoxLayout(self)
+        col.setContentsMargins(pad, pad, pad, pad)
+        col.setSpacing(20)
+
+        # Nagłówek: nazwa, stan, przyciski
+        head = QHBoxLayout()
+        head.setSpacing(12)
+        names = QVBoxLayout()
+        names.setSpacing(4)
+        self.title = QLabel(objectName="vmTitle")
+        self.title.setTextFormat(Qt.TextFormat.PlainText)
+        self.state = QLabel(objectName="vmState")
+        names.addWidget(self.title)
+        names.addWidget(self.state)
+        head.addLayout(names, 1)
+
+        def button(text: str, shape: str, action: str, primary: bool = False) -> QPushButton:
+            b = QPushButton(icons.icon(shape, on_accent=primary), text)
+            b.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+            if primary:
+                b.setProperty("primary", True)
+            b.clicked.connect(lambda: self.action_requested.emit(action))
+            head.addWidget(b)
+            return b
+
+        self.b_open = button(_tr("Otwórz ekran"), "monitor", "open_screen", primary=True)
+        self.b_start = button(_tr("Uruchom"), "play", "start", primary=True)
+        self.b_resume = button(_tr("Wznów"), "play", "resume")
+        self.b_pause = button(_tr("Wstrzymaj"), "pause", "pause")
+        self.b_shutdown = button(_tr("Wyłącz"), "power", "shutdown")
+        self.b_force = button(_tr("Wymuś wyłączenie"), "stop", "force_off")
+        self.b_delete = button(_tr("Usuń"), "trash", "delete")
+
+        # Menu "więcej" przy działającej maszynie: rzadkie i groźne akcje schowane.
+        self.b_more = QToolButton(objectName="action")
+        self.b_more.setText("⋯")
+        self.b_more.setToolTip(_tr("Więcej akcji"))
+        self.b_more.setAccessibleName(_tr("Więcej akcji"))
+        self.b_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
+        menu = QMenu(self.b_more)
+        menu.addAction(icons.icon("stop"), _tr("Wymuś wyłączenie"),
+                       lambda: self.action_requested.emit("force_off"))
+        self.b_more.setMenu(menu)
+        head.addWidget(self.b_more)
+        col.addLayout(head)
+
+        # Ramka po "Wyłącz": system gościa może prośbę zignorować.
+        self.banner = QFrame(objectName="banner")
+        banner_row = QHBoxLayout(self.banner)
+        banner_row.setContentsMargins(16, 10, 12, 10)
+        banner_text = QLabel(_tr("Wysłano prośbę o wyłączenie. Jeśli system w maszynie nie "
+                                 "reaguje, możesz wymusić wyłączenie."), objectName="muted")
+        banner_text.setWordWrap(True)
+        banner_row.addWidget(banner_text, 1)
+        force = QPushButton(icons.icon("stop"), _tr("Wymuś wyłączenie"))
+        force.clicked.connect(lambda: self.action_requested.emit("force_off"))
+        banner_row.addWidget(force)
+        self.banner.hide()
+        col.addWidget(self.banner)
+
+        self.tabs = QTabWidget()
+        self.tabs.setDocumentMode(True)
+        self.overview = OverviewTab()
+        self.tabs.addTab(self.overview, _tr("Przegląd"))
+        col.addWidget(self.tabs, 1)
+
+        self.info: MachineInfo | None = None
+
+    # --- stan ------------------------------------------------------------------
+
+    def set_info(self, info: MachineInfo) -> None:
+        """Nazwa, stan i widoczne przyciski dla stanu maszyny."""
+        changed_machine = self.info is None or self.info.uuid != info.uuid
+        self.info = info
+        self.title.setText(info.name)
+        self.state.setText(state_text(info.state))
+        self.state.setProperty("state", state_key(info.state))
+        repolish(self.state)
+
+        s = info.state
+        running, paused, off = (s is MachineState.RUNNING, s is MachineState.PAUSED,
+                                s is MachineState.SHUTOFF)
+        self.b_open.setVisible(running or paused)
+        self.b_start.setVisible(off)
+        self.b_resume.setVisible(paused)
+        self.b_pause.setVisible(running)
+        self.b_shutdown.setVisible(running)
+        # Wstrzymana maszyna nie odbierze prośby o wyłączenie, więc tylko wymuszenie.
+        self.b_force.setVisible(paused or s is MachineState.OTHER)
+        self.b_more.setVisible(running)
+        self.b_delete.setVisible(off)
+        if changed_machine or not running:
+            self.banner.hide()
+
+        if not (running or paused):
+            self.overview.screen.show_message(_tr("Maszyna jest wyłączona."))
+            self.overview.screen_hint.setText(_tr('Kliknij "Uruchom", żeby ją włączyć.'))
+        else:
+            if changed_machine:
+                self.overview.screen.show_message(_tr("Pobieram obraz ekranu…"))
+            self.overview.screen_hint.setText(_tr('Kliknij "Otwórz ekran", żeby pracować w maszynie.'))
+
+    def set_details(self, details: MachineDetails) -> None:
+        if self.info is not None and details.info.uuid == self.info.uuid:
+            self.set_info(details.info)
+            self.overview.set_details(details)
+
+    def show_shutdown_banner(self) -> None:
+        self.banner.show()
+
+    def set_screenshot(self, uuid: str, image: QImage) -> None:
+        if self.info is not None and self.info.uuid == uuid and self.info.state in (
+                MachineState.RUNNING, MachineState.PAUSED):
+            self.overview.screen.show_image(image)

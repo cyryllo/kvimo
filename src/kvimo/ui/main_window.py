@@ -1,24 +1,42 @@
-"""Okno główne (etap 0): górny pasek i karta ze stanem połączenia z libvirt.
+"""Okno główne: górny pasek, lista maszyn i szczegóły wybranej maszyny.
 
-Lista maszyn i szczegóły dojdą w etapie 1 według mockupu w docs/.
+Dopóki nie ma połączenia z libvirt, zamiast listy widać kartę ze stanem
+połączenia (łączenie, błąd z podpowiedzią, "Spróbuj ponownie").
+
+Zasady (CLAUDE.md): okno nie woła libvirt bezpośrednio, tylko funkcje
+kvimo.core, i zawsze w wątku tła (TaskRunner). Stan maszyn odświeżają
+zdarzenia libvirt; co 5 s pobieramy tylko obrazy ekranu działających maszyn.
 """
 
 from __future__ import annotations
 
+import logging
 import sys
 from importlib import resources
+from typing import Any
 
-from PyQt6.QtCore import QObject, Qt, QThread, pyqtSignal, pyqtSlot
-from PyQt6.QtGui import QCloseEvent, QIcon
+from PyQt6.QtCore import QObject, QSize, Qt, QThread, QTimer, pyqtSignal, pyqtSlot
+from PyQt6.QtGui import QCloseEvent, QIcon, QImage
 from PyQt6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QMainWindow, QPlainTextEdit, QPushButton,
+    QFrame, QHBoxLayout, QLabel, QMainWindow, QPlainTextEdit, QPushButton, QStackedWidget,
     QVBoxLayout, QWidget,
 )
 
+from kvimo.core import console, machines, screen, storage
 from kvimo.core.connection import (
     DEFAULT_URI, ConnectionFailed, ConnectionInfo, ConnectionProblem, LibvirtConnection,
 )
-from kvimo.ui import theme
+from kvimo.core.events import EventSubscription, MachineEvent, MachineEventKind
+from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
+from kvimo.ui import icons, theme
+from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
+from kvimo.ui.machine_list import MachineList
+from kvimo.ui.tasks import TaskRunner
+from kvimo.ui.vm_details import VmDetails, size_text
+
+log = logging.getLogger(__name__)
+
+SCREEN_REFRESH_MS = 5000   # plan: podgląd ekranu co 5 s
 
 
 def app_icon() -> QIcon:
@@ -54,6 +72,13 @@ class _ConnectWorker(QObject):
             self.finished.emit()
 
 
+class _EventBridge(QObject):
+    """Przenosi zdarzenia z wątku pętli libvirt do wątku okna (sygnał w kolejce Qt)."""
+
+    machine = pyqtSignal(object)   # MachineEvent
+    closed = pyqtSignal(str)       # przyczyna zerwania
+
+
 class MainWindow(QMainWindow):
     """Okno główne. Nie woła libvirt bezpośrednio, tylko przez kvimo.core."""
 
@@ -61,20 +86,38 @@ class MainWindow(QMainWindow):
         super().__init__()
         self._uri = uri
         self._connection: LibvirtConnection | None = None
+        self._subscription: EventSubscription | None = None
         self._thread: QThread | None = None
         self._worker: _ConnectWorker | None = None
+        # Numer połączenia: wyniki zadań ze starego połączenia (po ponownym
+        # połączeniu) są ignorowane, żeby nie mieszać danych.
+        self._generation = 0
+        self._details_cache: dict[str, MachineDetails] = {}
+        self._shots_pending: set[str] = set()
+
+        self._tasks = TaskRunner(self)
+        self._bridge = _EventBridge(self)
+        self._bridge.machine.connect(self._on_machine_event)
+        self._bridge.closed.connect(self._on_connection_lost)
 
         self.setWindowTitle("Kvimo")
         self.setWindowIcon(app_icon())
-        self.resize(1100, 720)
+        self.resize(1280, 860)
 
         central = QWidget(objectName="central")
         layout = QVBoxLayout(central)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
         layout.addWidget(self._build_header())
-        layout.addWidget(self._build_body(), 1)
+        self._pages = QStackedWidget()
+        self._pages.addWidget(self._build_connection_page())   # 0
+        self._pages.addWidget(self._build_machines_page())     # 1
+        layout.addWidget(self._pages, 1)
         self.setCentralWidget(central)
+
+        self._screen_timer = QTimer(self)
+        self._screen_timer.setInterval(SCREEN_REFRESH_MS)
+        self._screen_timer.timeout.connect(self._refresh_screens)
 
         if autoconnect:
             self.connect_libvirt()
@@ -85,13 +128,17 @@ class MainWindow(QMainWindow):
         header = QFrame(objectName="header")
         row = QHBoxLayout(header)
         row.setContentsMargins(20, 12, 20, 12)
-        row.setSpacing(10)
+        row.setSpacing(12)
 
         size = theme.METRICS.icon_brand
         icon = QLabel()
         icon.setPixmap(app_icon().pixmap(size, size))
         row.addWidget(icon)
         row.addWidget(QLabel("Kvimo", objectName="brand"))
+        row.addSpacing(12)
+        self._header_buttons = QHBoxLayout()
+        self._header_buttons.setSpacing(12)
+        row.addLayout(self._header_buttons)
         row.addStretch(1)
 
         self._status_dot = QLabel(objectName="statusDot")
@@ -100,8 +147,18 @@ class MainWindow(QMainWindow):
         row.addWidget(self._status_text)
         return header
 
-    def _build_body(self) -> QWidget:
-        body = QWidget()
+    def add_header_button(self, text: str, shape: str, primary: bool = False) -> QPushButton:
+        """Przycisk w górnym pasku (np. "Nowa maszyna"), widoczny po połączeniu."""
+        button = QPushButton(icons.icon(shape, on_accent=primary), text)
+        button.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        if primary:
+            button.setProperty("primary", True)
+        button.setEnabled(self._connection is not None)
+        self._header_buttons.addWidget(button)
+        return button
+
+    def _build_connection_page(self) -> QWidget:
+        body = QWidget(objectName="page")
         outer = QVBoxLayout(body)
         outer.setContentsMargins(24, 24, 24, 24)
         outer.addStretch(1)
@@ -137,7 +194,8 @@ class MainWindow(QMainWindow):
         buttons = QHBoxLayout()
         self._details_button = QPushButton(self.tr("Pokaż szczegóły"))
         self._details_button.clicked.connect(self._toggle_details)
-        self._retry_button = QPushButton(self.tr("Spróbuj ponownie"))
+        self._retry_button = QPushButton(icons.icon("refresh", on_accent=True),
+                                         self.tr("Spróbuj ponownie"))
         self._retry_button.setProperty("primary", True)
         self._retry_button.clicked.connect(self.connect_libvirt)
         buttons.addStretch(1)
@@ -149,7 +207,42 @@ class MainWindow(QMainWindow):
         outer.addStretch(2)
         return body
 
-    # --- stany -------------------------------------------------------------
+    def _build_machines_page(self) -> QWidget:
+        page = QWidget(objectName="page")
+        row = QHBoxLayout(page)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        self.machine_list = MachineList()
+        self.machine_list.selected.connect(self._on_selected)
+        row.addWidget(self.machine_list)
+
+        self._right = QStackedWidget()
+        self.details = VmDetails()
+        self.details.action_requested.connect(self._on_action)
+        self._right.addWidget(self._build_empty_state())  # 0
+        self._right.addWidget(self.details)                # 1
+        row.addWidget(self._right, 1)
+        return page
+
+    def _build_empty_state(self) -> QWidget:
+        page = QWidget()
+        outer = QVBoxLayout(page)
+        outer.addStretch(1)
+        card = QFrame(objectName="card")
+        card.setFixedWidth(theme.METRICS.card_width - 80)
+        col = QVBoxLayout(card)
+        col.setContentsMargins(28, 24, 28, 24)
+        col.setSpacing(10)
+        col.addWidget(QLabel(self.tr("Nie masz jeszcze żadnej maszyny"), objectName="emptyTitle"))
+        text = QLabel(self.tr('Kliknij "Nowa maszyna" na górze okna. Wystarczy plik ISO '
+                              "z instalatorem systemu."), objectName="cardBody")
+        text.setWordWrap(True)
+        col.addWidget(text)
+        outer.addWidget(card, 0, Qt.AlignmentFlag.AlignHCenter)
+        outer.addStretch(2)
+        return page
+
+    # --- stan połączenia -----------------------------------------------------
 
     def _set_state(self, state: str, status: str, title: str, body: str, hint: str = "",
                    details: str = "") -> None:
@@ -169,6 +262,12 @@ class MainWindow(QMainWindow):
         self._details_button.setText(self.tr("Pokaż szczegóły"))
         self._details_button.setVisible(bool(details))
         self._retry_button.setVisible(state == "error")
+        connected = state == "ok"
+        self._pages.setCurrentIndex(1 if connected else 0)
+        for i in range(self._header_buttons.count()):
+            widget = self._header_buttons.itemAt(i).widget()
+            if widget is not None:
+                widget.setEnabled(connected)
 
     def show_connecting(self) -> None:
         self._set_state(
@@ -188,6 +287,7 @@ class MainWindow(QMainWindow):
                 lv_ver=info.libvirt_version, uri=info.uri,
             ),
         )
+        self._status_text.setToolTip(self._body.text())
 
     def show_failed(self, error: ConnectionFailed) -> None:
         title, hint = self._describe(error.problem)
@@ -229,6 +329,15 @@ class MainWindow(QMainWindow):
 
     # --- połączenie --------------------------------------------------------
 
+    @property
+    def connection(self) -> LibvirtConnection | None:
+        """Bieżące połączenie (dla okien pomocniczych: kreatora, snapshotów)."""
+        return self._connection
+
+    @property
+    def tasks(self) -> TaskRunner:
+        return self._tasks
+
     @pyqtSlot()
     def connect_libvirt(self) -> None:
         """Startuje łączenie w wątku tła. Ponowne kliknięcie w trakcie nic nie robi."""
@@ -252,7 +361,21 @@ class MainWindow(QMainWindow):
     @pyqtSlot(object)
     def _on_connected(self, conn: LibvirtConnection) -> None:
         self._connection = conn
+        self._generation += 1
+        try:
+            self._subscription = EventSubscription(
+                conn, self._bridge.machine.emit, self._bridge.closed.emit)
+        except Exception:  # noqa: BLE001
+            # Bez zdarzeń program działa dalej, tylko stan nie odświeży się sam.
+            log.exception("Nie udało się zapisać na zdarzenia libvirt")
+            self._subscription = None
         self.show_connected(conn.info)
+        self._reload_list()
+        self._screen_timer.start()
+        self.connected_hook()
+
+    def connected_hook(self) -> None:
+        """Miejsce na sprawdzenia po połączeniu (sieć, magazyn). Nadpisywane niżej w pliku."""
 
     @pyqtSlot()
     def _on_thread_finished(self) -> None:
@@ -260,10 +383,253 @@ class MainWindow(QMainWindow):
             self._thread.deleteLater()
         self._thread, self._worker = None, None
 
+    @pyqtSlot(str)
+    def _on_connection_lost(self, reason: str) -> None:
+        self._drop_connection()
+        self._set_state(
+            "error",
+            status=self.tr("Brak połączenia"),
+            title=self.tr("Połączenie z libvirt zostało przerwane"),
+            body=self.tr("Usługa libvirt mogła zostać zatrzymana albo uruchomiona ponownie."),
+            hint=self.tr("Kliknij \"Spróbuj ponownie\", gdy usługa znów działa."),
+            details=reason,
+        )
+
     def _drop_connection(self) -> None:
+        self._screen_timer.stop()
+        self._generation += 1
+        if self._subscription is not None:
+            self._subscription.close()
+            self._subscription = None
         if self._connection is not None:
+            # Zadania w tle mogą jeszcze używać połączenia; zamykamy je po ich końcu.
+            self._tasks.wait(5000)
             self._connection.close()
             self._connection = None
+        self._details_cache.clear()
+        self._shots_pending.clear()
+
+    def run_task(self, fn: Any, on_done: Any = None, on_error: Any = None) -> None:
+        """Zadanie w tle powiązane z bieżącym połączeniem (wyniki starych połączeń giną)."""
+        generation = self._generation
+
+        def done(result: Any) -> None:
+            if generation == self._generation and on_done is not None:
+                on_done(result)
+
+        def error(exc: Exception) -> None:
+            if generation != self._generation:
+                return
+            if on_error is not None:
+                on_error(exc)
+            else:
+                show_error(self, exc)
+
+        self._tasks.run(fn, done, error)
+
+    # --- lista i szczegóły ---------------------------------------------------
+
+    def _reload_list(self) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+        self.run_task(lambda: machines.list_machines(conn), self._on_machines,
+                      lambda exc: show_error(self, exc, self.tr("Nie udało się odczytać listy maszyn")))
+
+    def _on_machines(self, items: list[MachineInfo]) -> None:
+        self.machine_list.set_machines(items)
+        self._update_right()
+        self._refresh_screens()
+
+    def _update_right(self) -> None:
+        self._right.setCurrentIndex(1 if self.machine_list.count() else 0)
+
+    @pyqtSlot(str)
+    def _on_selected(self, uuid: str) -> None:
+        self._update_right()
+        info = self.machine_list.info(uuid) if uuid else None
+        if info is None:
+            return
+        self.details.set_info(info)
+        cached = self._details_cache.get(uuid)
+        if cached is not None:
+            self.details.set_details(cached)
+        self._load_details(uuid)
+        self._refresh_screen(uuid)
+
+    def _load_details(self, uuid: str) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+
+        def done(details: MachineDetails) -> None:
+            self._details_cache[uuid] = details
+            self.details.set_details(details)
+
+        # Błąd szczegółów nie jest wart okna: lista i tak pokazuje stan.
+        self.run_task(lambda: machines.get_details(conn, uuid), done,
+                      lambda exc: log.warning("Szczegóły maszyny %s: %r", uuid, exc))
+
+    @pyqtSlot(object)
+    def _on_machine_event(self, event: MachineEvent) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+        if event.kind is MachineEventKind.REMOVED:
+            self._details_cache.pop(event.uuid, None)
+            self.machine_list.remove(event.uuid)
+            self._update_right()
+            return
+
+        def done(info: MachineInfo) -> None:
+            self.machine_list.upsert(info)
+            self._update_right()
+            if self.machine_list.current_uuid() == info.uuid:
+                self.details.set_info(info)
+                self._load_details(info.uuid)
+            elif self.machine_list.count() == 1:
+                self.machine_list.select(info.uuid)
+            if info.state in (MachineState.RUNNING, MachineState.PAUSED):
+                self._refresh_screen(info.uuid)
+            self.machine_changed(info)
+
+        def error(exc: Exception) -> None:
+            # Maszyna mogła zniknąć zaraz po zdarzeniu; usunięcie przyjdzie osobno.
+            log.debug("Odświeżenie maszyny %s po zdarzeniu: %r", event.uuid, exc)
+
+        self.run_task(lambda: machines.get_machine(conn, event.uuid), done, error)
+
+    def machine_changed(self, info: MachineInfo) -> None:
+        """Wołane po każdej zmianie maszyny. Zakładki (np. snapshoty) mogą się podpiąć."""
+
+    # --- obraz ekranu ------------------------------------------------------------
+
+    def _refresh_screens(self) -> None:
+        if not self.isVisible() or self.isMinimized():
+            return  # nie pobieramy obrazów, gdy nikt na nie nie patrzy
+        for uuid in self.machine_list.uuids():
+            info = self.machine_list.info(uuid)
+            if info is not None and info.state in (MachineState.RUNNING, MachineState.PAUSED):
+                self._refresh_screen(uuid)
+
+    def _refresh_screen(self, uuid: str) -> None:
+        conn = self._connection
+        if conn is None or uuid in self._shots_pending:
+            return
+        self._shots_pending.add(uuid)
+
+        def done(shot: screen.Screenshot) -> None:
+            self._shots_pending.discard(uuid)
+            image = QImage.fromData(shot.data)
+            if image.isNull():
+                log.debug("Nieczytelny obraz ekranu %s (%s)", uuid, shot.mime)
+                return
+            self.machine_list.set_thumbnail(uuid, image)
+            self.details.set_screenshot(uuid, image)
+
+        def error(exc: Exception) -> None:
+            # Np. maszyna bez karty graficznej albo właśnie wyłączona. Bez okna błędu.
+            self._shots_pending.discard(uuid)
+            log.debug("Obraz ekranu %s: %r", uuid, exc)
+
+        self.run_task(lambda: screen.take_screenshot(conn, uuid), done, error)
+
+    # --- akcje -----------------------------------------------------------------
+
+    @pyqtSlot(str)
+    def _on_action(self, action: str) -> None:
+        conn = self._connection
+        info = self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        if action == "open_screen":
+            self._open_screen(conn, uuid)
+            return
+        if action == "delete":
+            self._delete(conn, info)
+            return
+        simple = {
+            "start": (machines.start, self.tr("Nie udało się uruchomić maszyny")),
+            "pause": (machines.pause, self.tr("Nie udało się wstrzymać maszyny")),
+            "resume": (machines.resume, self.tr("Nie udało się wznowić maszyny")),
+            "shutdown": (machines.shutdown, self.tr("Nie udało się wyłączyć maszyny")),
+            "force_off": (machines.force_off, self.tr("Nie udało się wyłączyć maszyny")),
+        }
+        if action not in simple:
+            log.warning("Nieznana akcja %s", action)
+            return
+        fn, failure = simple[action]
+
+        def done(_result: object) -> None:
+            if action == "shutdown":
+                self.details.show_shutdown_banner()
+            if action == "start":
+                self.start_hook(uuid)
+
+        # Nowy stan przyjdzie zdarzeniem libvirt, więc tutaj tylko błędy.
+        self.run_task(lambda: fn(conn, uuid), done, lambda exc: show_error(self, exc, failure))
+
+    def start_hook(self, uuid: str) -> None:
+        """Wołane po udanym starcie maszyny (np. sprawdzenie sieci)."""
+
+    def _open_screen(self, conn: LibvirtConnection, uuid: str) -> None:
+        try:
+            # Samo uruchomienie procesu, bez czekania: bezpieczne w wątku okna.
+            console.open_viewer(conn.info.uri, uuid)
+        except console.ViewerMissing:
+            ErrorDialog(self, self.tr("Brakuje programu do wyświetlania ekranu"),
+                        self.tr("Zainstaluj pakiet virt-viewer:\nsudo apt install virt-viewer")).exec()
+        except OSError as exc:
+            ErrorDialog(self, self.tr("Nie udało się otworzyć ekranu maszyny"),
+                        self.tr("Szczegóły techniczne są pod przyciskiem poniżej."), repr(exc)).exec()
+
+    def _delete(self, conn: LibvirtConnection, info: MachineInfo) -> None:
+        details = self._details_cache.get(info.uuid)
+        disks = [d for d in details.disks if d.device == "disk" and d.path] if details else []
+        total = sum(d.capacity_bytes or 0 for d in disks)
+        if disks:
+            checkbox = (self.tr("Usuń też dysk maszyny ({size})").format(size=size_text(total))
+                        if total else self.tr("Usuń też dysk maszyny"))
+            note = "\n".join(d.path for d in disks)
+        else:
+            checkbox, note = "", ""
+        dialog = ConfirmDialog(
+            self,
+            self.tr("Usunąć maszynę „{name}”?").format(name=info.name),
+            self.tr("Maszyna zniknie z listy razem ze snapshotami. Pliki dysków zostaną, "
+                    "chyba że zaznaczysz pole poniżej. Tego nie da się cofnąć."),
+            self.tr("Usuń maszynę"),
+            danger=True, checkbox=checkbox, checkbox_note=note,
+        )
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        remove_disks = dialog.checked()
+        paths = [d.path for d in disks]
+
+        def work() -> list[str]:
+            machines.delete(conn, info.uuid)
+            left: list[str] = []
+            if remove_disks:
+                for path in paths:
+                    try:
+                        storage.delete_disk(conn, path)
+                    except storage.DiskNotManaged:
+                        left.append(path)
+            return left
+
+        def done(left: list[str]) -> None:
+            if left:
+                ErrorDialog(
+                    self, self.tr("Maszyna usunięta, ale nie wszystkie dyski"),
+                    self.tr("Tych plików program nie może usunąć, bo nie leżą w magazynie "
+                            "dysków. Usuń je ręcznie, jeśli nie są potrzebne:\n{paths}"
+                            ).format(paths="\n".join(left))).exec()
+
+        self.run_task(work, done,
+                      lambda exc: show_error(self, exc, self.tr("Nie udało się usunąć maszyny")))
+
+    # --- zamykanie ---------------------------------------------------------------
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (nazwa z Qt)
         # Czekamy na wątek łączenia, bo Qt nie pozwala zniszczyć działającego
@@ -272,4 +638,5 @@ class MainWindow(QMainWindow):
             self._thread.quit()
             self._thread.wait()
         self._drop_connection()
+        self._tasks.wait(5000)
         super().closeEvent(event)

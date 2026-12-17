@@ -1,0 +1,146 @@
+"""Okna dialogowe: błąd ze szczegółami pod przyciskiem i pytanie z potwierdzeniem.
+
+DLACZEGO własne, a nie QMessageBox: plan wymaga prostego zdania dla
+użytkownika i szczegółów technicznych dopiero pod przyciskiem, w stylu
+programu (przyciski 44 px, kolory z theme.py, teksty przez tłumaczenia Qt).
+"""
+
+from __future__ import annotations
+
+from PyQt6.QtCore import QCoreApplication, Qt
+from PyQt6.QtWidgets import (
+    QCheckBox, QDialog, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget,
+)
+
+from kvimo.core.machines import MachineError, MachineProblem
+from kvimo.ui import icons, theme
+
+
+def _tr(text: str) -> str:
+    return QCoreApplication.translate("dialogs", text)
+
+
+def describe_error(exc: Exception) -> tuple[str, str]:
+    """Zdanie dla użytkownika i podpowiedź dla błędu z core. Szczegóły idą osobno."""
+    if isinstance(exc, MachineError):
+        if exc.problem is MachineProblem.NOT_FOUND:
+            return (_tr("Tej maszyny już nie ma"),
+                    _tr("Mogła zostać usunięta w innym programie. Lista zaraz się odświeży."))
+        if exc.problem is MachineProblem.WRONG_STATE:
+            return (_tr("Tego nie da się teraz zrobić"),
+                    _tr("Stan maszyny właśnie się zmienił. Spróbuj ponownie za chwilę."))
+        if exc.problem is MachineProblem.PERMISSION_DENIED:
+            return (_tr("Brak uprawnień"),
+                    _tr("Twoje konto nie może wykonać tej akcji. Sprawdź, czy należy "
+                        "do grupy libvirt."))
+        if exc.problem is MachineProblem.NO_SPACE:
+            return (_tr("Za mało miejsca na dysku"),
+                    _tr("Zwolnij miejsce na dysku komputera albo wybierz mniejszy dysk maszyny."))
+    return (_tr("Coś poszło nie tak"),
+            _tr("Szczegóły techniczne są pod przyciskiem poniżej."))
+
+
+def error_details(exc: Exception) -> str:
+    return getattr(exc, "details", "") or repr(exc)
+
+
+class _Dialog(QDialog):
+    """Wspólny układ: tytuł, treść, opcjonalne szczegóły, przyciski na dole."""
+
+    def __init__(self, parent: QWidget | None, title: str, body: str) -> None:
+        super().__init__(parent)
+        self.setWindowTitle(title)
+        self.setMinimumWidth(theme.METRICS.card_width - 120)
+        self._layout = QVBoxLayout(self)
+        self._layout.setContentsMargins(28, 24, 28, 20)
+        self._layout.setSpacing(12)
+
+        heading = QLabel(title, objectName="cardTitle")
+        heading.setWordWrap(True)
+        heading.setTextFormat(Qt.TextFormat.PlainText)
+        self._layout.addWidget(heading)
+        self._heading = heading
+        if body:
+            text = QLabel(body, objectName="cardBody")
+            text.setWordWrap(True)
+            text.setTextFormat(Qt.TextFormat.PlainText)
+            self._layout.addWidget(text)
+
+        self._buttons = QHBoxLayout()
+        self._buttons.setSpacing(12)
+        self._buttons.addStretch(1)
+
+    def _finish_layout(self) -> None:
+        self._layout.addSpacing(8)
+        self._layout.addLayout(self._buttons)
+
+
+class ErrorDialog(_Dialog):
+    """Błąd: proste zdanie, podpowiedź i szczegóły techniczne pod przyciskiem."""
+
+    def __init__(self, parent: QWidget | None, title: str, hint: str, details: str = "") -> None:
+        super().__init__(parent, title, hint)
+        self._heading.setProperty("state", "error")
+
+        self._details = QPlainTextEdit(objectName="details")
+        self._details.setReadOnly(True)
+        self._details.setFont(theme.monospace_font())
+        self._details.setPlainText(details)
+        self._details.setMaximumHeight(140)
+        self._details.hide()
+        self._layout.addWidget(self._details)
+
+        self._toggle = QPushButton(self.tr("Pokaż szczegóły"))
+        self._toggle.clicked.connect(self._toggle_details)
+        self._toggle.setVisible(bool(details))
+        close = QPushButton(self.tr("Zamknij"))
+        close.setProperty("primary", True)
+        close.setDefault(True)
+        close.clicked.connect(self.accept)
+        self._buttons.addWidget(self._toggle)
+        self._buttons.addWidget(close)
+        self._finish_layout()
+
+    def _toggle_details(self) -> None:
+        visible = not self._details.isVisible()
+        self._details.setVisible(visible)
+        self._toggle.setText(self.tr("Ukryj szczegóły") if visible else self.tr("Pokaż szczegóły"))
+        self.adjustSize()
+
+
+def show_error(parent: QWidget | None, exc: Exception, action: str = "") -> None:
+    """Pokazuje błąd z core jako zrozumiałe zdanie. `action` to np. "Nie udało się uruchomić"."""
+    title, hint = describe_error(exc)
+    if action:
+        title = f"{action}. {title}"
+    ErrorDialog(parent, title, hint, error_details(exc)).exec()
+
+
+class ConfirmDialog(_Dialog):
+    """Pytanie przed nieodwracalną akcją. Opcjonalne pole wyboru (np. "usuń też dyski")."""
+
+    def __init__(self, parent: QWidget | None, title: str, body: str, confirm_text: str,
+                 *, danger: bool = False, checkbox: str = "", checkbox_note: str = "") -> None:
+        super().__init__(parent, title, body)
+        self.checkbox: QCheckBox | None = None
+        if checkbox:
+            self.checkbox = QCheckBox(checkbox)
+            self._layout.addWidget(self.checkbox)
+            if checkbox_note:
+                note = QLabel(checkbox_note, objectName="cardNote")
+                note.setWordWrap(True)
+                note.setTextFormat(Qt.TextFormat.PlainText)
+                self._layout.addWidget(note)
+
+        cancel = QPushButton(icons.icon("close"), self.tr("Anuluj"))
+        cancel.setDefault(True)  # DLACZEGO: Enter nie może przypadkiem usunąć maszyny
+        cancel.clicked.connect(self.reject)
+        confirm = QPushButton(confirm_text)
+        confirm.setProperty("danger" if danger else "primary", True)
+        confirm.clicked.connect(self.accept)
+        self._buttons.addWidget(cancel)
+        self._buttons.addWidget(confirm)
+        self._finish_layout()
+
+    def checked(self) -> bool:
+        return self.checkbox is not None and self.checkbox.isChecked()
