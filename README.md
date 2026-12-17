@@ -17,7 +17,7 @@ sieci wirtualnej `default` (NAT), a zrobi to dopiero po kliknięciu
 
 ```bash
 sudo apt install qemu-system-x86 libvirt-daemon-system libvirt-clients \
-  python3-libvirt python3-pyqt6 virt-viewer ovmf swtpm virtiofsd \
+  python3-libvirt python3-pyqt6 python3-pyte virt-viewer ovmf swtpm virtiofsd \
   python3-pytest python3-venv git
 sudo usermod -aG libvirt $USER   # potem wyloguj się i zaloguj ponownie
 ```

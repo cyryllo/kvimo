@@ -25,7 +25,7 @@ from PyQt6.QtWidgets import (
 
 from kvimo.core import (
     console, guest, hostbridge, machines, networks, screen, settings, shares, snapshots, storage,
-    usb,
+    terminal, usb,
 )
 from kvimo.hw import hostnet
 from kvimo.core.connection import (
@@ -260,7 +260,7 @@ class MainWindow(QMainWindow):
         row.addWidget(self.machine_list)
 
         self._right = QStackedWidget()
-        self.details = VmDetails()
+        self.details = VmDetails(self)
         self.details.action_requested.connect(self._on_action)
         self.details.snapshot_requested.connect(self._on_snapshot_action)
         self.details.guest_channels_requested.connect(self._enable_guest_channels)
@@ -268,6 +268,7 @@ class MainWindow(QMainWindow):
         self.details.usb_rule_changed.connect(self._on_usb_rule_changed)
         self.details.share_add_requested.connect(self._add_share)
         self.details.share_remove_requested.connect(self._remove_share)
+        self.details.terminal_tab.add_serial_requested.connect(self._add_serial)
         nt = self.details.network_tab
         nt.apply_requested.connect(self._nic_apply)
         nt.remove_requested.connect(self._nic_remove)
@@ -597,6 +598,8 @@ class MainWindow(QMainWindow):
         def done(details: MachineDetails) -> None:
             self._details_cache[uuid] = details
             self.details.set_details(details)
+            if self.details.info is not None and self.details.info.uuid == uuid:
+                self._update_terminal(details)
 
         # Błąd szczegółów nie jest wart okna: lista i tak pokazuje stan.
         self.run_task(lambda: machines.get_details(conn, uuid), done,
@@ -709,6 +712,41 @@ class MainWindow(QMainWindow):
                         self.tr("Szczegóły techniczne są pod przyciskiem poniżej."), repr(exc)).exec()
         # Reguła działa od razu, jeśli maszyna działa i urządzenie jest wolne.
         self._apply_usb_rules()
+
+    # --- terminal ------------------------------------------------------------------
+
+    def _update_terminal(self, details: MachineDetails) -> None:
+        """Stan zakładki Terminal; adresy do SSH odczytujemy w tle (DHCP, agent)."""
+        conn = self._connection
+        running = details.info.state in (MachineState.RUNNING, MachineState.PAUSED)
+        tab = self.details.terminal_tab
+        tab.set_machine(details.info.uuid, running, details.serial, details.is_windows,
+                        [a for n in details.nics for a in getattr(n, "addresses", ())])
+        if conn is None or not running:
+            return
+        uuid = details.info.uuid
+
+        def done(nics: list) -> None:
+            if self.details.info is not None and self.details.info.uuid == uuid:
+                tab.set_machine(uuid, True, details.serial, details.is_windows,
+                                [a for n in nics for a in n.addresses])
+
+        self.run_task(lambda: networks.list_nics(conn, uuid), done,
+                      lambda exc: log.debug("Adresy maszyny %s: %r", uuid, exc))
+
+    def _add_serial(self) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+
+        def done(_r: object) -> None:
+            self._load_details(uuid)
+            if info.state in (MachineState.RUNNING, MachineState.PAUSED):
+                self._restart_info(True)
+
+        self.run_task(lambda: terminal.add_serial(conn, uuid), done,
+                      lambda exc: show_error(self, exc, self.tr("Nie udało się dodać konsoli")))
 
     # --- sieć maszyny i sieci wirtualne --------------------------------------------
 
@@ -1199,6 +1237,7 @@ class MainWindow(QMainWindow):
     # --- zamykanie ---------------------------------------------------------------
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (nazwa z Qt)
+        self.details.terminal_tab.disconnect_session()
         # Czekamy na wątek łączenia, bo Qt nie pozwala zniszczyć działającego
         # QThread. libvirt.open() nie da się przerwać z zewnątrz.
         if self._thread is not None:

@@ -272,7 +272,7 @@ class VmDetails(QWidget):
     share_add_requested = pyqtSignal()
     share_remove_requested = pyqtSignal(str)      # tag folderu
 
-    def __init__(self) -> None:
+    def __init__(self, window: object = None) -> None:
         super().__init__()
         pad = theme.METRICS.page_padding
         col = QVBoxLayout(self)
@@ -361,6 +361,9 @@ class VmDetails(QWidget):
         self.overview.add_card(self.guest_card)
 
         from kvimo.ui.network_tab import NetworkTab
+        from kvimo.ui.terminal_tab import TerminalTab
+        self.terminal_tab = TerminalTab(window)
+        self.tabs.addTab(self.terminal_tab, _tr("Terminal"))
         self.network_tab = NetworkTab()
         self.tabs.addTab(self.network_tab, _tr("Sieć"))
         self.usb_tab = UsbTab()

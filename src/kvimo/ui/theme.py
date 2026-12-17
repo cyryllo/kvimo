@@ -54,6 +54,12 @@ class Palette:
     # Ekran maszyny, gdy nie ma jeszcze zrzutu
     screen_bg: str = "#1E2A44"
     screen_text: str = "#C5CCD8"
+    # 16 kolorów terminala (czarny, czerwony, zielony, żółty, niebieski, fioletowy,
+    # turkusowy, biały; potem jasne odmiany). Tło i tekst: console_bg/console_text.
+    terminal_colors: tuple[str, ...] = field(default=(
+        "#1F2937", "#E5534B", "#57AB5A", "#C69026", "#539BF5", "#B083F0", "#39C5CF", "#D1D5DB",
+        "#4B5563", "#FF938A", "#8DDB8C", "#DAAA3F", "#6CB6FF", "#DCBDFB", "#56D4DD", "#F9FAFB",
+    ))
     # Kolory plakietek z inicjałami maszyn (wybierane po nazwie)
     badges: tuple[str, ...] = field(default=(
         "#C9302C", "#1F5FBF", "#2B4A8B", "#B5471B", "#0F766E", "#7C3AED", "#9D174D", "#3F6212",

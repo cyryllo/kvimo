@@ -62,6 +62,13 @@
       <model type='virtio'/>
     </interface>
     <input type='tablet' bus='usb'/>
+    <!-- Konsola szeregowa (zakładka Terminal): działa bez sieci w maszynie -->
+    <serial type='pty'>
+      <target port='0'/>
+    </serial>
+    <console type='pty'>
+      <target type='serial' port='0'/>
+    </console>
     <!-- Wspólny schowek i dopasowanie rozdzielczości (spice-vdagent w maszynie) -->
     <channel type='spicevmc'>
       <target type='virtio' name='com.redhat.spice.0'/>

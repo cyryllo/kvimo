@@ -247,6 +247,7 @@ class MachineDetails:
     # Kanały virtio (nazwa -> stan "connected"/"disconnected"; None, gdy maszyna nie działa)
     channels: dict[str, str | None] = field(default_factory=dict)
     graphics: tuple[str, ...] = ()   # rodzaje ekranu, np. ("spice",)
+    serial: bool = False             # port szeregowy (konsola w zakładce Terminal)
 
     @property
     def is_windows(self) -> bool:
@@ -264,6 +265,7 @@ class _ParsedXml:
     os_id: str | None
     channels: dict[str, str | None] = field(default_factory=dict)
     graphics: tuple[str, ...] = ()
+    serial: bool = False
 
 
 def parse_domain_xml(xml: str) -> _ParsedXml:
@@ -311,6 +313,7 @@ def parse_domain_xml(xml: str) -> _ParsedXml:
         os_id=os_id,
         channels=channels,
         graphics=graphics,
+        serial=root.find("./devices/serial") is not None or root.find("./devices/console") is not None,
     )
 
 
@@ -359,7 +362,8 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
     nics = tuple(NicInfo(_network_kind(conn, t, src), src, mac) for t, src, mac in parsed.nics)
     return MachineDetails(info=info, disks=disks, nics=nics, uefi=parsed.uefi,
                           memory_locked=parsed.memory_locked, os_id=parsed.os_id,
-                          channels=parsed.channels, graphics=parsed.graphics)
+                          channels=parsed.channels, graphics=parsed.graphics,
+                          serial=parsed.serial)
 
 
 # --- akcje -----------------------------------------------------------------
