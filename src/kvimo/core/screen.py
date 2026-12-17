@@ -39,21 +39,23 @@ def take_screenshot(conn: LibvirtConnection, uuid: str) -> Screenshot:
         raise MachineError(MachineProblem.WRONG_STATE, "Zrzut ekranu: maszyna nie działa")
 
     libvirt = connection._load_libvirt()
-    stream = call("Strumień zrzutu ekranu", lambda: conn.raw.newStream(0))
+    # Ciche wywołania: maszyna może się wyłączyć w trakcie pobierania obrazu
+    # (miniatury są co 5 s), a to nie jest błąd wart ostrzeżenia w logu.
+    stream = call("Strumień zrzutu ekranu", lambda: conn.raw.newStream(0), quiet=True)
     try:
-        mime = call(f"Zrzut ekranu {uuid}", lambda: dom.screenshot(stream, 0, 0))
+        mime = call(f"Zrzut ekranu {uuid}", lambda: dom.screenshot(stream, 0, 0), quiet=True)
         chunks: list[bytes] = []
         size = 0
         while True:
             # Strumień blokujący: recv zwraca bajty, a pusty ciąg na końcu danych.
-            chunk = call(f"Odbiór zrzutu {uuid}", lambda: stream.recv(_CHUNK))
+            chunk = call(f"Odbiór zrzutu {uuid}", lambda: stream.recv(_CHUNK), quiet=True)
             if not chunk:
                 break
             chunks.append(chunk)
             size += len(chunk)
             if size > _MAX_BYTES:
                 raise MachineError(MachineProblem.UNKNOWN, "Zrzut ekranu jest podejrzanie duży")
-        call(f"Koniec zrzutu {uuid}", stream.finish)
+        call(f"Koniec zrzutu {uuid}", stream.finish, quiet=True)
     except BaseException:
         # Przerwany strumień trzeba zamknąć, inaczej zostaje otwarty po stronie usługi.
         try:

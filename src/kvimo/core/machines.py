@@ -130,8 +130,13 @@ def _libvirt() -> ModuleType:
     return connection._load_libvirt()
 
 
-def call(what: str, action: Callable[[], T]) -> T:
-    """Wykonuje wywołanie libvirt i zamienia jego błąd na MachineError z kategorią."""
+def call(what: str, action: Callable[[], T], *, quiet: bool = False) -> T:
+    """Wykonuje wywołanie libvirt i zamienia jego błąd na MachineError z kategorią.
+
+    `quiet=True`: błąd idzie do logu tylko na poziomie debug. Dla wywołań, które
+    mogą się nie udać w normalnej pracy (np. miniatura ekranu w chwili, gdy
+    maszyna się wyłącza), żeby nie zaśmiecać logu ostrzeżeniami.
+    """
     libvirt = _libvirt()
     try:
         return action()
@@ -139,7 +144,8 @@ def call(what: str, action: Callable[[], T]) -> T:
         names = connection._code_names(libvirt, exc.get_error_code())
         message = exc.get_error_message() or str(exc)
         problem = classify_error(names)
-        log.warning("%s: %s (%s)", what, message, problem.name)
+        log.log(logging.DEBUG if quiet else logging.WARNING,
+                "%s: %s (%s)", what, message, problem.name)
         raise MachineError(problem, message) from exc
 
 

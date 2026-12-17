@@ -44,3 +44,22 @@ def test_screenshot_of_stopped_machine_is_refused(conn: LibvirtConnection) -> No
         assert info.value.problem is MachineProblem.WRONG_STATE
     finally:
         conn.raw.lookupByUUIDString(uuid).undefine()
+
+
+def test_failed_screenshot_is_logged_quietly(caplog: pytest.LogCaptureFixture) -> None:
+    import logging
+
+    import libvirt
+
+    from kvimo.core.machines import call
+
+    def broken() -> None:
+        raise libvirt.libvirtError("Unable to write to monitor: Broken pipe")
+
+    with caplog.at_level(logging.DEBUG), pytest.raises(MachineError):
+        call("Zrzut ekranu", broken, quiet=True)
+    assert all(r.levelno == logging.DEBUG for r in caplog.records)
+    caplog.clear()
+    with caplog.at_level(logging.DEBUG), pytest.raises(MachineError):
+        call("Start", broken)
+    assert any(r.levelno == logging.WARNING for r in caplog.records)

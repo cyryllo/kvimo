@@ -212,16 +212,34 @@ def unique_name(base: str, existing: set[str]) -> str:
 
 
 # Nazwy systemów rozpoznawane w nazwie pliku ISO: (wzorzec, nazwa, profil).
+# Kolejność ma znaczenie: wygrywa pierwszy pasujący wzorzec, więc odmiany
+# (np. "kubuntu") stoją przed ogólną nazwą ("ubuntu"), którą też zawierają.
+_V = r"[-_]?v?(\d+(?:\.\d+)?)"   # numer wersji tuż po nazwie: "-13", "_9.3", "-24.04"
 _ISO_PATTERNS: tuple[tuple[str, str, str], ...] = (
     (r"win(?:dows)?[-_ ]?11", "Windows 11", "windows11"),
     (r"win(?:dows)?[-_ ]?10", "Windows 10", "windows10"),
+    (r"proxmox-ve" + _V, "Proxmox VE {0}", "linux"),
+    (r"proxmox-backup-server" + _V, "Proxmox Backup Server {0}", "linux"),
+    # Debian nazywa wydania samym numerem głównym ("Debian 13", nie "13.2").
     (r"debian[-_]?(\d+)", "Debian {0}", "linux"),
-    (r"ubuntu[-_]?(\d+\.\d+)", "Ubuntu {0}", "linux"),
-    (r"kubuntu[-_]?(\d+\.\d+)", "Kubuntu {0}", "linux"),
-    (r"linuxmint[-_]?(\d+(?:\.\d+)?)", "Linux Mint {0}", "linux"),
+    (r"kubuntu" + _V, "Kubuntu {0}", "linux"),
+    (r"xubuntu" + _V, "Xubuntu {0}", "linux"),
+    (r"lubuntu" + _V, "Lubuntu {0}", "linux"),
+    (r"ubuntu" + _V, "Ubuntu {0}", "linux"),
+    (r"linuxmint" + _V, "Linux Mint {0}", "linux"),
+    (r"pop-os" + _V, "Pop!_OS {0}", "linux"),
+    (r"zorin-os" + _V, "Zorin OS {0}", "linux"),
+    (r"elementaryos" + _V, "elementary OS {0}", "linux"),
     # Numer wydania między myślnikami ("-43-"), żeby nie złapać "64" z "x86_64".
     (r"fedora.*?-(\d{2})-", "Fedora {0}", "linux"),
+    (r"centos-stream" + _V, "CentOS Stream {0}", "linux"),
+    (r"rocky" + _V, "Rocky Linux {0}", "linux"),
+    (r"almalinux" + _V, "AlmaLinux {0}", "linux"),
+    (r"kali-linux" + _V, "Kali Linux {0}", "linux"),
+    (r"nixos.*?-(\d{2}\.\d{2})", "NixOS {0}", "linux"),
     (r"archlinux", "Arch Linux", "linux"),
+    (r"manjaro", "Manjaro", "linux"),
+    (r"endeavouros", "EndeavourOS", "linux"),
     (r"opensuse", "openSUSE", "linux"),
 )
 
