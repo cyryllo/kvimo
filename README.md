@@ -3,15 +3,24 @@
 Okienkowy menedżer maszyn wirtualnych dla Linuksa, wygodny jak VirtualBox,
 oparty na KVM/QEMU i libvirt. Na start: Debian 13.
 
-Stan: **etap 1**. Lista maszyn ze stanem na żywo i miniaturą ekranu, start,
-wstrzymanie, wyłączenie, usuwanie (z pytaniem o dyski), ekran maszyny
-w virt-viewer, snapshoty (także działającej maszyny z UEFI) i kreator nowej
-maszyny dla Linuksa, Windows 10 i Windows 11 (UEFI, Secure Boot, TPM 2.0).
+Stan: **etap 2**.
+
+- Etap 1: lista maszyn ze stanem na żywo i miniaturą ekranu, start, wstrzymanie,
+  wyłączenie, usuwanie (z pytaniem o dyski), ekran maszyny w virt-viewer,
+  snapshoty (także działającej maszyny z UEFI) i kreator nowej maszyny dla
+  Linuksa, Windows 10 i Windows 11 (UEFI, Secure Boot, TPM 2.0).
+- Etap 2: urządzenia USB jednym kliknięciem i reguły „zawsze do tej maszyny”,
+  wspólne foldery (virtiofs), wspólny schowek i dopasowanie rozdzielczości,
+  zakładka Terminal (konsola szeregowa i SSH), sieci: jak przez router (NAT),
+  jak zwykła karta (szybko albo pełny most przez NetworkManager) i sieci
+  wewnętrzne, płyta virtio-win w kreatorze Windows.
 
 Program niczego nie zmienia w systemie bez pytania. Przy pierwszej maszynie
 zaproponuje założenie magazynu dysków w `/var/lib/libvirt/images` i włączenie
 sieci wirtualnej `default` (NAT), a zrobi to dopiero po kliknięciu
-„Utwórz maszynę”.
+„Utwórz maszynę”. Pełny most sieciowy tworzy przez NetworkManager dopiero po
+pokazaniu dokładnych poleceń; kopia ustawień połączenia trafia do
+`~/.config/kvimo/kopie/`, a „Usuń most…” przywraca poprzednie połączenie.
 
 ## Instalacja na Debianie 13
 
