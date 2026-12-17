@@ -184,6 +184,8 @@ class ToggleSwitch(QAbstractButton):
         m, p = theme.METRICS, theme.LIGHT
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        if not self.isEnabled():
+            painter.setOpacity(0.45)   # nieaktywny przełącznik ma wyglądać na nieaktywny
         top = (self.height() - m.toggle_height) / 2
         track = QRectF(0, top, m.toggle_width, m.toggle_height)
         painter.setPen(Qt.PenStyle.NoPen)

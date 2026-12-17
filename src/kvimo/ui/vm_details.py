@@ -267,6 +267,8 @@ class VmDetails(QWidget):
     action_requested = pyqtSignal(str)
     snapshot_requested = pyqtSignal(str, str)
     guest_channels_requested = pyqtSignal()
+    usb_toggled = pyqtSignal(object, bool)        # (UsbDevice, podpiąć?)
+    usb_rule_changed = pyqtSignal(object, bool)   # (UsbDevice, zawsze do tej maszyny?)
 
     def __init__(self) -> None:
         super().__init__()
@@ -340,15 +342,26 @@ class VmDetails(QWidget):
         self.tabs.addTab(self.overview, _tr("Przegląd"))
         # Import tutaj: snapshots_tab korzysta z funkcji tego modułu (card, plural_pl).
         from kvimo.ui.snapshots_tab import SnapshotsCard, SnapshotsTab
-        self.guest_card = GuestCard()
-        self.guest_card.enable_requested.connect(self.guest_channels_requested)
-        self.overview.add_card(self.guest_card)
+        from kvimo.ui.usb_tab import UsbCard, UsbTab
+        # Karty w kolejności z makiety: Ekran, Zasoby, USB, Foldery, Snapshoty,
+        # a na końcu schowek (nowa karta etapu 2).
+        self.usb_card = UsbCard()
+        self.overview.add_card(self.usb_card)
         self.snapshots_card = SnapshotsCard()
         self.snapshots_card.requested.connect(self.snapshot_requested)
         self.overview.add_card(self.snapshots_card)
+        self.guest_card = GuestCard()
+        self.guest_card.enable_requested.connect(self.guest_channels_requested)
+        self.overview.add_card(self.guest_card)
+
+        self.usb_tab = UsbTab()
+        self.tabs.addTab(self.usb_tab, _tr("USB"))
         self.snapshots_tab = SnapshotsTab()
         self.snapshots_tab.requested.connect(self.snapshot_requested)
         self.tabs.addTab(self.snapshots_tab, _tr("Snapshoty"))
+        for usb_list in (self.usb_card.list, self.usb_tab.list):
+            usb_list.toggled.connect(self.usb_toggled)
+            usb_list.rule_changed.connect(self.usb_rule_changed)
         col.addWidget(self.tabs, 1)
 
         self.info: MachineInfo | None = None
@@ -394,6 +407,15 @@ class VmDetails(QWidget):
             self.set_info(details.info)
             self.overview.set_details(details)
             self.guest_card.set_details(details)
+
+    def set_usb(self, devices: list, rules: set, names: dict) -> None:
+        """Lista USB dla wybranej maszyny (rules: producent/model z regułą dla niej)."""
+        if self.info is None:
+            return
+        running = self.info.state in (MachineState.RUNNING, MachineState.PAUSED)
+        for usb_list in (self.usb_card.list, self.usb_tab.list):
+            usb_list.set_data(devices, self.info.uuid, running, rules, names)
+        self.usb_tab.set_running(running)
 
     def set_snapshots(self, uuid: str, items: list) -> None:
         if self.info is not None and self.info.uuid == uuid:

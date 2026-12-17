@@ -22,7 +22,9 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from kvimo.core import console, guest, machines, networks, screen, settings, snapshots, storage
+from kvimo.core import (
+    console, guest, machines, networks, screen, settings, snapshots, storage, usb,
+)
 from kvimo.core.connection import (
     DEFAULT_URI, ConnectionFailed, ConnectionInfo, ConnectionProblem, LibvirtConnection,
 )
@@ -91,6 +93,7 @@ class _EventBridge(QObject):
 
     machine = pyqtSignal(object)   # MachineEvent
     closed = pyqtSignal(str)       # przyczyna zerwania
+    device = pyqtSignal(object)    # DeviceEvent (urządzenie hosta podłączone/odłączone)
 
 
 class MainWindow(QMainWindow):
@@ -114,6 +117,8 @@ class MainWindow(QMainWindow):
         self._bridge = _EventBridge(self)
         self._bridge.machine.connect(self._on_machine_event)
         self._bridge.closed.connect(self._on_connection_lost)
+        self._bridge.device.connect(self._on_device_event)
+        self._usb_devices: list[usb.UsbDevice] = []
 
         self.setWindowTitle("Kvimo")
         self.setWindowIcon(app_icon())
@@ -256,6 +261,8 @@ class MainWindow(QMainWindow):
         self.details.action_requested.connect(self._on_action)
         self.details.snapshot_requested.connect(self._on_snapshot_action)
         self.details.guest_channels_requested.connect(self._enable_guest_channels)
+        self.details.usb_toggled.connect(self._on_usb_toggled)
+        self.details.usb_rule_changed.connect(self._on_usb_rule_changed)
         self._right.addWidget(self._build_empty_state())  # 0
         self._right.addWidget(self.details)                # 1
         row.addWidget(self._right, 1)
@@ -401,13 +408,15 @@ class MainWindow(QMainWindow):
         self._generation += 1
         try:
             self._subscription = EventSubscription(
-                conn, self._bridge.machine.emit, self._bridge.closed.emit)
+                conn, self._bridge.machine.emit, self._bridge.closed.emit,
+                self._bridge.device.emit)
         except Exception:  # noqa: BLE001
             # Bez zdarzeń program działa dalej, tylko stan nie odświeży się sam.
             log.exception("Nie udało się zapisać na zdarzenia libvirt")
             self._subscription = None
         self.show_connected(conn.info)
         self._reload_list()
+        self._apply_usb_rules()
         self._screen_timer.start()
         self.check_network()
 
@@ -562,6 +571,7 @@ class MainWindow(QMainWindow):
             self.details.set_details(cached)
         self._load_details(uuid)
         self._load_snapshots(uuid)
+        self._show_usb()
         self._refresh_screen(uuid)
 
     def _load_details(self, uuid: str) -> None:
@@ -599,12 +609,90 @@ class MainWindow(QMainWindow):
                 self.machine_list.select(info.uuid)
             if info.state in (MachineState.RUNNING, MachineState.PAUSED):
                 self._refresh_screen(info.uuid)
+            # Start albo stop maszyny zmienia, kto używa urządzeń USB; przy starcie
+            # działają też reguły "zawsze do tej maszyny".
+            self._apply_usb_rules()
 
         def error(exc: Exception) -> None:
             # Maszyna mogła zniknąć zaraz po zdarzeniu; usunięcie przyjdzie osobno.
             log.debug("Odświeżenie maszyny %s po zdarzeniu: %r", event.uuid, exc)
 
         self.run_task(lambda: machines.get_machine(conn, event.uuid), done, error)
+
+    # --- USB -------------------------------------------------------------------
+
+    def _apply_usb_rules(self) -> None:
+        """Podpina urządzenia według reguł, potem odświeża listę USB."""
+        conn = self._connection
+        if conn is None:
+            return
+        rules = list(self.settings.usb_rules)
+
+        def work() -> list[usb.UsbDevice]:
+            if rules:
+                usb.apply_rules(conn, rules)
+            return usb.list_host_devices(conn)
+
+        self.run_task(work, self._on_usb_devices,
+                      lambda exc: log.warning("Lista USB: %r", exc))
+
+    def _on_usb_devices(self, devices: list[usb.UsbDevice]) -> None:
+        self._usb_devices = devices
+        self._show_usb()
+
+    def _show_usb(self) -> None:
+        info = self.details.info
+        if info is None:
+            return
+        rules = {(r.vendor_id, r.product_id) for r in self.settings.usb_rules
+                 if r.machine == info.uuid}
+        names = {u: i.name for u in self.machine_list.uuids()
+                 if (i := self.machine_list.info(u)) is not None}
+        self.details.set_usb(self._usb_devices, rules, names)
+
+    @pyqtSlot(object)
+    def _on_device_event(self, _event: object) -> None:
+        # Włożone urządzenie może mieć regułę; wyjęte znika z listy.
+        self._apply_usb_rules()
+
+    def _on_usb_toggled(self, dev: usb.UsbDevice, on: bool) -> None:
+        conn = self._connection
+        info = self.details.info
+        if conn is None or info is None:
+            return
+        if on and dev.kind is usb.UsbKind.INPUT:
+            dialog = ConfirmDialog(
+                self, self.tr("Podpiąć „{name}” do maszyny?").format(name=dev.label),
+                self.tr("To urządzenie wygląda na klawiaturę, mysz albo odbiornik bezprzewodowy. "
+                        "Po podpięciu przestanie działać na tym komputerze, dopóki go nie "
+                        "odepniesz w Kvimo albo nie wyłączysz maszyny."),
+                self.tr("Podepnij"))
+            if dialog.exec() != dialog.DialogCode.Accepted:
+                self._show_usb()   # przełącznik wraca do poprzedniego położenia
+                return
+        uuid = info.uuid
+        fn = usb.attach if on else usb.detach
+        failure = (self.tr("Nie udało się podpiąć urządzenia") if on
+                   else self.tr("Nie udało się odpiąć urządzenia"))
+
+        def error(exc: Exception) -> None:
+            show_error(self, exc, failure)
+            self._apply_usb_rules()
+
+        self.run_task(lambda: fn(conn, uuid, dev), lambda _r: self._apply_usb_rules(), error)
+
+    def _on_usb_rule_changed(self, dev: usb.UsbDevice, on: bool) -> None:
+        info = self.details.info
+        if info is None:
+            return
+        self.settings.set_rule(dev.vendor_id, dev.product_id, info.uuid if on else None)
+        try:
+            settings.save(self.settings)
+        except OSError as exc:
+            ErrorDialog(self, self.tr("Nie udało się zapisać ustawień"),
+                        self.tr("Szczegóły techniczne są pod przyciskiem poniżej."), repr(exc)).exec()
+        # Reguła działa od razu, jeśli maszyna działa i urządzenie jest wolne.
+        self._apply_usb_rules()
 
     # --- schowek i agent w maszynie ---------------------------------------------
 

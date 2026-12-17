@@ -46,6 +46,14 @@ class MachineEvent:
     kind: MachineEventKind
 
 
+@dataclass(frozen=True)
+class DeviceEvent:
+    """Urządzenie hosta (np. USB) podłączone (added=True) albo odłączone."""
+
+    name: str
+    added: bool
+
+
 # --- pętla zdarzeń ---------------------------------------------------------
 
 _loop_lock = threading.Lock()
@@ -110,13 +118,24 @@ class EventSubscription:
 
     def __init__(self, conn: LibvirtConnection,
                  on_machine: Callable[[MachineEvent], None],
-                 on_closed: Callable[[str], None] | None = None) -> None:
+                 on_closed: Callable[[str], None] | None = None,
+                 on_device: Callable[[DeviceEvent], None] | None = None) -> None:
         self._libvirt = connection._load_libvirt()
         self._conn = conn
         self._on_machine = on_machine
         self._on_closed = on_closed
+        self._on_device = on_device
         self._lifecycle_id: int | None = conn.raw.domainEventRegisterAny(
             None, self._libvirt.VIR_DOMAIN_EVENT_ID_LIFECYCLE, self._lifecycle, None)
+        self._device_id: int | None = None
+        if on_device is not None:
+            try:
+                self._device_id = conn.raw.nodeDeviceEventRegisterAny(
+                    None, self._libvirt.VIR_NODE_DEVICE_EVENT_ID_LIFECYCLE, self._device, None)
+            except self._libvirt.libvirtError:
+                # Np. sterownik testowy: bez zdarzeń urządzeń lista USB odświeży
+                # się przy akcjach użytkownika.
+                log.debug("Zdarzenia urządzeń hosta niedostępne", exc_info=True)
         self._close_registered = False
         if on_closed is not None:
             conn.raw.registerCloseCallback(self._closed, None)
@@ -130,6 +149,19 @@ class EventSubscription:
             self._on_machine(ev)
         except Exception:  # noqa: BLE001
             log.exception("Błąd w obsłudze zdarzenia maszyny")
+
+    def _device(self, _conn: Any, dev: Any, event: int, _detail: int, _opaque: Any) -> None:
+        lib = self._libvirt
+        if event == lib.VIR_NODE_DEVICE_EVENT_CREATED:
+            added = True
+        elif event == lib.VIR_NODE_DEVICE_EVENT_DELETED:
+            added = False
+        else:
+            return
+        try:
+            self._on_device(DeviceEvent(dev.name(), added))
+        except Exception:  # noqa: BLE001
+            log.exception("Błąd w obsłudze zdarzenia urządzenia")
 
     def _closed(self, _conn: Any, reason: int, _opaque: Any) -> None:
         names = [n for n in dir(self._libvirt)
@@ -154,6 +186,12 @@ class EventSubscription:
             except Exception:  # noqa: BLE001
                 log.debug("Wypisanie ze zdarzeń nie powiodło się", exc_info=True)
             self._lifecycle_id = None
+        if self._device_id is not None:
+            try:
+                raw.nodeDeviceEventDeregisterAny(self._device_id)
+            except Exception:  # noqa: BLE001
+                log.debug("Wypisanie ze zdarzeń urządzeń nie powiodło się", exc_info=True)
+            self._device_id = None
         if self._close_registered:
             try:
                 raw.unregisterCloseCallback()

@@ -4,8 +4,8 @@ CO: małe ustawienia programu, np. czy pokazywać podpowiedź przed otwarciem
 ekranu maszyny. Maszyny trzyma libvirt, nie ten plik.
 
 DLACZEGO własny zapis: Python ma w bibliotece standardowej tylko odczyt TOML
-(tomllib). Ustawienia są płaskie (klucz = wartość logiczna), więc zapis to
-kilka linii, bez dodatkowej zależności.
+(tomllib). Ustawienia są proste (wartości logiczne i lista reguł USB), więc
+zapis to kilka linii, bez dodatkowej zależności.
 """
 
 from __future__ import annotations
@@ -13,8 +13,10 @@ from __future__ import annotations
 import logging
 import os
 import tomllib
-from dataclasses import asdict, dataclass, fields
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from kvimo.core.usb import UsbRule
 
 log = logging.getLogger(__name__)
 
@@ -22,6 +24,18 @@ log = logging.getLogger(__name__)
 @dataclass
 class Settings:
     show_console_tips: bool = True   # okno z podpowiedzią przed "Otwórz ekran"
+    usb_rules: list[UsbRule] = field(default_factory=list)   # "zawsze do tej maszyny"
+
+    def rule_for(self, vendor_id: int, product_id: int) -> UsbRule | None:
+        return next((r for r in self.usb_rules
+                     if (r.vendor_id, r.product_id) == (vendor_id, product_id)), None)
+
+    def set_rule(self, vendor_id: int, product_id: int, machine: str | None) -> None:
+        """Ustawia regułę dla urządzenia (machine=None: usuwa). Jedno urządzenie, jedna maszyna."""
+        self.usb_rules = [r for r in self.usb_rules
+                          if (r.vendor_id, r.product_id) != (vendor_id, product_id)]
+        if machine:
+            self.usb_rules.append(UsbRule(vendor_id, product_id, machine))
 
 
 def settings_path() -> Path:
@@ -40,10 +54,14 @@ def load(path: Path | None = None) -> Settings:
     except (OSError, tomllib.TOMLDecodeError) as exc:
         log.warning("Nie udało się odczytać ustawień %s: %s", path, exc)
         return settings
-    for f in fields(Settings):
-        value = data.get(f.name)
-        if isinstance(value, bool):
-            setattr(settings, f.name, value)
+    if isinstance(data.get("show_console_tips"), bool):
+        settings.show_console_tips = data["show_console_tips"]
+    for rule in data.get("usb_rule", []):
+        try:
+            settings.usb_rules.append(UsbRule(int(rule["vendor"]), int(rule["product"]),
+                                              str(rule["machine"])))
+        except (KeyError, TypeError, ValueError):
+            log.warning("Pominięto nieczytelną regułę USB: %r", rule)
     return settings
 
 
@@ -51,9 +69,13 @@ def save(settings: Settings, path: Path | None = None) -> None:
     """Zapisuje ustawienia (najpierw do pliku tymczasowego, potem podmiana)."""
     path = path or settings_path()
     path.parent.mkdir(parents=True, exist_ok=True)
-    lines = ["# Ustawienia programu Kvimo"]
-    for name, value in asdict(settings).items():
-        lines.append(f"{name} = {'true' if value else 'false'}")
+    lines = ["# Ustawienia programu Kvimo",
+             f"show_console_tips = {'true' if settings.show_console_tips else 'false'}"]
+    for rule in settings.usb_rules:
+        # UUID ma tylko cyfry szesnastkowe i myślniki, więc cudzysłów wystarczy.
+        lines += ["", "[[usb_rule]]  # urządzenie USB zawsze do tej maszyny",
+                  f"vendor = 0x{rule.vendor_id:04x}", f"product = 0x{rule.product_id:04x}",
+                  f'machine = "{rule.machine}"']
     tmp = path.with_suffix(".toml.tmp")
     tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
     tmp.replace(path)
