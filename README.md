@@ -1,28 +1,123 @@
 # Kvimo
 
-Okienkowy menedżer maszyn wirtualnych dla Linuksa, wygodny jak VirtualBox,
-oparty na KVM/QEMU i libvirt. Na start: Debian 13.
+**Okienkowy menedżer maszyn wirtualnych dla Linuksa.** Tworzysz maszynę z pliku
+ISO, uruchamiasz ją i pracujesz w niej, bez terminala i bez znajomości XML.
+Pod spodem działa sprawdzony silnik wirtualizacji z jądra Linuksa: KVM, QEMU
+i libvirt.
 
-Stan: **etap 2**.
+> [!WARNING]
+> **Program jest w budowie.** Działa i da się go używać, ale nie ma jeszcze
+> wszystkich zaplanowanych funkcji ani gotowej paczki do instalacji. Na razie
+> uruchamia się go z kodu źródłowego. Rzeczy mogą się zmieniać między wersjami.
+> Zgłoszenia błędów i uwagi są mile widziane.
 
-- Etap 1: lista maszyn ze stanem na żywo i miniaturą ekranu, start, wstrzymanie,
-  wyłączenie, usuwanie (z pytaniem o dyski), ekran maszyny w virt-viewer,
-  snapshoty (także działającej maszyny z UEFI) i kreator nowej maszyny dla
-  Linuksa, Windows 10 i Windows 11 (UEFI, Secure Boot, TPM 2.0).
-- Etap 2: urządzenia USB jednym kliknięciem i reguły „zawsze do tej maszyny”,
-  wspólne foldery (virtiofs), wspólny schowek i dopasowanie rozdzielczości,
-  zakładka Terminal (konsola szeregowa i SSH), sieci: jak przez router (NAT),
-  jak zwykła karta (szybko albo pełny most przez NetworkManager) i sieci
-  wewnętrzne, płyta virtio-win w kreatorze Windows.
+![Okno główne Kvimo](docs/screenshots/glowne-okno.png)
 
-Program niczego nie zmienia w systemie bez pytania. Przy pierwszej maszynie
-zaproponuje założenie magazynu dysków w `/var/lib/libvirt/images` i włączenie
-sieci wirtualnej `default` (NAT), a zrobi to dopiero po kliknięciu
-„Utwórz maszynę”. Pełny most sieciowy tworzy przez NetworkManager dopiero po
-pokazaniu dokładnych poleceń; kopia ustawień połączenia trafia do
-`~/.config/kvimo/kopie/`, a „Usuń most…” przywraca poprzednie połączenie.
+## Do czego to jest
 
-## Instalacja na Debianie 13
+Kvimo jest dla zwykłego użytkownika komputera z Linuksem, który chce mieć
+w okienku drugi system: Windows do jednego programu, inną dystrybucję Linuksa
+do testów albo czystą maszynę do nauki. Ma być tak wygodny jak popularne
+programy do maszyn wirtualnych, ale korzysta z tego, co Linux ma wbudowane.
+
+- **Prosto:** kreator w czterech krokach, suwaki zamiast liczb w plikach
+  konfiguracyjnych, komunikaty po polsku i bez żargonu.
+- **Bezpiecznie dla komputera:** program pilnuje, żeby maszyna nie zabrała
+  komputerowi całej pamięci i procesora, i niczego nie zmienia w systemie
+  bez pytania.
+- **Szybko:** maszyny działają na KVM, czyli z prędkością bliską prawdziwego
+  sprzętu.
+- **Bez zamykania w jednym programie:** maszyny trzyma libvirt, więc widzą je
+  też inne narzędzia (np. virt-manager, virsh).
+
+Kvimo nie służy do zarządzania serwerami, klastrami ani zdalnymi hostami.
+Do tego są inne narzędzia.
+
+## Co już działa
+
+### Maszyny
+
+- Lista maszyn ze stanem odświeżanym na żywo i miniaturą ekranu działającej maszyny.
+- Start, wstrzymanie, wyłączenie (także wymuszone) i usuwanie z pytaniem, czy skasować dysk.
+- Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
+  i klawiaturą do swojego komputera.
+- Snapshoty: zapisanie stanu maszyny i powrót do niego, także dla działającej
+  maszyny z UEFI.
+
+### Kreator nowej maszyny
+
+Linux, Windows 10 i Windows 11. Program sam proponuje zasoby dopasowane do
+komputera. Suwaki pokazują, co jest bezpieczne, przy czym komputer może zwolnić,
+a co musi zostać dla niego. Windows 11 dostaje automatycznie UEFI z Secure Boot
+i moduł TPM 2.0. Plik ISO z katalogu domowego jest kopiowany tam, gdzie usługa
+maszyn ma do niego dostęp.
+
+![Kreator nowej maszyny: zasoby](docs/screenshots/kreator-zasoby.png)
+
+### Współpraca z komputerem
+
+- **Urządzenia USB:** pendrive, kamera czy programator podpinasz do maszyny
+  jednym przełącznikiem. Reguła „zawsze do tej maszyny” podpina urządzenie samo.
+- **Wspólne foldery:** katalog z komputera widoczny w maszynie (virtiofs).
+- **Wspólny schowek i dopasowanie rozdzielczości** do rozmiaru okna. Program
+  mówi, co doinstalować w maszynie, jeśli coś nie działa.
+
+![Podpowiedź przed otwarciem ekranu maszyny](docs/screenshots/ekran-podpowiedz.png)
+
+### Terminal
+
+Konsola szeregowa (działa nawet bez sieci w maszynie) i SSH z adresem
+odczytanym automatycznie, w zakładce okna programu.
+
+![Zakładka Terminal](docs/screenshots/terminal.png)
+
+### Sieć
+
+Trzy rodzaje połączenia do wyboru jednym kliknięciem:
+
+- **Jak przez router (NAT):** maszyna ma internet przez komputer. Działa zawsze, także na Wi-Fi.
+- **Jak zwykła karta:** maszyna dostaje adres z domowego routera. Jest wariant
+  szybki, bez zmian w systemie, i pełny most przez NetworkManager, z podglądem
+  zmian i cofaniem jednym przyciskiem.
+- **Sieć wewnętrzna:** maszyny widzą siebie i komputer, bez internetu.
+
+Do tego tworzenie i usuwanie własnych sieci wirtualnych.
+
+![Zakładka Sieć](docs/screenshots/siec.png)
+
+### Język
+
+Polski i angielski. Program wybiera język systemu.
+
+## Co jeszcze będzie
+
+| Etap | Co | Stan |
+| --- | --- | --- |
+| 0 | Szkielet programu, połączenie z libvirt | gotowe |
+| 1 | Lista maszyn, kreator, ekran, snapshoty | gotowe |
+| 2 | USB, wspólne foldery, schowek, terminal, sieci | gotowe |
+| 3 | Akceleracja grafiki 3D dla maszyn z Linuksem (virtio-gpu: VirGL, Vulkan) | w planach |
+| 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | w planach |
+| 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | w planach |
+
+Później, między innymi: ciemny motyw, pobieranie gotowych obrazów systemów,
+klonowanie maszyn, ikona w zasobniku, import maszyn z innych programów.
+
+## Zasady
+
+- **Program nigdy nie zmienia ustawień systemu po cichu.** Przy pierwszej maszynie
+  proponuje założenie magazynu dysków w `/var/lib/libvirt/images` i włączenie
+  sieci wirtualnej `default`, a robi to dopiero po kliknięciu „Utwórz maszynę”,
+  z listą zmian w podsumowaniu.
+- **Most sieciowy** tworzy przez NetworkManager dopiero po pokazaniu dokładnych
+  poleceń. Kopia ustawień połączenia trafia do `~/.config/kvimo/kopie/`,
+  a „Usuń most…” przywraca poprzednie połączenie.
+- **Nie potrzebuje uprawnień administratora.** Wystarczy konto w grupie `libvirt`.
+- **Pliki dysków** usuwa tylko wtedy, gdy wyraźnie zaznaczysz to przy usuwaniu maszyny.
+
+## Instalacja (Debian 13)
+
+Gotowej paczki jeszcze nie ma. Na razie program uruchamia się z kodu źródłowego.
 
 ```bash
 sudo apt install qemu-system-x86 libvirt-daemon-system libvirt-clients \
@@ -37,38 +132,51 @@ Sprawdzenie, że libvirt odpowiada bez sudo:
 virsh -c qemu:///system list --all
 ```
 
-## Uruchomienie z kodu źródłowego
+Pobranie i uruchomienie:
 
 ```bash
-# --system-site-packages: venv widzi python3-libvirt i PyQt6 z apt
+git clone https://github.com/cyryllo/kvimo.git
+cd kvimo
+# --system-site-packages: środowisko widzi python3-libvirt i PyQt6 z apt
 python3 -m venv --system-site-packages .venv
 . .venv/bin/activate
 pip install -e '.[dev]'
 
-python -m kvimo                        # qemu:///system
+python -m kvimo                        # Twoje maszyny (qemu:///system)
 python -m kvimo --uri test:///default  # sterownik testowy, bez prawdziwych maszyn
 python -m kvimo --debug                # szczegółowy log
 ```
 
-Pliki ISO z katalogu domowego (np. `~/Pobrane`) kreator kopiuje do magazynu
-maszyn, bo usługa maszyn nie ma dostępu do katalogu domowego z prawami 700.
+Dla maszyn z Windows warto pobrać płytę ze sterownikami
+[virtio-win.iso](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso)
+do `~/Pobrane`. Kreator znajdzie ją sam.
 
-## Testy
+## Dla programistów
+
+Python 3 i PyQt6, a maszynami steruje libvirt-python. Kod dzieli się na trzy części:
+
+- `src/kvimo/core/`: cała rozmowa z libvirt (maszyny, snapshoty, sieci, USB...),
+- `src/kvimo/hw/`: odczyt informacji o komputerze (firmware UEFI, sieć hosta),
+- `src/kvimo/ui/`: okna. Nie wołają libvirt bezpośrednio, tylko funkcje z `core`,
+  zawsze w wątku tła.
+
+Plan budowy i projekt interfejsu są w [`docs/`](docs/).
+
+### Testy
 
 ```bash
 pytest
 ```
 
-Testy z prawdziwym libvirt używają sterownika `test:///default` (bez prawdziwych
-maszyn i plików) i są pomijane, gdy biblioteki `libvirt` nie ma. Test XML maszyn
+Testy z libvirt używają sterownika `test:///default` (bez prawdziwych maszyn
+i plików) i są pomijane, gdy biblioteki `libvirt` nie ma. Test XML maszyn
 korzysta z `virt-xml-validate` (pakiet libvirt-clients).
 
-## Tłumaczenia
+### Tłumaczenia
 
 Teksty w kodzie są po polsku i idą przez mechanizm tłumaczeń Qt. Angielski jest
 w `src/kvimo/i18n/kvimo_en.ts` (źródło, można edytować w Qt Linguist)
-i `kvimo_en.qm` (skompilowany). Program wybiera język systemu; po angielsku:
-`LANGUAGE=en python -m kvimo`.
+i `kvimo_en.qm` (skompilowany). Po angielsku: `LANGUAGE=en python -m kvimo`.
 
 Po dodaniu albo zmianie tekstów w interfejsie:
 
