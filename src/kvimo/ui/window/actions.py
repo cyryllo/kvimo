@@ -1,0 +1,229 @@
+"""Akcje na maszynie: start (z pomocnikiem instalatora Windows), wstrzymanie,
+wyłączenie, ekran (virt-viewer), usuwanie i nowa maszyna z kreatora.
+
+Część okna głównego (MainWindow dziedziczy tę klasę). Metody korzystają z pól
+okna (connection, details, machine_list, run_task...). Teksty przez _tr() z kontekstem
+"MainWindow": tak jak przed wydzieleniem, więc tłumaczenia pasują bez zmian.
+"""
+
+from __future__ import annotations
+
+import logging
+
+from PyQt6.QtCore import pyqtSlot, QCoreApplication
+
+from kvimo.core import console, machines, settings, storage
+from kvimo.core.connection import LibvirtConnection
+from kvimo.core.machines import MachineDetails, MachineInfo
+from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
+from kvimo.ui.vm_details import size_text
+
+log = logging.getLogger(__name__)
+
+
+def _tr(text: str) -> str:
+    return QCoreApplication.translate("MainWindow", text)
+
+
+class ActionsMixin:
+    """Akcje na wybranej maszynie i tworzenie nowej."""
+
+    # --- nowa maszyna --------------------------------------------------------------
+
+    def new_machine(self) -> None:
+        """Otwiera kreator. Po utworzeniu wybiera maszynę, a na życzenie ją uruchamia."""
+        conn = self._connection
+        if conn is None:
+            return
+        from kvimo.ui.wizard_new_vm import NewMachineWizard  # okno ładowane dopiero tutaj
+
+        wizard = NewMachineWizard(self)
+        if wizard.exec() != wizard.DialogCode.Accepted or not wizard.created_uuid:
+            self.check_network()
+            return
+        uuid, start = wizard.created_uuid, wizard.start_after
+        self.check_network()   # kreator mógł właśnie włączyć sieć
+
+        def show(info: MachineInfo) -> None:
+            self.machine_list.upsert(info)
+            self._update_right()
+            self.machine_list.select(uuid)
+
+        self.run_task(lambda: machines.get_machine(conn, uuid), show)
+        if start:
+            self.start_machine(uuid, open_screen=True)
+
+    # --- akcje -----------------------------------------------------------------
+
+    @pyqtSlot(str)
+    def _on_action(self, action: str) -> None:
+        conn = self._connection
+        info = self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        if action == "open_screen":
+            self._open_screen(conn, uuid)
+            return
+        if action == "screen_help":
+            from kvimo.ui.console_tips import ConsoleTipsDialog
+            ConsoleTipsDialog(self, info.name, info_only=True).exec()
+            return
+        if action == "delete":
+            self._delete(conn, info)
+            return
+        if action == "start":
+            self.start_machine(uuid, open_screen=False)
+            return
+        simple = {
+            "pause": (machines.pause, _tr("Nie udało się wstrzymać maszyny")),
+            "resume": (machines.resume, _tr("Nie udało się wznowić maszyny")),
+            "shutdown": (machines.shutdown, _tr("Nie udało się wyłączyć maszyny")),
+            "force_off": (machines.force_off, _tr("Nie udało się wyłączyć maszyny")),
+        }
+        if action not in simple:
+            log.warning("Nieznana akcja %s", action)
+            return
+        fn, failure = simple[action]
+
+        def done(_result: object) -> None:
+            if action == "shutdown":
+                self.details.show_shutdown_banner()
+
+        # Nowy stan przyjdzie zdarzeniem libvirt, więc tutaj tylko błędy.
+        self.run_task(lambda: fn(conn, uuid), done, lambda exc: show_error(self, exc, failure))
+
+    def start_machine(self, uuid: str, open_screen: bool) -> None:
+        """Uruchamia maszynę; na życzenie otwiera ekran, a przed instalacją Windows
+        pomaga nacisnąć klawisz "Press any key to boot from CD or DVD".
+
+        DLACZEGO podpowiedź o ekranie przed startem, a nie po: komunikat instalatora
+        Windows czeka tylko ok. 4 s, a okno z podpowiedzią zabierało ten czas.
+        """
+        conn = self._connection
+        if conn is None:
+            return
+        if open_screen and not self._confirm_screen_tips(uuid):
+            open_screen = False
+
+        def work() -> MachineDetails:
+            machines.start(conn, uuid)
+            return machines.get_details(conn, uuid)
+
+        def done(details: MachineDetails) -> None:
+            self._details_cache[uuid] = details
+            if machines.installer_pending(details):
+                self._run_installer_helper(uuid)
+            if open_screen:
+                self._launch_viewer(conn, uuid)
+
+        def error(exc: Exception) -> None:
+            show_error(self, exc, _tr("Nie udało się uruchomić maszyny"))
+            # Najczęstsza przyczyna: wyłączona sieć "default". Pasek to pokaże.
+            self.check_network()
+
+        self.run_task(work, done, error)
+
+    def _run_installer_helper(self, uuid: str) -> None:
+        from kvimo.ui.boot_helper import InstallerKeyHelper
+
+        if uuid in self._installer_helpers:
+            return
+        helper = InstallerKeyHelper(self, uuid)
+        self._installer_helpers[uuid] = helper
+        self.details.show_info(uuid, _tr(
+            "Instalator Windows prosi o naciśnięcie klawisza, żeby uruchomić się z płyty. "
+            "Kvimo zrobi to za Ciebie, poczekaj kilka sekund."))
+
+        def finished(ok: bool) -> None:
+            self._installer_helpers.pop(uuid, None)
+            helper.deleteLater()
+            if ok:
+                self.details.show_info(uuid, _tr("Instalator Windows uruchamia się z płyty."),
+                                       hide_after_ms=15000)
+            else:
+                self.details.show_info(uuid, _tr(
+                    "Instalator nie uruchomił się z płyty. Wymuś wyłączenie maszyny i uruchom ją "
+                    "ponownie. Jeśli to nie pomoże, otwórz ekran i naciśnij dowolny klawisz, gdy "
+                    "zobaczysz „Press any key to boot from CD or DVD”."))
+
+        helper.finished.connect(finished)
+        helper.start()
+
+    def _open_screen(self, conn: LibvirtConnection, uuid: str) -> None:
+        if self._confirm_screen_tips(uuid):
+            self._launch_viewer(conn, uuid)
+
+    def _confirm_screen_tips(self, uuid: str) -> bool:
+        """Podpowiedź przed otwarciem ekranu: jak mysz i klawiatura przechodzą do
+        maszyny i jak z niej wrócić (Ctrl+Alt). Można ją wyłączyć polem w oknie.
+        False: użytkownik zrezygnował z otwarcia ekranu."""
+        if not self.settings.show_console_tips:
+            return True
+        from kvimo.ui.console_tips import ConsoleTipsDialog
+        info = self.machine_list.info(uuid)
+        dialog = ConsoleTipsDialog(self, info.name if info else "")
+        accepted = dialog.exec() == dialog.DialogCode.Accepted
+        if dialog.dont_show_again():
+            self.settings.show_console_tips = False
+            try:
+                settings.save(self.settings)
+            except OSError:
+                log.warning("Nie udało się zapisać ustawień", exc_info=True)
+        return accepted
+
+    def _launch_viewer(self, conn: LibvirtConnection, uuid: str) -> None:
+        try:
+            # Samo uruchomienie procesu, bez czekania: bezpieczne w wątku okna.
+            console.open_viewer(conn.info.uri, uuid)
+        except console.ViewerMissing:
+            ErrorDialog(self, _tr("Brakuje programu do wyświetlania ekranu"),
+                        _tr("Zainstaluj pakiet virt-viewer:\nsudo apt install virt-viewer")).exec()
+        except OSError as exc:
+            ErrorDialog(self, _tr("Nie udało się otworzyć ekranu maszyny"),
+                        _tr("Szczegóły techniczne są pod przyciskiem poniżej."), repr(exc)).exec()
+
+    def _delete(self, conn: LibvirtConnection, info: MachineInfo) -> None:
+        details = self._details_cache.get(info.uuid)
+        disks = [d for d in details.disks if d.device == "disk" and d.path] if details else []
+        total = sum(d.capacity_bytes or 0 for d in disks)
+        if disks:
+            checkbox = (_tr("Usuń też dysk maszyny ({size})").format(size=size_text(total))
+                        if total else _tr("Usuń też dysk maszyny"))
+            note = "\n".join(d.path for d in disks)
+        else:
+            checkbox, note = "", ""
+        dialog = ConfirmDialog(
+            self,
+            _tr("Usunąć maszynę „{name}”?").format(name=info.name),
+            _tr("Maszyna zniknie z listy razem ze snapshotami. Pliki dysków zostaną, "
+                    "chyba że zaznaczysz pole poniżej. Tego nie da się cofnąć."),
+            _tr("Usuń maszynę"),
+            danger=True, checkbox=checkbox, checkbox_note=note,
+        )
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        remove_disks = dialog.checked()
+        paths = [d.path for d in disks]
+
+        def work() -> list[str]:
+            machines.delete(conn, info.uuid)
+            left: list[str] = []
+            if remove_disks:
+                for path in paths:
+                    try:
+                        storage.delete_disk(conn, path)
+                    except storage.DiskNotManaged:
+                        left.append(path)
+            return left
+
+        def done(left: list[str]) -> None:
+            if left:
+                ErrorDialog(
+                    self, _tr("Maszyna usunięta, ale nie wszystkie dyski"),
+                    _tr("Tych plików program nie może usunąć, bo nie leżą w magazynie "
+                            "dysków. Usuń je ręcznie, jeśli nie są potrzebne:\n{paths}"
+                            ).format(paths="\n".join(left))).exec()
+
+        self.run_task(work, done,
+                      lambda exc: show_error(self, exc, _tr("Nie udało się usunąć maszyny")))

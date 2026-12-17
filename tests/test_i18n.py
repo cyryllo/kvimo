@@ -52,3 +52,14 @@ def test_windows_are_translated(english: QTranslator) -> None:
     assert window.b_new.text() == "New machine"
     assert window.details.tabs.tabText(0) == "Overview"
     assert cores_text(1) == "1 core" and cores_text(4) == "4 cores" and cores_text(12) == "12 cores"
+
+
+def test_texts_in_window_parts_are_translated(english: QTranslator) -> None:
+    # Części okna (ui/window/*) tłumaczą przez _tr() z kontekstem "MainWindow",
+    # tak jak przed wydzieleniem z main_window.py.
+    from kvimo.ui.window import actions, devices, network, snapshots, tray
+    assert network._tr("Włącz sieć") == "Enable network"
+    assert tray._tr("Zakończ") == "Quit"
+    assert actions._tr("Usuń maszynę") == "Delete machine"
+    assert devices._tr("Nie udało się podpiąć urządzenia") == "Could not attach the device"
+    assert snapshots._tr("Usuń snapshot") == "Delete snapshot"

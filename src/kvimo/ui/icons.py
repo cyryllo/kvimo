@@ -9,6 +9,7 @@ wstawionym z palety, osobno dla przycisku aktywnego i wyłączonego.
 from __future__ import annotations
 
 from functools import lru_cache
+from importlib import resources
 
 from PyQt6.QtCore import QByteArray, QRectF, Qt
 from PyQt6.QtGui import QIcon, QPainter, QPixmap
@@ -79,3 +80,9 @@ def icon(shape: str, on_accent: bool = False) -> QIcon:
 
 def names() -> list[str]:
     return sorted(_SHAPES)
+
+
+def app_icon() -> QIcon:
+    """Ikona programu z pliku SVG w pakiecie."""
+    path = resources.files("kvimo.resources").joinpath("kvimo.svg")
+    return QIcon(str(path))
