@@ -1,0 +1,91 @@
+"""Testy okna ekranu: polecenie virt-viewer, ustawienia i okno z podpowiedzią."""
+
+from __future__ import annotations
+
+from pathlib import Path
+
+import pytest
+from PyQt6.QtWidgets import QApplication, QLabel
+
+from kvimo.core import console, settings
+from kvimo.ui.console_tips import ConsoleTipsDialog, key_names, keys_text
+
+
+def test_viewer_command_sets_hotkeys() -> None:
+    cmd = console.viewer_command("qemu:///system", "abc")
+    assert cmd[0] == "virt-viewer"
+    assert "--attach" in cmd and cmd[-2:] == ["--uuid", "abc"]
+    hotkeys = next(a for a in cmd if a.startswith("--hotkeys="))
+    assert "release-cursor=ctrl+alt" in hotkeys
+    assert "toggle-fullscreen=shift+f11" in hotkeys
+    assert "secure-attention=ctrl+alt+end" in hotkeys
+
+
+def test_key_names() -> None:
+    assert key_names("ctrl+alt") == ["Ctrl", "Alt"]
+    assert keys_text("shift+f11") == "Shift+F11"
+
+
+def test_settings_roundtrip(tmp_path: Path) -> None:
+    path = tmp_path / "kvimo" / "settings.toml"
+    assert settings.load(path).show_console_tips is True   # brak pliku: domyślne
+    settings.save(settings.Settings(show_console_tips=False), path)
+    assert "show_console_tips = false" in path.read_text(encoding="utf-8")
+    assert settings.load(path).show_console_tips is False
+
+
+def test_broken_settings_file_gives_defaults(tmp_path: Path) -> None:
+    path = tmp_path / "settings.toml"
+    path.write_text("to nie jest = = toml", encoding="utf-8")
+    assert settings.load(path).show_console_tips is True
+
+
+def test_settings_go_to_xdg_config(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path))
+    assert settings.settings_path() == tmp_path / "kvimo" / "settings.toml"
+
+
+def test_tips_dialog_shows_release_keys(app: QApplication) -> None:
+    dialog = ConsoleTipsDialog(None, "Debian 13")
+    keys = [label.text() for label in dialog.findChildren(QLabel) if label.objectName() == "key"]
+    assert keys[:2] == ["Ctrl", "Alt"]
+    assert not dialog.dont_show_again()
+    dialog.dont_show.setChecked(True)
+    assert dialog.dont_show_again()
+
+
+def test_tips_shown_until_switched_off(app: QApplication, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from kvimo.ui.main_window import MainWindow
+
+    opened: list[str] = []
+    shown: list[str] = []
+    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid: opened.append(uuid))
+
+    def fake_exec(self: ConsoleTipsDialog) -> int:
+        shown.append("tips")
+        self.dont_show.setChecked(True)   # użytkownik zaznacza "Nie pokazuj więcej"
+        return ConsoleTipsDialog.DialogCode.Accepted
+
+    monkeypatch.setattr(ConsoleTipsDialog, "exec", fake_exec)
+    window = MainWindow(autoconnect=False)
+    conn = SimpleNamespace(info=SimpleNamespace(uri="qemu:///system"))
+    window._open_screen(conn, "u1")
+    window._open_screen(conn, "u2")
+    assert shown == ["tips"]               # drugi raz już bez okna
+    assert opened == ["u1", "u2"]
+    assert settings.load().show_console_tips is False   # zapisane (w katalogu testowym)
+
+
+def test_cancel_in_tips_does_not_open(app: QApplication, monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from kvimo.ui.main_window import MainWindow
+
+    opened: list[str] = []
+    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid: opened.append(uuid))
+    monkeypatch.setattr(ConsoleTipsDialog, "exec", lambda self: ConsoleTipsDialog.DialogCode.Rejected)
+    window = MainWindow(autoconnect=False)
+    window._open_screen(SimpleNamespace(info=SimpleNamespace(uri="x")), "u1")
+    assert opened == []

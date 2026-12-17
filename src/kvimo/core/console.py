@@ -20,6 +20,15 @@ log = logging.getLogger(__name__)
 
 VIEWER = "virt-viewer"
 
+# Skróty klawiszowe okna ekranu, ustawione jawnie, żeby podpowiedź w programie
+# zawsze mówiła prawdę. Z --hotkeys działają też wtedy, gdy klawiatura jest
+# w maszynie. Uwaga (man virt-viewer): skróty niewymienione są wyłączone.
+RELEASE_KEYS = "ctrl+alt"            # zwolnienie myszy i klawiatury (lewe Ctrl i Alt)
+FULLSCREEN_KEYS = "shift+f11"        # pełny ekran i powrót
+CTRL_ALT_DEL_KEYS = "ctrl+alt+end"   # wysyła Ctrl+Alt+Del do maszyny
+HOTKEYS = (f"release-cursor={RELEASE_KEYS},toggle-fullscreen={FULLSCREEN_KEYS},"
+           f"secure-attention={CTRL_ALT_DEL_KEYS}")
+
 
 class ViewerMissing(Exception):
     """Brak programu virt-viewer (pakiet virt-viewer)."""
@@ -27,7 +36,8 @@ class ViewerMissing(Exception):
 
 def viewer_command(uri: str, uuid: str) -> list[str]:
     """Polecenie otwierające ekran maszyny. Osobno, żeby dało się je przetestować."""
-    return [VIEWER, "--connect", uri, "--attach", "--wait", "--reconnect", "--uuid", uuid]
+    return [VIEWER, "--connect", uri, "--attach", "--wait", "--reconnect",
+            f"--hotkeys={HOTKEYS}", "--uuid", uuid]
 
 
 def open_viewer(uri: str, uuid: str) -> None:

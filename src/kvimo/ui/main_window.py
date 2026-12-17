@@ -22,7 +22,7 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from kvimo.core import console, machines, networks, screen, snapshots, storage
+from kvimo.core import console, machines, networks, screen, settings, snapshots, storage
 from kvimo.core.connection import (
     DEFAULT_URI, ConnectionFailed, ConnectionInfo, ConnectionProblem, LibvirtConnection,
 )
@@ -107,6 +107,7 @@ class MainWindow(QMainWindow):
         # połączeniu) są ignorowane, żeby nie mieszać danych.
         self._generation = 0
         self._details_cache: dict[str, MachineDetails] = {}
+        self.settings = settings.load()
         self._shots_pending: set[str] = set()
 
         self._tasks = TaskRunner(self)
@@ -726,6 +727,21 @@ class MainWindow(QMainWindow):
         self.run_task(lambda: fn(conn, uuid), done, error)
 
     def _open_screen(self, conn: LibvirtConnection, uuid: str) -> None:
+        if self.settings.show_console_tips:
+            # Przed pierwszym otwarciem: jak mysz i klawiatura przechodzą do maszyny
+            # i jak z niej wrócić (Ctrl+Alt). Można wyłączyć polem w oknie.
+            from kvimo.ui.console_tips import ConsoleTipsDialog
+            info = self.machine_list.info(uuid)
+            dialog = ConsoleTipsDialog(self, info.name if info else "")
+            accepted = dialog.exec() == dialog.DialogCode.Accepted
+            if dialog.dont_show_again():
+                self.settings.show_console_tips = False
+                try:
+                    settings.save(self.settings)
+                except OSError:
+                    log.warning("Nie udało się zapisać ustawień", exc_info=True)
+            if not accepted:
+                return
         try:
             # Samo uruchomienie procesu, bez czekania: bezpieczne w wątku okna.
             console.open_viewer(conn.info.uri, uuid)

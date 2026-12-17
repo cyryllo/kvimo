@@ -157,6 +157,15 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         font-size: {m.font_size_small}px;
     }}
     #cardNote[state="error"] {{ color: {p.error}; }}
+    #key {{
+        background: {p.sidebar};
+        border: 1px solid {p.control_border};
+        border-bottom: 3px solid {p.control_border};
+        border-radius: 6px;
+        padding: 3px 9px;
+        font-weight: 600;
+        font-size: {m.font_size_small}px;
+    }}
     #cardHeading {{
         font-size: {m.font_size_card_title}px;
         font-weight: 600;

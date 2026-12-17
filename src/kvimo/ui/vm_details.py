@@ -14,8 +14,10 @@ from PyQt6.QtWidgets import (
     QTabWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
+from kvimo.core import console
 from kvimo.core.machines import MachineDetails, MachineInfo, MachineState, NetworkKind
 from kvimo.ui import icons, theme
+from kvimo.ui.console_tips import keys_text
 from kvimo.ui.machine_list import repolish, state_key, state_text
 
 GB = 1024 ** 3
@@ -230,6 +232,9 @@ class VmDetails(QWidget):
             return b
 
         self.b_open = button(_tr("Otwórz ekran"), "monitor", "open_screen", primary=True)
+        self.b_open.setToolTip(_tr("Ekran w osobnym oknie. {keys} zwalnia mysz i klawiaturę, "
+                                   "{full} przełącza pełny ekran.").format(
+            keys=keys_text(console.RELEASE_KEYS), full=keys_text(console.FULLSCREEN_KEYS)))
         self.b_start = button(_tr("Uruchom"), "play", "start", primary=True)
         self.b_resume = button(_tr("Wznów"), "play", "resume")
         self.b_pause = button(_tr("Wstrzymaj"), "pause", "pause")
@@ -312,7 +317,9 @@ class VmDetails(QWidget):
         else:
             if changed_machine:
                 self.overview.screen.show_message(_tr("Pobieram obraz ekranu…"))
-            self.overview.screen_hint.setText(_tr('Kliknij "Otwórz ekran", żeby pracować w maszynie.'))
+            self.overview.screen_hint.setText(
+                _tr('Kliknij "Otwórz ekran", żeby pracować w maszynie. {keys} zwalnia mysz '
+                    "i klawiaturę.").format(keys=keys_text(console.RELEASE_KEYS)))
 
     def set_details(self, details: MachineDetails) -> None:
         if self.info is not None and details.info.uuid == self.info.uuid:
