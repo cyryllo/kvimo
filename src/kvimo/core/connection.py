@@ -146,9 +146,21 @@ class LibvirtConnection:
         Zgłasza ConnectionFailed z kategorią problemu przy każdym niepowodzeniu.
         """
         libvirt = _load_libvirt()
+        # Pętla zdarzeń musi być zarejestrowana PRZED otwarciem połączenia,
+        # inaczej zdarzenia maszyn i keepalive nie działają (opis libvirt).
+        from kvimo.core.events import ensure_event_loop
+        ensure_event_loop(libvirt)
         raw = None
         try:
             raw = libvirt.open(uri)
+            # Keepalive: zerwane połączenie (np. restart usługi) wykryjemy
+            # po ok. 20 s zamiast przy następnej akcji użytkownika.
+            # Sterownik testowy działa w procesie programu i keepalive nie obsługuje.
+            if hasattr(raw, "setKeepAlive"):
+                try:
+                    raw.setKeepAlive(5, 3)
+                except libvirt.libvirtError:
+                    log.debug("Keepalive niedostępne dla %s", uri)
             info = ConnectionInfo(
                 uri=raw.getURI(),
                 hypervisor=raw.getType(),

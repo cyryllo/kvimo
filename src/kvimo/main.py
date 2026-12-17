@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import logging
+import os
 import sys
 from importlib import resources
 
@@ -38,6 +39,19 @@ def _install_translator(app: QApplication) -> None:
         app.installTranslator(translator)
 
 
+def prepare_qt_environment() -> None:
+    """Ustawienia środowiska, które Qt czyta przy tworzeniu QApplication.
+
+    DLACZEGO QT_NO_GLIB: pętla zdarzeń libvirt (virEventRunDefaultImpl) kręci
+    domyślną pętlę GLib w swoim wątku. Qt na Linuksie domyślnie używa TEJ SAMEJ
+    pętli w wątku okna. Dwa wątki walczą wtedy o jedną pętlę: zdarzenia
+    libvirt nie przychodzą albo zdarzenia okna trafiają do wątku libvirt.
+    Z QT_NO_GLIB Qt używa własnej pętli i pętla GLib należy tylko do libvirt.
+    Ustawiamy na sztywno, nie setdefault: inna wartość psuje zdarzenia maszyn.
+    """
+    os.environ["QT_NO_GLIB"] = "1"
+
+
 def main(argv: list[str] | None = None) -> int:
     args = _parse_args(sys.argv[1:] if argv is None else argv)
     logging.basicConfig(
@@ -49,6 +63,7 @@ def main(argv: list[str] | None = None) -> int:
     from kvimo.ui import theme
     from kvimo.ui.main_window import MainWindow
 
+    prepare_qt_environment()
     app = QApplication(sys.argv[:1])
     app.setApplicationName("kvimo")  # małe litery: z tego Qt składa ścieżki katalogów
     app.setApplicationDisplayName("Kvimo")

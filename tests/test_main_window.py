@@ -2,25 +2,11 @@
 
 from __future__ import annotations
 
-import os
-
 import pytest
+from PyQt6.QtWidgets import QApplication
 
-# Bez ekranu (CI, ssh): Qt rysuje w pamięci.
-os.environ.setdefault("QT_QPA_PLATFORM", "offscreen")
-
-from PyQt6.QtWidgets import QApplication  # noqa: E402
-
-from kvimo.core.connection import ConnectionFailed, ConnectionInfo, ConnectionProblem  # noqa: E402
-from kvimo.ui import theme  # noqa: E402
-from kvimo.ui.main_window import MainWindow  # noqa: E402
-
-
-@pytest.fixture(scope="module")
-def app() -> QApplication:
-    instance = QApplication.instance() or QApplication([])
-    theme.apply(instance)
-    return instance
+from kvimo.core.connection import ConnectionFailed, ConnectionInfo, ConnectionProblem
+from kvimo.ui.main_window import MainWindow
 
 
 def test_connected_state_shows_qemu_version(app: QApplication) -> None:
