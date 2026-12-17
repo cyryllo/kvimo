@@ -46,6 +46,7 @@ class MachineProblem(Enum):
     NOT_FOUND = auto()          # maszyny już nie ma (np. usunięta w innym programie)
     WRONG_STATE = auto()        # akcja nie pasuje do stanu, np. start działającej
     PERMISSION_DENIED = auto()
+    NO_SPACE = auto()           # za mało miejsca na dysk maszyny
     UNKNOWN = auto()
 
 
