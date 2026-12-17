@@ -1,0 +1,166 @@
+"""Testy listy maszyn i akcji na nich.
+
+Logika bez libvirt działa wszędzie. Reszta używa sterownika testowego
+test:///default: każdy test zakłada własną maszynę "kvimo-test-..." i usuwa
+ją po sobie.
+
+DLACZEGO własne maszyny: w jednym procesie wszystkie połączenia z
+test:///default widzą te same maszyny. Gdyby testy ruszały wbudowaną maszynę
+"test", jeden test zmieniałby stan widziany przez następny.
+"""
+
+from __future__ import annotations
+
+import uuid as uuidlib
+from collections.abc import Iterator
+
+import pytest
+
+from kvimo.core import machines
+from kvimo.core.connection import LibvirtConnection
+from kvimo.core.machines import MachineError, MachineProblem, MachineState
+
+# --- logika bez libvirt ----------------------------------------------------
+
+
+@pytest.mark.parametrize(("names", "expected"), [
+    ({"VIR_ERR_NO_DOMAIN"}, MachineProblem.NOT_FOUND),
+    ({"VIR_ERR_OPERATION_INVALID"}, MachineProblem.WRONG_STATE),
+    ({"VIR_ERR_ACCESS_DENIED"}, MachineProblem.PERMISSION_DENIED),
+    ({"VIR_ERR_INTERNAL_ERROR"}, MachineProblem.UNKNOWN),
+    (set(), MachineProblem.UNKNOWN),
+])
+def test_classify_error(names: set[str], expected: MachineProblem) -> None:
+    assert machines.classify_error(names) is expected
+
+
+# --- prawdziwy libvirt, sterownik testowy ---------------------------------
+
+libvirt = pytest.importorskip("libvirt", reason="brak libvirt-python (python3-libvirt)")
+
+
+def test_state_from_code() -> None:
+    assert machines.state_from_code(libvirt, libvirt.VIR_DOMAIN_RUNNING) is MachineState.RUNNING
+    assert machines.state_from_code(libvirt, libvirt.VIR_DOMAIN_PAUSED) is MachineState.PAUSED
+    assert machines.state_from_code(libvirt, libvirt.VIR_DOMAIN_SHUTOFF) is MachineState.SHUTOFF
+    assert machines.state_from_code(libvirt, libvirt.VIR_DOMAIN_CRASHED) is MachineState.OTHER
+
+
+@pytest.fixture
+def conn() -> Iterator[LibvirtConnection]:
+    with LibvirtConnection.open("test:///default") as c:
+        yield c
+
+
+@pytest.fixture
+def vm(conn: LibvirtConnection) -> Iterator[str]:
+    """Wyłączona maszyna testowa: 2 vCPU, 512 MiB. Zwraca jej UUID."""
+    name = f"kvimo-test-{uuidlib.uuid4().hex[:8]}"
+    xml = (f"<domain type='test'><name>{name}</name>"
+           "<memory unit='MiB'>512</memory><vcpu>2</vcpu>"
+           "<os><type>hvm</type></os></domain>")
+    dom = conn.raw.defineXML(xml)
+    uuid = dom.UUIDString()
+    yield uuid
+    # Sprzątanie: test mógł maszynę już usunąć albo zostawić włączoną.
+    try:
+        dom = conn.raw.lookupByUUIDString(uuid)
+    except libvirt.libvirtError:
+        return
+    if dom.isActive():
+        dom.destroy()
+    if dom.isPersistent():
+        dom.undefine()
+
+
+def _state(conn: LibvirtConnection, uuid: str) -> MachineState:
+    return machines.get_machine(conn, uuid).state
+
+
+def test_list_contains_new_machine(conn: LibvirtConnection, vm: str) -> None:
+    found = {m.uuid: m for m in machines.list_machines(conn)}
+    assert vm in found
+    info = found[vm]
+    assert info.name.startswith("kvimo-test-")
+    assert info.state is MachineState.SHUTOFF
+    assert info.vcpus == 2
+    assert info.memory_mib == 512
+
+
+def test_list_is_sorted_by_name(conn: LibvirtConnection, vm: str) -> None:
+    names = [m.name for m in machines.list_machines(conn)]
+    assert names == sorted(names, key=str.casefold)
+
+
+def test_start_pause_resume_shutdown(conn: LibvirtConnection, vm: str) -> None:
+    machines.start(conn, vm)
+    assert _state(conn, vm) is MachineState.RUNNING
+    machines.pause(conn, vm)
+    assert _state(conn, vm) is MachineState.PAUSED
+    machines.resume(conn, vm)
+    assert _state(conn, vm) is MachineState.RUNNING
+    # Sterownik testowy wyłącza od razu; prawdziwa maszyna robi to po chwili.
+    machines.shutdown(conn, vm)
+    assert _state(conn, vm) is MachineState.SHUTOFF
+
+
+@pytest.mark.parametrize("paused", [False, True])
+def test_force_off(conn: LibvirtConnection, vm: str, paused: bool) -> None:
+    machines.start(conn, vm)
+    if paused:
+        machines.pause(conn, vm)
+    machines.force_off(conn, vm)
+    assert _state(conn, vm) is MachineState.SHUTOFF
+
+
+@pytest.mark.parametrize("action", [
+    machines.pause, machines.resume, machines.shutdown, machines.force_off,
+])
+def test_actions_on_shutoff_machine_report_wrong_state(
+        conn: LibvirtConnection, vm: str, action) -> None:  # noqa: ANN001
+    with pytest.raises(MachineError) as info:
+        action(conn, vm)
+    assert info.value.problem is MachineProblem.WRONG_STATE
+
+
+def test_start_running_machine_reports_wrong_state(conn: LibvirtConnection, vm: str) -> None:
+    machines.start(conn, vm)
+    with pytest.raises(MachineError) as info:
+        machines.start(conn, vm)
+    assert info.value.problem is MachineProblem.WRONG_STATE
+
+
+def test_undefine_flags_per_driver() -> None:
+    basic = libvirt.VIR_DOMAIN_UNDEFINE_MANAGED_SAVE | libvirt.VIR_DOMAIN_UNDEFINE_SNAPSHOTS_METADATA
+    assert machines.undefine_flags(libvirt, "TEST") == basic
+    qemu = machines.undefine_flags(libvirt, "QEMU")
+    for name in ("VIR_DOMAIN_UNDEFINE_NVRAM", "VIR_DOMAIN_UNDEFINE_TPM",
+                 "VIR_DOMAIN_UNDEFINE_CHECKPOINTS_METADATA"):
+        assert qemu & getattr(libvirt, name)
+    # Nigdy nie prosimy o zachowanie: KEEP_* wyklucza się z flagami usuwania.
+    assert not qemu & libvirt.VIR_DOMAIN_UNDEFINE_KEEP_NVRAM
+    assert not qemu & libvirt.VIR_DOMAIN_UNDEFINE_KEEP_TPM
+
+
+def test_delete_removes_machine(conn: LibvirtConnection, vm: str) -> None:
+    machines.delete(conn, vm)
+    assert vm not in {m.uuid for m in machines.list_machines(conn)}
+    with pytest.raises(MachineError) as info:
+        machines.get_machine(conn, vm)
+    assert info.value.problem is MachineProblem.NOT_FOUND
+
+
+def test_delete_running_machine_is_refused(conn: LibvirtConnection, vm: str) -> None:
+    machines.start(conn, vm)
+    with pytest.raises(MachineError) as info:
+        machines.delete(conn, vm)
+    assert info.value.problem is MachineProblem.WRONG_STATE
+    assert machines.get_machine(conn, vm).state is MachineState.RUNNING
+
+
+def test_unknown_machine_reports_not_found(conn: LibvirtConnection) -> None:
+    missing = "00000000-0000-0000-0000-000000000000"
+    with pytest.raises(MachineError) as info:
+        machines.start(conn, missing)
+    assert info.value.problem is MachineProblem.NOT_FOUND
+    assert info.value.details
