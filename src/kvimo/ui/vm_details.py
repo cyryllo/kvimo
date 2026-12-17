@@ -318,8 +318,10 @@ class VmDetails(QWidget):
         self.b_more.setAccessibleName(_tr("Więcej akcji"))
         self.b_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(self.b_more)
-        menu.addAction(icons.icon("stop"), _tr("Wymuś wyłączenie"),
-                       lambda: self.action_requested.emit("force_off"))
+        self.a_force = menu.addAction(icons.icon("stop"), _tr("Wymuś wyłączenie"),
+                                      lambda: self.action_requested.emit("force_off"))
+        menu.addAction(icons.icon("monitor"), _tr("Pomoc: okno ekranu"),
+                       lambda: self.action_requested.emit("screen_help"))
         self.b_more.setMenu(menu)
         head.addWidget(self.b_more)
         col.addLayout(head)
@@ -413,7 +415,8 @@ class VmDetails(QWidget):
         self.b_shutdown.setVisible(running)
         # Wstrzymana maszyna nie odbierze prośby o wyłączenie, więc tylko wymuszenie.
         self.b_force.setVisible(paused or s is MachineState.OTHER)
-        self.b_more.setVisible(running)
+        self.b_more.setVisible(running or paused)
+        self.a_force.setVisible(running)   # przy wstrzymanej jest osobny przycisk
         self.b_delete.setVisible(off)
         if changed_machine or not running:
             self.banner.hide()

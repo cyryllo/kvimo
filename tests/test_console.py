@@ -89,3 +89,19 @@ def test_cancel_in_tips_does_not_open(app: QApplication, monkeypatch: pytest.Mon
     window = MainWindow(autoconnect=False)
     window._open_screen(SimpleNamespace(info=SimpleNamespace(uri="x")), "u1")
     assert opened == []
+
+
+def test_tips_explain_viewer_buttons(app: QApplication) -> None:
+    from kvimo.ui.console_tips import viewer_buttons
+    dialog = ConsoleTipsDialog(None, "Windows 11")
+    text = " ".join(label.text() for label in dialog.findChildren(QLabel))
+    for _icon, title, _desc in viewer_buttons():
+        assert title in text
+    assert "Przyciski na pasku okna ekranu" in text
+
+
+def test_info_only_dialog(app: QApplication) -> None:
+    dialog = ConsoleTipsDialog(None, "Windows 11", info_only=True)
+    assert dialog.dont_show.isHidden()
+    dialog.dont_show.setChecked(True)
+    assert not dialog.dont_show_again()       # pomoc z menu nie wyłącza podpowiedzi

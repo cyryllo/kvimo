@@ -1148,6 +1148,10 @@ class MainWindow(QMainWindow):
         if action == "open_screen":
             self._open_screen(conn, uuid)
             return
+        if action == "screen_help":
+            from kvimo.ui.console_tips import ConsoleTipsDialog
+            ConsoleTipsDialog(self, info.name, info_only=True).exec()
+            return
         if action == "delete":
             self._delete(conn, info)
             return
