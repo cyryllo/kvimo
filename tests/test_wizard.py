@@ -126,3 +126,22 @@ def test_taken_name_is_refused(app: QApplication, window: MainWindow,
     assert not wizard.b_next.isEnabled()
     assert wizard.name_error.text() == "Maszyna o tej nazwie już jest."
     wizard.reject()
+
+
+def test_drivers_box_only_for_windows(app: QApplication, window: MainWindow, tmp_path: Path,
+                                      monkeypatch: pytest.MonkeyPatch) -> None:
+    host = HostResources(cpus=8, memory_mib=16 * 1024, free_disk_bytes=200 * GIB)
+    monkeypatch.setattr(builder, "find_virtio_win", lambda conn=None: "")
+    wizard = _wizard(app, window, host, monkeypatch)
+    wizard.b_next.click()                                   # Linux -> krok 2
+    assert not wizard.drivers_box.isVisibleTo(wizard)
+    wizard.b_back.click()
+    [b for b in wizard._profiles.buttons() if b.property("profile") == "windows11"][0].click()
+    wizard.b_next.click()
+    assert wizard.drivers_box.isVisibleTo(wizard)
+    assert wizard.drivers_link.isVisibleTo(wizard)          # nie znaleziono: link do pobrania
+    drivers = tmp_path / "virtio-win-0.1.271.iso"
+    drivers.write_bytes(b"x")
+    wizard._set_drivers(str(drivers))
+    assert wizard.spec().drivers_iso == str(drivers)
+    wizard.reject()

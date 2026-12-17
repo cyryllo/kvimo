@@ -66,6 +66,7 @@
       <readonly/>
       <boot order='2'/>
     </disk>
+    ${drivers_cdrom}
     <controller type='usb' model='qemu-xhci' ports='15'/>
     <!-- Gniazda PCIe (builder.PCIE_PORTS): libvirt sadza na nich zwykłe urządzenia
          i nie dokłada nowych, więc musi ich być więcej niż urządzeń, żeby dało się

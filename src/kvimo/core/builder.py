@@ -268,6 +268,39 @@ class MachineSpec:
     memory_gib: int
     disk_gib: int
     lock_memory: bool
+    drivers_iso: str = ""  # płyta virtio-win (tylko Windows); pusta: bez płyty
+
+
+# Płyta ze sterownikami i narzędziami virtio dla Windows. Debian jej nie dostarcza;
+# oficjalne źródło (projekt virtio-win, Fedora):
+VIRTIO_WIN_URL = ("https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/"
+                  "stable-virtio/virtio-win.iso")
+_VIRTIO_WIN_DIRS = ("/usr/share/virtio-win", "~/Pobrane", "~/Downloads")
+
+
+def find_virtio_win(conn: LibvirtConnection | None = None,
+                    dirs: tuple[str, ...] = _VIRTIO_WIN_DIRS) -> str:
+    """Najnowsza płyta virtio-win*.iso na dysku albo w magazynie maszyn ("" gdy brak)."""
+    found: list[str] = []
+    for d in dirs:
+        folder = os.path.expanduser(d)
+        try:
+            names = os.listdir(folder)
+        except OSError:
+            continue
+        found += [os.path.join(folder, n) for n in names
+                  if n.lower().startswith("virtio-win") and n.lower().endswith(".iso")]
+    if conn is not None and not found:
+        try:
+            pool = conn.raw.storagePoolLookupByName(storage.POOL_NAME)
+            found += [v.path() for v in pool.listAllVolumes(0)
+                      if v.name().lower().startswith("virtio-win") and v.name().lower().endswith(".iso")]
+        except Exception:  # noqa: BLE001 - brak magazynu to nie błąd
+            pass
+    # Nazwy z numerem wersji (virtio-win-0.1.271.iso): wyższy numer, nowsza płyta.
+    return max(found, key=lambda p: [int(x) if x.isdigit() else x
+                                     for x in re.split(r"(\d+)", os.path.basename(p))],
+               default="")
 
 
 def _attr(value: str) -> str:
@@ -276,7 +309,7 @@ def _attr(value: str) -> str:
 
 
 def render_xml(spec: MachineSpec, *, disk: str, iso: str, nvram: str,
-               firmware: UefiFirmware, network: str = "default") -> str:
+               firmware: UefiFirmware, network: str = "default", drivers_iso: str = "") -> str:
     """XML maszyny z szablonu systemu."""
     profile = PROFILES[spec.profile]
     text = resources.files("kvimo.templates").joinpath(profile.template).read_text("utf-8")
@@ -289,6 +322,11 @@ def render_xml(spec: MachineSpec, *, disk: str, iso: str, nvram: str,
         memory_backing = ""
         balloon = "<memballoon model='virtio' freePageReporting='on'/>"
     smm = "<smm state='on'/>" if (firmware.requires_smm or firmware.secure_boot) else ""
+    drivers = ""
+    if drivers_iso:
+        drivers = ("<disk type='file' device='cdrom'><driver name='qemu' type='raw'/>"
+                   f"<source file='{_attr(drivers_iso)}'/><target dev='sdc' bus='sata'/>"
+                   "<readonly/></disk>")
     return Template(text).substitute(
         name=_attr(spec.name.strip()),
         os_id=_attr(profile.os_id),
@@ -304,6 +342,7 @@ def render_xml(spec: MachineSpec, *, disk: str, iso: str, nvram: str,
         iso=_attr(iso),
         network=_attr(network),
         pcie_ports="\n    ".join(["<controller type='pci' model='pcie-root-port'/>"] * PCIE_PORTS),
+        drivers_cdrom=drivers,
     )
 
 
@@ -311,6 +350,7 @@ def render_xml(spec: MachineSpec, *, disk: str, iso: str, nvram: str,
 
 class Stage(Enum):
     COPY_ISO = auto()
+    COPY_DRIVERS = auto()
     DISK = auto()
     FIRMWARE = auto()
     DEFINE = auto()
@@ -350,6 +390,13 @@ def create_machine(conn: LibvirtConnection, spec: MachineSpec,
             conn, iso, progress=lambda d, t: report(Stage.COPY_ISO, d, t),
             cancelled=cancelled, pool_name=pool_name)
 
+    drivers = spec.drivers_iso if PROFILES[spec.profile].template == "windows.xml" else ""
+    if drivers and iso_needs_copy(drivers):
+        report(Stage.COPY_DRIVERS, 0, os.path.getsize(drivers))
+        drivers = storage.copy_iso_to_pool(
+            conn, drivers, progress=lambda d, t: report(Stage.COPY_DRIVERS, d, t),
+            cancelled=cancelled, pool_name=pool_name)
+
     created: list[str] = []
     try:
         report(Stage.DISK)
@@ -360,7 +407,7 @@ def create_machine(conn: LibvirtConnection, spec: MachineSpec,
         created.append(nvram)
         report(Stage.DEFINE)
         xml = render_xml(spec, disk=disk, iso=iso, nvram=nvram, firmware=firmware,
-                         network=network)
+                         network=network, drivers_iso=drivers)
         dom = call("Zapis nowej maszyny", lambda: conn.raw.defineXML(xml))
         uuid = dom.UUIDString()
     except BaseException:

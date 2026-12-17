@@ -57,9 +57,11 @@ def auto_settings(key: str) -> list[str]:
     """Co kreator ustawia sam (ramka "Ustawione automatycznie")."""
     if key == "linux":
         return [_tr("UEFI"), _tr("Dysk i karta sieciowa virtio"), _tr("Sieć NAT"),
-                _tr("Oddawanie wolnej pamięci hostowi")]
+                _tr("Oddawanie wolnej pamięci hostowi"), _tr("Konsola szeregowa"),
+                _tr("Kanał wspólnego schowka")]
     return [_tr("UEFI z Secure Boot"), _tr("Wirtualny moduł TPM 2.0"),
-            _tr("Dysk SATA (instalator działa bez dodatkowych sterowników)"), _tr("Sieć NAT")]
+            _tr("Dysk SATA (instalator działa bez dodatkowych sterowników)"), _tr("Sieć NAT"),
+            _tr("Kanał wspólnego schowka")]
 
 
 @dataclass
@@ -275,6 +277,43 @@ class NewMachineWizard(QDialog):
         self.iso_note.setWordWrap(True)
         col.addWidget(self.iso_note)
 
+        # Płyta virtio-win (tylko Windows): narzędzia gościa i sterowniki virtio.
+        self.drivers_box = QFrame(objectName="infoBox")
+        dcol = QVBoxLayout(self.drivers_box)
+        dcol.setContentsMargins(16, 16, 16, 16)
+        dcol.setSpacing(8)
+        dcol.addWidget(QLabel(_tr("Płyta ze sterownikami virtio-win (zalecana)"),
+                              objectName="cardHeading"))
+        info = QLabel(_tr("Są na niej narzędzia dla Windows w maszynie: wspólny schowek, "
+                          "dopasowanie rozdzielczości, wspólne foldery i szybsze sterowniki. "
+                          "Instalator Windows działa i bez niej."), objectName="cardNote")
+        info.setWordWrap(True)
+        dcol.addWidget(info)
+        self.drivers_label = QLabel(objectName="rowValue")
+        self.drivers_label.setWordWrap(True)
+        self.drivers_label.setTextFormat(Qt.TextFormat.PlainText)
+        dcol.addWidget(self.drivers_label)
+        self.drivers_link = QLabel(objectName="cardNote")
+        self.drivers_link.setTextFormat(Qt.TextFormat.RichText)
+        self.drivers_link.setOpenExternalLinks(True)   # przeglądarka dopiero po kliknięciu
+        self.drivers_link.setWordWrap(True)
+        self.drivers_link.setText(_tr('Nie znaleziono pliku virtio-win.iso. Pobierz go ze strony '
+                                      'projektu: <a href="{url}">virtio-win.iso</a> i wskaż poniżej.'
+                                      ).format(url=builder.VIRTIO_WIN_URL))
+        dcol.addWidget(self.drivers_link)
+        drow = QHBoxLayout()
+        pick_drivers = _button(_tr("Wybierz plik…"), "disc")
+        pick_drivers.clicked.connect(self._pick_drivers)
+        self.drivers_none = _button(_tr("Bez płyty"), "close")
+        self.drivers_none.clicked.connect(lambda: self._set_drivers(""))
+        drow.addWidget(pick_drivers)
+        drow.addWidget(self.drivers_none)
+        drow.addStretch(1)
+        dcol.addLayout(drow)
+        col.addWidget(self.drivers_box)
+        self.drivers_iso = ""
+        self._drivers_searched = False
+
     def _pick_iso(self) -> None:
         start = os.path.expanduser("~/Pobrane")
         if not os.path.isdir(start):
@@ -283,6 +322,35 @@ class NewMachineWizard(QDialog):
             self, _tr("Wybierz plik ISO"), start, _tr("Obrazy płyt (*.iso *.ISO);;Wszystkie pliki (*)"))
         if path:
             self.set_iso(path)
+
+    def _pick_drivers(self) -> None:
+        start = os.path.expanduser("~/Pobrane")
+        if not os.path.isdir(start):
+            start = os.path.expanduser("~")
+        path, _ = QFileDialog.getOpenFileName(
+            self, _tr("Wybierz płytę virtio-win"), start,
+            _tr("Obrazy płyt (*.iso *.ISO);;Wszystkie pliki (*)"))
+        if path:
+            self._set_drivers(path)
+
+    def _set_drivers(self, path: str) -> None:
+        self.drivers_iso = path
+        if path:
+            text = os.path.basename(path)
+            if builder.iso_needs_copy(path):
+                text += _tr(" (zostanie skopiowana do magazynu maszyn)")
+            self.drivers_label.setText(text)
+        else:
+            self.drivers_label.setText(_tr("Bez płyty ze sterownikami."))
+        self.drivers_link.setVisible(not path)
+        self.drivers_none.setVisible(bool(path))
+
+    def _update_drivers_box(self) -> None:
+        windows = PROFILES[self.profile()].template == "windows.xml"
+        self.drivers_box.setVisible(windows)
+        if windows and not self._drivers_searched:
+            self._drivers_searched = True
+            self._set_drivers(builder.find_virtio_win(self._window.connection))
 
     def set_iso(self, path: str) -> None:
         self.iso_path = path
@@ -392,6 +460,9 @@ class NewMachineWizard(QDialog):
         key = self.profile()
         profile = PROFILES[key]
         extra = os.path.getsize(self.iso_path) if (self.iso_copy and self.iso_path) else 0
+        if self.drivers_iso and PROFILES[key].template == "windows.xml" \
+                and builder.iso_needs_copy(self.drivers_iso):
+            extra += os.path.getsize(self.drivers_iso)
         old = self.limits
         self.limits = builder.resource_limits(self.host.resources, profile, extra_disk_bytes=extra)
         lim = self.limits
@@ -489,6 +560,10 @@ class NewMachineWizard(QDialog):
             (_tr("Dysk"), _tr("{n} GB (plik rośnie w miarę zapełniania)").format(n=self.disk.value())),
             (_tr("Ustawione automatycznie"), ", ".join(auto_settings(key))),
         ]
+        if PROFILES[key].template == "windows.xml":
+            rows.insert(3, (_tr("Płyta virtio-win"),
+                            os.path.basename(self.drivers_iso) if self.drivers_iso
+                            else _tr("bez płyty")))
         for i, (label, value) in enumerate(rows):
             name = QLabel(label, objectName="rowLabel")
             text = QLabel(value, objectName="rowValue")
@@ -536,6 +611,7 @@ class NewMachineWizard(QDialog):
             memory_gib=self.ram.value(),
             disk_gib=self.disk.value(),
             lock_memory=self.lock.isChecked(),
+            drivers_iso=self.drivers_iso if PROFILES[self.profile()].template == "windows.xml" else "",
         )
 
     def _create(self) -> None:
@@ -588,9 +664,11 @@ class NewMachineWizard(QDialog):
             Stage.FIRMWARE: _tr("Przygotowuję UEFI…"),
             Stage.DEFINE: _tr("Zapisuję maszynę…"),
         }
-        if stage is Stage.COPY_ISO:
-            self.progress_text.setText(_tr("Kopiuję plik ISO do magazynu maszyn: {done} z {total}")
-                                       .format(done=size_text(done), total=size_text(total)))
+        if stage in (Stage.COPY_ISO, Stage.COPY_DRIVERS):
+            text = (_tr("Kopiuję plik ISO do magazynu maszyn: {done} z {total}")
+                    if stage is Stage.COPY_ISO else
+                    _tr("Kopiuję płytę virtio-win do magazynu maszyn: {done} z {total}"))
+            self.progress_text.setText(text.format(done=size_text(done), total=size_text(total)))
             self.progress_bar.setRange(0, 1000)
             self.progress_bar.setValue(int(done * 1000 / total) if total else 0)
             self.b_cancel.setEnabled(True)
@@ -607,6 +685,8 @@ class NewMachineWizard(QDialog):
         for i, label in enumerate(self._step_labels):
             label.setProperty("status", "done" if i < index else ("current" if i == index else ""))
             repolish(label)
+        if index == 1:
+            self._update_drivers_box()
         if index == 2:
             self._prepare_resources()
         if index == 3:

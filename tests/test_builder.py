@@ -211,3 +211,24 @@ def test_failed_define_cleans_up(conn, fake_nvram: list[str], monkeypatch: pytes
 ])
 def test_guess_from_iso(filename: str, expected: tuple[str, str] | None) -> None:
     assert builder.guess_from_iso(filename) == expected
+
+
+def test_find_virtio_win_picks_newest(tmp_path: Path) -> None:
+    for name in ("virtio-win-0.1.248.iso", "virtio-win-0.1.271.iso", "inne.iso", "virtio-win.txt"):
+        (tmp_path / name).write_bytes(b"x")
+    assert builder.find_virtio_win(None, (str(tmp_path),)) == str(tmp_path / "virtio-win-0.1.271.iso")
+    assert builder.find_virtio_win(None, (str(tmp_path / "nie-ma"),)) == ""
+
+
+def test_windows_xml_with_drivers_disc(tmp_path: Path) -> None:
+    import xml.etree.ElementTree as ET
+    spec = MachineSpec("W", "windows11", "/iso/w.iso", 4, 8, 80, False, drivers_iso="/iso/virtio-win.iso")
+    xml = builder.render_xml(spec, disk="/p/d.qcow2", iso="/iso/w.iso", nvram="/p/n.qcow2",
+                             firmware=FW_SB, drivers_iso="/iso/virtio-win.iso")
+    cdroms = [d.find("source").get("file") for d in ET.fromstring(xml).findall("./devices/disk[@device='cdrom']")]
+    assert cdroms == ["/iso/w.iso", "/iso/virtio-win.iso"]
+    validator = shutil.which("virt-xml-validate")
+    if validator:
+        f = tmp_path / "w.xml"
+        f.write_text(xml, encoding="utf-8")
+        assert subprocess.run([validator, str(f), "domain"], capture_output=True).returncode == 0
