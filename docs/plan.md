@@ -276,7 +276,9 @@ Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi
 | Ciemny motyw | Drugi zestaw kolorów, przełączany w ustawieniach lub zgodny z systemem | Niska, jeśli kolory od początku są w jednym pliku motywu |
 | Pobieranie gotowych obrazów systemów | Nowa maszyna bez szukania ISO | Niska |
 | Klonowanie maszyn i szablony | Szybkie kopie do testów | Niska |
-| Ikona w zasobniku | Start i stop maszyn bez otwierania okna | Niska |
+| Ikona w zasobniku | Start i stop maszyn bez otwierania okna (samo chowanie do zasobnika już jest) | Niska |
+| Uruchamianie razem z komputerem | Przełącznik przy wybranych maszynach: maszyna startuje sama po włączeniu komputera (automatyczny start w libvirt, bez zmian w systemie i bez hasła) | Niska |
+| Przywracanie maszyn po restarcie komputera | Maszyny, które działały przed wyłączeniem, wracają w tym samym stanie (`libvirt-guests`: ON_SHUTDOWN=suspend, ON_BOOT=start; zmiana pliku w /etc, więc przez polkit z podglądem i cofaniem) | Średnia |
 | Import z VirtualBoxa (VDI, OVA) | Łatwa przesiadka dla użytkowników | Średnia |
 | Wbudowana konsola w oknie programu | Jedno okno zamiast dwóch | Średnia |
 | Import i eksport w formacie Proxmoxa | Przenoszenie maszyn laptop - serwer | Średnia |

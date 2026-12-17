@@ -100,7 +100,8 @@ Polski i angielski. Program wybiera język systemu.
 | 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | w planach |
 | 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | w planach |
 
-Później, między innymi: ciemny motyw, pobieranie gotowych obrazów systemów,
+Później, między innymi: uruchamianie wybranych maszyn razem z komputerem,
+ciemny motyw, pobieranie gotowych obrazów systemów,
 klonowanie maszyn, ikona w zasobniku, import maszyn z innych programów.
 
 ## Zasady
