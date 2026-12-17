@@ -1,0 +1,74 @@
+<!--
+  Szablon maszyny z Linuksem (etap 1). Pola ze znakiem dolara wstawia core/builder.py
+  (z ucieczką znaków XML). Urządzenia virtio: instalatory Linuksa mają
+  sterowniki wbudowane, a virtio jest najszybsze.
+-->
+<domain type='kvm'>
+  <name>${name}</name>
+  <metadata>
+    <libosinfo:libosinfo xmlns:libosinfo="http://libosinfo.org/xmlns/libvirt/domain/1.0">
+      <libosinfo:os id="${os_id}"/>
+    </libosinfo:libosinfo>
+  </metadata>
+  <memory unit='MiB'>${memory_mib}</memory>
+  <currentMemory unit='MiB'>${memory_mib}</currentMemory>
+  ${memory_backing}
+  <vcpu placement='static'>${vcpus}</vcpu>
+  <os>
+    <type arch='x86_64' machine='q35'>hvm</type>
+    <loader readonly='yes' secure='${secure}' type='pflash' format='raw'>${loader}</loader>
+    <nvram format='qcow2'>${nvram}</nvram>
+  </os>
+  <features>
+    <acpi/>
+    <apic/>
+    ${smm}
+  </features>
+  <cpu mode='host-passthrough' check='none' migratable='on'/>
+  <clock offset='utc'>
+    <timer name='rtc' tickpolicy='catchup'/>
+    <timer name='pit' tickpolicy='delay'/>
+    <timer name='hpet' present='no'/>
+  </clock>
+  <on_poweroff>destroy</on_poweroff>
+  <on_reboot>restart</on_reboot>
+  <on_crash>destroy</on_crash>
+  <pm>
+    <suspend-to-mem enabled='no'/>
+    <suspend-to-disk enabled='no'/>
+  </pm>
+  <devices>
+    <disk type='file' device='disk'>
+      <driver name='qemu' type='qcow2' discard='unmap'/>
+      <source file='${disk}'/>
+      <target dev='vda' bus='virtio'/>
+      <boot order='1'/>
+    </disk>
+    <disk type='file' device='cdrom'>
+      <driver name='qemu' type='raw'/>
+      <source file='${iso}'/>
+      <target dev='sda' bus='sata'/>
+      <readonly/>
+      <boot order='2'/>
+    </disk>
+    <controller type='usb' model='qemu-xhci' ports='15'/>
+    <interface type='network'>
+      <source network='${network}'/>
+      <model type='virtio'/>
+    </interface>
+    <input type='tablet' bus='usb'/>
+    <graphics type='spice' autoport='yes'>
+      <listen type='address' address='127.0.0.1'/>
+      <image compression='off'/>
+    </graphics>
+    <sound model='ich9'/>
+    <audio id='1' type='spice'/>
+    <video>
+      <model type='virtio' heads='1' primary='yes'/>
+    </video>
+    ${balloon}
+    <rng model='virtio'>
+      <backend model='random'>/dev/urandom</backend>
+    </rng>
+  </devices>
+</domain>

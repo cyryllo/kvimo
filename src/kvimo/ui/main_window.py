@@ -602,8 +602,9 @@ class MainWindow(QMainWindow):
             self.run_task(lambda: snapshots.create_snapshot(conn, uuid, snap_name, desc), reload,
                           lambda exc: show_error(self, exc, self.tr("Nie udało się zrobić snapshotu")))
         elif action == "revert" and name:
+            title = self.details.snapshots_tab.selected_title() or name
             dialog = ConfirmDialog(
-                self, self.tr("Przywrócić snapshot „{name}”?").format(name=name),
+                self, self.tr("Przywrócić snapshot „{name}”?").format(name=title),
                 self.tr("Maszyna wróci do stanu z chwili snapshotu. Wszystko, co zmieniło się "
                         "od tamtej pory, przepadnie, chyba że najpierw zrobisz nowy snapshot."),
                 self.tr("Przywróć"), danger=True)
@@ -612,8 +613,9 @@ class MainWindow(QMainWindow):
             self.run_task(lambda: snapshots.revert(conn, uuid, name), reload,
                           lambda exc: show_error(self, exc, self.tr("Nie udało się przywrócić snapshotu")))
         elif action == "delete" and name:
+            title = self.details.snapshots_tab.selected_title() or name
             dialog = ConfirmDialog(
-                self, self.tr("Usunąć snapshot „{name}”?").format(name=name),
+                self, self.tr("Usunąć snapshot „{name}”?").format(name=title),
                 self.tr("Maszyna zostanie w obecnym stanie. Do tego snapshotu nie da się "
                         "już wrócić."), self.tr("Usuń snapshot"), danger=True)
             if dialog.exec() != dialog.DialogCode.Accepted:

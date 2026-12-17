@@ -199,13 +199,28 @@ def copy_iso_to_pool(conn: LibvirtConnection, source: str,
         raise MachineError(MachineProblem.NO_SPACE, f"ISO {size // GIB} GiB, wolne {free // GIB} GiB")
     stem, ext = os.path.splitext(base)
     name = _free_volume_name(pool, safe_file_base(stem), ext or ".iso")
+    vol = _upload(conn, pool, source, name, progress, cancelled)
+    path = call("Ścieżka pliku ISO", vol.path)
+    log.info("Skopiowano %s do %s", source, path)
+    return path
+
+
+def _upload(conn: LibvirtConnection, pool: Any, source: str, name: str,
+            progress: Callable[[int, int], None] | None,
+            cancelled: Callable[[], bool] | None) -> Any:
+    """Tworzy w magazynie plik raw `name` i wgrywa do niego `source` strumieniem libvirt.
+
+    Przy błędzie albo przerwaniu usuwa niepełny plik. Zwraca wolumin libvirt.
+    """
+    libvirt = _libvirt()
+    size = os.path.getsize(source)
     xml = (f"<volume><name>{escape(name)}</name><capacity unit='bytes'>{size}</capacity>"
            "<target><format type='raw'/></target></volume>")
-    vol = call("Tworzenie miejsca na plik ISO", lambda: pool.createXML(xml, 0))
+    vol = call("Tworzenie miejsca na plik", lambda: pool.createXML(xml, 0))
     stream = call("Strumień kopiowania", lambda: conn.raw.newStream(0))
     done = 0
     try:
-        call("Kopiowanie pliku ISO", lambda: vol.upload(stream, 0, size, 0))
+        call("Kopiowanie pliku", lambda: vol.upload(stream, 0, size, 0))
         with open(source, "rb") as fh:
             while True:
                 if cancelled is not None and cancelled():
@@ -215,7 +230,7 @@ def copy_iso_to_pool(conn: LibvirtConnection, source: str,
                     break
                 view = memoryview(data)
                 while view:
-                    sent = call("Kopiowanie pliku ISO", lambda: stream.send(view.tobytes()))
+                    sent = call("Kopiowanie pliku", lambda: stream.send(view.tobytes()))
                     view = view[sent:]
                 done += len(data)
                 if progress is not None:
@@ -231,8 +246,36 @@ def copy_iso_to_pool(conn: LibvirtConnection, source: str,
         except libvirt.libvirtError:
             log.warning("Nie udało się usunąć niepełnej kopii %s", name)
         raise
-    path = call("Ścieżka pliku ISO", vol.path)
-    log.info("Skopiowano %s do %s", source, path)
+    return vol
+
+
+def create_nvram(conn: LibvirtConnection, machine_name: str, template: str,
+                 pool_name: str = POOL_NAME) -> str:
+    """Plik zmiennych UEFI (NVRAM) maszyny w formacie qcow2, zrobiony ze wzorca OVMF.
+
+    DLACZEGO qcow2 i dlaczego tak: snapshot działającej maszyny z UEFI wymaga
+    NVRAM w qcow2 (libvirt 10.9+), a libvirt 11.3 nie konwertuje wzorca sam
+    ("conversion of the nvram template ... is not supported"). Wgrywamy więc
+    wzorzec raw do magazynu i każemy libvirt sklonować go do qcow2
+    (virStorageVolCreateXMLFrom). Wszystko po stronie usługi, bez sudo.
+    """
+    pool = _active_pool(conn, pool_name)
+    base = safe_file_base(machine_name)
+    raw_vol = _upload(conn, pool, template, _free_volume_name(pool, f"{base}_VARS-wzorzec", ".fd"),
+                      None, None)
+    try:
+        name = _free_volume_name(pool, f"{base}_VARS", ".qcow2")
+        size = os.path.getsize(template)
+        xml = (f"<volume><name>{escape(name)}</name><capacity unit='bytes'>{size}</capacity>"
+               "<target><format type='qcow2'/></target></volume>")
+        vol = call("Tworzenie pliku UEFI", lambda: pool.createXMLFrom(xml, raw_vol, 0))
+    finally:
+        try:
+            raw_vol.delete(0)
+        except _libvirt().libvirtError:
+            log.warning("Nie udało się usunąć tymczasowego wzorca NVRAM")
+    path = call("Ścieżka pliku UEFI", vol.path)
+    log.info("Utworzono NVRAM %s", path)
     return path
 
 

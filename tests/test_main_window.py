@@ -105,7 +105,7 @@ def test_snapshots_shown_for_selected_machine(app: QApplication, window: MainWin
     tab = window.details.snapshots_tab
     assert wait_until(app, lambda: tab.list.count() == 1)
     assert tab.list.item(0).text().startswith("Czysta instalacja")
-    window.connection.raw.lookupByUUIDString(vm).snapshotLookupByName("Czysta instalacja").delete(0)
+    window.connection.raw.lookupByUUIDString(vm).snapshotLookupByName("Czysta-instalacja").delete(0)
 
 
 def test_relative_time() -> None:

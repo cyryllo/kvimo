@@ -88,8 +88,13 @@ class SnapshotsTab(QWidget):
         self._update_buttons()
 
     def selected(self) -> str:
+        """Identyfikator (SnapshotInfo.id) zaznaczonego snapshotu."""
         items = self.list.selectedItems()
         return items[0].data(Qt.ItemDataRole.UserRole) if items else ""
+
+    def selected_title(self) -> str:
+        items = self.list.selectedItems()
+        return items[0].data(Qt.ItemDataRole.UserRole + 1) if items else ""
 
     def set_snapshots(self, items: list[SnapshotInfo]) -> None:
         keep = self.selected()
@@ -104,10 +109,11 @@ class SnapshotsTab(QWidget):
             if snap.description:
                 text += f"\n{snap.description}"
             item = QListWidgetItem(text)
-            item.setData(Qt.ItemDataRole.UserRole, snap.name)
+            item.setData(Qt.ItemDataRole.UserRole, snap.id)
+            item.setData(Qt.ItemDataRole.UserRole + 1, snap.name)
             item.setToolTip(snap.created.strftime("%Y-%m-%d %H:%M:%S"))
             self.list.addItem(item)
-            if snap.name == keep:
+            if snap.id == keep:
                 item.setSelected(True)
         self.empty.setVisible(not items)
         self.list.setVisible(bool(items))

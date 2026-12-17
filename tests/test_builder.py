@@ -1,0 +1,185 @@
+"""Testy kreatora po stronie core: limity, nazwy, XML z szablonów, sprzątanie po błędzie."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from kvimo.core import builder, machines, storage
+from kvimo.core.builder import (
+    PROFILES, HostResources, MachineSpec, NameProblem, Zone, name_problem, resource_limits,
+)
+from kvimo.core.machines import MachineError
+from kvimo.hw.firmware import UefiFirmware
+
+GIB = 1024 ** 3
+# Host z makiety: 12 rdzeni, 32 GB pamięci, 410 GB wolnego miejsca.
+MOCKUP_HOST = HostResources(cpus=12, memory_mib=32 * 1024, free_disk_bytes=410 * GIB)
+
+
+def test_limits_match_mockup() -> None:
+    lim = resource_limits(MOCKUP_HOST, PROFILES["windows11"])
+    # Procesor: 1..12, najwyżej 10 (2 dla hosta), zielone do 6.
+    assert lim.cpu.values == tuple(range(1, 13))
+    assert (lim.cpu.min_allowed, lim.cpu.max_allowed, lim.cpu.safe_max) == (2, 10, 6)
+    assert lim.cpu.zone(11) is Zone.BLOCKED and lim.cpu.zone(8) is Zone.WARN
+    assert lim.cpu.zone(1) is Zone.BLOCKED   # poniżej minimum Windows 11
+    # Pamięć: 4..32 co 4, najwyżej 28 (4 GB dla hosta), najmniej 4 (Windows 11).
+    assert lim.ram.values == (4, 8, 12, 16, 20, 24, 28, 32)
+    assert (lim.ram.min_allowed, lim.ram.max_allowed, lim.ram.safe_max) == (4, 28, 16)
+    # Dysk: 500 GB zablokowane (410 wolne), 20 i 40 poniżej minimum Windows 11 (64).
+    assert lim.disk.max_allowed == 320 and lim.disk.min_allowed == 80
+    assert lim.disk.zone(500) is Zone.BLOCKED and lim.disk.zone(40) is Zone.BLOCKED
+    # Propozycja jak w makiecie: 4 rdzenie, 8 GB, 80 GB.
+    assert (lim.cpu.default, lim.ram.default, lim.disk.default) == (4, 8, 80)
+
+
+def test_limits_on_small_host() -> None:
+    small = HostResources(cpus=2, memory_mib=6 * 1024, free_disk_bytes=30 * GIB)
+    lim = resource_limits(small, PROFILES["windows11"])
+    assert not lim.ram.possible        # 6 GB - 4 dla hosta < 4 GB dla Windows 11
+    assert not lim.disk.possible       # 30 GB wolne < 64 GB
+    linux = resource_limits(small, PROFILES["linux"])
+    assert linux.cpu.default == 1      # 2 rdzenie - 2 rezerwy, ale co najmniej 1
+    assert linux.disk.default == 20
+
+
+def test_iso_copy_space_is_reserved() -> None:
+    host = HostResources(cpus=8, memory_mib=16 * 1024, free_disk_bytes=45 * GIB)
+    assert resource_limits(host, PROFILES["linux"]).disk.max_allowed == 40
+    assert resource_limits(host, PROFILES["linux"], extra_disk_bytes=6 * GIB).disk.max_allowed == 20
+
+
+@pytest.mark.parametrize(("name", "expected"), [
+    ("Debian 13", None),
+    ("  ", NameProblem.EMPTY),
+    ("a" * 51, NameProblem.TOO_LONG),
+    ("a/b", NameProblem.BAD_CHARS),
+    ("windows 11", NameProblem.TAKEN),
+])
+def test_name_problem(name: str, expected: NameProblem | None) -> None:
+    assert name_problem(name, {"Windows 11"}) is expected
+
+
+def test_unique_name() -> None:
+    assert builder.unique_name("Debian", set()) == "Debian"
+    assert builder.unique_name("Debian", {"debian", "Debian (2)"}) == "Debian (3)"
+
+
+FW_SB = UefiFirmware("/usr/share/OVMF/OVMF_CODE_4M.ms.fd", "/usr/share/OVMF/OVMF_VARS_4M.ms.fd",
+                     secure_boot=True, requires_smm=True, description="test")
+FW = UefiFirmware("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd",
+                  secure_boot=False, requires_smm=False, description="test")
+
+
+def _render(profile: str, lock: bool, name: str = "Test <&> 'maszyna'") -> str:
+    spec = MachineSpec(name, profile, "/iso/x.iso", vcpus=4, memory_gib=8, disk_gib=80,
+                       lock_memory=lock)
+    return builder.render_xml(spec, disk="/pool/d.qcow2", iso="/iso/x.iso",
+                              nvram="/pool/d_VARS.qcow2", firmware=FW_SB if profile != "linux" else FW)
+
+
+@pytest.mark.parametrize("profile", list(PROFILES))
+@pytest.mark.parametrize("lock", [False, True])
+def test_rendered_xml_is_valid(tmp_path: Path, profile: str, lock: bool) -> None:
+    validator = shutil.which("virt-xml-validate")
+    if validator is None:
+        pytest.skip("brak virt-xml-validate (pakiet libvirt-clients)")
+    xml = _render(profile, lock)
+    f = tmp_path / "domain.xml"
+    f.write_text(xml, encoding="utf-8")
+    result = subprocess.run([validator, str(f), "domain"], capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_rendered_xml_content() -> None:
+    import xml.etree.ElementTree as ET
+    win = ET.fromstring(_render("windows11", lock=True))
+    assert win.findtext("name") == "Test <&> 'maszyna'"
+    assert win.find("./devices/tpm/backend").get("version") == "2.0"
+    assert win.find("./os/loader").get("secure") == "yes"
+    assert win.find("./os/nvram").get("format") == "qcow2"
+    assert win.find("./features/smm").get("state") == "on"
+    assert win.find("./memoryBacking/locked") is not None
+    assert win.find("./devices/disk/target").get("bus") == "sata"
+    parsed = machines.parse_domain_xml(_render("windows11", lock=False))
+    assert parsed.os_id == "http://microsoft.com/win/11" and parsed.uefi
+    assert not parsed.memory_locked
+    linux = ET.fromstring(_render("linux", lock=False))
+    assert linux.find("./devices/tpm") is None
+    assert linux.find("./features/smm") is None
+    assert linux.find("./devices/memballoon").get("freePageReporting") == "on"
+
+
+# --- sterownik testowy: sprzątanie po nieudanym zapisie -----------------------
+
+libvirt = pytest.importorskip("libvirt", reason="brak libvirt-python (python3-libvirt)")
+TEST_POOL = "default-pool"
+
+
+@pytest.fixture
+def conn() -> Iterator:
+    from kvimo.core.connection import LibvirtConnection
+    with LibvirtConnection.open("test:///default") as c:
+        yield c
+
+
+@pytest.fixture
+def fake_nvram(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """Sterownik testowy nie umie wgrywać plików; NVRAM udajemy zwykłym dyskiem."""
+    paths: list[str] = []
+
+    def make(c, name, template, pool_name):  # noqa: ANN001, ANN202
+        path = storage.create_disk(c, f"{name}-nvram", 1, pool_name=pool_name)
+        paths.append(path)
+        return path
+
+    monkeypatch.setattr(storage, "create_nvram", make)
+    monkeypatch.setattr(builder, "iso_needs_copy", lambda path: False)
+    return paths
+
+
+def _volumes(conn) -> set[str]:  # noqa: ANN001
+    return {v.name() for v in conn.raw.storagePoolLookupByName(TEST_POOL).listAllVolumes(0)}
+
+
+def test_create_machine(conn, fake_nvram: list[str], tmp_path: Path) -> None:  # noqa: ANN001
+    iso = tmp_path / "x.iso"
+    iso.write_bytes(b"x")
+    stages: list[builder.Stage] = []
+    spec = MachineSpec("kvimo-test-build-ok", "windows11", str(iso), 2, 4, 80, True)
+    uuid = builder.create_machine(conn, spec, progress=lambda st, d, t: stages.append(st),
+                                  pool_name=TEST_POOL)
+    try:
+        details = machines.get_details(conn, uuid)
+        assert details.info.name == "kvimo-test-build-ok"
+        assert details.info.vcpus == 2 and details.info.memory_mib == 4096
+        assert details.memory_locked and details.uefi
+        assert details.os_id == "http://microsoft.com/win/11"
+        assert [d.path for d in details.disks] == [
+            conn.raw.storagePoolLookupByName(TEST_POOL).storageVolLookupByName(
+                "kvimo-test-build-ok.qcow2").path(), str(iso)]
+        assert stages == [builder.Stage.DISK, builder.Stage.FIRMWARE, builder.Stage.DEFINE]
+    finally:
+        machines.delete(conn, uuid)
+        for path in [d for d in (conn.raw.storagePoolLookupByName(TEST_POOL)
+                                 .storageVolLookupByName("kvimo-test-build-ok.qcow2").path(),
+                                 *fake_nvram)]:
+            storage.delete_disk(conn, path)
+
+
+def test_failed_define_cleans_up(conn, fake_nvram: list[str], monkeypatch: pytest.MonkeyPatch,  # noqa: ANN001
+                                 tmp_path: Path) -> None:
+    iso = tmp_path / "x.iso"
+    iso.write_bytes(b"x")
+    monkeypatch.setattr(builder, "render_xml", lambda *a, **k: "<domain>zepsuty")
+    spec = MachineSpec("kvimo-test-build", "linux", str(iso), 1, 4, 20, False)
+    with pytest.raises(MachineError):
+        builder.create_machine(conn, spec, pool_name=TEST_POOL)
+    names = _volumes(conn)
+    assert "kvimo-test-build.qcow2" not in names
+    assert fake_nvram and Path(fake_nvram[0]).name not in names
