@@ -162,7 +162,7 @@ klonowanie maszyn, start i stop maszyn z ikony w zasobniku, import maszyn z inny
 Gotowa paczka jest w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.4.1_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.5.0_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu
