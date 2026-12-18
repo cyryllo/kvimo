@@ -84,8 +84,6 @@ class GraphicsCard(QWidget):
             self.text.setText(_tr("Karta dzielona z hostem, tryb OpenGL."))
             notes.append(_tr("Host zachowuje obraz. Podgląd ekranu w Kvimo i snapshot "
                              "działającej maszyny nie działają w tym trybie."))
-            notes.append(_tr("Na pulpicie Wayland okno ekranu nie zmienia rozdzielczości "
-                             "maszyny z 3D: ustaw ją w systemie maszyny."))
             notes.append(_tr("Uwaga: restart systemu w maszynie przy otwartym oknie ekranu "
                              "wyłącza maszynę (błąd QEMU). Zamknij okno ekranu przed "
                              "restartem albo włącz maszynę ponownie w Kvimo."))

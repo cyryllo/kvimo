@@ -36,21 +36,10 @@ class ViewerMissing(Exception):
     """Brak programu virt-viewer (pakiet virt-viewer)."""
 
 
-def viewer_command(uri: str, uuid: str, fixed_size: bool = False) -> list[str]:
-    """Polecenie otwierające ekran maszyny. Osobno, żeby dało się je przetestować.
-
-    `fixed_size`: okno nie zmienia rozdzielczości maszyny, tylko skaluje obraz.
-    """
-    cmd = [VIEWER, "--connect", uri, "--attach", "--wait", "--reconnect",
-           f"--hotkeys={HOTKEYS}"]
-    if fixed_size:
-        cmd.append("--auto-resize=never")
-    return cmd + ["--uuid", uuid]
-
-
-def on_wayland(environ: dict[str, str] | None = None) -> bool:
-    env = os.environ if environ is None else environ
-    return bool(env.get("WAYLAND_DISPLAY")) or env.get("XDG_SESSION_TYPE") == "wayland"
+def viewer_command(uri: str, uuid: str) -> list[str]:
+    """Polecenie otwierające ekran maszyny. Osobno, żeby dało się je przetestować."""
+    return [VIEWER, "--connect", uri, "--attach", "--wait", "--reconnect",
+            f"--hotkeys={HOTKEYS}", "--uuid", uuid]
 
 
 def viewer_env(accel3d: bool, environ: dict[str, str] | None = None) -> dict[str, str]:
@@ -67,7 +56,8 @@ def viewer_env(accel3d: bool, environ: dict[str, str] | None = None) -> dict[str
     jako poszarpane śmieci, więc one zostają na Waylandzie (z wadą pełnego ekranu).
     """
     env = dict(os.environ if environ is None else environ)
-    if on_wayland(env) and env.get("DISPLAY") and not accel3d and "GDK_BACKEND" not in env:
+    wayland = bool(env.get("WAYLAND_DISPLAY")) or env.get("XDG_SESSION_TYPE") == "wayland"
+    if wayland and env.get("DISPLAY") and not accel3d and "GDK_BACKEND" not in env:
         env["GDK_BACKEND"] = "x11"
     return env
 
@@ -80,11 +70,7 @@ def open_viewer(uri: str, uuid: str, accel3d: bool = False) -> subprocess.Popen:
     path = shutil.which(VIEWER)
     if path is None:
         raise ViewerMissing(VIEWER)
-    # Maszyna z 3D na Waylandzie: stała rozdzielczość. Na pełnym ekranie przy
-    # skalowaniu ułamkowym virt-viewer dawał jej podwójny rozmiar monitora
-    # (5982x2504), a obraz OpenGL tej wielkości był czarny. Rozpoznać skalowania
-    # ułamkowego się nie da (Qt i GTK widzą skalę 2), więc zawsze przy 3D.
-    cmd = viewer_command(uri, uuid, fixed_size=accel3d and on_wayland())
+    cmd = viewer_command(uri, uuid)
     cmd[0] = path
     log.info("Otwieram ekran maszyny: %s", " ".join(cmd))
     # start_new_session: okno ekranu żyje dalej, gdy zamkniemy Kvimo.
