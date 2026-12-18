@@ -237,8 +237,7 @@ Po tym etapie program sam ocenia komputer i prowadzi użytkownika przez oddanie 
 
 Po tym etapie program instaluje się jednym plikiem na Debianie i Ubuntu, a potem na Fedorze i Archu.
 
-- [ ] Test na Ubuntu LTS, tej samej paczki lub osobnej
-- [ ] Budowanie paczek automatycznie przy wydaniu (Forgejo Actions lub GitHub Actions)
+- [ ] Test na Ubuntu LTS: paczka instaluje się na czystym Ubuntu 24.04 (sprawdza to automat w `.github/workflows/deb.yml`), zostaje sprawdzenie działania programu na prawdziwym Ubuntu
 - [ ] Fedora (RPM) i Arch (AUR): różnią się głównie nazwy pakietów i ścieżki do plików UEFI
 - [ ] Flatpak dopiero na końcu: program w piaskownicy musi rozmawiać z libvirt hosta i uruchamiać konsolę, co wymaga dodatkowej pracy
 
@@ -264,6 +263,7 @@ Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi
 
 | Funkcja | Co daje | Trudność |
 | --- | --- | --- |
+| **Dodawanie i powiększanie dysków** (następne do zrobienia) | Na stronie „Dyski i napędy” obok napędów CD: dodanie nowego dysku (nowy plik w magazynie albo istniejący plik) i powiększenie istniejącego. Bez zmniejszania: to grozi utratą danych. Powiększenie wyłączonej maszyny przez libvirt (zmiana rozmiaru woluminu), działającej przez zmianę rozmiaru urządzenia blokowego; potem system w maszynie musi powiększyć partycję, co program ma wyjaśnić prostymi słowami | Niska do średniej |
 | Ciemny motyw | Drugi zestaw kolorów, przełączany w ustawieniach lub zgodny z systemem | Niska, jeśli kolory od początku są w jednym pliku motywu |
 | Pobieranie gotowych obrazów systemów | Nowa maszyna bez szukania ISO | Niska |
 | Klonowanie maszyn i szablony | Szybkie kopie do testów | Niska |

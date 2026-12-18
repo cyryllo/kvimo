@@ -23,7 +23,9 @@
     </ul>
   </description>
   <launchable type="desktop-id">io.github.cyryllo.Kvimo.desktop</launchable>
-  <url type="homepage">https://github.com/cyryllo/kvimo</url>
+  <url type="homepage">https://cyryllo.github.io/kvimo/</url>
+  <url type="vcs-browser">https://github.com/cyryllo/kvimo</url>
+  <url type="donation">https://buycoffee.to/cyryllo</url>
   <url type="bugtracker">https://github.com/cyryllo/kvimo/issues</url>
   <screenshots>
     <screenshot type="default">
@@ -32,6 +34,7 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.5.2" date="2026-12-19"/>
     <release version="0.5.1" date="2026-12-18"/>
     <release version="0.5.0" date="2026-12-18"/>
     <release version="0.4.1" date="2026-12-18"/>

@@ -9,7 +9,13 @@ export PYBUILD_DISABLE=test
 	dh $@ --with python3 --buildsystem=pybuild
 
 # Ikona pod nazwą identyfikatora aplikacji (jak plik .desktop), żeby menu
-# i pasek zadań ją znalazły.
+# i pasek zadań ją znalazły. DLACZEGO też PNG: strona repozytorium APT
+# (deb.cyryllo.pl) i starsze menu biorą ikonę z hicolor/<rozmiar>/apps/*.png.
+ICONS := debian/kvimo/usr/share/icons/hicolor
 execute_after_dh_auto_install:
 	install -D -m 644 src/kvimo/resources/kvimo.svg \
-		debian/kvimo/usr/share/icons/hicolor/scalable/apps/io.github.cyryllo.Kvimo.svg
+		$(ICONS)/scalable/apps/io.github.cyryllo.Kvimo.svg
+	for size in 48 64 128 256; do \
+		install -D -m 644 packaging/linux/icons/$$size.png \
+			$(ICONS)/$${size}x$$size/apps/io.github.cyryllo.Kvimo.png; \
+	done

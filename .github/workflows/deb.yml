@@ -1,0 +1,158 @@
+# =============================================================================
+#  Kvimo .deb package - built automatically.
+#
+#  WHEN: every push to main and every pull request that touches the program (test build, the .deb is
+#        kept as an artifact of the run for 14 days), by hand (Actions → Run workflow), and for a
+#        version tag (v1.2.3) - then the .deb is also attached to the GitHub release.
+#  WHAT: tests (pytest, pyflakes) on Debian 13, the .deb built by tools/build-deb.sh in a clean
+#        Debian 13, installed in clean containers (Debian 13 must pass; Ubuntu 24.04 is informative),
+#        and for a tag: the release "Kvimo X.Y.Z" with packaging/release-notes/X.Y.Z.md as its text.
+#  APT:  the .deb goes to https://deb.cyryllo.pl from the owner's computer AFTER this workflow:
+#        ~/Projekty/apt-selfhost/build-repo.sh --github cyryllo/kvimo@vX.Y.Z
+#        (the repository key is NOT in GitHub; gpg asks the owner for the passphrase).
+#  WHY:  one "git push origin vX.Y.Z" builds and checks the package the same way every time, and
+#        a broken dependency shows up on a clean system before users see it.
+# =============================================================================
+name: Deb package
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["src/**", "tests/**", "packaging/**", "tools/build-deb.sh", "pyproject.toml", ".github/workflows/deb.yml"]
+  pull_request:
+    paths: ["src/**", "tests/**", "packaging/**", "tools/build-deb.sh", "pyproject.toml", ".github/workflows/deb.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # WHY: create the release and attach the .deb (tags only)
+
+concurrency:
+  group: deb-${{ github.ref }}
+  # WHY: a newer push to main makes the older test build useless; a tag build is never cancelled
+  cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
+
+env:
+  DEBIAN_FRONTEND: noninteractive
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    container: debian:13
+    steps:
+      - name: Install Python, Qt and libvirt from Debian
+        # WHY the same packages as the .deb depends on: tests run on what users get, not on pip versions;
+        # ovmf: the wizard tests look for the UEFI firmware files
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends git ca-certificates python3-pytest python3-pyflakes \
+            python3-pyqt6 python3-pyqt6.qtsvg python3-libvirt python3-pyte libvirt-clients ovmf
+      - uses: actions/checkout@v7
+
+      - name: Check the version and the release notes (tags only)
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          VERSION=$(sed -n 's/^version = "\(.*\)"$/\1/p' pyproject.toml)
+          if [ "v$VERSION" != "$GITHUB_REF_NAME" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME does not match version $VERSION in pyproject.toml"
+            exit 1
+          fi
+          if [ ! -s "packaging/release-notes/$VERSION.md" ]; then
+            echo "::error::Missing packaging/release-notes/$VERSION.md (the text of the GitHub release)"
+            exit 1
+          fi
+
+      - name: Tests
+        # WHY offscreen: there is no screen on the runner; libvirt tests use the test:///default driver
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: python3 -m pytest -q
+      - name: Code check
+        run: python3 -m pyflakes src tests
+
+  build:
+    runs-on: ubuntu-latest
+    container: debian:13
+    steps:
+      - name: Install the build tools
+        # WHY git before checkout: without git in the container, checkout downloads a plain archive,
+        # and tools/build-deb.sh takes the list of files from git
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq --no-install-recommends git ca-certificates build-essential debhelper dh-python \
+            pybuild-plugin-pyproject python3-all python3-setuptools lintian
+      - uses: actions/checkout@v7
+
+      - name: Build the .deb
+        # WHY the maintainer from the commit author: the e-mail address is not written in the repository
+        run: |
+          git config --global --add safe.directory "$GITHUB_WORKSPACE"
+          export DEBFULLNAME="$(git log -1 --format=%an)" DEBEMAIL="$(git log -1 --format=%ae)"
+          tools/build-deb.sh dist
+          dpkg-deb -I dist/kvimo_*_all.deb
+          dpkg-deb -c dist/kvimo_*_all.deb
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: kvimo-deb
+          path: dist/*.deb
+          retention-days: 14
+          if-no-files-found: error
+
+  install:
+    needs: build
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - image: debian:13
+            required: true
+          # Ubuntu is not supported yet - this only shows whether the dependencies resolve there
+          - image: ubuntu:24.04
+            required: false
+    continue-on-error: ${{ !matrix.required }}
+    container: ${{ matrix.image }}
+    name: install (${{ matrix.image }})
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: kvimo-deb
+      - name: Install the .deb on a clean system
+        run: |
+          apt-get update -qq
+          apt-get install -y -qq ./kvimo_*_all.deb
+      - name: Check the installed program
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: |
+          kvimo --version
+          test -f /usr/share/applications/io.github.cyryllo.Kvimo.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/io.github.cyryllo.Kvimo.png
+          test -f /usr/share/icons/hicolor/scalable/apps/io.github.cyryllo.Kvimo.svg
+          # Every window module loads with the Qt and libvirt from the system
+          python3 -c "import kvimo.ui.main_window, kvimo.core.machines, kvimo.hw.report"
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [test, build, install]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: kvimo-deb
+          path: dist
+      - name: Create the release (or replace the .deb in an existing one)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION=${GITHUB_REF_NAME#v}
+          if gh release view "$GITHUB_REF_NAME" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" dist/*.deb --clobber
+          else
+            # The release text plus the checksum of the package, so a downloaded file can be checked
+            cp "packaging/release-notes/$VERSION.md" notes.md
+            printf '\n**SHA-256:** `%s`\n' "$(sha256sum dist/kvimo_${VERSION}_all.deb | cut -d' ' -f1)" >> notes.md
+            gh release create "$GITHUB_REF_NAME" dist/*.deb --title "Kvimo $VERSION" --notes-file notes.md
+          fi
