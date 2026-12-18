@@ -455,6 +455,7 @@ class VmDetails(QWidget):
         self.set_info(details.info)
         self.summary.set_details(details, state_text(details.info.state))
         self.guest_card.set_details(details)
+        self.shares_tab.set_windows(details.is_windows)
         self.general_page.set_details(details)
         self.storage_page.set_details(details)
         self.system_page.set_details(details)

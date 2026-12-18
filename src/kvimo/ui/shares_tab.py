@@ -32,8 +32,13 @@ def short_path(path: str) -> str:
 
 def mount_hint(tag: str, windows: bool) -> str:
     if windows:
-        return _tr("W Windows zainstaluj WinFsp oraz sterownik i usługę virtio-fs z płyty "
-                   "virtio-win. Folder pojawi się wtedy jako nowy dysk (np. Z:).")
+        return _tr("W Windows (jednorazowo):\n"
+                   "1. Zainstaluj WinFsp ze strony winfsp.dev.\n"
+                   "2. Z płyty virtio-win zainstaluj virtio-win-guest-tools (jest w nim "
+                   "sterownik VirtIO-FS).\n"
+                   "3. Otwórz „Usługi” (services.msc), znajdź „VirtIO-FS Service”, ustaw typ "
+                   "uruchomienia na „Automatyczny” i kliknij „Uruchom”.\n"
+                   "4. Folder „{tag}” pojawi się w Eksploratorze jako nowy dysk (zwykle Z:).").format(tag=tag)
     return _tr("W maszynie z Linuksem zamontuj folder poleceniem:\n"
                "sudo mkdir -p /mnt/{tag} && sudo mount -t virtiofs {tag} /mnt/{tag}\n"
                "Żeby montował się sam, dopisz do /etc/fstab:\n"
@@ -113,6 +118,7 @@ class SharesTab(QWidget):
         add = _button(_tr("Dodaj folder"), "folder")
         add.clicked.connect(self.add_requested)
         col.addWidget(add, 0, Qt.AlignmentFlag.AlignLeft)
+        self._items: list[ShareStatus] = []
         self.hint = QLabel(objectName="cardNote")
         self.hint.setWordWrap(True)
         self.hint.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -121,6 +127,13 @@ class SharesTab(QWidget):
 
     def set_shares(self, items: list[ShareStatus], windows: bool) -> None:
         self.list.set_shares(items)
+        self._items = items
+        self.set_windows(windows)
+
+    def set_windows(self, windows: bool) -> None:
+        """Podpowiedź dla systemu w maszynie. Osobno, bo lista folderów bywa wczytana,
+        zanim Kvimo zna szczegóły maszyny (wtedy podpowiedź była dla Linuksa)."""
+        items = self._items
         self.hint.setText(mount_hint(items[0].share.tag if items else _tr("nazwa"), windows))
 
 

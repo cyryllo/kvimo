@@ -1257,7 +1257,7 @@ sudo apt install virt-viewer</translation>
       <translation>Without IOMMU it is not possible to check whether it can be given to a machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="186" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="184" />
       <source>Co możesz zrobić na tym komputerze</source>
       <translation>What you can do on this computer</translation>
     </message>
@@ -1394,7 +1394,7 @@ sudo apt install virt-viewer</translation>
       <translation>The processor has it, but /dev/kvm is not available. Check whether the kvm module is loaded.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="232" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="230" />
       <source>Procesor: {cpu}</source>
       <translation>Processor: {cpu}</translation>
     </message>
@@ -1404,7 +1404,7 @@ sudo apt install virt-viewer</translation>
       <translation>The program checks the hardware and the system. It changes nothing.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="231" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="229" />
       <source>Program sprawdził sprzęt i system. Niczego nie zmienił.</source>
       <translation>The program checked the hardware and the system. It changed nothing.</translation>
     </message>
@@ -1414,12 +1414,12 @@ sudo apt install virt-viewer</translation>
       <translation>QEMU has no OpenGL module. On Debian, install the qemu-system-modules-opengl package.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="221" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="219" />
       <source>Sprawdzam komputer…</source>
       <translation>Checking the computer…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="187" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="185" />
       <source>Sprawdzenia</source>
       <translation>Checks</translation>
     </message>
@@ -1479,12 +1479,7 @@ sudo apt install virt-viewer</translation>
       <translation>Enabled, device groups: {groups}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="171" />
-      <source>Zamknij</source>
-      <translation>Close</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="230" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="228" />
       <source>procesor nieznany</source>
       <translation>unknown processor</translation>
     </message>
@@ -1492,17 +1487,17 @@ sudo apt install virt-viewer</translation>
   <context>
     <name>isos</name>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="138" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="140" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="181" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="182" />
       <source>Biblioteka jest pusta. Kliknij „Dodaj obraz…”.</source>
       <translation>The library is empty. Click “Add image…”.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="299" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="300" />
       <source>Dodaj napęd</source>
       <translation>Add drive</translation>
     </message>
@@ -1512,42 +1507,42 @@ sudo apt install virt-viewer</translation>
       <translation>Add image…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="260" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="261" />
       <source>Najpierw wysuń płytę w maszynach: {names}.</source>
       <translation>First eject the disc in these machines: {names}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="293" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="294" />
       <source>Napędy CD/DVD</source>
       <translation>CD/DVD drives</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="178" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="179" />
       <source>Nie ma jeszcze magazynu maszyn. Kvimo założy go w /var/lib/libvirt/images (tam trafią też dyski maszyn).</source>
       <translation>There is no machine storage yet. Kvimo will create it in /var/lib/libvirt/images (machine disks go there too).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="243" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="244" />
       <source>Nie udało się dodać obrazu</source>
       <translation>Could not add the image</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="187" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="188" />
       <source>Nie udało się odczytać biblioteki obrazów</source>
       <translation>Could not read the image library</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="263" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="264" />
       <source>Nie udało się usunąć obrazu</source>
       <translation>Could not delete the image</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="212" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="213" />
       <source>Nie udało się założyć magazynu</source>
       <translation>Could not create the storage</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="234" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="235" />
       <source>Obraz dodany.</source>
       <translation>Image added.</translation>
     </message>
@@ -1568,7 +1563,7 @@ sudo apt install virt-viewer</translation>
       <translation>Disc images (*.iso *.ISO);;All files (*)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="252" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="253" />
       <source>Plik zniknie z biblioteki. Oryginał, z którego go dodałeś, zostaje na swoim miejscu.</source>
       <translation>The file will be removed from the library. The original you added it from stays where it is.</translation>
     </message>
@@ -1578,22 +1573,22 @@ sudo apt install virt-viewer</translation>
       <translation>Stop</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="226" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="227" />
       <source>Przerywam…</source>
       <translation>Stopping…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="309" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="310" />
       <source>Ta maszyna nie ma napędu CD/DVD.</source>
       <translation>This machine has no CD/DVD drive.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="259" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="260" />
       <source>Ten obraz jest w napędzie maszyny</source>
       <translation>This image is in a machine's drive</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="251" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="252" />
       <source>Usunąć obraz „{name}”?</source>
       <translation>Delete image “{name}”?</translation>
     </message>
@@ -1603,28 +1598,28 @@ sudo apt install virt-viewer</translation>
       <translation>Delete</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="328" />
       <location filename="../../../src/kvimo/ui/iso_library.py" line="329" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="330" />
       <source>Usuń napęd</source>
       <translation>Remove drive</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="253" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="254" />
       <source>Usuń obraz</source>
       <translation>Delete image</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="230" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="231" />
       <source>Wgrywam obraz: {done} z {total}</source>
       <translation>Uploading image: {done} of {total}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="218" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="219" />
       <source>Wgrywam {name}…</source>
       <translation>Uploading {name}…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="240" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="241" />
       <source>Wgrywanie przerwane. Niepełny plik został usunięty.</source>
       <translation>Upload stopped. The incomplete file has been removed.</translation>
     </message>
@@ -1634,24 +1629,19 @@ sudo apt install virt-viewer</translation>
       <translation>Choose a disc image</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="324" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="325" />
       <source>Wysuń</source>
       <translation>Eject</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="142" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="143" />
       <source>Włóż do napędu</source>
       <translation>Insert into drive</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="320" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="321" />
       <source>Włóż płytę…</source>
       <translation>Insert disc…</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="138" />
-      <source>Zamknij</source>
-      <translation>Close</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/iso_library.py" line="127" />
@@ -1659,22 +1649,22 @@ sudo apt install virt-viewer</translation>
       <translation>Create machine storage</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="320" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="321" />
       <source>Zmień płytę…</source>
       <translation>Change disc…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="171" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="172" />
       <source>nieużywany</source>
       <translation>not used</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="315" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="316" />
       <source>pusty napęd</source>
       <translation>empty drive</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/iso_library.py" line="170" />
+      <location filename="../../../src/kvimo/ui/iso_library.py" line="171" />
       <source>używa: {names}</source>
       <translation>used by: {names}</translation>
     </message>
@@ -1757,12 +1747,12 @@ sudo apt install virt-viewer</translation>
       <translation>Boot: {fw}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="265" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="266" />
       <source>Ustawienia maszyny</source>
       <translation>Machine settings</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="315" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="311" />
       <source>Ustawienia maszyny „{name}”</source>
       <translation>Settings of machine “{name}”</translation>
     </message>
@@ -1780,11 +1770,6 @@ sudo apt install virt-viewer</translation>
       <location filename="../../../src/kvimo/ui/machine_settings.py" line="210" />
       <source>Wyłącz maszynę, żeby zmienić procesor albo pamięć.</source>
       <translation>Turn the machine off to change the processor or memory.</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="308" />
-      <source>Zamknij</source>
-      <translation>Close</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/machine_settings.py" line="155" />
@@ -2108,28 +2093,36 @@ sudo apt install virt-viewer</translation>
   <context>
     <name>shares</name>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="67" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="72" />
       <source>Brak wspólnych folderów.</source>
       <translation>No shared folders.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="113" />
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="141" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="118" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="154" />
       <source>Dodaj folder</source>
       <translation>Add folder</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="90" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="95" />
       <source>Usuń</source>
       <translation>Delete</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/shares_tab.py" line="35" />
-      <source>W Windows zainstaluj WinFsp oraz sterownik i usługę virtio-fs z płyty virtio-win. Folder pojawi się wtedy jako nowy dysk (np. Z:).</source>
-      <translation>In Windows, install WinFsp and the virtio-fs driver and service from the virtio-win disc. The folder then appears as a new drive (e.g. Z:).</translation>
+      <source>W Windows (jednorazowo):
+1. Zainstaluj WinFsp ze strony winfsp.dev.
+2. Z płyty virtio-win zainstaluj virtio-win-guest-tools (jest w nim sterownik VirtIO-FS).
+3. Otwórz „Usługi” (services.msc), znajdź „VirtIO-FS Service”, ustaw typ uruchomienia na „Automatyczny” i kliknij „Uruchom”.
+4. Folder „{tag}” pojawi się w Eksploratorze jako nowy dysk (zwykle Z:).</source>
+      <translation>In Windows (once):
+1. Install WinFsp from winfsp.dev.
+2. From the virtio-win disc, install virtio-win-guest-tools (it includes the VirtIO-FS driver).
+3. Open “Services” (services.msc), find “VirtIO-FS Service”, set the startup type to “Automatic” and click “Start”.
+4. The folder “{tag}” appears in File Explorer as a new drive (usually Z:).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="37" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="42" />
       <source>W maszynie z Linuksem zamontuj folder poleceniem:
 sudo mkdir -p /mnt/{tag} &amp;&amp; sudo mount -t virtiofs {tag} /mnt/{tag}
 Żeby montował się sam, dopisz do /etc/fstab:
@@ -2140,32 +2133,32 @@ To mount it automatically, add to /etc/fstab:
 {tag} /mnt/{tag} virtiofs defaults 0 0</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="136" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="149" />
       <source>Wspólne foldery</source>
       <translation>Shared folders</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="105" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="110" />
       <source>Wspólny folder to katalog z tego komputera widoczny w maszynie. Plik zapisany po jednej stronie od razu widać po drugiej.</source>
       <translation>A shared folder is a folder from this computer that the machine can see. A file saved on one side shows up on the other right away.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="124" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="137" />
       <source>nazwa</source>
       <translation>name</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="79" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="84" />
       <source>nazwa w maszynie: {tag}</source>
       <translation>name in the machine: {tag}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="81" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="86" />
       <source>tylko do odczytu</source>
       <translation>read-only</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/shares_tab.py" line="83" />
+      <location filename="../../../src/kvimo/ui/shares_tab.py" line="88" />
       <source>zadziała po ponownym uruchomieniu maszyny</source>
       <translation>takes effect after the machine restarts</translation>
     </message>
@@ -2606,17 +2599,17 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
   <context>
     <name>vm_details</name>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="477" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="478" />
       <source>, starsze ustawienie</source>
       <translation>, older setting</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="475" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="476" />
       <source>Akceleracja 3D (OpenGL)</source>
       <translation>3D acceleration (OpenGL)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="474" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="475" />
       <source>Akceleracja 3D (OpenGL) na karcie {gpu}</source>
       <translation>3D acceleration (OpenGL) on {gpu}</translation>
     </message>
@@ -2706,7 +2699,7 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
       <translation>Getting the screen image…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="464" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="465" />
       <source>Podgląd ekranu nie działa przy akceleracji 3D.
 Kliknij „Otwórz ekran”, żeby zobaczyć maszynę.</source>
       <translation>Screen preview does not work with 3D acceleration.
@@ -2878,7 +2871,7 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>Install virtio-win-guest-tools in the machine from the virtio-win driver disc.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="479" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="480" />
       <source>Zwykła</source>
       <translation>Standard</translation>
     </message>

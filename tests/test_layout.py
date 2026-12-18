@@ -111,3 +111,19 @@ def test_summary_one_column_when_narrow(app: QApplication) -> None:
     view.resize(1400, 800)
     app.processEvents()
     assert grid.getItemPosition(grid.indexOf(view.sections["storage"]))[:2] == (2, 1)
+
+
+
+def test_shares_hint_follows_system(app: QApplication) -> None:
+    # Foldery bywają wczytane przed szczegółami maszyny; podpowiedź ma się poprawić
+    # na Windows, gdy szczegóły przyjdą.
+    from kvimo.ui.vm_details import VmDetails
+
+    d = VmDetails()
+    win = MachineDetails(MachineInfo("w", "Windows 11", MachineState.SHUTOFF, 4, 8192), (), (),
+                         True, False, "http://microsoft.com/win/11", graphics=("spice",))
+    d.set_info(win.info)
+    d.set_shares("w", [ShareStatus(Share("/home/jan/Pobrane", "Pobrane", False), False)], False)
+    assert "mount -t virtiofs" in d.shares_tab.hint.text()
+    d.set_details(win)
+    assert "WinFsp" in d.shares_tab.hint.text() and "„Pobrane”" in d.shares_tab.hint.text()
