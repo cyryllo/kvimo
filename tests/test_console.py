@@ -105,3 +105,16 @@ def test_info_only_dialog(app: QApplication) -> None:
     assert dialog.dont_show.isHidden()
     dialog.dont_show.setChecked(True)
     assert not dialog.dont_show_again()       # pomoc z menu nie wyłącza podpowiedzi
+
+
+def test_viewer_process_is_reaped(monkeypatch: pytest.MonkeyPatch) -> None:
+    # Zamiast virt-viewer program, który od razu się kończy. Po zamknięciu okna
+    # Kvimo ma odebrać kod wyjścia, żeby nie zostawał proces <defunct>.
+    import time
+    from kvimo.core import console
+    monkeypatch.setattr(console.shutil, "which", lambda _name: "/bin/true")
+    proc = console.open_viewer("test:///default", "1234567890")
+    end = time.time() + 5
+    while proc.returncode is None and time.time() < end:
+        time.sleep(0.05)
+    assert proc.returncode == 0

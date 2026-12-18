@@ -101,12 +101,12 @@ vmapp/
 
 Po tym etapie masz repozytorium, puste okno programu i pewność, że libvirt odpowiada.
 
-- [ ] Zainstalować pakiety z sekcji o stosie i wylogować się, żeby zadziałała grupa `libvirt`
-- [ ] Sprawdzić: `virsh -c qemu:///system list --all` działa bez sudo
-- [ ] Założyć repozytorium z układem katalogów z poprzedniej sekcji
-- [ ] Napisać `connection.py`: połączenie, czytelny komunikat, gdy libvirt nie działa albo brak uprawnień
-- [ ] Puste okno główne, które pokazuje stan połączenia
-- [ ] Pierwszy test pytest na sterowniku `test:///default`
+- [x] Zainstalować pakiety z sekcji o stosie i wylogować się, żeby zadziałała grupa `libvirt`
+- [x] Sprawdzić: `virsh -c qemu:///system list --all` działa bez sudo
+- [x] Założyć repozytorium z układem katalogów z poprzedniej sekcji
+- [x] Napisać `connection.py`: połączenie, czytelny komunikat, gdy libvirt nie działa albo brak uprawnień
+- [x] Puste okno główne, które pokazuje stan połączenia
+- [x] Pierwszy test pytest na sterowniku `test:///default`
 
 **Gotowe, gdy:** `python -m vmapp` otwiera okno z napisem "Połączono z libvirt" i wersją QEMU.
 
@@ -130,14 +130,14 @@ Po tym etapie program zastępuje VirtualBoxa w codziennym użyciu: tworzysz masz
 
 **Zadania**
 
-- [ ] `machines.py`: lista, start, stop, wymuszone wyłączenie, usuwanie
-- [ ] `builder.py` i szablony XML, dysk w formacie qcow2
-- [ ] Okno główne z listą i panelem szczegółów
-- [ ] `screen.py`: zrzut ekranu maszyny przez libvirt i odświeżanie miniatury
-- [ ] Kreator nowej maszyny
-- [ ] Uruchamianie remote-viewer dla wybranej maszyny
-- [ ] `snapshots.py` i zakładka snapshotów
-- [ ] Obsługa błędów: każdy błąd libvirt jako zrozumiałe zdanie, szczegóły pod przyciskiem
+- [x] `machines.py`: lista, start, stop, wymuszone wyłączenie, usuwanie
+- [x] `builder.py` i szablony XML, dysk w formacie qcow2
+- [x] Okno główne z listą i panelem szczegółów
+- [x] `screen.py`: zrzut ekranu maszyny przez libvirt i odświeżanie miniatury
+- [x] Kreator nowej maszyny
+- [x] Uruchamianie okna ekranu dla wybranej maszyny (ostatecznie `virt-viewer --attach`, nie remote-viewer: sam znajduje ekran przez libvirt)
+- [x] `snapshots.py` i zakładka snapshotów
+- [x] Obsługa błędów: każdy błąd libvirt jako zrozumiałe zdanie, szczegóły pod przyciskiem
 
 **Gotowe, gdy:** osoba, która nie zna libvirt, zainstaluje Debiana i Windows 11 w maszynach bez zaglądania do terminala.
 
@@ -156,14 +156,14 @@ Po tym etapie maszyna współpracuje z resztą komputera: widzi pendrive, ma wsp
 
 **Zadania**
 
-- [ ] `usb.py`: lista urządzeń, podpinanie i odpinanie na żywo
-- [ ] Reguły automatycznego podpinania zapisane w ustawieniach programu
-- [ ] `shares.py`: dodawanie i usuwanie folderów (wymaga pamięci współdzielonej w konfiguracji maszyny)
-- [ ] Zakładki "USB" i "Foldery" w szczegółach maszyny
-- [ ] Wybór widżetu terminala: sprawdzić, czy QTermWidget działa z PyQt6, awaryjnie własny prosty widżet
-- [ ] `terminal.py`: strumień konsoli szeregowej z libvirt, konsola włączona w szablonach Linux
-- [ ] SSH do gościa: odczyt adresu IP z libvirt i połączenie w tej samej zakładce
-- [ ] Automatyczne dołączanie płyty ze sterownikami virtio-win przy tworzeniu maszyny z Windows
+- [x] `usb.py`: lista urządzeń, podpinanie i odpinanie na żywo
+- [x] Reguły automatycznego podpinania zapisane w ustawieniach programu
+- [x] `shares.py`: dodawanie i usuwanie folderów (wymaga pamięci współdzielonej w konfiguracji maszyny)
+- [x] Zakładki "USB" i "Foldery" w szczegółach maszyny
+- [x] Wybór widżetu terminala: własny widżet na bibliotece `pyte` zamiast QTermWidget
+- [x] `terminal.py`: strumień konsoli szeregowej z libvirt, konsola włączona w szablonach Linux
+- [x] SSH do gościa: odczyt adresu IP z libvirt i połączenie w tej samej zakładce
+- [x] Automatyczne dołączanie płyty ze sterownikami virtio-win przy tworzeniu maszyny z Windows
 
 **Gotowe, gdy:** pendrive włożony do laptopa pojawia się w maszynie po jednym kliknięciu, a plik zapisany we wspólnym folderze widać po obu stronach.
 
@@ -187,12 +187,12 @@ Każda karta sieciowa maszyny działa w jednym z trzech trybów, wybieranym jedn
 
 **Zadania**
 
-- [ ] Etap 1: maszyna podłączana do domyślnej sieci NAT, sprawdzenie, czy ta sieć jest włączona, z propozycją jej uruchomienia
-- [ ] Etap 2: `networks.py`: lista, tworzenie i usuwanie sieci wirtualnych przez libvirt
-- [ ] Etap 2: zakładka "Sieć" i ekran "Sieci"
-- [ ] Etap 2: wariant szybki trybu "jak zwykła karta" (podłączenie bezpośrednio do karty hosta)
-- [ ] Etap 2: pełny most na hoście tworzony przez NetworkManager, przez polkit, z podglądem zmian, kopią ustawień i cofaniem
-- [ ] Etap 2: wykrywanie Wi-Fi i komunikat zamiast nieudanej próby
+- [x] Etap 1: maszyna podłączana do domyślnej sieci NAT, sprawdzenie, czy ta sieć jest włączona, z propozycją jej uruchomienia
+- [x] Etap 2: `networks.py`: lista, tworzenie i usuwanie sieci wirtualnych przez libvirt
+- [x] Etap 2: zakładka "Sieć" i ekran "Sieci"
+- [x] Etap 2: wariant szybki trybu "jak zwykła karta" (podłączenie bezpośrednio do karty hosta)
+- [x] Etap 2: pełny most na hoście tworzony przez NetworkManager, przez polkit, z podglądem zmian, kopią ustawień i cofaniem
+- [x] Etap 2: wykrywanie Wi-Fi i komunikat zamiast nieudanej próby
 
 **Gotowe, gdy:** maszyna w trybie "jak zwykła karta" na komputerze podłączonym kablem dostaje adres z domowego routera i odpowiada na ping z innego urządzenia w domu.
 

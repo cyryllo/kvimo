@@ -15,6 +15,7 @@ from __future__ import annotations
 import logging
 import shutil
 import subprocess
+import threading
 
 log = logging.getLogger(__name__)
 
@@ -40,7 +41,7 @@ def viewer_command(uri: str, uuid: str) -> list[str]:
             f"--hotkeys={HOTKEYS}", "--uuid", uuid]
 
 
-def open_viewer(uri: str, uuid: str) -> None:
+def open_viewer(uri: str, uuid: str) -> subprocess.Popen:
     """Otwiera okno ekranu maszyny. Nie czeka na jego zamknięcie."""
     path = shutil.which(VIEWER)
     if path is None:
@@ -50,5 +51,10 @@ def open_viewer(uri: str, uuid: str) -> None:
     log.info("Otwieram ekran maszyny: %s", " ".join(cmd))
     # start_new_session: okno ekranu żyje dalej, gdy zamkniemy Kvimo.
     # Wyjście virt-viewer idzie do /dev/null, żeby nie zaśmiecać terminala.
-    subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                     stderr=subprocess.DEVNULL, start_new_session=True)
+    proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, start_new_session=True)
+    # DLACZEGO wątek: zakończony proces potomny zostaje w systemie jako "zombie"
+    # (<defunct>), dopóki rodzic nie odbierze jego kodu wyjścia. Wątek czeka na
+    # zamknięcie okna i odbiera kod; daemon, żeby nie blokował zamknięcia Kvimo.
+    threading.Thread(target=proc.wait, name=f"viewer-{uuid[:8]}", daemon=True).start()
+    return proc
