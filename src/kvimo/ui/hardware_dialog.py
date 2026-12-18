@@ -168,11 +168,9 @@ class HardwareDialog(QDialog):
         head.addLayout(titles, 1)
         self.b_refresh = QPushButton(icons.icon("refresh"), _tr("Sprawdź ponownie"))
         self.b_refresh.clicked.connect(self.refresh_requested)
-        close = QPushButton(icons.icon("close"), _tr("Zamknij"))
-        close.clicked.connect(self.accept)
-        for b in (self.b_refresh, close):
-            b.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
-            head.addWidget(b, 0, Qt.AlignmentFlag.AlignTop)
+        # Bez przycisku "Zamknij": okno ma krzyżyk na pasku tytułu.
+        self.b_refresh.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        head.addWidget(self.b_refresh, 0, Qt.AlignmentFlag.AlignTop)
         col.addLayout(head)
 
         scroll = QScrollArea()

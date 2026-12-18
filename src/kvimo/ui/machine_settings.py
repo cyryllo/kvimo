@@ -302,14 +302,7 @@ class MachineSettingsDialog(QDialog):
         row.addWidget(self.nav)
         row.addWidget(self.stack, 1)
         outer.addLayout(row, 1)
-        buttons = QHBoxLayout()
-        buttons.setContentsMargins(16, 10, 16, 12)
-        buttons.addStretch(1)
-        close = QPushButton(icons.icon("close"), _tr("Zamknij"))
-        close.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
-        close.clicked.connect(self.close)
-        buttons.addWidget(close)
-        outer.addLayout(buttons)
+        # Bez przycisku "Zamknij": okno ma krzyżyk na pasku tytułu.
 
     def set_machine(self, name: str) -> None:
         self.setWindowTitle(_tr("Ustawienia maszyny „{name}”").format(name=name))

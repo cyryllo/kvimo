@@ -135,10 +135,11 @@ class IsoLibraryDialog(QDialog):
         row.addWidget(self.b_delete)
         row.addWidget(self.b_stop)
         row.addStretch(1)
-        close = _button(_tr("Anuluj") if pick else _tr("Zamknij"), "close")
-        close.clicked.connect(self.reject)
-        row.addWidget(close)
+        # W trybie wyboru płyty "Anuluj"; zwykłe okno zamyka krzyżyk na pasku tytułu.
         if pick:
+            cancel = _button(_tr("Anuluj"), "close")
+            cancel.clicked.connect(self.reject)
+            row.addWidget(cancel)
             self.b_choose = _button(_tr("Włóż do napędu"), "disc", primary=True)
             self.b_choose.clicked.connect(self._choose)
             row.addWidget(self.b_choose)
