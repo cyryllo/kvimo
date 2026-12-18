@@ -71,6 +71,22 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
 - [ ] Okno „Obrazy płyt”: dodanie dużego ISO z paskiem postępu i przerwanie.
 - [ ] Zmiana płyty w działającym Windows (np. włożenie virtio-win po instalacji).
 
+## Grafika 3D (OpenGL)
+
+- [x] Próba automatyczna na Debianie 13 z obrazu chmurowego (18.12.2026): po
+      włączeniu OpenGL w Kvimo `eglinfo` w maszynie pokazuje `virgl (AMD Radeon
+      Graphics…)`; przełączanie trybu w oknie w obie strony; komunikat przy
+      snapshocie działającej maszyny; snapshot wyłączonej maszyny działa.
+- [ ] **Debian z pulpitem** (GNOME albo KDE):
+  1. Wyłącz maszynę. W przeglądzie karta „Grafika” → „Zmień tryb” → „OpenGL (VirGL)” → Zapisz.
+  2. Uruchom maszynę i kliknij „Otwórz ekran”.
+  3. W maszynie: `glxinfo -B` (pakiet mesa-utils) pokazuje `virgl`, a nie `llvmpipe`.
+  4. Pulpit ma działać płynnie (przesuwanie okien, animacje). Prosta gra 3D, np.
+     `sudo apt install supertuxkart`.
+- [ ] Okno ekranu przy OpenGL: obraz bez zakłóceń, pełny ekran (Shift+F11),
+      dopasowanie rozdzielczości do okna, schowek.
+- [ ] Po powrocie do trybu „Zwykła” wraca podgląd ekranu i snapshot działającej maszyny.
+
 ## Snapshoty
 
 - [x] Snapshot działającego Linuksa z systemem: przywrócenie cofa zmianę (próba

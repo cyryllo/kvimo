@@ -213,13 +213,22 @@ Po tym etapie maszyny z Linuksem mają płynny pulpit i 3D, a host nie traci kar
 
 **Zadania**
 
-- [ ] `gpu.py`: włączanie VirGL przez zwykłą konfigurację libvirt
-- [ ] Venus i native context przez dopisanie parametrów QEMU do konfiguracji maszyny (libvirt pozwala na to w specjalnej sekcji), do czasu aż libvirt doda je oficjalnie
-- [ ] Pierwsza wersja `hw/probe.py`: wersje jądra, QEMU, Mesy, virglrenderer i model karty
-- [ ] Konsola z akceleracją: lokalne połączenie SPICE z włączonym GL
-- [ ] Test w gościu: `glxinfo` i `vulkaninfo` pokazują kartę virtio, nie renderowanie programowe
+- [x] `gpu.py`: włączanie VirGL przez zwykłą konfigurację libvirt (karta „Grafika” w przeglądzie maszyny, okno „Zmień tryb”)
+- [ ] Venus i native context przez dopisanie parametrów QEMU do konfiguracji maszyny (libvirt pozwala na to w specjalnej sekcji), do czasu aż libvirt doda je oficjalnie. Sprawdzone i odłożone, powód niżej.
+- [x] Pierwsza wersja `hw/probe.py`: czy QEMU ma moduł OpenGL; model karty odczytuje `core/gpu.py` przez libvirt. Wersje jądra, Mesy i virglrenderer będą potrzebne dopiero przy Vulkanie.
+- [x] Konsola z akceleracją: lokalne połączenie SPICE z włączonym GL (`listen type='none'`, okno łączy się przez `virt-viewer --attach`)
+- [x] Test w gościu: `eglinfo` pokazuje `virgl (AMD Radeon Graphics…)`, nie renderowanie programowe (próba automatyczna). `vulkaninfo` dopiero z Venus.
 
 **Gotowe, gdy:** w maszynie z Debianem działa płynnie pulpit GNOME lub KDE i prosta gra 3D.
+
+**Stan na grudzień 2026 (Debian 13: libvirt 11.3, QEMU 10.0, virglrenderer 1.1.0), sprawdzone na Radeonie 780M:**
+
+- OpenGL (VirGL) działa przez zwykłą konfigurację libvirt. Robimy go teraz.
+- Vulkan (Venus) odłożony. libvirt nie ma dla niego ustawień (nawet 13.0), a parametry QEMU w sekcji `qemu:override` działają, ale libvirt uruchamia QEMU z filtrem seccomp `spawn=deny`, który blokuje start `virgl_render_server`. Wtedy nie rusza nawet OpenGL. Jedyne obejście to `seccomp_sandbox = 0` w `/etc/libvirt/qemu.conf` dla wszystkich maszyn naraz, na co się nie zgodziliśmy. Do tego potrzebne są pamięć memfd i pakiet `virgl-server`. Wracamy, gdy libvirt doda Venus.
+- Native context niedostępny: QEMU 10.0 nie ma tej opcji, a virglrenderer z Debiana nie obsługuje AMD w tym trybie.
+- W oknie maszyny Vulkan i native context są widoczne, ale wyszarzone, z wyjaśnieniem.
+- Przy OpenGL nie działają: zrzut ekranu (QEMU: „screendump: no surface”, Kvimo pokazuje opis zamiast miniatury) i snapshot działającej maszyny (QEMU: „virgl is not yet migratable”, Kvimo prosi o wyłączenie maszyny). Snapshot wyłączonej maszyny działa.
+- Kreator nowej maszyny nie włącza 3D sam: tryb zmienia się w karcie „Grafika”. Zwykła grafika zostaje domyślna, bo przy instalacji systemu podgląd ekranu i snapshoty są cenniejsze.
 
 **Uwaga:** dla gości Windows ten tryb nie ma stabilnych sterowników. Windows dostaje grafikę dopiero w etapie 4.
 
@@ -264,6 +273,21 @@ Po tym etapie program instaluje się jednym plikiem na Debianie i Ubuntu, a pote
 - [ ] Budowanie paczek automatycznie przy wydaniu (Forgejo Actions lub GitHub Actions)
 - [ ] Fedora (RPM) i Arch (AUR): różnią się głównie nazwy pakietów i ścieżki do plików UEFI
 - [ ] Flatpak dopiero na końcu: program w piaskownicy musi rozmawiać z libvirt hosta i uruchamiać konsolę, co wymaga dodatkowej pracy
+
+**Zależności paczki `.deb` (Debian 13)**, zbierane na bieżąco przy kolejnych funkcjach:
+
+- *Depends* (bez nich program nie działa):
+  - `python3`, `python3-pyqt6`, `python3-pyqt6.qtsvg` (ikony), `python3-libvirt`, `python3-pyte` (terminal)
+  - `libvirt-daemon-system`, `libvirt-daemon-driver-qemu`, `qemu-system-x86`, `dnsmasq-base` (sieć NAT)
+  - `ovmf` (UEFI), `swtpm`, `swtpm-tools` (TPM dla Windows 11)
+  - `virt-viewer` (okno ekranu, `remote-viewer`), `qemu-system-modules-spice`
+- *Recommends* (konkretne funkcje):
+  - `virtiofsd`: wspólne foldery
+  - `network-manager`: mostek sieciowy (`nmcli`)
+  - `openssh-client`: SSH w zakładce Terminal
+  - `qemu-system-gui`, `qemu-system-modules-opengl`: akceleracja 3D (VirGL)
+  - `virgl-server`: dopiero gdy wrócimy do Vulkana (Venus, `/usr/libexec/virgl_render_server`); na razie niepotrzebny
+- Poza paczką: `virtio-win.iso` (sterowniki Windows) nie ma w Debianie; kreator podaje adres na stronie Fedory, użytkownik dodaje obraz do biblioteki.
 
 **Gotowe, gdy:** świeża instalacja Debiana 13 po `sudo apt install ./vmapp.deb` ma działający program bez żadnych dodatkowych kroków.
 

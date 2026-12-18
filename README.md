@@ -45,6 +45,15 @@ Do tego są inne narzędzia.
 - Snapshoty: zapisanie stanu maszyny i powrót do niego, także dla działającej
   maszyny z UEFI.
 
+### Grafika 3D dla Linuksa
+
+Karta „Grafika” w przeglądzie maszyny włącza akcelerację OpenGL (VirGL): system
+w maszynie rysuje pulpit i programy 3D na karcie graficznej komputera, a komputer
+dalej normalnie z niej korzysta. Kvimo samo sprawdza, czy komputer to obsługuje,
+i mówi, czego brakuje. Przy włączonym 3D nie ma podglądu ekranu w Kvimo
+i snapshotu działającej maszyny (ograniczenie QEMU), co program pokazuje wprost.
+Vulkan (Venus) czeka, aż libvirt zacznie go obsługiwać.
+
 ### Kreator nowej maszyny
 
 Linux, Windows 10 i Windows 11. Program sam proponuje zasoby dopasowane do
@@ -110,7 +119,7 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 | 0 | Szkielet programu, połączenie z libvirt | gotowe |
 | 1 | Lista maszyn, kreator, ekran, snapshoty | gotowe |
 | 2 | USB, wspólne foldery, schowek, terminal, sieci | gotowe |
-| 3 | Akceleracja grafiki 3D dla maszyn z Linuksem (virtio-gpu: VirGL, Vulkan) | w planach |
+| 3 | Akceleracja grafiki 3D dla maszyn z Linuksem (virtio-gpu) | OpenGL gotowe, Vulkan czeka na libvirt |
 | 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | w planach |
 | 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | w planach |
 
@@ -137,7 +146,7 @@ Gotowej paczki jeszcze nie ma. Na razie program uruchamia się z kodu źródłow
 ```bash
 sudo apt install qemu-system-x86 libvirt-daemon-system libvirt-clients \
   python3-libvirt python3-pyqt6 python3-pyte virt-viewer ovmf swtpm virtiofsd \
-  python3-pytest python3-venv git
+  qemu-system-modules-opengl python3-pytest python3-venv git
 sudo usermod -aG libvirt $USER   # potem wyloguj się i zaloguj ponownie
 ```
 
@@ -171,11 +180,12 @@ do `~/Pobrane`. Kreator znajdzie ją sam.
 Python 3 i PyQt6, a maszynami steruje libvirt-python. Kod dzieli się na trzy części:
 
 - `src/kvimo/core/`: cała rozmowa z libvirt (maszyny, snapshoty, sieci, USB...),
-- `src/kvimo/hw/`: odczyt informacji o komputerze (firmware UEFI, sieć hosta),
+- `src/kvimo/hw/`: odczyt informacji o komputerze (firmware UEFI, sieć hosta,
+  możliwości QEMU),
 - `src/kvimo/ui/`: okna. Nie wołają libvirt bezpośrednio, tylko funkcje z `core`,
   zawsze w wątku tła (`ui/tasks.py`). Okno główne (`ui/main_window.py`) składa się
   z części w `ui/window/`: akcje na maszynie, sieć, urządzenia (USB, napędy,
-  foldery, terminal, schowek), snapshoty, zasobnik i ustawienia.
+  foldery, terminal, schowek), grafika 3D, snapshoty, zasobnik i ustawienia.
 - `src/kvimo/templates/`: szablony XML maszyn (Linux, Windows).
 - `tools/`: narzędzia programisty (tłumaczenia).
 
