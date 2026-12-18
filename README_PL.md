@@ -159,12 +159,22 @@ klonowanie maszyn, start i stop maszyn z ikony w zasobniku, import maszyn z inny
 
 ## Instalacja (Debian 13)
 
-### Z paczki .deb
-
-Gotowa paczka jest w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
+### Z repozytorium (polecane)
 
 ```bash
-sudo apt install ./kvimo_0.5.1_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+curl -fsSLo /tmp/cyryllo-archive-keyring.deb https://deb.cyryllo.pl/cyryllo-archive-keyring.deb
+sudo apt install /tmp/cyryllo-archive-keyring.deb
+sudo apt update && sudo apt install kvimo
+```
+
+Kolejne wersje przychodzą ze zwykłą aktualizacją systemu. Pozostałe programy: https://deb.cyryllo.pl
+
+### Z pobranej paczki .deb
+
+Gotowa paczka jest też w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
+
+```bash
+sudo apt install ./kvimo_0.5.2_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu

@@ -163,12 +163,20 @@
       <div class="steps">
         <div class="step recommended">
           <span class="tag">Recommended</span>
-          <h3>Debian 13: the .deb package</h3>
+          <h3>Debian 13: APT repository</h3>
+          <p>Add the repository <a href="https://deb.cyryllo.pl">deb.cyryllo.pl</a> once - after that Kvimo
+            updates together with the rest of your system.</p>
+<pre><code>curl -fsSLo /tmp/cyryllo-archive-keyring.deb https://deb.cyryllo.pl/cyryllo-archive-keyring.deb
+sudo apt install /tmp/cyryllo-archive-keyring.deb
+sudo apt update && sudo apt install kvimo</code></pre>
+          <p>Kvimo shows up in the applications menu (System). On the first start it checks whether your
+            account is in the <code>libvirt</code> group and offers to add it.</p>
+        </div>
+        <div class="step">
+          <h3>A downloaded .deb</h3>
           <p>Download <code>kvimo_@VERSION@_all.deb</code> from the
             <a href="https://github.com/cyryllo/kvimo/releases/latest">releases page</a> and install it:</p>
 <pre><code>sudo apt install ./kvimo_@VERSION@_all.deb</code></pre>
-          <p>Kvimo shows up in the applications menu (System). On the first start it checks whether your
-            account is in the <code>libvirt</code> group and offers to add it.</p>
         </div>
         <div class="step">
           <h3>From the source code</h3>
@@ -228,6 +236,7 @@ python -m kvimo</code></pre>
     <span>Kvimo is an independent project, not affiliated with the QEMU, libvirt or VirtualBox projects.</span>
     <span><a href="https://github.com/cyryllo/kvimo/issues">Report a bug</a> ·
       <a href="https://github.com/cyryllo/kvimo/blob/main/LICENSE">GPL-3.0</a> ·
+      <a href="https://deb.cyryllo.pl">APT repository</a> ·
       <a href="https://buycoffee.to/cyryllo" target="_blank" rel="noopener">Buy me a coffee</a></span>
   </div>
 </footer>

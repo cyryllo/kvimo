@@ -169,12 +169,22 @@ stopping machines from the tray icon, importing machines from other programs.
 
 ## Installing (Debian 13)
 
-### From the .deb package
-
-The package is in the [releases on GitHub](https://github.com/cyryllo/kvimo/releases/latest):
+### From the APT repository (recommended)
 
 ```bash
-sudo apt install ./kvimo_0.5.1_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
+curl -fsSLo /tmp/cyryllo-archive-keyring.deb https://deb.cyryllo.pl/cyryllo-archive-keyring.deb
+sudo apt install /tmp/cyryllo-archive-keyring.deb
+sudo apt update && sudo apt install kvimo
+```
+
+Updates arrive with regular system updates. Other programs: https://deb.cyryllo.pl
+
+### From a downloaded .deb package
+
+The package is also in the [releases on GitHub](https://github.com/cyryllo/kvimo/releases/latest):
+
+```bash
+sudo apt install ./kvimo_0.5.2_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo shows up in the applications menu (System category). On the first start

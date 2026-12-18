@@ -161,12 +161,20 @@
       <div class="steps">
         <div class="step recommended">
           <span class="tag">Polecane</span>
-          <h3>Debian 13: paczka .deb</h3>
+          <h3>Debian 13: repozytorium APT</h3>
+          <p>Dodaj raz repozytorium <a href="https://deb.cyryllo.pl">deb.cyryllo.pl</a> - potem Kvimo
+            aktualizuje się razem z resztą systemu.</p>
+<pre><code>curl -fsSLo /tmp/cyryllo-archive-keyring.deb https://deb.cyryllo.pl/cyryllo-archive-keyring.deb
+sudo apt install /tmp/cyryllo-archive-keyring.deb
+sudo apt update && sudo apt install kvimo</code></pre>
+          <p>Kvimo pojawi się w menu programów (System). Przy pierwszym uruchomieniu sprawdzi, czy Twoje konto
+            jest w grupie <code>libvirt</code>, i zaproponuje dodanie go.</p>
+        </div>
+        <div class="step">
+          <h3>Pobrana paczka .deb</h3>
           <p>Pobierz <code>kvimo_@VERSION@_all.deb</code> ze
             <a href="https://github.com/cyryllo/kvimo/releases/latest">strony wydań</a> i zainstaluj:</p>
 <pre><code>sudo apt install ./kvimo_@VERSION@_all.deb</code></pre>
-          <p>Kvimo pojawi się w menu programów (System). Przy pierwszym uruchomieniu sprawdzi, czy Twoje konto
-            jest w grupie <code>libvirt</code>, i zaproponuje dodanie go.</p>
         </div>
         <div class="step">
           <h3>Z kodu źródłowego</h3>
@@ -226,6 +234,7 @@ python -m kvimo</code></pre>
     <span>Kvimo to niezależny projekt, niezwiązany z projektami QEMU, libvirt ani VirtualBox.</span>
     <span><a href="https://github.com/cyryllo/kvimo/issues">Zgłoś błąd</a> ·
       <a href="https://github.com/cyryllo/kvimo/blob/main/LICENSE">GPL-3.0</a> ·
+      <a href="https://deb.cyryllo.pl">Repozytorium APT</a> ·
       <a href="https://buycoffee.to/cyryllo" target="_blank" rel="noopener">Postaw mi kawę</a></span>
   </div>
 </footer>
