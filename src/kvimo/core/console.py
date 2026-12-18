@@ -53,7 +53,8 @@ def viewer_env(accel3d: bool, environ: dict[str, str] | None = None) -> dict[str
     rozdzielczość monitora. GDK_SCALE=1 nie pomaga: GTK3 na Waylandzie go pomija.
 
     Wyjątek: maszyny z akceleracją 3D. Obraz OpenGL przez Xwayland rysował się
-    jako poszarpane śmieci, więc one zostają na Waylandzie (z wadą pełnego ekranu).
+    jako poszarpane śmieci, więc one zostają na Waylandzie. Na pełnym ekranie
+    dostają wtedy podwójną rozdzielczość, ale obraz działa poprawnie.
     """
     env = dict(os.environ if environ is None else environ)
     wayland = bool(env.get("WAYLAND_DISPLAY")) or env.get("XDG_SESSION_TYPE") == "wayland"
