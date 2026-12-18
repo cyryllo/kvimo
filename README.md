@@ -3,9 +3,8 @@
 **Website:** [cyryllo.github.io/kvimo](https://cyryllo.github.io/kvimo/) · **Download:** [latest release](https://github.com/cyryllo/kvimo/releases/latest) · **Po polsku:** [README_PL.md](README_PL.md)
 
 **A desktop virtual machine manager for Linux.** Create a machine from an ISO
-file, start it and work in it, with no terminal and no XML. Underneath runs the
-proven virtualization engine built into the Linux kernel: KVM, QEMU and
-libvirt.
+file, start it and work in it. Underneath runs the proven virtualization engine
+built into the Linux kernel: KVM, QEMU and libvirt.
 
 > [!WARNING]
 > **Kvimo is a work in progress.** It works and you can use it, and there is
@@ -41,7 +40,7 @@ do that.
 
 - A list of machines with their state updated live and a thumbnail of the
   screen of a running machine.
-- A machine panel like in VirtualBox: the **Details** view shows all settings
+- A machine panel: the **Details** view shows all settings
   in frames (system, processor and memory, screen, disks and drives, network,
   USB, folders, clipboard) with a small screen preview; snapshots and the
   terminal have their own views. Changes are made in the **Settings…** window

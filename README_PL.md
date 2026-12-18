@@ -3,7 +3,7 @@
 *(English version: [README.md](README.md))* · **Strona projektu:** [cyryllo.github.io/kvimo](https://cyryllo.github.io/kvimo/pl/)
 
 **Okienkowy menedżer maszyn wirtualnych dla Linuksa.** Tworzysz maszynę z pliku
-ISO, uruchamiasz ją i pracujesz w niej, bez terminala i bez znajomości XML.
+ISO, uruchamiasz ją i pracujesz w niej.
 Pod spodem działa sprawdzony silnik wirtualizacji z jądra Linuksa: KVM, QEMU
 i libvirt.
 
@@ -40,7 +40,7 @@ Do tego są inne narzędzia.
 ### Maszyny
 
 - Lista maszyn ze stanem odświeżanym na żywo i miniaturą ekranu działającej maszyny.
-- Panel maszyny jak w VirtualBoxie: widok **Szczegóły** pokazuje wszystkie parametry
+- Panel maszyny: widok **Szczegóły** pokazuje wszystkie parametry
   w ramkach (system, procesor i pamięć, ekran, dyski i napędy, sieć, USB,
   foldery, schowek) z małym podglądem ekranu; snapshoty i terminal mają osobne widoki. Zmiany robi się w oknie
   **Ustawienia…** z listą stron, także nazwę, liczbę rdzeni i pamięć wyłączonej maszyny.

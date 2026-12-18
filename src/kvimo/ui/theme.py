@@ -255,7 +255,7 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         padding: 6px;
     }}
     QToolButton#iconButton:hover {{ border-color: {p.border}; background: {p.sidebar}; }}
-    /* Pasek akcji maszyny: ikona nad podpisem, jak w VirtualBoxie. */
+    /* Pasek akcji maszyny: ikona nad podpisem. */
     QToolButton#tool {{
         border: 1px solid transparent;
         border-radius: {m.radius_button}px;

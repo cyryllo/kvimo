@@ -1,4 +1,4 @@
-"""Okno "Ustawienia" maszyny: lista stron po lewej, treść po prawej (jak w VirtualBoxie).
+"""Okno "Ustawienia" maszyny: lista stron po lewej, treść po prawej.
 
 Strony: Ogólne, System (procesor i pamięć), Ekran (tryb grafiki), Dyski i napędy,
 Sieć, USB, Foldery wspólne, Schowek. Większość stron to te same

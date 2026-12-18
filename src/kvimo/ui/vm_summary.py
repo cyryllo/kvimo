@@ -1,4 +1,4 @@
-"""Widok "Szczegóły" maszyny: zwarta lista parametrów w sekcjach (jak w VirtualBoxie).
+"""Widok "Szczegóły" maszyny: zwarta lista parametrów w sekcjach.
 
 Każda sekcja ma przycisk "Zmień…", który otwiera okno ustawień na właściwej
 stronie (`settings_requested(strona)`). Obok jest mały podgląd ekranu. Snapshoty

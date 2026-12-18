@@ -1,7 +1,7 @@
 """Prawa część okna głównego: wybrana maszyna, przyciski akcji i widoki.
 
 Widoki: Szczegóły (lista parametrów w sekcjach), Snapshoty i Terminal. Ustawienia
-maszyny są w osobnym oknie z listą stron (ui/machine_settings.py), jak w VirtualBoxie.
+maszyny są w osobnym oknie z listą stron (ui/machine_settings.py).
 Panel nie woła core: wysyła sygnał `action_requested`, a resztę robi okno główne.
 """
 
@@ -208,7 +208,7 @@ class VmDetails(QWidget):
     """Panel wybranej maszyny: nagłówek z akcjami i widoki Szczegóły, Snapshoty, Terminal.
 
     Ustawienia (system, ekran, dyski i napędy, sieć, USB, foldery, schowek) są
-    w osobnym oknie "Ustawienia maszyny" (ui/machine_settings.py), jak w VirtualBoxie.
+    w osobnym oknie "Ustawienia maszyny" (ui/machine_settings.py).
     Widżety stron (np. `network_tab`, `cd_card`) są polami tej klasy, więc okno
     główne obsługuje je tak jak wcześniej.
 
@@ -248,7 +248,7 @@ class VmDetails(QWidget):
         names.addWidget(self.state)
         head.addLayout(names, 1)
 
-        # Pasek akcji: ikona nad krótkim podpisem (jak w VirtualBoxie), zwarty.
+        # Pasek akcji: ikona nad krótkim podpisem, zwarty.
         tools = QHBoxLayout()
         tools.setSpacing(2)
         head.addLayout(tools)
