@@ -151,7 +151,16 @@ klonowanie maszyn, ikona w zasobniku, import maszyn z innych programów.
 
 ### Z paczki .deb
 
-Gotowej paczki do pobrania jeszcze nie ma, ale można ją zbudować z kodu:
+Gotowa paczka jest w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
+
+```bash
+sudo apt install ./kvimo_0.4.1_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+```
+
+Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu
+sprawdzi, czy Twoje konto jest w grupie `libvirt`, i zaproponuje dodanie go.
+
+Paczkę można też zbudować samemu z kodu:
 
 ```bash
 sudo apt install debhelper dh-python pybuild-plugin-pyproject python3-all \
@@ -159,11 +168,8 @@ sudo apt install debhelper dh-python pybuild-plugin-pyproject python3-all \
 git clone https://github.com/cyryllo/kvimo.git
 cd kvimo
 ./tools/build-deb.sh                       # wynik: dist/kvimo_<wersja>_all.deb
-sudo apt install ./dist/kvimo_*_all.deb    # dociąga libvirt, QEMU, OVMF, virt-viewer...
-sudo usermod -aG libvirt $USER             # potem wyloguj się i zaloguj ponownie
+sudo apt install ./dist/kvimo_*_all.deb
 ```
-
-Kvimo pojawi się w menu programów (kategoria System).
 
 ### Z kodu źródłowego
 
