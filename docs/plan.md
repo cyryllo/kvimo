@@ -264,7 +264,7 @@ Po tym etapie program sam ocenia komputer i prowadzi użytkownika przez oddanie 
 
 **Gotowe, gdy:** na komputerze z dwiema kartami Windows 11 w maszynie widzi dedykowaną kartę i instaluje jej zwykły sterownik.
 
-**Stan na 18.12.2026:** część A (okno „Co potrafi mój komputer”) gotowa. Część B (przypisanie karty do maszyny, zmiany w systemie przez polkit, kreator) odłożona do czasu, gdy będzie komputer z dwiema kartami: na komputerze z jedną kartą nie da się jej sprawdzić bez odebrania pulpitowi obrazu.
+**Stan na 18.12.2026:** część A (okno „Co potrafi mój komputer”) gotowa. Część B (przypisanie karty do maszyny, zmiany w systemie przez polkit, kreator) odłożona do czasu, gdy będzie komputer z dwiema kartami: na komputerze z jedną kartą nie da się jej sprawdzić bez odebrania pulpitowi obrazu. Test na laptopie użytkownika z dwiema kartami.
 
 **Do testów potrzebny jest prawdziwy sprzęt:** co najmniej jeden komputer z dwiema kartami i jeden z nowszym procesorem Intel.
 
