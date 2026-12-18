@@ -41,9 +41,17 @@ def initials(name: str) -> str:
 
 
 def repolish(widget: QWidget) -> None:
-    """Qt nie przelicza stylu sam po zmianie właściwości używanej w arkuszu."""
-    widget.style().unpolish(widget)
-    widget.style().polish(widget)
+    """Qt nie przelicza stylu sam po zmianie właściwości używanej w arkuszu.
+
+    DLACZEGO przez setStyleSheet, a nie style().unpolish/polish: polish odświeża
+    kolory, ale nie odstępy (padding) widżetu, który jest już na ekranie. Znaczek
+    zmieniony z "bez rodzaju" na "ok" miał wtedy zielone tło bez marginesów
+    (sprawdzone na Qt 6.11). Ponowne ustawienie arkusza przelicza wszystko;
+    własny arkusz widżetu (np. kolor plakietki) zostaje bez zmian.
+    """
+    sheet = widget.styleSheet()
+    widget.setStyleSheet(sheet + " ")
+    widget.setStyleSheet(sheet)
 
 
 class MachineItem(QPushButton):
@@ -77,6 +85,9 @@ class MachineItem(QPushButton):
             label.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents)
 
         self.info = info
+        # Plakietka od początku, także dla działającej maszyny: miniatura może nie
+        # przyjść wcale (np. przy akceleracji 3D), a puste pole wyglądałoby na błąd.
+        self.show_badge()
         self.update_info(info)
 
     def update_info(self, info: MachineInfo) -> None:
