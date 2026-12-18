@@ -146,7 +146,9 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
                     "graficzne)"), "chip")
         self.b_hardware.clicked.connect(self.open_hardware)
         # Ustawienia działają też bez połączenia z libvirt.
-        self.b_settings = self.add_header_button(self.tr("Ustawienia"), "settings")
+        # Ustawienia programu: ikona obok "Mój komputer"; działają też bez połączenia.
+        self.b_settings = self.add_status_button(
+            self.tr("Ustawienia programu: zasobnik, język, podpowiedzi"), "settings")
         self.b_settings.setProperty("always", True)
         self.b_settings.setEnabled(True)
         self.b_settings.clicked.connect(self.open_settings)
