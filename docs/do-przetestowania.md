@@ -83,8 +83,11 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
   3. W maszynie: `glxinfo -B` (pakiet mesa-utils) pokazuje `virgl`, a nie `llvmpipe`.
   4. Pulpit ma działać płynnie (przesuwanie okien, animacje). Prosta gra 3D, np.
      `sudo apt install supertuxkart`.
-- [ ] Okno ekranu przy OpenGL: obraz bez zakłóceń, pełny ekran (Shift+F11),
-      dopasowanie rozdzielczości do okna, schowek.
+- [x] Okno ekranu przy OpenGL: pulpit KDE Plasma (Wayland) i glxgears rysują się
+      bez zakłóceń; KWin składa obraz przez OpenGL na `virgl (AMD Radeon…)`
+      (maszyna testowa, 18.12.2026).
+- [ ] Okno ekranu przy OpenGL: pełny ekran (Shift+F11), dopasowanie rozdzielczości
+      do okna, schowek.
 - [ ] Po powrocie do trybu „Zwykła” wraca podgląd ekranu i snapshot działającej maszyny.
 
 ## Snapshoty
