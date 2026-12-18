@@ -101,12 +101,7 @@ vmapp/
 
 Po tym etapie masz repozytorium, puste okno programu i pewność, że libvirt odpowiada.
 
-- [x] Zainstalować pakiety z sekcji o stosie i wylogować się, żeby zadziałała grupa `libvirt`
-- [x] Sprawdzić: `virsh -c qemu:///system list --all` działa bez sudo
-- [x] Założyć repozytorium z układem katalogów z poprzedniej sekcji
-- [x] Napisać `connection.py`: połączenie, czytelny komunikat, gdy libvirt nie działa albo brak uprawnień
-- [x] Puste okno główne, które pokazuje stan połączenia
-- [x] Pierwszy test pytest na sterowniku `test:///default`
+**Zadania:** wszystkie zrobione.
 
 **Gotowe, gdy:** `python -m vmapp` otwiera okno z napisem "Połączono z libvirt" i wersją QEMU.
 
@@ -128,16 +123,7 @@ Po tym etapie program zastępuje VirtualBoxa w codziennym użyciu: tworzysz masz
 - usuwanie maszyny z pytaniem, czy skasować też dysk
 - stan maszyn odświeżany na żywo ze zdarzeń libvirt, bez odpytywania co sekundę
 
-**Zadania**
-
-- [x] `machines.py`: lista, start, stop, wymuszone wyłączenie, usuwanie
-- [x] `builder.py` i szablony XML, dysk w formacie qcow2
-- [x] Okno główne z listą i panelem szczegółów
-- [x] `screen.py`: zrzut ekranu maszyny przez libvirt i odświeżanie miniatury
-- [x] Kreator nowej maszyny
-- [x] Uruchamianie okna ekranu dla wybranej maszyny (ostatecznie `virt-viewer --attach`, nie remote-viewer: sam znajduje ekran przez libvirt)
-- [x] `snapshots.py` i zakładka snapshotów
-- [x] Obsługa błędów: każdy błąd libvirt jako zrozumiałe zdanie, szczegóły pod przyciskiem
+**Zadania:** wszystkie zrobione.
 
 **Gotowe, gdy:** osoba, która nie zna libvirt, zainstaluje Debiana i Windows 11 w maszynach bez zaglądania do terminala.
 
@@ -154,16 +140,7 @@ Po tym etapie maszyna współpracuje z resztą komputera: widzi pendrive, ma wsp
 - zakładka "Terminal" w oknie programu: konsola szeregowa dla gości Linux (działa bez sieci) oraz SSH, z adresem IP maszyny odczytanym z libvirt
 - podpowiedź, co doinstalować w gościu: `spice-vdagent` na Linuksie, pakiet virtio-win na Windows
 
-**Zadania**
-
-- [x] `usb.py`: lista urządzeń, podpinanie i odpinanie na żywo
-- [x] Reguły automatycznego podpinania zapisane w ustawieniach programu
-- [x] `shares.py`: dodawanie i usuwanie folderów (wymaga pamięci współdzielonej w konfiguracji maszyny)
-- [x] Zakładki "USB" i "Foldery" w szczegółach maszyny
-- [x] Wybór widżetu terminala: własny widżet na bibliotece `pyte` zamiast QTermWidget
-- [x] `terminal.py`: strumień konsoli szeregowej z libvirt, konsola włączona w szablonach Linux
-- [x] SSH do gościa: odczyt adresu IP z libvirt i połączenie w tej samej zakładce (usunięte w 0.5.0 na prośbę użytkownika: zostaje konsola szeregowa; adres IP widać w Szczegółach)
-- [x] Automatyczne dołączanie płyty ze sterownikami virtio-win przy tworzeniu maszyny z Windows
+**Zadania:** wszystkie zrobione.
 
 **Gotowe, gdy:** pendrive włożony do laptopa pojawia się w maszynie po jednym kliknięciu, a plik zapisany we wspólnym folderze widać po obu stronach.
 
@@ -185,14 +162,7 @@ Każda karta sieciowa maszyny działa w jednym z trzech trybów, wybieranym jedn
 - tryb "jak zwykła karta" w dwóch wariantach: szybki (bez zmian w systemie, ale host i maszyna nie widzą się nawzajem) oraz pełny most na hoście
 - uczciwy komunikat na Wi-Fi: program wykrywa rodzaj połączenia hosta i od razu mówi, że ten tryb wymaga kabla
 
-**Zadania**
-
-- [x] Etap 1: maszyna podłączana do domyślnej sieci NAT, sprawdzenie, czy ta sieć jest włączona, z propozycją jej uruchomienia
-- [x] Etap 2: `networks.py`: lista, tworzenie i usuwanie sieci wirtualnych przez libvirt
-- [x] Etap 2: zakładka "Sieć" i ekran "Sieci"
-- [x] Etap 2: wariant szybki trybu "jak zwykła karta" (podłączenie bezpośrednio do karty hosta)
-- [x] Etap 2: pełny most na hoście tworzony przez NetworkManager, przez polkit, z podglądem zmian, kopią ustawień i cofaniem
-- [x] Etap 2: wykrywanie Wi-Fi i komunikat zamiast nieudanej próby
+**Zadania:** wszystkie zrobione.
 
 **Gotowe, gdy:** maszyna w trybie "jak zwykła karta" na komputerze podłączonym kablem dostaje adres z domowego routera i odpowiada na ping z innego urządzenia w domu.
 
@@ -213,11 +183,7 @@ Po tym etapie maszyny z Linuksem mają płynny pulpit i 3D, a host nie traci kar
 
 **Zadania**
 
-- [x] `gpu.py`: włączanie VirGL przez zwykłą konfigurację libvirt (karta „Grafika” w przeglądzie maszyny, okno „Zmień tryb”)
 - [ ] Venus i native context przez dopisanie parametrów QEMU do konfiguracji maszyny (libvirt pozwala na to w specjalnej sekcji), do czasu aż libvirt doda je oficjalnie. Sprawdzone i odłożone, powód niżej.
-- [x] Pierwsza wersja `hw/probe.py`: czy QEMU ma moduł OpenGL; model karty odczytuje `core/gpu.py` przez libvirt. Wersje jądra, Mesy i virglrenderer będą potrzebne dopiero przy Vulkanie.
-- [x] Konsola z akceleracją: lokalne połączenie SPICE z włączonym GL (`listen type='none'`, okno łączy się przez `virt-viewer --attach`)
-- [x] Test w gościu: `eglinfo` pokazuje `virgl (AMD Radeon Graphics…)`, nie renderowanie programowe (próba automatyczna). `vulkaninfo` dopiero z Venus.
 
 **Gotowe, gdy:** w maszynie z Debianem działa płynnie pulpit GNOME lub KDE i prosta gra 3D.
 
@@ -257,11 +223,8 @@ Po tym etapie program sam ocenia komputer i prowadzi użytkownika przez oddanie 
 
 **Zadania**
 
-- [x] Pełne `hw/probe.py`: odczyt z `/sys`, `/proc/cpuinfo` (procesor, `/dev/kvm`, IOMMU, karty z grupami IOMMU, monitor, SR-IOV); nazwy kart z listy urządzeń libvirt (`core/hardware.py`)
-- [x] `hw/report.py`: ocena wyników jako kody i parametry; zdania i zalecenia (z tłumaczeniem) robi okno `ui/hardware_dialog.py`
 - [ ] Zmiany wymagające roota (parametry jądra, przypisanie sterownika vfio) przez polkit, z podglądem przed wykonaniem i kopią zapasową zmienianych plików
 - [ ] Przypisanie karty do maszyny przez libvirt w trybie zarządzanym, który sam odpina i oddaje kartę
-- [x] Ekran sprawdzania sprzętu (przycisk „Mój komputer” w górnym pasku)
 - [ ] Kreator oddawania karty w interfejsie
 
 **Gotowe, gdy:** na komputerze z dwiema kartami Windows 11 w maszynie widzi dedykowaną kartę i instaluje jej zwykły sterownik.
@@ -274,8 +237,6 @@ Po tym etapie program sam ocenia komputer i prowadzi użytkownika przez oddanie 
 
 Po tym etapie program instaluje się jednym plikiem na Debianie i Ubuntu, a potem na Fedorze i Archu.
 
-- [x] Paczka `.deb` dla Debiana 13 z zależnościami, skrótem w menu i ikoną (`tools/build-deb.sh`, opis w `packaging/debian`, skrót, ikona i AppStream w `packaging/linux`; lintian bez uwag; instalacja przez apt sprawdzona w maszynie z Debianem 13 bez libvirt i QEMU: apt dociągnął 107 pakietów, program działa na Qt 6.8 z Debiana)
-- [x] Pierwsze uruchomienie: sprawdzenie grupy `libvirt` (przed łączeniem, żeby polkit nie pytał o hasło) i działania usługi, z propozycją naprawy przez pkexec z podglądem, kopią `/etc/group` i poleceniem cofnięcia; po dodaniu do grupy ponowne uruchomienie Kvimo przez `sg libvirt` bez wylogowania
 - [ ] Test na Ubuntu LTS, tej samej paczki lub osobnej
 - [ ] Budowanie paczek automatycznie przy wydaniu (Forgejo Actions lub GitHub Actions)
 - [ ] Fedora (RPM) i Arch (AUR): różnią się głównie nazwy pakietów i ścieżki do plików UEFI
