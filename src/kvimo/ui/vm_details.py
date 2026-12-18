@@ -369,14 +369,14 @@ class VmDetails(QWidget):
         self.guest_card = GuestCard()
         self.guest_card.enable_requested.connect(self.guest_channels_requested)
         self.settings_dialog = MachineSettingsDialog(self, [
-            (PAGE_GENERAL, _tr("Ogólne"), self.general_page),
-            (PAGE_SYSTEM, _tr("System"), self.system_page),
-            (PAGE_DISPLAY, _tr("Ekran"), self.graphics_card),
-            (PAGE_STORAGE, _tr("Dyski i napędy"), self.storage_page),
-            (PAGE_NETWORK, _tr("Sieć"), self.network_tab),
-            (PAGE_USB, _tr("USB"), self.usb_tab),
-            (PAGE_SHARES, _tr("Foldery wspólne"), self.shares_tab),
-            (PAGE_GUEST, _tr("Schowek"), self.guest_card),
+            (PAGE_GENERAL, _tr("Ogólne"), self.general_page, "info"),
+            (PAGE_SYSTEM, _tr("System"), self.system_page, "chip"),
+            (PAGE_DISPLAY, _tr("Ekran"), self.graphics_card, "monitor"),
+            (PAGE_STORAGE, _tr("Dyski i napędy"), self.storage_page, "disc"),
+            (PAGE_NETWORK, _tr("Sieć"), self.network_tab, "network"),
+            (PAGE_USB, _tr("USB"), self.usb_tab, "usb"),
+            (PAGE_SHARES, _tr("Foldery wspólne"), self.shares_tab, "folder"),
+            (PAGE_GUEST, _tr("Schowek"), self.guest_card, "clipboard"),
         ])
         self.settings_dialog.page_shown.connect(self._on_settings_page)
 

@@ -260,7 +260,8 @@ class MachineSettingsDialog(QDialog):
 
     page_shown = pyqtSignal(str)
 
-    def __init__(self, parent: QWidget | None, pages: list[tuple[str, str, QWidget]]) -> None:
+    def __init__(self, parent: QWidget | None, pages: list[tuple[str, str, QWidget, str]]) -> None:
+        """`pages`: (klucz, tytuł, widżet, ikona) dla każdej strony, w kolejności listy."""
         super().__init__(parent)
         self.setWindowTitle(_tr("Ustawienia maszyny"))
         self.resize(theme.METRICS.card_width + 560, 760)
@@ -272,11 +273,13 @@ class MachineSettingsDialog(QDialog):
         self.nav = QListWidget(objectName="settingsNav")
         self.nav.setFixedWidth(theme.METRICS.settings_nav_width)
         self.nav.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.nav.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
         self.stack = QStackedWidget()
         self.keys: list[str] = []
-        for key, title, widget in pages:
+        for key, title, widget, shape in pages:
             self.keys.append(key)
-            QListWidgetItem(title, self.nav)
+            # Te same ikony co w widoku Szczegóły: łatwiej trafić we właściwą stronę.
+            QListWidgetItem(icons.icon(shape, accent=True), title, self.nav)
             body = QWidget(objectName="scrollBody")
             col = QVBoxLayout(body)
             col.setSpacing(12)
