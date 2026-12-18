@@ -229,6 +229,7 @@ Po tym etapie maszyny z Linuksem mają płynny pulpit i 3D, a host nie traci kar
 - W oknie maszyny Vulkan i native context są widoczne, ale wyszarzone, z wyjaśnieniem.
 - Przy OpenGL nie działają: zrzut ekranu (QEMU: „screendump: no surface”, Kvimo pokazuje opis zamiast miniatury) i snapshot działającej maszyny (QEMU: „virgl is not yet migratable”, Kvimo prosi o wyłączenie maszyny). Snapshot wyłączonej maszyny działa.
 - Podgląd ekranu przy OpenGL sprawdzony też z dodatkowym ekranem `egl-headless` (kopia obrazu z karty): QEMU 10.0 dalej odpowiada „no surface”, także przy pytaniu QEMU bezpośrednio. Zostaje opis zamiast podglądu; zrzut z wnętrza maszyny (agent QEMU) odrzucony jako zbyt zależny od pulpitu gościa.
+- Restart systemu w maszynie przy otwartym oknie ekranu czasem wyłącza maszynę: QEMU pada w libspice-server (`spice_qxl_gl_scanout` przy zerowaniu karty, sprawdzone: 4 awarie na 6 prób). Bez okna ekranu restart działa. Znany błąd (QEMU #3148), bez poprawki w Debianie 13. Kvimo ostrzega w karcie „Grafika” i po awarii pokazuje pasek z wyjaśnieniem; samo maszyny nie włącza, bo libvirt nie odróżnia tej awarii od innych.
 - Kreator nowej maszyny nie włącza 3D sam: tryb zmienia się w karcie „Grafika”. Zwykła grafika zostaje domyślna, bo przy instalacji systemu podgląd ekranu i snapshoty są cenniejsze.
 
 **Uwaga:** dla gości Windows ten tryb nie ma stabilnych sterowników. Windows dostaje grafikę dopiero w etapie 4.

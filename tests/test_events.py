@@ -22,6 +22,17 @@ def test_event_kind() -> None:
     assert events.event_kind(libvirt, libvirt.VIR_DOMAIN_EVENT_STARTED) is MachineEventKind.CHANGED
 
 
+def test_is_crash() -> None:
+    stopped = libvirt.VIR_DOMAIN_EVENT_STOPPED
+    assert events.is_crash(libvirt, stopped, libvirt.VIR_DOMAIN_EVENT_STOPPED_FAILED)
+    assert events.is_crash(libvirt, stopped, libvirt.VIR_DOMAIN_EVENT_STOPPED_CRASHED)
+    assert not events.is_crash(libvirt, stopped, libvirt.VIR_DOMAIN_EVENT_STOPPED_SHUTDOWN)
+    assert not events.is_crash(libvirt, stopped, libvirt.VIR_DOMAIN_EVENT_STOPPED_DESTROYED)
+    # Ta sama liczba szczegółu przy innym zdarzeniu (np. starcie) to nie awaria.
+    assert not events.is_crash(libvirt, libvirt.VIR_DOMAIN_EVENT_STARTED,
+                               libvirt.VIR_DOMAIN_EVENT_STOPPED_FAILED)
+
+
 def _next_for(q: "queue.Queue[MachineEvent]", name: str) -> MachineEvent:
     """Następne zdarzenie dla danej maszyny (inne testy mogą dorzucać swoje)."""
     while True:

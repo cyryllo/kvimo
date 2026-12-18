@@ -197,3 +197,18 @@ def test_graphics_dialog(app) -> None:  # noqa: ANN001
     assert not GraphicsModeDialog(None, "D", False, gpu.HostSupport((), True)).opengl_choice.isEnabled()
     on = GraphicsModeDialog(None, "D", True, gpu.HostSupport((), True))
     assert on.opengl() and on.opengl_choice.isEnabled()
+
+
+def test_crash_banner_mentions_3d(app) -> None:  # noqa: ANN001
+    from kvimo.ui.main_window import MainWindow
+
+    w = MainWindow(autoconnect=False)
+    info = MachineInfo("u3d", "Debian", MachineState.SHUTOFF, 2, 4096)
+    w.details.set_info(info)
+    w._show_crash(info)
+    plain = w.details.info_banner.text()
+    assert "awaryjnie" in plain and "3D" not in plain
+    w._details_cache["u3d"] = _details(MachineState.SHUTOFF, True)
+    w._show_crash(info)
+    assert "3D" in w.details.info_banner.text()
+    assert w.details.info_banner.isVisibleTo(w.details)

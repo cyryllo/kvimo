@@ -44,6 +44,7 @@ class MachineEvent:
     uuid: str
     name: str
     kind: MachineEventKind
+    crashed: bool = False   # maszyna zatrzymała się awaryjnie (np. padł proces QEMU)
 
 
 @dataclass(frozen=True)
@@ -101,6 +102,18 @@ _KIND_BY_NAME = {
 }
 
 
+# Zatrzymanie awaryjne: "crashed" (awaria systemu w maszynie) i "failed" (padł
+# sam proces QEMU, np. błąd SPICE przy restarcie maszyny z akceleracją 3D).
+_CRASH_DETAILS = ("VIR_DOMAIN_EVENT_STOPPED_CRASHED", "VIR_DOMAIN_EVENT_STOPPED_FAILED")
+
+
+def is_crash(libvirt: ModuleType, event: int, detail: int) -> bool:
+    """Czy zdarzenie to awaryjne zatrzymanie maszyny."""
+    if event != getattr(libvirt, "VIR_DOMAIN_EVENT_STOPPED", None):
+        return False
+    return any(getattr(libvirt, name, None) == detail for name in _CRASH_DETAILS)
+
+
 def event_kind(libvirt: ModuleType, event: int) -> MachineEventKind:
     """Rodzaj naszego zdarzenia dla liczby virDomainEventType."""
     for name, kind in _KIND_BY_NAME.items():
@@ -143,7 +156,8 @@ class EventSubscription:
 
     def _lifecycle(self, _conn: Any, dom: Any, event: int, detail: int, _opaque: Any) -> None:
         # name() i UUIDString() nie pytają usługi, dane są w obiekcie zdarzenia.
-        ev = MachineEvent(dom.UUIDString(), dom.name(), event_kind(self._libvirt, event))
+        ev = MachineEvent(dom.UUIDString(), dom.name(), event_kind(self._libvirt, event),
+                          is_crash(self._libvirt, event, detail))
         log.debug("Zdarzenie %s: %s (%s/%s)", ev.name, ev.kind.name, event, detail)
         try:
             self._on_machine(ev)

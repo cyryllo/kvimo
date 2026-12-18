@@ -567,6 +567,8 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         def done(info: MachineInfo) -> None:
             self.machine_list.upsert(info)
             self._update_right()
+            if event.crashed and info.state is MachineState.SHUTOFF:
+                self._show_crash(info)
             if self.machine_list.current_uuid() == info.uuid:
                 self.details.set_info(info)
                 self._load_details(info.uuid)
@@ -586,6 +588,19 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
             log.debug("Odświeżenie maszyny %s po zdarzeniu: %r", event.uuid, exc)
 
         self.run_task(lambda: machines.get_machine(conn, event.uuid), done, error)
+
+    def _show_crash(self, info: MachineInfo) -> None:
+        """Pasek po awaryjnym wyłączeniu maszyny (padł proces QEMU albo system w maszynie)."""
+        log.warning("Maszyna %s wyłączyła się awaryjnie", info.name)
+        text = self.tr("Maszyna „{name}” wyłączyła się awaryjnie.").format(name=info.name)
+        if self._has_accel3d(info.uuid):
+            # Błąd QEMU/SPICE w Debianie 13: reset karty 3D przy podłączonym oknie
+            # ekranu kończy proces QEMU (sprawdzone, docs/plan.md, etap 3).
+            text += " " + self.tr("Przy akceleracji 3D zdarza się to przy restarcie systemu "
+                                  "w maszynie, gdy otwarte jest okno ekranu (błąd QEMU). "
+                                  "System w maszynie zdążył się już zamknąć.")
+        text += " " + self.tr("Kliknij „Uruchom”, żeby ją włączyć.")
+        self.details.show_info(info.uuid, text)
 
     # --- obraz ekranu ------------------------------------------------------------
 

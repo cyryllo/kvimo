@@ -107,7 +107,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Click "Try again" once the service is running again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="641" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="602" />
+      <source>Kliknij „Uruchom”, żeby ją włączyć.</source>
+      <translation>Click “Start” to turn it on.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="656" />
       <source>Kvimo działa dalej w zasobniku systemowym. Kliknij ikonę, żeby wrócić, albo wybierz z jej menu „Zakończ”.</source>
       <translation>Kvimo keeps running in the system tray. Click the icon to come back, or choose “Quit” from its menu.</translation>
     </message>
@@ -150,6 +155,11 @@ sudo usermod -aG libvirt $USER</translation>
       <location filename="../../../src/kvimo/ui/window/snapshots.py" line="79" />
       <source>Maszyna zostanie w obecnym stanie. Do tego snapshotu nie da się już wrócić.</source>
       <translation>The machine stays as it is now. You will not be able to go back to this snapshot.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="595" />
+      <source>Maszyna „{name}” wyłączyła się awaryjnie.</source>
+      <translation>Machine “{name}” stopped unexpectedly.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="256" />
@@ -431,6 +441,11 @@ virsh -c qemu:///system net-destroy default</translation>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="274" />
       <source>Przestań udostępniać</source>
       <translation>Stop sharing</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="599" />
+      <source>Przy akceleracji 3D zdarza się to przy restarcie systemu w maszynie, gdy otwarte jest okno ekranu (błąd QEMU). System w maszynie zdążył się już zamknąć.</source>
+      <translation>With 3D acceleration this happens when the system in the machine restarts while the screen window is open (a QEMU bug). The system in the machine had already shut down.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/snapshots.py" line="67" />
@@ -924,22 +939,22 @@ sudo apt install virt-viewer</translation>
       <translation>3D acceleration on</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="155" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="159" />
       <source>Akceleracja działa w maszynach z Linuksem: potrzebne są w nich sterowniki Mesa, które mają wszystkie popularne dystrybucje.</source>
       <translation>Acceleration works in machines with Linux: they need the Mesa drivers, which all popular distributions include.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="163" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="167" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="90" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="93" />
       <source>Dla Windows akceleracja 3D przez dzielenie karty nie ma stabilnych sterowników. Grafika dla Windows przyjdzie w kolejnej wersji Kvimo.</source>
       <translation>Windows has no stable drivers for 3D acceleration with a shared graphics card. Graphics for Windows will come in a later version of Kvimo.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="126" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="129" />
       <source>Do pracy biurowej i instalacji systemu. Działa na każdym komputerze, z podglądem ekranu i snapshotami w każdej chwili.</source>
       <translation>For office work and installing a system. Works on every computer, with screen preview and snapshots at any time.</translation>
     </message>
@@ -949,7 +964,7 @@ sudo apt install virt-viewer</translation>
       <translation>Graphics</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="120" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="123" />
       <source>Grafika maszyny „{name}”</source>
       <translation>Graphics of machine “{name}”</translation>
     </message>
@@ -959,7 +974,7 @@ sudo apt install virt-viewer</translation>
       <translation>The host keeps its display. Screen preview in Kvimo and snapshots of a running machine do not work in this mode.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="135" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="139" />
       <source>Jeszcze niedostępny. libvirt nie ma tego trybu, a obejście wymaga wyłączenia ochrony seccomp dla wszystkich maszyn na tym komputerze.</source>
       <translation>Not available yet. libvirt does not support this mode, and the workaround requires turning off seccomp protection for all machines on this computer.</translation>
     </message>
@@ -969,7 +984,7 @@ sudo apt install virt-viewer</translation>
       <translation>Graphics card shared with the host, OpenGL mode.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="138" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="142" />
       <source>Native context</source>
       <translation>Native context</translation>
     </message>
@@ -979,19 +994,19 @@ sudo apt install virt-viewer</translation>
       <translation>No graphics card that can render for machines was found (/dev/dri/renderD* devices).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="139" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="143" />
       <source>Niedostępny. Wymaga nowszych wersji QEMU i virglrenderer niż w tym systemie.</source>
       <translation>Not available. Requires newer versions of QEMU and virglrenderer than this system has.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="129" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="132" />
       <source>OpenGL (VirGL)</source>
       <translation>OpenGL (VirGL)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="130" />
-      <source>Płynny pulpit i programy 3D. Karta {gpu} rysuje dla maszyny, a host dalej z niej korzysta. Bez podglądu ekranu w Kvimo i bez snapshotu działającej maszyny.</source>
-      <translation>Smooth desktop and 3D programs. The {gpu} card renders for the machine, and the host keeps using it. No screen preview in Kvimo and no snapshots of a running machine.</translation>
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="133" />
+      <source>Płynny pulpit i programy 3D. Karta {gpu} rysuje dla maszyny, a host dalej z niej korzysta. Bez podglądu ekranu w Kvimo i bez snapshotu działającej maszyny. Restart systemu w maszynie przy otwartym oknie ekranu ją wyłącza.</source>
+      <translation>Smooth desktop and 3D programs. The {gpu} card renders for the machine, and the host keeps using it. No screen preview in Kvimo and no snapshots of a running machine. Restarting the system in the machine while the screen window is open turns the machine off.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/graphics_card.py" line="36" />
@@ -1004,27 +1019,32 @@ sudo apt install virt-viewer</translation>
       <translation>Checking what this computer can do…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="97" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="100" />
       <source>Ten komputer może dać tej maszynie płynny pulpit i 3D (OpenGL) na karcie {gpu}.</source>
       <translation>This computer can give this machine a smooth desktop and 3D (OpenGL) on the {gpu} card.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="115" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="118" />
       <source>Tryb grafiki</source>
       <translation>Graphics mode</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="134" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="87" />
+      <source>Uwaga: restart systemu w maszynie przy otwartym oknie ekranu wyłącza maszynę (błąd QEMU). Zamknij okno ekranu przed restartem albo włącz maszynę ponownie w Kvimo.</source>
+      <translation>Note: restarting the system in the machine while the screen window is open turns the machine off (a QEMU bug). Close the screen window before restarting, or turn the machine on again in Kvimo.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="138" />
       <source>Vulkan (Venus)</source>
       <translation>Vulkan (Venus)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="105" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="108" />
       <source>Wyłącz maszynę, żeby zmienić tryb.</source>
       <translation>Turn the machine off to change the mode.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="165" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="169" />
       <source>Zapisz</source>
       <translation>Save</translation>
     </message>
@@ -1034,17 +1054,17 @@ sudo apt install virt-viewer</translation>
       <translation>Change mode</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="125" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="128" />
       <source>Zwykła</source>
       <translation>Standard</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="95" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="98" />
       <source>Zwykła grafika, bez akceleracji 3D.</source>
       <translation>Standard graphics, without 3D acceleration.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="89" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="92" />
       <source>Zwykła grafika.</source>
       <translation>Standard graphics.</translation>
     </message>
