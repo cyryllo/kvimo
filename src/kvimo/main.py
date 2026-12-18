@@ -14,6 +14,8 @@ from PyQt6.QtWidgets import QApplication
 from kvimo import __version__
 from kvimo.core.connection import DEFAULT_URI
 
+APP_ID = "io.github.cyryllo.Kvimo"
+
 
 def _parse_args(argv: list[str]) -> argparse.Namespace:
     parser = argparse.ArgumentParser(prog="kvimo", description="Menedżer maszyn wirtualnych")
@@ -76,7 +78,9 @@ def main(argv: list[str] | None = None) -> int:
     app.setApplicationName("kvimo")  # małe litery: z tego Qt składa ścieżki katalogów
     app.setApplicationDisplayName("Kvimo")
     app.setApplicationVersion(__version__)
-    app.setDesktopFileName("kvimo")
+    # Identyfikator jak nazwa pliku .desktop (packaging/linux): po nim pulpit (Wayland)
+    # znajduje ikonę i nazwę programu. Ten sam przyda się w paczce Flatpak.
+    app.setDesktopFileName(APP_ID)
     _install_translator(app, settings.load().language)
     theme.apply(app)
 

@@ -1,0 +1,15 @@
+#!/usr/bin/make -f
+# Paczka Pythona przez pybuild (pyproject.toml, setuptools).
+# Testy nie idą przy budowaniu: wymagają Qt bez ekranu i sterownika testowego
+# libvirt; uruchamia je programista (pytest) przed wydaniem.
+export PYBUILD_NAME=kvimo
+export PYBUILD_DISABLE=test
+
+%:
+	dh $@ --with python3 --buildsystem=pybuild
+
+# Ikona pod nazwą identyfikatora aplikacji (jak plik .desktop), żeby menu
+# i pasek zadań ją znalazły.
+execute_after_dh_auto_install:
+	install -D -m 644 src/kvimo/resources/kvimo.svg \
+		debian/kvimo/usr/share/icons/hicolor/scalable/apps/io.github.cyryllo.Kvimo.svg

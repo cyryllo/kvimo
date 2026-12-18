@@ -1,0 +1,41 @@
+Source: kvimo
+Section: admin
+Priority: optional
+Maintainer: @MAINTAINER@
+Build-Depends: debhelper-compat (= 13),
+               dh-python,
+               pybuild-plugin-pyproject,
+               python3-all,
+               python3-setuptools
+Standards-Version: 4.7.2
+Homepage: https://github.com/cyryllo/kvimo
+Rules-Requires-Root: no
+
+Package: kvimo
+Architecture: all
+Depends: ${misc:Depends},
+         ${python3:Depends},
+         python3-pyqt6,
+         python3-pyqt6.qtsvg,
+         python3-libvirt,
+         python3-pyte,
+         libvirt-daemon-system,
+         qemu-system-x86,
+         qemu-system-modules-spice,
+         ovmf,
+         swtpm-tools,
+         virt-viewer,
+         dnsmasq-base
+Recommends: virtiofsd,
+            qemu-system-gui,
+            qemu-system-modules-opengl,
+            network-manager,
+            openssh-client
+Description: friendly virtual machine manager for KVM/QEMU
+ Kvimo runs virtual machines on Linux through KVM, QEMU and libvirt, in
+ a simple window: a list of machines with screen previews, a wizard for
+ Linux and Windows 11 (UEFI, Secure Boot, TPM), snapshots, USB devices,
+ shared folders (virtiofs), shared clipboard, a serial console and SSH
+ tab, virtual networks and 3D acceleration (OpenGL) for Linux guests.
+ .
+ The user has to be a member of the libvirt group.

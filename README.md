@@ -149,7 +149,23 @@ klonowanie maszyn, ikona w zasobniku, import maszyn z innych programów.
 
 ## Instalacja (Debian 13)
 
-Gotowej paczki jeszcze nie ma. Na razie program uruchamia się z kodu źródłowego.
+### Z paczki .deb
+
+Gotowej paczki do pobrania jeszcze nie ma, ale można ją zbudować z kodu:
+
+```bash
+sudo apt install debhelper dh-python pybuild-plugin-pyproject python3-all \
+  python3-setuptools git
+git clone https://github.com/cyryllo/kvimo.git
+cd kvimo
+./tools/build-deb.sh                       # wynik: dist/kvimo_<wersja>_all.deb
+sudo apt install ./dist/kvimo_*_all.deb    # dociąga libvirt, QEMU, OVMF, virt-viewer...
+sudo usermod -aG libvirt $USER             # potem wyloguj się i zaloguj ponownie
+```
+
+Kvimo pojawi się w menu programów (kategoria System).
+
+### Z kodu źródłowego
 
 ```bash
 sudo apt install qemu-system-x86 libvirt-daemon-system libvirt-clients \

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Opis programu dla sklepów z aplikacjami (AppStream): KDE Discover, GNOME Software. -->
+<component type="desktop-application">
+  <id>io.github.cyryllo.Kvimo</id>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-or-later</project_license>
+  <name>Kvimo</name>
+  <summary>Friendly virtual machine manager for KVM/QEMU</summary>
+  <summary xml:lang="pl">Wygodny menedżer maszyn wirtualnych na KVM/QEMU</summary>
+  <developer id="io.github.cyryllo">
+    <name>Cyryl Sochacki</name>
+  </developer>
+  <description>
+    <p>Kvimo runs virtual machines on Linux using KVM, QEMU and libvirt, in a simple window.</p>
+    <p xml:lang="pl">Kvimo uruchamia maszyny wirtualne na Linuksie przez KVM, QEMU i libvirt, w prostym oknie.</p>
+    <ul>
+      <li>Machine list with live screen previews, wizard for Linux and Windows 11</li>
+      <li xml:lang="pl">Lista maszyn z podglądem ekranu, kreator dla Linuksa i Windows 11</li>
+      <li>USB devices, shared folders, shared clipboard, serial console and SSH</li>
+      <li xml:lang="pl">Urządzenia USB, wspólne foldery, wspólny schowek, konsola szeregowa i SSH</li>
+      <li>3D acceleration (OpenGL) for Linux guests</li>
+      <li xml:lang="pl">Akceleracja 3D (OpenGL) dla maszyn z Linuksem</li>
+    </ul>
+  </description>
+  <launchable type="desktop-id">io.github.cyryllo.Kvimo.desktop</launchable>
+  <url type="homepage">https://github.com/cyryllo/kvimo</url>
+  <url type="bugtracker">https://github.com/cyryllo/kvimo/issues</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/cyryllo/kvimo/main/docs/screenshots/glowne-okno.png</image>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="0.0.1" date="2026-12-18"/>
+  </releases>
+</component>

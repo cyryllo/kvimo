@@ -1,0 +1,14 @@
+[Desktop Entry]
+Type=Application
+Name=Kvimo
+GenericName=Virtual Machine Manager
+GenericName[pl]=Menedżer maszyn wirtualnych
+Comment=Run virtual machines on KVM/QEMU and libvirt
+Comment[pl]=Maszyny wirtualne na KVM/QEMU i libvirt
+Exec=kvimo
+Icon=io.github.cyryllo.Kvimo
+Terminal=false
+StartupNotify=true
+Categories=System;Emulator;
+Keywords=virtual machine;VM;KVM;QEMU;libvirt;virtualization;
+Keywords[pl]=maszyna wirtualna;wirtualizacja;VM;KVM;QEMU;libvirt;
