@@ -61,7 +61,7 @@ def test_tips_shown_until_switched_off(app: QApplication, monkeypatch: pytest.Mo
 
     opened: list[str] = []
     shown: list[str] = []
-    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid: opened.append(uuid))
+    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid, accel3d=False: opened.append(uuid))
 
     def fake_exec(self: ConsoleTipsDialog) -> int:
         shown.append("tips")
@@ -84,7 +84,7 @@ def test_cancel_in_tips_does_not_open(app: QApplication, monkeypatch: pytest.Mon
     from kvimo.ui.main_window import MainWindow
 
     opened: list[str] = []
-    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid: opened.append(uuid))
+    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid, accel3d=False: opened.append(uuid))
     monkeypatch.setattr(ConsoleTipsDialog, "exec", lambda self: ConsoleTipsDialog.DialogCode.Rejected)
     window = MainWindow(autoconnect=False)
     window._open_screen(SimpleNamespace(info=SimpleNamespace(uri="x")), "u1")
@@ -118,3 +118,17 @@ def test_viewer_process_is_reaped(monkeypatch: pytest.MonkeyPatch) -> None:
     while proc.returncode is None and time.time() < end:
         time.sleep(0.05)
     assert proc.returncode == 0
+
+
+def test_viewer_env_wayland() -> None:
+    from kvimo.core.console import viewer_env
+    wayland = {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":1", "XDG_SESSION_TYPE": "wayland"}
+    # Zwykła maszyna na Waylandzie: okno przez Xwayland (właściwa rozdzielczość pełnego ekranu).
+    assert viewer_env(False, wayland)["GDK_BACKEND"] == "x11"
+    # Maszyna z 3D: zostaje na Waylandzie (OpenGL przez Xwayland się sypał).
+    assert "GDK_BACKEND" not in viewer_env(True, wayland)
+    # Bez Xwayland albo w sesji X11: bez zmian.
+    assert "GDK_BACKEND" not in viewer_env(False, {"WAYLAND_DISPLAY": "wayland-0"})
+    assert "GDK_BACKEND" not in viewer_env(False, {"DISPLAY": ":0", "XDG_SESSION_TYPE": "x11"})
+    # Wybór użytkownika ma pierwszeństwo.
+    assert viewer_env(False, {**wayland, "GDK_BACKEND": "wayland"})["GDK_BACKEND"] == "wayland"

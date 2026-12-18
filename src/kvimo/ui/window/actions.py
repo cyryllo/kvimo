@@ -175,7 +175,7 @@ class ActionsMixin:
     def _launch_viewer(self, conn: LibvirtConnection, uuid: str) -> None:
         try:
             # Samo uruchomienie procesu, bez czekania: bezpieczne w wątku okna.
-            console.open_viewer(conn.info.uri, uuid)
+            console.open_viewer(conn.info.uri, uuid, accel3d=self._has_accel3d(uuid))
         except console.ViewerMissing:
             ErrorDialog(self, _tr("Brakuje programu do wyświetlania ekranu"),
                         _tr("Zainstaluj pakiet virt-viewer:\nsudo apt install virt-viewer")).exec()
