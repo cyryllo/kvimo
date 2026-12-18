@@ -247,6 +247,14 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     }}
     QPushButton[danger="true"]:hover {{ background: {p.error_hover}; }}
     QToolButton#action::menu-indicator {{ image: none; width: 0; }}
+    /* Przycisk z samą ikoną w górnym pasku (np. "Mój komputer"). */
+    QToolButton#iconButton {{
+        border: 1px solid transparent;
+        border-radius: {m.radius_button}px;
+        background: transparent;
+        padding: 6px;
+    }}
+    QToolButton#iconButton:hover {{ border-color: {p.border}; background: {p.sidebar}; }}
     /* Pasek akcji maszyny: ikona nad podpisem, jak w VirtualBoxie. */
     QToolButton#tool {{
         border: 1px solid transparent;

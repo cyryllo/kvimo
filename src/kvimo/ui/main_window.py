@@ -17,7 +17,8 @@ from typing import Any
 from PyQt6.QtCore import QObject, QSize, Qt, QThread, QTimer, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QAction, QCloseEvent, QImage, QKeySequence
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow, QPlainTextEdit, QPushButton, QStackedWidget, QVBoxLayout, QWidget,
+    QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow, QPlainTextEdit, QPushButton, QStackedWidget, QToolButton, QVBoxLayout,
+    QWidget,
 )
 
 from kvimo.core import machines, screen, settings, usb
@@ -140,9 +141,9 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self.b_new.clicked.connect(self.new_machine)
         self.b_isos = self.add_header_button(self.tr("Obrazy płyt"), "disc")
         self.b_isos.clicked.connect(self.open_iso_library)
-        self.b_hardware = self.add_header_button(self.tr("Mój komputer"), "chip")
-        self.b_hardware.setToolTip(self.tr("Co potrafi ten komputer: wirtualizacja, IOMMU, "
-                                           "karty graficzne"))
+        self.b_hardware = self.add_status_button(
+            self.tr("Mój komputer: co potrafi ten komputer (wirtualizacja, IOMMU, karty "
+                    "graficzne)"), "chip")
         self.b_hardware.clicked.connect(self.open_hardware)
         # Ustawienia działają też bez połączenia z libvirt.
         self.b_settings = self.add_header_button(self.tr("Ustawienia"), "settings")
@@ -185,11 +186,29 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         row.addLayout(self._header_buttons)
         row.addStretch(1)
 
+        # Prawa strona: przyciski-ikony (np. "Mój komputer") obok stanu połączenia.
+        self._status_buttons = QHBoxLayout()
+        self._status_buttons.setSpacing(4)
+        row.addLayout(self._status_buttons)
+        row.addSpacing(8)
         self._status_dot = QLabel(objectName="statusDot")
         self._status_text = QLabel(objectName="statusText")
         row.addWidget(self._status_dot)
         row.addWidget(self._status_text)
         return header
+
+    def add_status_button(self, tooltip: str, shape: str) -> QToolButton:
+        """Przycisk z samą ikoną po prawej, obok stanu połączenia (podpis w podpowiedzi)."""
+        button = QToolButton(objectName="iconButton")
+        size = theme.METRICS.tool_icon_size
+        button.setIcon(icons.icon(shape, size=size))
+        button.setIconSize(QSize(size, size))
+        button.setToolTip(tooltip)
+        button.setAccessibleName(tooltip.split(":")[0])
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.setEnabled(self._connection is not None)
+        self._status_buttons.addWidget(button)
+        return button
 
     def add_header_button(self, text: str, shape: str, primary: bool = False) -> QPushButton:
         """Przycisk w górnym pasku (np. "Nowa maszyna"), widoczny po połączeniu."""
@@ -358,10 +377,11 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self._offer_fix("")
         connected = state == "ok"
         self._pages.setCurrentIndex(1 if connected else 0)
-        for i in range(self._header_buttons.count()):
-            widget = self._header_buttons.itemAt(i).widget()
-            if widget is not None and not widget.property("always"):
-                widget.setEnabled(connected)
+        for buttons in (self._header_buttons, self._status_buttons):
+            for i in range(buttons.count()):
+                widget = buttons.itemAt(i).widget()
+                if widget is not None and not widget.property("always"):
+                    widget.setEnabled(connected)
 
     def show_connecting(self) -> None:
         self._set_state(

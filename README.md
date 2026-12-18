@@ -63,7 +63,7 @@ Vulkan (Venus) czeka, aż libvirt zacznie go obsługiwać.
 
 ### Mój komputer
 
-Przycisk „Mój komputer” w górnym pasku sprawdza, co potrafi ten komputer:
+Ikona „Mój komputer” (po prawej w górnym pasku, obok stanu połączenia) sprawdza, co potrafi ten komputer:
 wirtualizację w procesorze, IOMMU, karty graficzne (która wyświetla pulpit,
 czy jest w osobnej grupie IOMMU), akcelerację 3D dla Linuksa i podział karty
 Intel (SR-IOV). Odpowiada prostym TAK albo NIE z wyjaśnieniem, co włączyć.
