@@ -255,11 +255,12 @@ Po tym etapie program sam ocenia komputer i prowadzi użytkownika przez oddanie 
 
 **Zadania**
 
-- [ ] Pełne `hw/probe.py`: odczyt z `/sys`, `/proc/cpuinfo`, listy urządzeń libvirt
-- [ ] `hw/report.py`: zamiana wyników na zdania i zalecenia
+- [x] Pełne `hw/probe.py`: odczyt z `/sys`, `/proc/cpuinfo` (procesor, `/dev/kvm`, IOMMU, karty z grupami IOMMU, monitor, SR-IOV); nazwy kart z listy urządzeń libvirt (`core/hardware.py`)
+- [x] `hw/report.py`: ocena wyników jako kody i parametry; zdania i zalecenia (z tłumaczeniem) robi okno `ui/hardware_dialog.py`
 - [ ] Zmiany wymagające roota (parametry jądra, przypisanie sterownika vfio) przez polkit, z podglądem przed wykonaniem i kopią zapasową zmienianych plików
 - [ ] Przypisanie karty do maszyny przez libvirt w trybie zarządzanym, który sam odpina i oddaje kartę
-- [ ] Ekran sprawdzania sprzętu i kreator w interfejsie
+- [x] Ekran sprawdzania sprzętu (przycisk „Mój komputer” w górnym pasku)
+- [ ] Kreator oddawania karty w interfejsie
 
 **Gotowe, gdy:** na komputerze z dwiema kartami Windows 11 w maszynie widzi dedykowaną kartę i instaluje jej zwykły sterownik.
 

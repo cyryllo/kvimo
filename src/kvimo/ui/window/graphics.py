@@ -1,4 +1,5 @@
-"""Grafika maszyny: akceleracja 3D (OpenGL przez VirGL), etap 3.
+"""Grafika: akceleracja 3D maszyny (OpenGL przez VirGL, etap 3) i okno
+"Co potrafi mój komputer" (etap 4).
 
 Część okna głównego (MainWindow dziedziczy tę klasę). Teksty przez _tr()
 z kontekstem "MainWindow", jak w pozostałych częściach okna.
@@ -10,7 +11,7 @@ import logging
 
 from PyQt6.QtCore import QCoreApplication
 
-from kvimo.core import gpu
+from kvimo.core import gpu, hardware
 from kvimo.core.machines import MachineDetails
 from kvimo.ui.dialogs import show_error
 
@@ -66,6 +67,36 @@ class GraphicsMixin:
         self.run_task(lambda: gpu.set_opengl(conn, uuid, want, node),
                       lambda _r: self._load_details(uuid),
                       lambda exc: show_error(self, exc, _tr("Nie udało się zmienić grafiki")))
+
+    def open_hardware(self) -> None:
+        """Okno "Co potrafi mój komputer". Sprawdzenie w tle; samo czyta, niczego nie zmienia."""
+        from kvimo.ui.hardware_dialog import HardwareDialog
+
+        conn = self._connection
+        if conn is None:
+            return
+        dialog = HardwareDialog(self)
+        closed = False
+
+        def done(state: hardware.HardwareState) -> None:
+            if not closed:
+                dialog.set_state(state)
+
+        def failed(exc: Exception) -> None:
+            log.warning("Sprawdzenie komputera: %r", exc)
+            if not closed:
+                dialog.show_error(_tr("Nie udało się sprawdzić komputera. Szczegóły są w logu."))
+
+        def load() -> None:
+            dialog.show_busy()
+            self.run_task(lambda: hardware.check(conn), done, failed)
+
+        dialog.refresh_requested.connect(load)
+        load()
+        dialog.exec()
+        # Wynik może przyjść po zamknięciu okna; wtedy go pomijamy.
+        closed = True
+        dialog.deleteLater()
 
     def _has_accel3d(self, uuid: str) -> bool:
         """Czy maszyna ma akcelerację 3D (według ostatnio wczytanych szczegółów)."""

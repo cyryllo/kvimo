@@ -1,0 +1,190 @@
+"""Ekran "Co potrafi mój komputer": odczyt z /sys i ocena na sztucznych drzewach plików.
+
+Prawdziwy komputer ma jeden zestaw sprzętu, więc scenariusze z planu (dwie karty,
+Intel z SR-IOV, wyłączone IOMMU, karta we wspólnej grupie) budujemy z plików.
+"""
+
+from __future__ import annotations
+
+import os
+from pathlib import Path
+
+from kvimo.hw import probe
+from kvimo.hw.report import Status, Verdict, build_report
+
+AMD, INTEL, NVIDIA = 0x1002, 0x8086, 0x10DE
+
+
+def make_root(tmp: Path, *, cpu: str = "AuthenticAMD", flags: str = "fpu svm sse",
+              iommu: bool = True, kvm: bool = True) -> Path:
+    (tmp / "proc").mkdir(parents=True)
+    (tmp / "proc/cpuinfo").write_text(f"vendor_id\t: {cpu}\nmodel name\t: Test CPU\n"
+                                      f"flags\t\t: {flags}\n")
+    (tmp / "proc/cmdline").write_text("BOOT_IMAGE=/vmlinuz ro quiet\n")
+    (tmp / "sys/bus/pci/devices").mkdir(parents=True)
+    (tmp / "sys/kernel/iommu_groups").mkdir(parents=True)
+    (tmp / "sys/class/iommu").mkdir(parents=True)
+    if iommu:
+        (tmp / "sys/class/iommu/ivhd0").mkdir()
+    if kvm:
+        (tmp / "dev").mkdir()
+        (tmp / "dev/kvm").write_text("")
+    return tmp
+
+
+def add_device(root: Path, address: str, pci_class: int, *, vendor: int = AMD,
+               driver: str = "", group: int | None = None, boot_vga: bool = False,
+               monitor: bool = False, sriov: int = 0) -> None:
+    dev = root / "sys/bus/pci/devices" / address
+    dev.mkdir()
+    (dev / "class").write_text(f"0x{pci_class:06x}\n")
+    (dev / "vendor").write_text(f"0x{vendor:04x}\n")
+    (dev / "device").write_text("0x1234\n")
+    if pci_class >> 16 == 0x03:
+        (dev / "boot_vga").write_text("1\n" if boot_vga else "0\n")
+        conn = dev / "drm/card0/card0-HDMI-A-1"
+        conn.mkdir(parents=True)
+        (conn / "status").write_text("connected\n" if monitor else "disconnected\n")
+    if sriov:
+        (dev / "sriov_totalvfs").write_text(f"{sriov}\n")
+    if driver:
+        drv = root / "sys/bus/pci/drivers" / driver
+        drv.mkdir(parents=True, exist_ok=True)
+        os.symlink(os.path.relpath(drv, dev), dev / "driver")
+    if group is not None:
+        gdir = root / "sys/kernel/iommu_groups" / str(group) / "devices"
+        gdir.mkdir(parents=True, exist_ok=True)
+        os.symlink(os.path.relpath(dev, gdir), gdir / address)
+        os.symlink(os.path.relpath(gdir.parent, dev), dev / "iommu_group")
+
+
+def report_for(root: Path, opengl_problem: str | None = None):  # noqa: ANN201
+    return build_report(probe.cpu_info(root), probe.kvm_usable(root), probe.iommu_info(root),
+                        probe.list_gpu_devices(root), opengl_problem)
+
+
+def cap(rep, key: str):  # noqa: ANN001, ANN201
+    return next(i for i in rep.capabilities if i.key == key)
+
+
+def chk(rep, key: str):  # noqa: ANN001, ANN201
+    return [i for i in rep.checks if i.key == key]
+
+
+def test_probe_reads_tree(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    add_device(root, "0000:0c:00.0", 0x030000, driver="amdgpu", group=21, boot_vga=True, monitor=True)
+    add_device(root, "0000:0c:00.1", 0x040300, driver="snd_hda_intel", group=21)
+    add_device(root, "0000:00:14.0", 0x0c0330, group=5)          # USB, nie karta
+    cpu = probe.cpu_info(root)
+    assert (cpu.vendor, cpu.model, cpu.virt_flag) == ("amd", "Test CPU", True)
+    info = probe.iommu_info(root)
+    assert info.enabled and info.groups == 2
+    (gpu,) = probe.list_gpu_devices(root)
+    assert (gpu.address, gpu.driver, gpu.boot_vga, gpu.displays, gpu.iommu_group) == (
+        "0000:0c:00.0", "amdgpu", True, True, 21)
+    assert [m.address for m in gpu.group_members] == ["0000:0c:00.1"]
+    assert gpu.isolated          # dźwięk HDMI tej samej karty nie przeszkadza
+
+
+def test_single_gpu_like_this_computer(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    add_device(root, "0000:0c:00.0", 0x030000, driver="amdgpu", group=21, boot_vga=True, monitor=True)
+    rep = report_for(root)
+    assert cap(rep, "linux3d").state is Verdict.YES
+    assert (cap(rep, "passthrough").state, cap(rep, "passthrough").reason) == (Verdict.ADVANCED, "single")
+    assert (cap(rep, "sriov").state, cap(rep, "sriov").reason) == (Verdict.NO, "not_intel")
+    assert chk(rep, "virt")[0].state is Status.OK and chk(rep, "iommu")[0].state is Status.OK
+    assert chk(rep, "gpu")[0].reason == "host"
+    assert rep.passthrough_gpu == ""
+
+
+def test_two_gpus_dedicated_goes_to_machine(tmp_path: Path) -> None:
+    root = make_root(tmp_path, cpu="GenuineIntel", flags="vmx")
+    add_device(root, "0000:00:02.0", 0x030000, vendor=INTEL, driver="i915", group=0,
+               boot_vga=True, monitor=True)
+    add_device(root, "0000:01:00.0", 0x030000, vendor=NVIDIA, driver="nvidia", group=12)
+    add_device(root, "0000:01:00.1", 0x040300, vendor=NVIDIA, group=12)
+    rep = report_for(root)
+    pt = cap(rep, "passthrough")
+    assert (pt.state, pt.params["gpu"]) == (Verdict.YES, "0000:01:00.0")
+    assert rep.passthrough_gpu == "0000:01:00.0"
+    assert [i.reason for i in chk(rep, "gpu")] == ["host", "free"]
+    assert cap(rep, "sriov").reason == "intel_unsupported"
+
+
+def test_dedicated_gpu_sharing_group(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    add_device(root, "0000:0c:00.0", 0x030000, group=21, boot_vga=True, monitor=True)
+    add_device(root, "0000:01:00.0", 0x030000, vendor=NVIDIA, group=3)
+    add_device(root, "0000:02:00.0", 0x0c0330, group=3)          # kontroler USB w tej samej grupie
+    rep = report_for(root)
+    assert (cap(rep, "passthrough").state, cap(rep, "passthrough").reason) == (Verdict.NO, "group")
+    shared = next(i for i in chk(rep, "gpu") if i.params["gpu"] == "0000:01:00.0")
+    assert (shared.state, shared.reason, shared.params["members"]) == (
+        Status.UNAVAILABLE, "shared", "0000:02:00.0")
+
+
+def test_iommu_off(tmp_path: Path) -> None:
+    root = make_root(tmp_path, cpu="GenuineIntel", flags="vmx", iommu=False)
+    add_device(root, "0000:00:02.0", 0x030000, vendor=INTEL, boot_vga=True, monitor=True)
+    add_device(root, "0000:01:00.0", 0x030000, vendor=NVIDIA)
+    rep = report_for(root)
+    iommu = chk(rep, "iommu")[0]
+    assert (iommu.state, iommu.reason) == (Status.TO_ENABLE, "intel")
+    assert (cap(rep, "passthrough").state, cap(rep, "passthrough").reason) == (
+        Verdict.NEEDS_CHANGE, "iommu")
+    assert chk(rep, "gpu")[1].reason == "unknown"
+
+
+def test_intel_sriov(tmp_path: Path) -> None:
+    root = make_root(tmp_path, cpu="GenuineIntel", flags="vmx")
+    add_device(root, "0000:00:02.0", 0x030000, vendor=INTEL, driver="xe", group=0,
+               boot_vga=True, monitor=True, sriov=7)
+    rep = report_for(root)
+    sriov = cap(rep, "sriov")
+    assert (sriov.state, sriov.params["count"]) == (Verdict.YES, "7")
+    assert chk(rep, "sriov")[0].state is Status.OK
+
+
+def test_no_virtualization(tmp_path: Path) -> None:
+    root = make_root(tmp_path, flags="fpu sse", kvm=False)
+    rep = report_for(root, opengl_problem="no_qemu_gl")
+    assert (chk(rep, "virt")[0].state, chk(rep, "virt")[0].reason) == (Status.TO_ENABLE, "bios")
+    assert cap(rep, "linux3d").state is Verdict.NO
+    assert cap(rep, "passthrough").reason == "virt"
+    assert chk(rep, "opengl")[0].reason == "no_qemu_gl"
+    # Flaga jest, ale /dev/kvm brak: KVM nie działa (np. moduł niezaładowany).
+    root2 = make_root(tmp_path / "b", kvm=False)
+    assert chk(report_for(root2), "virt")[0].reason == "kvm"
+
+
+def test_nodedev_name() -> None:
+    from kvimo.core.hardware import nodedev_name
+    assert nodedev_name("0000:0c:00.0") == "pci_0000_0c_00_0"
+
+
+def test_hardware_dialog_shows_report(app, tmp_path: Path) -> None:  # noqa: ANN001
+    from kvimo.core.hardware import HardwareState
+    from kvimo.ui.hardware_dialog import HardwareDialog, describe
+
+    root = make_root(tmp_path, cpu="GenuineIntel", flags="vmx")
+    add_device(root, "0000:00:02.0", 0x030000, vendor=INTEL, group=0, boot_vga=True, monitor=True)
+    add_device(root, "0000:01:00.0", 0x030000, vendor=NVIDIA, group=12)
+    rep = report_for(root)
+    names = {"0000:01:00.0": "NVIDIA RTX"}
+    state = HardwareState(probe.cpu_info(root), True, probe.iommu_info(root),
+                          tuple(probe.list_gpu_devices(root)), names, rep)
+    dialog = HardwareDialog(None)
+    assert not dialog.b_refresh.isEnabled()          # trwa sprawdzanie
+    dialog.set_state(state)
+    assert dialog.b_refresh.isEnabled()
+    assert len(dialog.rows) == len(rep.capabilities) + len(rep.checks)
+    assert dialog.rows[1].pill.property("kind") == "ok"       # Windows z własną kartą: TAK
+    assert "NVIDIA RTX" in dialog.rows[1].text.text()
+    # Każdy punkt ma tytuł i opis (żaden kod nie zostaje bez tekstu).
+    for item in rep.capabilities + rep.checks:
+        title, text = describe(item, names)
+        assert title and text, item
+    dialog.set_state(state)                                    # ponowne sprawdzenie
+    assert len(dialog.rows) == len(rep.capabilities) + len(rep.checks)

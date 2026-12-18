@@ -360,6 +360,15 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         font-size: {m.font_size_small}px;
         font-weight: 600;
     }}
+    /* Neutralny znaczek: "NIE", "Niedostępne" (np. ekran "Co potrafi mój komputer"). */
+    #pill[kind="off"] {{
+        background: {p.step_todo_bg};
+        color: {p.text_muted};
+        border-radius: 12px;
+        padding: 4px 10px;
+        font-size: {m.font_size_small}px;
+        font-weight: 600;
+    }}
 
     /* --- listy w kartach (snapshoty, dyski) --- */
     QListWidget {{

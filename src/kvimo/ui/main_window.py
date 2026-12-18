@@ -138,6 +138,10 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self.b_new.clicked.connect(self.new_machine)
         self.b_isos = self.add_header_button(self.tr("Obrazy płyt"), "disc")
         self.b_isos.clicked.connect(self.open_iso_library)
+        self.b_hardware = self.add_header_button(self.tr("Mój komputer"), "chip")
+        self.b_hardware.setToolTip(self.tr("Co potrafi ten komputer: wirtualizacja, IOMMU, "
+                                           "karty graficzne"))
+        self.b_hardware.clicked.connect(self.open_hardware)
         # Ustawienia działają też bez połączenia z libvirt.
         self.b_settings = self.add_header_button(self.tr("Ustawienia"), "settings")
         self.b_settings.setProperty("always", True)

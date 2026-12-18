@@ -54,6 +54,14 @@ i mówi, czego brakuje. Przy włączonym 3D nie ma podglądu ekranu w Kvimo
 i snapshotu działającej maszyny (ograniczenie QEMU), co program pokazuje wprost.
 Vulkan (Venus) czeka, aż libvirt zacznie go obsługiwać.
 
+### Mój komputer
+
+Przycisk „Mój komputer” w górnym pasku sprawdza, co potrafi ten komputer:
+wirtualizację w procesorze, IOMMU, karty graficzne (która wyświetla pulpit,
+czy jest w osobnej grupie IOMMU), akcelerację 3D dla Linuksa i podział karty
+Intel (SR-IOV). Odpowiada prostym TAK albo NIE z wyjaśnieniem, co włączyć.
+Sam odczyt: niczego w systemie nie zmienia.
+
 ### Kreator nowej maszyny
 
 Linux, Windows 10 i Windows 11. Program sam proponuje zasoby dopasowane do
@@ -120,7 +128,7 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 | 1 | Lista maszyn, kreator, ekran, snapshoty | gotowe |
 | 2 | USB, wspólne foldery, schowek, terminal, sieci | gotowe |
 | 3 | Akceleracja grafiki 3D dla maszyn z Linuksem (virtio-gpu) | OpenGL gotowe, Vulkan czeka na libvirt |
-| 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | w planach |
+| 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | sprawdzanie sprzętu gotowe, oddanie karty w planach |
 | 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | w planach |
 
 Później, między innymi: uruchamianie wybranych maszyn razem z komputerem,
@@ -181,7 +189,7 @@ Python 3 i PyQt6, a maszynami steruje libvirt-python. Kod dzieli się na trzy cz
 
 - `src/kvimo/core/`: cała rozmowa z libvirt (maszyny, snapshoty, sieci, USB...),
 - `src/kvimo/hw/`: odczyt informacji o komputerze (firmware UEFI, sieć hosta,
-  możliwości QEMU),
+  możliwości QEMU, procesor, IOMMU i karty graficzne) i ich ocena (`report.py`),
 - `src/kvimo/ui/`: okna. Nie wołają libvirt bezpośrednio, tylko funkcje z `core`,
   zawsze w wątku tła (`ui/tasks.py`). Okno główne (`ui/main_window.py`) składa się
   z części w `ui/window/`: akcje na maszynie, sieć, urządzenia (USB, napędy,
