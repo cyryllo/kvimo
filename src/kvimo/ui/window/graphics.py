@@ -69,6 +69,16 @@ class GraphicsMixin:
                       lambda _r: self._load_details(uuid),
                       lambda exc: show_error(self, exc, _tr("Nie udało się zmienić grafiki")))
 
+    def _raise_video_memory(self) -> None:
+        """Strona Ekran: zwiększenie pamięci obrazu karty QXL (wyższe rozdzielczości)."""
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: gpu.raise_video_memory(conn, uuid),
+                      lambda _r: self._load_details(uuid),
+                      lambda exc: show_error(self, exc, _tr("Nie udało się zmienić pamięci obrazu")))
+
     def open_hardware(self) -> None:
         """Okno "Co potrafi mój komputer". Sprawdzenie w tle; samo czyta, niczego nie zmienia."""
         from kvimo.ui.hardware_dialog import HardwareDialog

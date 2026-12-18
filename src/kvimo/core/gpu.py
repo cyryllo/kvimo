@@ -277,3 +277,39 @@ def set_opengl(conn: LibvirtConnection, uuid: str, enabled: bool, render_node: s
     call("Zapis konfiguracji maszyny", lambda: conn.raw.defineXML(new_xml))
     log.info("Akceleracja 3D w %s: %s%s", uuid, "OpenGL" if enabled else "wyłączona",
              f" ({render_node})" if enabled and render_node else "")
+
+
+# --- pamięć obrazu karty QXL (maszyny z Windows) -----------------------------------
+
+# 64 MB pamięci obrazu: starcza na 4K (3840x2160x4 B = ok. 33 MB) i szerokie monitory.
+# Domyślne 16 MB libvirt mieści tylko ok. 2560x1440, więc Windows nie pokazywał
+# rozdzielczości np. 3440x1440 (sprawdzone: QEMU 10.0 przyjmuje te wartości).
+QXL_VGAMEM_KIB = 65536
+QXL_VRAM_KIB = 65536
+QXL_RAM_KIB = 131072
+
+
+def with_more_video_memory(xml: str) -> str:
+    """XML maszyny z kartą QXL powiększoną do 64 MB pamięci obrazu."""
+    register_namespaces(xml)
+    root = ET.fromstring(xml)
+    model = _primary_video(root)
+    if model is None or model.get("type") != "qxl":
+        raise MachineError(MachineProblem.NOT_SUPPORTED, "Maszyna nie ma karty QXL")
+    for attr, value in (("ram", QXL_RAM_KIB), ("vram", QXL_VRAM_KIB), ("vgamem", QXL_VGAMEM_KIB)):
+        current = model.get(attr)
+        if not (current and current.isdigit() and int(current) >= value):
+            model.set(attr, str(value))
+    return ET.tostring(root, encoding="unicode")
+
+
+def raise_video_memory(conn: LibvirtConnection, uuid: str) -> None:
+    """Zwiększa pamięć obrazu karty QXL. Tylko przy wyłączonej maszynie (zmiana sprzętu)."""
+    libvirt = connection._load_libvirt()
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.SHUTOFF}, "Zmiana pamięci obrazu")
+    xml = call("Konfiguracja maszyny",
+               lambda: dom.XMLDesc(getattr(libvirt, "VIR_DOMAIN_XML_INACTIVE", 2)))
+    new_xml = with_more_video_memory(xml)
+    call("Zapis konfiguracji maszyny", lambda: conn.raw.defineXML(new_xml))
+    log.info("Pamięć obrazu QXL w %s: %d KiB", uuid, QXL_VGAMEM_KIB)

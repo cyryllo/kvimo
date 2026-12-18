@@ -307,6 +307,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self.details.snapshot_requested.connect(self._on_snapshot_action)
         self.details.guest_channels_requested.connect(self._enable_guest_channels)
         self.details.graphics_card.change_requested.connect(self._on_graphics_change)
+        self.details.graphics_card.video_memory_requested.connect(self._raise_video_memory)
         self.details.usb_toggled.connect(self._on_usb_toggled)
         self.details.usb_rule_changed.connect(self._on_usb_rule_changed)
         self.details.share_add_requested.connect(self._add_share)

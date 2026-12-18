@@ -252,6 +252,8 @@ class MachineDetails:
     serial: bool = False             # port szeregowy (konsola w zakładce Terminal)
     accel3d: bool = False            # karta virtio z akceleracją 3D (OpenGL, VirGL)
     spice_gl: bool = False           # starsze ustawienie 3D: OpenGL wprost w SPICE (0.4.1)
+    video_model: str = ""            # karta graficzna maszyny, np. "virtio", "qxl"
+    vgamem_kib: int | None = None    # pamięć obrazu karty QXL (decyduje o maks. rozdzielczości)
 
     @property
     def is_windows(self) -> bool:
@@ -272,6 +274,8 @@ class _ParsedXml:
     serial: bool = False
     accel3d: bool = False
     spice_gl: bool = False
+    video_model: str = ""
+    vgamem_kib: int | None = None
 
 
 def register_namespaces(xml: str) -> None:
@@ -296,6 +300,19 @@ def has_accel3d(root: ET.Element) -> bool:
         if model.get("type") == "virtio" and acc is not None and acc.get("accel3d") == "yes":
             return True
     return False
+
+
+def _video_info(root: ET.Element) -> dict[str, Any]:
+    """Model głównej karty graficznej i (dla QXL) jej pamięć obrazu w KiB."""
+    models = root.findall("./devices/video/model")
+    model = next((m for m in models if m.get("primary") == "yes"), models[0] if models else None)
+    if model is None:
+        return {"video_model": "", "vgamem_kib": None}
+    vgamem = model.get("vgamem")
+    if model.get("type") == "qxl" and vgamem is None:
+        vgamem = "16384"   # domyślna wartość libvirt dla QXL
+    return {"video_model": model.get("type", ""),
+            "vgamem_kib": int(vgamem) if vgamem and vgamem.isdigit() else None}
 
 
 def parse_domain_xml(xml: str) -> _ParsedXml:
@@ -347,6 +364,7 @@ def parse_domain_xml(xml: str) -> _ParsedXml:
         accel3d=has_accel3d(root),
         spice_gl=any(g.get("enable") == "yes"
                      for g in root.findall("./devices/graphics[@type='spice']/gl")),
+        **_video_info(root),
     )
 
 
@@ -398,7 +416,8 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
                           memory_locked=parsed.memory_locked, os_id=parsed.os_id,
                           channels=parsed.channels, graphics=parsed.graphics,
                           serial=parsed.serial, accel3d=parsed.accel3d,
-                          spice_gl=parsed.spice_gl)
+                          spice_gl=parsed.spice_gl, video_model=parsed.video_model,
+                          vgamem_kib=parsed.vgamem_kib)
 
 
 # --- pierwsze uruchomienie instalatora Windows ---------------------------------

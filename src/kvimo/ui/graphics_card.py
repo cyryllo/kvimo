@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import (
     QButtonGroup, QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
 )
 
-from kvimo.core.gpu import HostSupport
+from kvimo.core.gpu import QXL_VGAMEM_KIB, HostSupport
 from kvimo.core.machines import MachineDetails, MachineState
 from kvimo.ui import icons, theme
 from kvimo.ui.machine_list import repolish
@@ -47,6 +47,7 @@ class GraphicsCard(QWidget):
     """Stan grafiki maszyny. `change_requested`: użytkownik chce zmienić tryb."""
 
     change_requested = pyqtSignal()
+    video_memory_requested = pyqtSignal()   # zwiększ pamięć obrazu karty QXL
 
     def __init__(self) -> None:
         super().__init__()
@@ -69,7 +70,15 @@ class GraphicsCard(QWidget):
         self.change = QPushButton(icons.icon("settings"), _tr("Zmień tryb"))
         self.change.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
         self.change.clicked.connect(self.change_requested)
-        col.addWidget(self.change, 0, Qt.AlignmentFlag.AlignLeft)
+        self.more_memory = QPushButton(icons.icon("monitor"), _tr("Zwiększ pamięć obrazu do 64 MB"))
+        self.more_memory.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        self.more_memory.clicked.connect(self.video_memory_requested)
+        self.more_memory.hide()
+        buttons = QHBoxLayout()
+        buttons.addWidget(self.change)
+        buttons.addWidget(self.more_memory)
+        buttons.addStretch(1)
+        col.addLayout(buttons)
 
     def _pill(self, kind: str, text: str) -> None:
         self.pill.setProperty("kind", kind)
@@ -104,12 +113,23 @@ class GraphicsCard(QWidget):
             notes.append(problem or _tr("Ten komputer może dać tej maszynie płynny pulpit "
                                         "i 3D (OpenGL) na karcie {gpu}.").format(
                 gpu=gpu_label(support)))
+        # Pamięć obrazu karty QXL (Windows): od niej zależy najwyższa rozdzielczość.
+        small = (details.video_model == "qxl" and details.vgamem_kib is not None
+                 and details.vgamem_kib < QXL_VGAMEM_KIB)
+        if details.video_model == "qxl" and details.vgamem_kib:
+            notes.append(_tr("Pamięć obrazu karty: {mb} MB.").format(mb=details.vgamem_kib // 1024))
+            if small:
+                notes.append(_tr("To starcza do ok. 2560×1440. Na szerszym monitorze albo 4K "
+                                 "system w maszynie nie pokaże jego rozdzielczości; zwiększ "
+                                 "pamięć obrazu do 64 MB."))
+        self.more_memory.setVisible(small)
+        self.more_memory.setEnabled(off)
         # Windows bez 3D nie ma czego zmieniać; z 3D (np. włączone ręcznie) może je wyłączyć.
         can_change = details.accel3d or not details.is_windows
         self.change.setVisible(can_change)
         self.change.setEnabled(off)
-        if can_change and not off:
-            notes.append(_tr("Wyłącz maszynę, żeby zmienić tryb."))
+        if (can_change or small) and not off:
+            notes.append(_tr("Wyłącz maszynę, żeby zmienić ustawienia ekranu."))
         self.note.setText("\n".join(notes))
 
 

@@ -255,3 +255,45 @@ def test_graphics_card_old_setting(app) -> None:  # noqa: ANN001
     assert card.pill.property("kind") == "warn" and "Zmień tryb" in card.note.text()
     card.set_state(_details(MachineState.SHUTOFF, True), ok)
     assert card.pill.property("kind") == "ok" and "Zmień tryb" not in card.note.text()
+
+
+# --- pamięć obrazu karty QXL (Windows) -----------------------------------------------
+
+QXL_DEFAULT = ("<domain type='kvm'><name>w</name><devices>"
+               "<video><model type='qxl' ram='65536' vram='65536' vgamem='16384' heads='1' "
+               "primary='yes'/></video></devices></domain>")
+
+
+def test_qxl_video_memory() -> None:
+    assert machines.parse_domain_xml(QXL_DEFAULT).vgamem_kib == 16384
+    assert machines.parse_domain_xml(QXL_DEFAULT).video_model == "qxl"
+    # Bez atrybutu vgamem libvirt daje 16 MB.
+    bare = QXL_DEFAULT.replace(" vgamem='16384'", "")
+    assert machines.parse_domain_xml(bare).vgamem_kib == 16384
+    model = ET.fromstring(gpu.with_more_video_memory(QXL_DEFAULT)).find("./devices/video/model")
+    assert (model.get("vgamem"), model.get("vram"), model.get("ram")) == ("65536", "65536", "131072")
+    with pytest.raises(machines.MachineError):          # karta virtio: nie dotyczy
+        gpu.with_more_video_memory(_linux_xml())
+
+
+def test_windows_template_has_64mb_video_memory() -> None:
+    spec = MachineSpec("W", "windows11", "/iso/w.iso", vcpus=4, memory_gib=8, disk_gib=80,
+                       lock_memory=False)
+    fw = UefiFirmware("/usr/share/OVMF/OVMF_CODE_4M.ms.fd", "/usr/share/OVMF/OVMF_VARS_4M.ms.fd",
+                      secure_boot=True, requires_smm=True, description="test")
+    xml = render_xml(spec, disk="/p/d.qcow2", iso="/iso/w.iso", nvram="/p/n.qcow2", firmware=fw)
+    assert machines.parse_domain_xml(xml).vgamem_kib == gpu.QXL_VGAMEM_KIB
+
+
+def test_graphics_card_offers_more_video_memory(app) -> None:  # noqa: ANN001
+    from dataclasses import replace
+    from kvimo.ui.graphics_card import GraphicsCard
+
+    card = GraphicsCard()
+    win = replace(_details(MachineState.SHUTOFF, False, windows=True), video_model="qxl",
+                  vgamem_kib=16384)
+    card.set_state(win, gpu.HostSupport((CARD_OK,), True))
+    assert card.more_memory.isVisibleTo(card) and card.more_memory.isEnabled()
+    assert "16 MB" in card.note.text()
+    card.set_state(replace(win, vgamem_kib=65536), gpu.HostSupport((CARD_OK,), True))
+    assert not card.more_memory.isVisibleTo(card)

@@ -93,7 +93,9 @@
     <sound model='ich9'/>
     <audio id='1' type='spice'/>
     <video>
-      <model type='qxl' heads='1' primary='yes'/>
+      <!-- 64 MB pamięci obrazu: domyślne 16 MB starcza tylko do ok. 2560x1440,
+           więc Windows nie pokazywał rozdzielczości szerszych monitorów i 4K. -->
+      <model type='qxl' ram='131072' vram='65536' vgamem='65536' heads='1' primary='yes'/>
     </video>
     <tpm model='tpm-crb'>
       <backend type='emulator' version='2.0'/>

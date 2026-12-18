@@ -267,8 +267,11 @@ class SummaryView(QScrollArea):
         self._show_network()
         self._show_guest(details)
 
-    def set_graphics(self, text: str) -> None:
-        self.sections[PAGE_DISPLAY].set_rows([(_tr("Grafika"), text)])
+    def set_graphics(self, text: str, memory: str = "") -> None:
+        rows = [(_tr("Grafika"), text)]
+        if memory:
+            rows.append((_tr("Pamięć obrazu"), memory))
+        self.sections[PAGE_DISPLAY].set_rows(rows)
 
     def set_drives(self, drives: list) -> None:
         """Napędy CD/DVD (isos.CdDrive): nazwa i włożona płyta."""
