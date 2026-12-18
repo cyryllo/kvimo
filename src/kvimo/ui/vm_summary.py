@@ -78,9 +78,9 @@ class _Section(QFrame):
         col.addLayout(head)
         self._grid = QGridLayout()
         self._grid.setContentsMargins(0, 0, 0, 0)
-        self._grid.setHorizontalSpacing(24)
+        # Kolumna opisów tak szeroka, jak najdłuższy opis w ramce: wartości blisko opisów.
+        self._grid.setHorizontalSpacing(16)
         self._grid.setVerticalSpacing(4)
-        self._grid.setColumnMinimumWidth(0, 140)
         self._grid.setColumnStretch(1, 1)
         col.addLayout(self._grid)
         # Ramka bywa wyższa niż treść (równa siatka): wolne miejsce pod wierszami.
@@ -152,9 +152,10 @@ class SummaryView(QScrollArea):
         # podglądu dla szerszego pola i obraz wychodził wąski i wysoki.
         width = theme.METRICS.preview_width
         self.screen.setFixedSize(width, width * 10 // 16)
-        pcol.addWidget(self.screen, 0, Qt.AlignmentFlag.AlignLeft)
+        pcol.addWidget(self.screen, 0, Qt.AlignmentFlag.AlignHCenter)
         self.screen_hint = QLabel(objectName="cardNote")
         self.screen_hint.setWordWrap(True)
+        self.screen_hint.setAlignment(Qt.AlignmentFlag.AlignHCenter)
         pcol.addWidget(self.screen_hint)
 
         change = _tr("Zmień…")
