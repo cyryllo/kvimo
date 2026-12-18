@@ -77,7 +77,10 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
       włączeniu OpenGL w Kvimo `eglinfo` w maszynie pokazuje `virgl (AMD Radeon
       Graphics…)`; przełączanie trybu w oknie w obie strony; komunikat przy
       snapshocie działającej maszyny; snapshot wyłączonej maszyny działa.
-- [ ] **Debian z pulpitem** (GNOME albo KDE):
+- [ ] **Debian z pulpitem** (GNOME albo KDE). Częściowo sprawdzone 18.12.2026 na
+      maszynie testowej z KDE Plasma: `glxinfo -B` pokazuje `virgl (AMD Radeon…)`,
+      glxgears bez synchronizacji ok. 500–1800 klatek/s, rozdzielczość dopasowuje
+      się do okna. Zostaje ocena płynności pulpitu i gra 3D.
   1. Wyłącz maszynę. W przeglądzie karta „Grafika” → „Zmień tryb” → „OpenGL (VirGL)” → Zapisz.
   2. Uruchom maszynę i kliknij „Otwórz ekran”.
   3. W maszynie: `glxinfo -B` (pakiet mesa-utils) pokazuje `virgl`, a nie `llvmpipe`.
