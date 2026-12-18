@@ -45,8 +45,7 @@ class GraphicsMixin:
                       lambda exc: log.warning("Sprawdzenie akceleracji 3D: %r", exc))
 
     def _show_graphics(self, details: MachineDetails) -> None:
-        if self.details.info is not None and self.details.info.uuid == details.info.uuid:
-            self.details.graphics_card.set_state(details, self._gpu_support)
+        self.details.set_graphics(details, self._gpu_support)
 
     def _on_graphics_change(self) -> None:
         from kvimo.ui.graphics_card import GraphicsModeDialog

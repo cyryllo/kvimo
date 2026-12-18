@@ -510,3 +510,34 @@ def delete(conn: LibvirtConnection, uuid: str) -> None:
     flags = undefine_flags(_libvirt(), conn.info.hypervisor)
     call(f"Usunięcie maszyny {uuid}", lambda: dom.undefineFlags(flags))
     log.info("Usunięto maszynę %s (%s), dyski zostały na miejscu", dom.name(), uuid)
+
+
+# --- procesor i pamięć (okno "Ustawienia" maszyny) -------------------------------
+
+def set_resources(conn: LibvirtConnection, uuid: str, vcpus: int, memory_mib: int) -> None:
+    """Zmienia liczbę rdzeni i pamięć w konfiguracji. Tylko przy wyłączonej maszynie.
+
+    DLACZEGO kolejność zależy od kierunku: libvirt nie przyjmie bieżącej wartości
+    większej od maksymalnej ani maksymalnej mniejszej od bieżącej. Przy zwiększaniu
+    najpierw maksimum, przy zmniejszaniu najpierw wartość bieżąca.
+    """
+    if vcpus < 1 or memory_mib < 1:
+        raise MachineError(MachineProblem.NOT_SUPPORTED, f"Złe zasoby: {vcpus} vCPU, {memory_mib} MiB")
+    libvirt = _libvirt()
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.SHUTOFF}, "Zmiana zasobów")
+    info = call("Dane maszyny", lambda: _info(dom))
+    cfg = libvirt.VIR_DOMAIN_VCPU_CONFIG
+    vcpu_steps = [(vcpus, cfg | libvirt.VIR_DOMAIN_VCPU_MAXIMUM), (vcpus, cfg)]
+    if vcpus < info.vcpus:
+        vcpu_steps.reverse()
+    for count, flags in vcpu_steps:
+        call("Zmiana liczby rdzeni", lambda c=count, f=flags: dom.setVcpusFlags(c, f))
+    kib = memory_mib * 1024
+    mem_cfg = libvirt.VIR_DOMAIN_MEM_CONFIG
+    mem_steps = [(kib, mem_cfg | libvirt.VIR_DOMAIN_MEM_MAXIMUM), (kib, mem_cfg)]
+    if memory_mib < info.memory_mib:
+        mem_steps.reverse()
+    for size, flags in mem_steps:
+        call("Zmiana pamięci", lambda s=size, f=flags: dom.setMemoryFlags(s, f))
+    log.info("Zasoby maszyny %s: %d rdzeni, %d MiB", uuid, vcpus, memory_mib)

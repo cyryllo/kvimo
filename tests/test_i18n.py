@@ -50,7 +50,7 @@ def test_windows_are_translated(english: QTranslator) -> None:
 
     window = MainWindow(autoconnect=False)
     assert window.b_new.text() == "New machine"
-    assert window.details.tabs.tabText(0) == "Overview"
+    assert window.details.tabs.tabText(0) == "Details"
     assert cores_text(1) == "1 core" and cores_text(4) == "4 cores" and cores_text(12) == "12 cores"
 
 

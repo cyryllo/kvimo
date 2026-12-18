@@ -118,8 +118,9 @@ class DevicesMixin:
 
         def done(nics: list) -> None:
             if self.details.info is not None and self.details.info.uuid == uuid:
-                tab.set_machine(uuid, True, details.serial, details.is_windows,
-                                [a for n in nics for a in n.addresses])
+                addresses = [a for n in nics for a in n.addresses]
+                tab.set_machine(uuid, True, details.serial, details.is_windows, addresses)
+                self.details.set_addresses(uuid, addresses)
 
         self.run_task(lambda: networks.list_nics(conn, uuid), done,
                       lambda exc: log.debug("Adresy maszyny %s: %r", uuid, exc))
@@ -153,8 +154,7 @@ class DevicesMixin:
             return
 
         def done(drives: list) -> None:
-            if self.details.info is not None and self.details.info.uuid == uuid:
-                self.details.cd_card.set_drives(drives)
+            self.details.set_drives(uuid, drives)
 
         self.run_task(lambda: isos.list_drives(conn, uuid), done,
                       lambda exc: log.warning("Napędy maszyny %s: %r", uuid, exc))

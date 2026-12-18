@@ -1,7 +1,7 @@
-"""Prawa część okna głównego: wybrana maszyna, przyciski akcji i zakładki.
+"""Prawa część okna głównego: wybrana maszyna, przyciski akcji i widoki.
 
-Zakładki: Przegląd, Terminal, Sieć, USB, Foldery i Snapshoty. Grafika (etap 3)
-jest kartą w przeglądzie, jak w makiecie.
+Widoki: Szczegóły (lista parametrów w sekcjach), Snapshoty i Terminal. Ustawienia
+maszyny są w osobnym oknie z listą stron (ui/machine_settings.py), jak w VirtualBoxie.
 Panel nie woła core: wysyła sygnał `action_requested`, a resztę robi okno główne.
 """
 
@@ -10,7 +10,7 @@ from __future__ import annotations
 from PyQt6.QtCore import QCoreApplication, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QImage, QPixmap
 from PyQt6.QtWidgets import (
-    QFrame, QGridLayout, QHBoxLayout, QLabel, QMenu, QPushButton, QScrollArea, QSizePolicy,
+    QFrame, QHBoxLayout, QLabel, QMenu, QPushButton, QSizePolicy,
     QTabWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
@@ -18,6 +18,10 @@ from kvimo.core import console
 from kvimo.core.machines import MachineDetails, MachineInfo, MachineState, NetworkKind
 from kvimo.ui import icons, theme
 from kvimo.ui.console_tips import keys_text
+from kvimo.ui.vm_summary import (
+    PAGE_DISPLAY, PAGE_GENERAL, PAGE_GUEST, PAGE_NETWORK, PAGE_SHARES, PAGE_STORAGE, PAGE_SYSTEM,
+    PAGE_USB,
+)
 from kvimo.ui.machine_list import repolish, state_key, state_text
 
 GB = 1024 ** 3
@@ -128,73 +132,6 @@ def card(title: str, note: str = "") -> tuple[QFrame, QVBoxLayout]:
     return frame, layout
 
 
-class ResourceRow(QWidget):
-    def __init__(self, label: str) -> None:
-        super().__init__()
-        row = QHBoxLayout(self)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.addWidget(QLabel(label, objectName="rowLabel"))
-        row.addStretch(1)
-        self.value = QLabel("—", objectName="rowValue")
-        self.value.setTextFormat(Qt.TextFormat.PlainText)
-        row.addWidget(self.value)
-
-
-class OverviewTab(QScrollArea):
-    """Zakładka "Przegląd": karty Ekran i Zasoby (+ karty dokładane z zewnątrz)."""
-
-    def __init__(self) -> None:
-        super().__init__()
-        self.setWidgetResizable(True)
-        body = QWidget(objectName="scrollBody")
-        self._grid = QGridLayout(body)
-        self._grid.setContentsMargins(0, theme.METRICS.gap, theme.METRICS.scroll_gap, 0)  # odstęp od paska przewijania
-        self._grid.setSpacing(theme.METRICS.gap)
-        self.setWidget(body)
-
-        screen_card, screen_layout = card(_tr("Ekran"), _tr("podgląd na żywo, co 5 s"))
-        self.screen = ScreenView()
-        screen_layout.addWidget(self.screen)
-        self.screen_hint = QLabel(objectName="cardNote")
-        self.screen_hint.setWordWrap(True)
-        screen_layout.addWidget(self.screen_hint)
-
-        res_card, res_layout = card(_tr("Zasoby"))
-        res_layout.setSpacing(14)
-        self.cpu = ResourceRow(_tr("Procesor"))
-        self.memory = ResourceRow(_tr("Pamięć"))
-        self.disk = ResourceRow(_tr("Dysk"))
-        self.network = ResourceRow(_tr("Sieć"))
-        self.firmware = ResourceRow(_tr("Uruchamianie"))
-        for row in (self.cpu, self.memory, self.disk, self.network, self.firmware):
-            res_layout.addWidget(row)
-        res_layout.addStretch(1)
-
-        self._grid.addWidget(screen_card, 0, 0)
-        self._grid.addWidget(res_card, 0, 1)
-        self._grid.setColumnStretch(0, 1)
-        self._grid.setColumnStretch(1, 1)
-        self._next = 2   # następne wolne miejsce w siatce (2 kolumny)
-        self._grid.setRowStretch(10, 1)
-
-    def add_card(self, widget: QWidget) -> None:
-        self._grid.addWidget(widget, self._next // 2, self._next % 2)
-        self._next += 1
-
-    def set_details(self, details: MachineDetails) -> None:
-        info = details.info
-        self.cpu.value.setText(cores_text(info.vcpus))
-        memory = memory_text(info.memory_mib)
-        if details.memory_locked:
-            memory += _tr(", zablokowana")
-        self.memory.value.setText(memory)
-        sizes = [d.capacity_bytes for d in details.disks if d.device == "disk"]
-        known = [s for s in sizes if s]
-        self.disk.value.setText(size_text(sum(known)) if known else (_tr("brak") if not sizes else "—"))
-        self.network.value.setText(network_text(details.nics[0].kind if details.nics else None))
-        self.firmware.value.setText("UEFI" if details.uefi else "BIOS")
-
-
 def guest_tools_hint(windows: bool) -> str:
     if windows:
         return _tr("Zainstaluj w maszynie program virtio-win-guest-tools z płyty ze "
@@ -263,9 +200,17 @@ class GuestCard(QWidget):
 
 
 class VmDetails(QWidget):
-    """Panel wybranej maszyny. `action_requested(nazwa)`: open_screen, start, pause,
-    resume, shutdown, force_off, delete. `snapshot_requested(akcja, nazwa)`: create,
-    revert, delete."""
+    """Panel wybranej maszyny: nagłówek z akcjami i widoki Szczegóły, Snapshoty, Terminal.
+
+    Ustawienia (system, ekran, dyski i napędy, sieć, USB, foldery, schowek) są
+    w osobnym oknie "Ustawienia maszyny" (ui/machine_settings.py), jak w VirtualBoxie.
+    Widżety stron (np. `network_tab`, `cd_card`) są polami tej klasy, więc okno
+    główne obsługuje je tak jak wcześniej.
+
+    Sygnały: `action_requested(nazwa)`: open_screen, start, pause, resume, shutdown,
+    force_off, delete, screen_help. `snapshot_requested(akcja, nazwa)`: create,
+    revert, delete.
+    """
 
     action_requested = pyqtSignal(str)
     snapshot_requested = pyqtSignal(str, str)
@@ -274,13 +219,16 @@ class VmDetails(QWidget):
     usb_rule_changed = pyqtSignal(object, bool)   # (UsbDevice, zawsze do tej maszyny?)
     share_add_requested = pyqtSignal()
     share_remove_requested = pyqtSignal(str)      # tag folderu
+    resources_change_requested = pyqtSignal(int, int)   # (rdzenie, pamięć MiB)
+    host_resources_needed = pyqtSignal()          # strona System potrzebuje danych komputera
+    network_shown = pyqtSignal()                  # otwarto stronę Sieć: trzeba ją wczytać
 
     def __init__(self, window: object = None) -> None:
         super().__init__()
         pad = theme.METRICS.page_padding
         col = QVBoxLayout(self)
         col.setContentsMargins(pad, pad, pad, pad)
-        col.setSpacing(20)
+        col.setSpacing(16)
 
         # Nagłówek: nazwa, stan, przyciski
         head = QHBoxLayout()
@@ -312,6 +260,12 @@ class VmDetails(QWidget):
         self.b_pause = button(_tr("Wstrzymaj"), "pause", "pause")
         self.b_shutdown = button(_tr("Wyłącz"), "power", "shutdown")
         self.b_force = button(_tr("Wymuś wyłączenie"), "stop", "force_off")
+        self.b_settings = QPushButton(icons.icon("settings"), _tr("Ustawienia…"))
+        self.b_settings.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        self.b_settings.setToolTip(_tr("Procesor, pamięć, ekran, dyski i napędy, sieć, USB, "
+                                       "foldery wspólne"))
+        self.b_settings.clicked.connect(lambda: self.open_settings(PAGE_GENERAL))
+        head.addWidget(self.b_settings)
         self.b_delete = button(_tr("Usuń"), "trash", "delete")
 
         # Menu "więcej" przy działającej maszynie: rzadkie i groźne akcje schowane.
@@ -343,7 +297,7 @@ class VmDetails(QWidget):
         self.banner.hide()
         col.addWidget(self.banner)
 
-        # Ogólny pasek informacji (np. pomocnik instalatora Windows).
+        # Ogólny pasek informacji (np. pomocnik instalatora Windows, awaria maszyny).
         self.info_banner = QLabel(objectName="infoBanner")
         self.info_banner.setWordWrap(True)
         self.info_banner.hide()
@@ -353,55 +307,84 @@ class VmDetails(QWidget):
         self._info_timer.timeout.connect(self.info_banner.hide)
         col.addWidget(self.info_banner)
 
+        # Widoki: Szczegóły (lista parametrów), Snapshoty, Terminal.
+        from kvimo.ui.network_tab import NetworkTab
+        from kvimo.ui.shares_tab import SharesTab
+        from kvimo.ui.snapshots_tab import SnapshotsTab
+        from kvimo.ui.terminal_tab import TerminalTab
+        from kvimo.ui.usb_tab import UsbTab
+        from kvimo.ui.vm_summary import SECTION_SNAPSHOTS, SummaryView
+
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
-        self.overview = OverviewTab()
-        self.tabs.addTab(self.overview, _tr("Przegląd"))
-        # Import tutaj: snapshots_tab korzysta z funkcji tego modułu (card, plural_pl).
-        from kvimo.ui.snapshots_tab import SnapshotsCard, SnapshotsTab
-        from kvimo.ui.shares_tab import SharesCard, SharesTab
-        from kvimo.ui.usb_tab import UsbCard, UsbTab
-        # Karty w kolejności z makiety: Ekran, Zasoby, Grafika, USB, Foldery, Snapshoty,
-        # a na końcu schowek (nowa karta etapu 2).
-        from kvimo.ui.graphics_card import GraphicsCard
-        self.graphics_card = GraphicsCard()
-        self.overview.add_card(self.graphics_card)
-        self.usb_card = UsbCard()
-        self.overview.add_card(self.usb_card)
-        from kvimo.ui.iso_library import CdDrivesCard
-        self.cd_card = CdDrivesCard()
-        self.overview.add_card(self.cd_card)
-        self.shares_card = SharesCard()
-        self.shares_card.add_requested.connect(self.share_add_requested)
-        self.overview.add_card(self.shares_card)
-        self.snapshots_card = SnapshotsCard()
-        self.snapshots_card.requested.connect(self.snapshot_requested)
-        self.overview.add_card(self.snapshots_card)
-        self.guest_card = GuestCard()
-        self.guest_card.enable_requested.connect(self.guest_channels_requested)
-        self.overview.add_card(self.guest_card)
-
-        from kvimo.ui.network_tab import NetworkTab
-        from kvimo.ui.terminal_tab import TerminalTab
-        self.terminal_tab = TerminalTab(window)
-        self.tabs.addTab(self.terminal_tab, _tr("Terminal"))
-        self.network_tab = NetworkTab()
-        self.tabs.addTab(self.network_tab, _tr("Sieć"))
-        self.usb_tab = UsbTab()
-        self.tabs.addTab(self.usb_tab, _tr("USB"))
-        self.shares_tab = SharesTab()
-        self.shares_tab.add_requested.connect(self.share_add_requested)
-        self.shares_tab.remove_requested.connect(self.share_remove_requested)
-        self.tabs.addTab(self.shares_tab, _tr("Foldery"))
+        self.summary = SummaryView()
+        self.summary.settings_requested.connect(
+            lambda key: self.tabs.setCurrentWidget(self.snapshots_tab)
+            if key == SECTION_SNAPSHOTS else self.open_settings(key))
+        self.tabs.addTab(self.summary, _tr("Szczegóły"))
         self.snapshots_tab = SnapshotsTab()
         self.snapshots_tab.requested.connect(self.snapshot_requested)
         self.tabs.addTab(self.snapshots_tab, _tr("Snapshoty"))
-        for usb_list in (self.usb_card.list, self.usb_tab.list):
-            usb_list.toggled.connect(self.usb_toggled)
-            usb_list.rule_changed.connect(self.usb_rule_changed)
+        self.terminal_tab = TerminalTab(window)
+        self.tabs.addTab(self.terminal_tab, _tr("Terminal"))
         col.addWidget(self.tabs, 1)
 
+        # Strony okna ustawień (te same widżety, które wcześniej były kartami i zakładkami).
+        from kvimo.ui.graphics_card import GraphicsCard
+        from kvimo.ui.iso_library import CdDrivesCard
+        from kvimo.ui.machine_settings import (
+            GeneralPage, MachineSettingsDialog, StoragePage, SystemPage,
+        )
+        self.general_page = GeneralPage()
+        self.system_page = SystemPage()
+        self.system_page.save_requested.connect(self.resources_change_requested)
+        self.graphics_card = GraphicsCard()
+        self.cd_card = CdDrivesCard()
+        self.storage_page = StoragePage(self.cd_card)
+        self.network_tab = NetworkTab()
+        self.usb_tab = UsbTab()
+        self.usb_tab.list.toggled.connect(self.usb_toggled)
+        self.usb_tab.list.rule_changed.connect(self.usb_rule_changed)
+        self.shares_tab = SharesTab()
+        self.shares_tab.add_requested.connect(self.share_add_requested)
+        self.shares_tab.remove_requested.connect(self.share_remove_requested)
+        self.guest_card = GuestCard()
+        self.guest_card.enable_requested.connect(self.guest_channels_requested)
+        self.settings_dialog = MachineSettingsDialog(self, [
+            (PAGE_GENERAL, _tr("Ogólne"), self.general_page),
+            (PAGE_SYSTEM, _tr("System"), self.system_page),
+            (PAGE_DISPLAY, _tr("Ekran"), self.graphics_card),
+            (PAGE_STORAGE, _tr("Dyski i napędy"), self.storage_page),
+            (PAGE_NETWORK, _tr("Sieć"), self.network_tab),
+            (PAGE_USB, _tr("USB"), self.usb_tab),
+            (PAGE_SHARES, _tr("Foldery wspólne"), self.shares_tab),
+            (PAGE_GUEST, _tr("Schowek i rozdzielczość"), self.guest_card),
+        ])
+        self.settings_dialog.page_shown.connect(self._on_settings_page)
+
         self.info: MachineInfo | None = None
+
+    # --- okno ustawień ---------------------------------------------------------------
+
+    def open_settings(self, page: str) -> None:
+        if self.info is None:
+            return
+        self.settings_dialog.set_machine(self.info.name)
+        self.settings_dialog.open_page(page)
+
+    def _on_settings_page(self, key: str) -> None:
+        if key == PAGE_NETWORK:
+            self.network_shown.emit()
+        elif key == PAGE_SYSTEM:
+            self.host_resources_needed.emit()
+
+    def network_visible(self) -> bool:
+        """Czy użytkownik patrzy na stronę Sieć (adresy IP warto wtedy odświeżać)."""
+        return (self.settings_dialog.isVisible()
+                and self.settings_dialog.current_key() == PAGE_NETWORK)
+
+    def set_host_resources(self, host: object) -> None:
+        self.system_page.set_host(host)
 
     # --- stan ------------------------------------------------------------------
 
@@ -413,6 +396,9 @@ class VmDetails(QWidget):
         self.state.setText(state_text(info.state))
         self.state.setProperty("state", state_key(info.state))
         repolish(self.state)
+        self.summary.set_info(info, state_text(info.state))
+        if self.settings_dialog.isVisible():
+            self.settings_dialog.set_machine(info.name)
 
         s = info.state
         running, paused, off = (s is MachineState.RUNNING, s is MachineState.PAUSED,
@@ -432,46 +418,74 @@ class VmDetails(QWidget):
         if changed_machine:
             self.info_banner.setVisible(info.uuid == self._info_uuid and bool(self.info_banner.text()))
 
+        screen, hint = self.summary.screen, self.summary.screen_hint
         if not (running or paused):
-            self.overview.screen.show_message(_tr("Maszyna jest wyłączona."))
-            self.overview.screen_hint.setText(_tr('Kliknij "Uruchom", żeby ją włączyć.'))
+            screen.show_message(_tr("Maszyna jest wyłączona."))
+            hint.setText(_tr('Kliknij "Uruchom", żeby ją włączyć.'))
         else:
             if changed_machine:
-                self.overview.screen.show_message(_tr("Pobieram obraz ekranu…"))
-            self.overview.screen_hint.setText(
-                _tr('Kliknij "Otwórz ekran", żeby pracować w maszynie. {keys} zwalnia mysz '
-                    "i klawiaturę.").format(keys=keys_text(console.RELEASE_KEYS)))
+                screen.show_message(_tr("Pobieram obraz ekranu…"))
+            hint.setText(_tr('Kliknij "Otwórz ekran", żeby pracować w maszynie. {keys} '
+                             "zwalnia mysz i klawiaturę.").format(
+                keys=keys_text(console.RELEASE_KEYS)))
 
     def set_details(self, details: MachineDetails) -> None:
-        if self.info is not None and details.info.uuid == self.info.uuid:
-            self.set_info(details.info)
-            self.overview.set_details(details)
-            self.guest_card.set_details(details)
-            if details.accel3d and details.info.state in (MachineState.RUNNING,
-                                                           MachineState.PAUSED):
-                # QEMU nie robi zrzutu ekranu karty 3D (obraz powstaje na karcie hosta).
-                self.overview.screen.show_message(
-                    _tr("Podgląd ekranu nie działa przy akceleracji 3D.\nKliknij "
-                        "„Otwórz ekran”, żeby zobaczyć maszynę."))
+        if self.info is None or details.info.uuid != self.info.uuid:
+            return
+        self.set_info(details.info)
+        self.summary.set_details(details, state_text(details.info.state))
+        self.guest_card.set_details(details)
+        self.general_page.set_details(details)
+        self.storage_page.set_details(details)
+        self.system_page.set_details(details)
+        if details.accel3d and details.info.state in (MachineState.RUNNING, MachineState.PAUSED):
+            # QEMU nie robi zrzutu ekranu karty 3D (obraz powstaje na karcie hosta).
+            self.summary.screen.show_message(
+                _tr("Podgląd ekranu nie działa przy akceleracji 3D.\nKliknij "
+                    "„Otwórz ekran”, żeby zobaczyć maszynę."))
+
+    def set_graphics(self, details: MachineDetails, support: object) -> None:
+        """Karta "Ekran" w ustawieniach i wiersz Grafika w Szczegółach."""
+        if self.info is None or details.info.uuid != self.info.uuid:
+            return
+        self.graphics_card.set_state(details, support)
+        if details.accel3d:
+            gpu = getattr(support, "gpu", None)
+            text = (_tr("Akceleracja 3D (OpenGL) na karcie {gpu}").format(gpu=gpu.label)
+                    if gpu is not None else _tr("Akceleracja 3D (OpenGL)"))
+            if details.spice_gl:
+                text += _tr(", starsze ustawienie")
+        else:
+            text = _tr("Zwykła")
+        self.summary.set_graphics(text)
 
     def set_usb(self, devices: list, rules: set, names: dict) -> None:
         """Lista USB dla wybranej maszyny (rules: producent/model z regułą dla niej)."""
         if self.info is None:
             return
         running = self.info.state in (MachineState.RUNNING, MachineState.PAUSED)
-        for usb_list in (self.usb_card.list, self.usb_tab.list):
-            usb_list.set_data(devices, self.info.uuid, running, rules, names)
+        self.usb_tab.list.set_data(devices, self.info.uuid, running, rules, names)
         self.usb_tab.set_running(running)
+        self.summary.set_usb([d.label for d in devices if d.used_by == self.info.uuid])
 
     def set_shares(self, uuid: str, items: list, windows: bool) -> None:
         if self.info is not None and self.info.uuid == uuid:
-            self.shares_card.list.set_shares(items)
             self.shares_tab.set_shares(items, windows)
+            self.summary.set_shares(items)
 
     def set_snapshots(self, uuid: str, items: list) -> None:
         if self.info is not None and self.info.uuid == uuid:
-            self.snapshots_card.set_snapshots(items)
             self.snapshots_tab.set_snapshots(items)
+            self.summary.set_snapshots(items)
+
+    def set_drives(self, uuid: str, drives: list) -> None:
+        if self.info is not None and self.info.uuid == uuid:
+            self.cd_card.set_drives(drives)
+            self.summary.set_drives(drives)
+
+    def set_addresses(self, uuid: str, addresses: list[str]) -> None:
+        if self.info is not None and self.info.uuid == uuid:
+            self.summary.set_addresses(addresses)
 
     def show_info(self, uuid: str, text: str, hide_after_ms: int = 0) -> None:
         """Pasek informacji dla maszyny `uuid` (znika przy wyborze innej maszyny)."""
@@ -488,4 +502,4 @@ class VmDetails(QWidget):
     def set_screenshot(self, uuid: str, image: QImage) -> None:
         if self.info is not None and self.info.uuid == uuid and self.info.state in (
                 MachineState.RUNNING, MachineState.PAUSED):
-            self.overview.screen.show_image(image)
+            self.summary.screen.show_image(image)

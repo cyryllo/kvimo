@@ -183,6 +183,26 @@ class ActionsMixin:
             ErrorDialog(self, _tr("Nie udało się otworzyć ekranu maszyny"),
                         _tr("Szczegóły techniczne są pod przyciskiem poniżej."), repr(exc)).exec()
 
+    # --- procesor i pamięć (okno ustawień, strona System) --------------------------
+
+    def _load_host_resources(self) -> None:
+        conn = self._connection
+        if conn is None:
+            return
+        from kvimo.core import builder
+        self.run_task(lambda: builder.host_resources(conn), self.details.set_host_resources,
+                      lambda exc: log.warning("Dane komputera: %r", exc))
+
+    def _set_resources(self, vcpus: int, memory_mib: int) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: machines.set_resources(conn, uuid, vcpus, memory_mib),
+                      lambda _r: self._load_details(uuid),
+                      lambda exc: (show_error(self, exc, _tr("Nie udało się zmienić zasobów")),
+                                   self._load_details(uuid)))
+
     def _delete(self, conn: LibvirtConnection, info: MachineInfo) -> None:
         details = self._details_cache.get(info.uuid)
         disks = [d for d in details.disks if d.device == "disk" and d.path] if details else []

@@ -305,7 +305,9 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         nt.bridge_remove_requested.connect(self._bridge_remove)
         nt.section.create_requested.connect(self._network_create)
         nt.section.delete_requested.connect(self._network_delete)
-        self.details.tabs.currentChanged.connect(self._on_tab_changed)
+        self.details.network_shown.connect(self._on_network_shown)
+        self.details.resources_change_requested.connect(self._set_resources)
+        self.details.host_resources_needed.connect(self._load_host_resources)
         self._right.addWidget(self._build_empty_state())  # 0
         self._right.addWidget(self.details)                # 1
         row.addWidget(self._right, 1)
@@ -633,7 +635,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         if info is not None and info.state in (MachineState.RUNNING, MachineState.PAUSED):
             self._load_details(current)
             # Adres IP pojawia się, gdy system w maszynie pobierze go z DHCP.
-            if self.details.tabs.currentWidget() is self.details.network_tab:
+            if self.details.network_visible():
                 self._load_network(current)
         for uuid in self.machine_list.uuids():
             info = self.machine_list.info(uuid)

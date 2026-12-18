@@ -38,6 +38,10 @@ Do tego są inne narzędzia.
 ### Maszyny
 
 - Lista maszyn ze stanem odświeżanym na żywo i miniaturą ekranu działającej maszyny.
+- Panel maszyny jak w VirtualBoxie: widok **Szczegóły** pokazuje wszystkie parametry
+  na jednej liście (system, procesor i pamięć, ekran, dyski i napędy, sieć, USB,
+  foldery, schowek, snapshoty) z małym podglądem ekranu. Zmiany robi się w oknie
+  **Ustawienia…** z listą stron, także liczbę rdzeni i pamięć wyłączonej maszyny.
 - Start, wstrzymanie, wyłączenie (także wymuszone) i usuwanie z pytaniem, czy skasować dysk.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
   i klawiaturą do swojego komputera, i opisem przycisków na pasku tego okna
@@ -45,9 +49,11 @@ Do tego są inne narzędzia.
 - Snapshoty: zapisanie stanu maszyny i powrót do niego, także dla działającej
   maszyny z UEFI.
 
+![Okno ustawień maszyny](docs/screenshots/ustawienia-maszyny.png)
+
 ### Grafika 3D dla Linuksa
 
-Karta „Grafika” w przeglądzie maszyny włącza akcelerację OpenGL (VirGL): system
+Strona „Ekran” w ustawieniach maszyny włącza akcelerację OpenGL (VirGL): system
 w maszynie rysuje pulpit i programy 3D na karcie graficznej komputera, a komputer
 dalej normalnie z niej korzysta. Kvimo samo sprawdza, czy komputer to obsługuje,
 i mówi, czego brakuje. Przy włączonym 3D nie ma podglądu ekranu w Kvimo

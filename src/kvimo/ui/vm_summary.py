@@ -1,0 +1,274 @@
+"""Widok "Szczegóły" maszyny: zwarta lista parametrów w sekcjach (jak w VirtualBoxie).
+
+Każda sekcja ma przycisk "Zmień…", który otwiera okno ustawień na właściwej
+stronie (`settings_requested(strona)`). Obok listy jest mały podgląd ekranu.
+Widok tylko pokazuje dane; nie woła core.
+"""
+
+from __future__ import annotations
+
+import os
+import re
+
+from PyQt6.QtCore import QCoreApplication, Qt, pyqtSignal
+from PyQt6.QtWidgets import (
+    QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+)
+
+from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
+from kvimo.ui import theme
+
+# Strony okna ustawień (klucze wspólne z ui/machine_settings.py).
+PAGE_GENERAL = "general"
+PAGE_SYSTEM = "system"
+PAGE_DISPLAY = "display"
+PAGE_STORAGE = "storage"
+PAGE_NETWORK = "network"
+PAGE_USB = "usb"
+PAGE_SHARES = "shares"
+PAGE_GUEST = "guest"
+SECTION_SNAPSHOTS = "snapshots"   # nie strona ustawień: przechodzi do widoku Snapshoty
+
+
+def _tr(text: str) -> str:
+    return QCoreApplication.translate("summary", text)
+
+
+def os_name(os_id: str | None) -> str:
+    """Nazwa systemu z identyfikatora libosinfo, np. "http://debian.org/debian/13" -> "Debian 13"."""
+    if not os_id:
+        return _tr("nieznany")
+    win = re.search(r"microsoft\.com/win/([^/]+)", os_id)
+    if win:
+        return f"Windows {win.group(1)}"
+    if "libosinfo.org/linux" in os_id:
+        return "Linux"
+    parts = [p for p in re.sub(r"^\w+://[^/]+/?", "", os_id).split("/") if p]
+    if not parts:
+        return os_id
+    return " ".join([parts[0].capitalize(), *parts[1:]])
+
+
+class _Section(QWidget):
+    """Nagłówek sekcji z przyciskiem "Zmień…" i wiersze "etykieta: wartość"."""
+
+    def __init__(self, title: str, action: str = "") -> None:
+        super().__init__()
+        col = QVBoxLayout(self)
+        col.setContentsMargins(0, 0, 0, 0)
+        col.setSpacing(4)
+        head = QHBoxLayout()
+        head.setContentsMargins(0, 0, 0, 0)
+        head.addWidget(QLabel(title.upper(), objectName="sectionLabel"))
+        head.addStretch(1)
+        self.button: QPushButton | None = None
+        if action:
+            self.button = QPushButton(action, objectName="linkButton")
+            self.button.setCursor(Qt.CursorShape.PointingHandCursor)
+            head.addWidget(self.button)
+        col.addLayout(head)
+        self._grid = QGridLayout()
+        self._grid.setContentsMargins(12, 0, 0, 0)
+        self._grid.setHorizontalSpacing(24)
+        self._grid.setVerticalSpacing(4)
+        self._grid.setColumnMinimumWidth(0, 140)
+        self._grid.setColumnStretch(1, 1)
+        col.addLayout(self._grid)
+        self.rows: list[tuple[QLabel, QLabel]] = []
+
+    def set_rows(self, rows: list[tuple[str, str]]) -> None:
+        """Wiersze sekcji; brak wierszy pokazuje "brak"."""
+        # Stare wiersze znikają od razu (samo deleteLater zostawiało je na chwilę
+        # pod nowymi i napisy się nakładały).
+        for label, value in self.rows:
+            for widget in (label, value):
+                self._grid.removeWidget(widget)
+                widget.hide()
+                widget.deleteLater()
+        self.rows = []
+        for i, (name, text) in enumerate(rows or [("", _tr("brak"))]):
+            label = QLabel(name, objectName="rowLabel")
+            value = QLabel(text, objectName="rowValue")
+            value.setWordWrap(True)
+            value.setTextFormat(Qt.TextFormat.PlainText)
+            value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+            self._grid.addWidget(label, i, 0, Qt.AlignmentFlag.AlignTop)
+            self._grid.addWidget(value, i, 1)
+            self.rows.append((label, value))
+
+    def values(self) -> list[str]:
+        """Teksty wartości (dla testów i czytników ekranu)."""
+        return [v.text() for _l, v in self.rows]
+
+
+class SummaryView(QScrollArea):
+    """Parametry maszyny w sekcjach i mały podgląd ekranu."""
+
+    settings_requested = pyqtSignal(str)   # strona okna ustawień albo SECTION_SNAPSHOTS
+
+    def __init__(self) -> None:
+        super().__init__()
+        from kvimo.ui.vm_details import ScreenView   # vm_details importuje ten moduł
+
+        self.setWidgetResizable(True)
+        body = QWidget(objectName="scrollBody")
+        row = QHBoxLayout(body)
+        gap = theme.METRICS.gap
+        row.setContentsMargins(0, gap, theme.METRICS.scroll_gap, gap)
+        row.setSpacing(gap * 2)
+
+        # Lista ma ograniczoną szerokość: na szerokim oknie "Zmień…" zostaje blisko treści.
+        left_box = QWidget()
+        left_box.setMaximumWidth(theme.METRICS.summary_max_width)
+        left = QVBoxLayout(left_box)
+        left.setContentsMargins(0, 0, 0, 0)
+        left.setSpacing(18)
+        change = _tr("Zmień…")
+        self.sections: dict[str, _Section] = {}
+        for key, title, action in (
+                (PAGE_GENERAL, _tr("Ogólne"), ""),   # nic do zmiany: bez przycisku
+                (PAGE_SYSTEM, _tr("System"), change),
+                (PAGE_DISPLAY, _tr("Ekran"), change),
+                (PAGE_STORAGE, _tr("Dyski i napędy"), change),
+                (PAGE_NETWORK, _tr("Sieć"), change),
+                (PAGE_USB, _tr("USB"), change),
+                (PAGE_SHARES, _tr("Foldery wspólne"), change),
+                (PAGE_GUEST, _tr("Schowek i rozdzielczość"), change),
+                (SECTION_SNAPSHOTS, _tr("Snapshoty"), _tr("Pokaż…"))):
+            section = _Section(title, action)
+            if section.button is not None:
+                section.button.clicked.connect(lambda _c=False, k=key: self.settings_requested.emit(k))
+            self.sections[key] = section
+            left.addWidget(section)
+        left.addStretch(1)
+        row.addWidget(left_box, 3)
+        row.addStretch(1)
+
+        # Mały podgląd ekranu z prawej (jak "Podgląd" w VirtualBoxie).
+        right = QVBoxLayout()
+        right.setSpacing(6)
+        right.addWidget(QLabel(_tr("Podgląd").upper(), objectName="sectionLabel"))
+        self.screen = ScreenView()
+        self.screen.setFixedWidth(theme.METRICS.preview_width)
+        right.addWidget(self.screen)
+        self.screen_hint = QLabel(objectName="cardNote")
+        self.screen_hint.setWordWrap(True)
+        self.screen_hint.setFixedWidth(theme.METRICS.preview_width)
+        right.addWidget(self.screen_hint)
+        right.addStretch(1)
+        row.addLayout(right)
+        self.setWidget(body)
+
+        self._details: MachineDetails | None = None
+        self._disks: list[tuple[str, str]] = []
+        self._drives: list[tuple[str, str]] = []
+        self._nics: list[tuple[str, str]] = []
+        self._addresses: list[str] = []
+
+    # --- dane ----------------------------------------------------------------------
+
+    def set_info(self, info: MachineInfo, state_text: str) -> None:
+        self.sections[PAGE_GENERAL].set_rows([
+            (_tr("Nazwa"), info.name),
+            (_tr("System"), os_name(self._details.os_id) if self._is(info) else "—"),
+            (_tr("Stan"), state_text),
+        ])
+
+    def _is(self, info: MachineInfo) -> bool:
+        return self._details is not None and self._details.info.uuid == info.uuid
+
+    def set_details(self, details: MachineDetails, state_text: str) -> None:
+        from kvimo.ui.vm_details import cores_text, memory_text, network_text, size_text
+
+        if self._details is None or self._details.info.uuid != details.info.uuid:
+            self._addresses = []
+        self._details = details
+        info = details.info
+        self.set_info(info, state_text)
+        memory = memory_text(info.memory_mib)
+        if details.memory_locked:
+            memory += _tr(", zablokowana")
+        self.sections[PAGE_SYSTEM].set_rows([
+            (_tr("Procesor"), cores_text(info.vcpus)),
+            (_tr("Pamięć"), memory),
+            (_tr("Uruchamianie"), "UEFI" if details.uefi else "BIOS"),
+        ])
+        disks = []
+        for d in details.disks:
+            if d.device != "disk":
+                continue
+            text = size_text(d.capacity_bytes) if d.capacity_bytes else "—"
+            if d.allocation_bytes:
+                text += _tr(" (zajęte {used})").format(used=size_text(d.allocation_bytes))
+            disks.append((_tr("Dysk {name}").format(name=d.target), text))
+        self._disks = disks
+        self._show_storage()
+        self._nics = [(_tr("Karta {n}").format(n=i + 1), network_text(n.kind)
+                       + (f" ({n.source})" if n.source else ""))
+                      for i, n in enumerate(details.nics)]
+        self._show_network()
+        self._show_guest(details)
+
+    def set_graphics(self, text: str) -> None:
+        self.sections[PAGE_DISPLAY].set_rows([(_tr("Grafika"), text)])
+
+    def set_drives(self, drives: list) -> None:
+        """Napędy CD/DVD (isos.CdDrive): nazwa i włożona płyta."""
+        self._drives = [(_tr("Napęd {name}").format(name=d.target),
+                         os.path.basename(d.path) if d.path else _tr("pusty")) for d in drives]
+        self._show_storage()
+
+    def _show_storage(self) -> None:
+        self.sections[PAGE_STORAGE].set_rows(self._disks + self._drives)
+
+    def set_addresses(self, addresses: list[str]) -> None:
+        self._addresses = list(addresses)
+        self._show_network()
+
+    def _show_network(self) -> None:
+        rows = list(self._nics)
+        if self._addresses:
+            rows.append((_tr("Adres IP"), ", ".join(self._addresses)))
+        self.sections[PAGE_NETWORK].set_rows(rows)
+
+    def set_usb(self, names: list[str]) -> None:
+        self.sections[PAGE_USB].set_rows([(_tr("Podpięte"), n) for n in names])
+
+    def set_shares(self, items: list) -> None:
+        """Wspólne foldery (shares.ShareStatus albo shares.Share)."""
+        rows = []
+        for item in items:
+            s = getattr(item, "share", item)
+            text = s.source + (_tr(" (tylko do odczytu)") if s.readonly else "")
+            if getattr(item, "pending", False):
+                text += _tr(" (po ponownym uruchomieniu)")
+            rows.append((s.tag, text))
+        self.sections[PAGE_SHARES].set_rows(rows)
+
+    def set_snapshots(self, items: list) -> None:
+        """Snapshoty (snapshots.SnapshotInfo): liczba i ostatni."""
+        if not items:
+            self.sections[SECTION_SNAPSHOTS].set_rows([])
+            return
+        latest = max(items, key=lambda s: s.created)
+        self.sections[SECTION_SNAPSHOTS].set_rows([
+            (_tr("Liczba"), str(len(items))),
+            (_tr("Ostatni"), f"{latest.name} ({latest.created:%d.%m.%Y %H:%M})"),
+        ])
+
+    def _show_guest(self, details: MachineDetails) -> None:
+        from kvimo.core.guest import integration_from
+
+        running = details.info.state in (MachineState.RUNNING, MachineState.PAUSED)
+        g = integration_from(details.channels, details.graphics, running)
+        if not g.spice_graphics:
+            text = _tr("Niedostępne (ekran VNC)")
+        elif not g.spice_channel:
+            text = _tr("Wyłączone")
+        elif g.spice_connected:
+            text = _tr("Działa")
+        elif running:
+            text = _tr("Brakuje programu w maszynie")
+        else:
+            text = _tr("Sprawdzę po uruchomieniu maszyny")
+        self.sections[PAGE_GUEST].set_rows([(_tr("Schowek"), text)])

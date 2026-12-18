@@ -76,7 +76,8 @@ def test_list_follows_events(app: QApplication, window: MainWindow, vm: str) -> 
     # Nowa maszyna pojawia się na liście sama, ze zdarzenia "dodano".
     assert wait_until(app, lambda: window.machine_list.info(vm) is not None)
     window.machine_list.select(vm)
-    assert wait_until(app, lambda: window.details.overview.cpu.value.text() == "3 rdzenie")
+    system = window.details.summary.sections["system"]
+    assert wait_until(app, lambda: "3 rdzenie" in system.values())
     assert window.details.b_start.isVisibleTo(window)
 
     window.details.action_requested.emit("start")
@@ -84,8 +85,8 @@ def test_list_follows_events(app: QApplication, window: MainWindow, vm: str) -> 
     assert window.details.b_pause.isVisibleTo(window)
     assert not window.details.b_start.isVisibleTo(window)
     # Miniatura ekranu: sterownik testowy oddaje obrazek PNG.
-    assert wait_until(app, lambda: window.details.overview.screen.pixmap() is not None
-                      and not window.details.overview.screen.pixmap().isNull())
+    assert wait_until(app, lambda: window.details.summary.screen.pixmap() is not None
+                      and not window.details.summary.screen.pixmap().isNull())
 
     window.details.action_requested.emit("force_off")
     assert wait_until(app, lambda: window.machine_list.info(vm).state is MachineState.SHUTOFF)

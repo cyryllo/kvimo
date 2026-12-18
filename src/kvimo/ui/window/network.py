@@ -76,8 +76,9 @@ class NetworkMixin:
 
     # --- sieć maszyny i sieci wirtualne --------------------------------------------
 
-    def _on_tab_changed(self, _index: int) -> None:
-        if self.details.tabs.currentWidget() is self.details.network_tab and self.details.info:
+    def _on_network_shown(self) -> None:
+        """Otwarto stronę Sieć w ustawieniach maszyny: wczytujemy karty i sieci."""
+        if self.details.info is not None:
             self._load_network(self.details.info.uuid)
 
     def _load_network(self, uuid: str) -> None:

@@ -210,3 +210,19 @@ def test_get_details_on_test_driver(conn: LibvirtConnection, vm: str) -> None:
     assert details.info.uuid == vm
     assert details.info.vcpus == 2
     assert details.disks == ()
+
+
+def test_set_resources(conn: LibvirtConnection, vm: str) -> None:
+    machines.set_resources(conn, vm, 3, 1024)          # więcej: najpierw maksimum
+    info = machines.get_machine(conn, vm)
+    assert (info.vcpus, info.memory_mib) == (3, 1024)
+    machines.set_resources(conn, vm, 1, 256)           # mniej: najpierw wartość bieżąca
+    info = machines.get_machine(conn, vm)
+    assert (info.vcpus, info.memory_mib) == (1, 256)
+
+
+def test_set_resources_needs_shutoff(conn: LibvirtConnection, vm: str) -> None:
+    machines.start(conn, vm)
+    with pytest.raises(machines.MachineError) as err:
+        machines.set_resources(conn, vm, 2, 512)
+    assert err.value.problem is machines.MachineProblem.WRONG_STATE

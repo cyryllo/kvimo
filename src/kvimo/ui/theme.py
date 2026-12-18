@@ -97,6 +97,9 @@ class Metrics:
     wizard_width: int = 860
     scrollbar_width: int = 10
     scroll_gap: int = 14             # odstęp treści od paska przewijania
+    preview_width: int = 360         # mały podgląd ekranu w widoku Szczegóły
+    summary_max_width: int = 760     # lista parametrów w widoku Szczegóły
+    settings_nav_width: int = 240    # lista stron w oknie ustawień maszyny
 
 
 LIGHT = Palette()
@@ -180,6 +183,32 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     }}
     #rowValue {{
         font-weight: 500;
+    }}
+    /* Przycisk w formie odnośnika: "Zmień…" przy sekcjach widoku Szczegóły. */
+    QPushButton#linkButton {{
+        border: none;
+        background: transparent;
+        color: {p.accent};
+        padding: 2px 6px;
+        min-height: 0;
+    }}
+    QPushButton#linkButton:hover {{ color: {p.accent_hover}; text-decoration: underline; }}
+    /* Lista stron w oknie ustawień maszyny. */
+    QListWidget#settingsNav {{
+        border: none;
+        background: {p.sidebar};
+        padding: 8px 0;
+        outline: 0;   /* bez ramki fokusu wokół zaznaczonej strony */
+    }}
+    QListWidget#settingsNav::item {{
+        padding: 10px 16px;
+        border-radius: {m.radius_item}px;
+        margin: 0 8px;
+    }}
+    QListWidget#settingsNav::item:selected {{
+        background: {p.surface};
+        color: {p.text};
+        font-weight: 600;
     }}
     #details {{
         background: {p.console_bg};
