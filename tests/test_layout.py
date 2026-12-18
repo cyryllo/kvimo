@@ -91,3 +91,23 @@ def test_system_page_saves_only_changes(app: QApplication) -> None:
     running.set_host(HostResources(cpus=16, memory_mib=32 * 1024, free_disk_bytes=0))
     running.set_details(_details(MachineState.RUNNING))
     assert not running.cpu.isEnabled() and "Wyłącz maszynę" in running.state_note.text()
+
+
+def test_summary_one_column_when_narrow(app: QApplication) -> None:
+    from kvimo.ui.vm_summary import SummaryView
+
+    view = SummaryView()
+    view.resize(1400, 800)
+    view.show()
+    app.processEvents()
+    grid = view._grid
+    assert grid.getItemPosition(grid.indexOf(view.sections["system"]))[:2] == (1, 0)
+    assert grid.getItemPosition(grid.indexOf(view.sections["storage"]))[:2] == (2, 1)
+    view.resize(700, 800)
+    app.processEvents()
+    assert grid.getItemPosition(grid.indexOf(view.sections["storage"]))[:2] == (4, 0)
+    assert all(grid.getItemPosition(grid.indexOf(w))[1] == 0
+               for w in [view._preview, *view.sections.values()])
+    view.resize(1400, 800)
+    app.processEvents()
+    assert grid.getItemPosition(grid.indexOf(view.sections["storage"]))[:2] == (2, 1)

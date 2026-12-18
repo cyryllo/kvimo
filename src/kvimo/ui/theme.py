@@ -100,6 +100,7 @@ class Metrics:
     preview_width: int = 360         # mały podgląd ekranu w widoku Szczegóły
     tool_icon_size: int = 22         # ikony w pasku akcji maszyny (podpis pod ikoną)
     summary_max_width: int = 760     # lista parametrów w widoku Szczegóły
+    summary_two_columns_width: int = 900   # od tej szerokości Szczegóły w dwóch kolumnach
     settings_nav_width: int = 240    # lista stron w oknie ustawień maszyny
 
 

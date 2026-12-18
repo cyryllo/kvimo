@@ -173,17 +173,10 @@ class SummaryView(QScrollArea):
             if section.button is not None:
                 section.button.clicked.connect(lambda _c=False, k=key: self.settings_requested.emit(k))
             self.sections[key] = section
-        sec = self.sections
-        grid.addWidget(sec[PAGE_GENERAL], 0, 0)
-        grid.addWidget(sec[PAGE_SYSTEM], 1, 0)
-        grid.addWidget(preview, 0, 1, 2, 1)
-        # Snapshoty mają własny widok obok Szczegółów, więc tu bez ramki.
-        pairs = ((PAGE_DISPLAY, PAGE_STORAGE), (PAGE_NETWORK, PAGE_USB),
-                 (PAGE_SHARES, PAGE_GUEST))
-        for row, (left, right) in enumerate(pairs, start=2):
-            grid.addWidget(sec[left], row, 0)
-            grid.addWidget(sec[right], row, 1)
-        grid.setRowStretch(len(pairs) + 2, 1)   # wolne miejsce pod siatką, nie w ramkach
+        self._grid = grid
+        self._preview = preview
+        self._two_columns: bool | None = None
+        self._arrange(True)
         self.setWidget(body)
 
         self._details: MachineDetails | None = None
@@ -191,6 +184,44 @@ class SummaryView(QScrollArea):
         self._drives: list[tuple[str, str]] = []
         self._nics: list[tuple[str, str]] = []
         self._addresses: list[str] = []
+
+    # --- układ: dwie kolumny albo jedna (wąskie okno) ----------------------------
+
+    def resizeEvent(self, event) -> None:  # noqa: ANN001, N802 (nazwa z Qt)
+        super().resizeEvent(event)
+        self._arrange(self.viewport().width() >= theme.METRICS.summary_two_columns_width)
+
+    def _arrange(self, two_columns: bool) -> None:
+        """Rozmieszcza ramki: dwie równe kolumny albo jedna, gdy okno jest wąskie."""
+        if two_columns == self._two_columns:
+            return
+        self._two_columns = two_columns
+        grid, sec, preview = self._grid, self.sections, self._preview
+        widgets = [preview, *sec.values()]
+        for widget in widgets:
+            grid.removeWidget(widget)
+        for row in range(grid.rowCount()):
+            grid.setRowStretch(row, 0)
+        if two_columns:
+            # Podgląd obok sekcji Ogólne i System; dalej pary ramek tej samej wysokości.
+            grid.addWidget(sec[PAGE_GENERAL], 0, 0)
+            grid.addWidget(sec[PAGE_SYSTEM], 1, 0)
+            grid.addWidget(preview, 0, 1, 2, 1)
+            pairs = ((PAGE_DISPLAY, PAGE_STORAGE), (PAGE_NETWORK, PAGE_USB),
+                     (PAGE_SHARES, PAGE_GUEST))
+            for row, (left, right) in enumerate(pairs, start=2):
+                grid.addWidget(sec[left], row, 0)
+                grid.addWidget(sec[right], row, 1)
+            grid.setColumnStretch(1, 1)
+            grid.setRowStretch(len(pairs) + 2, 1)   # wolne miejsce pod siatką
+        else:
+            order = [sec[PAGE_GENERAL], preview, sec[PAGE_SYSTEM], sec[PAGE_DISPLAY],
+                     sec[PAGE_STORAGE], sec[PAGE_NETWORK], sec[PAGE_USB], sec[PAGE_SHARES],
+                     sec[PAGE_GUEST]]
+            for row, widget in enumerate(order):
+                grid.addWidget(widget, row, 0)
+            grid.setColumnStretch(1, 0)
+            grid.setRowStretch(len(order), 1)
 
     # --- dane ----------------------------------------------------------------------
 
