@@ -1,0 +1,4 @@
+# CO: dodaje przycisk "Sponsor" na stronie repozytorium.
+# DLACZEGO "custom": GitHub nie ma buycoffee.to na liście gotowych serwisów,
+# więc podajemy zwykły adres.
+custom: ["https://buycoffee.to/cyryllo"]

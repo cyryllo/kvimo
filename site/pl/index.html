@@ -1,0 +1,233 @@
+<!doctype html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kvimo - maszyny wirtualne na Linuksie, po prostu</title>
+<meta name="description" content="Kvimo to darmowy, okienkowy menedżer maszyn wirtualnych dla Linuksa. Tworzysz maszynę z pliku ISO, uruchamiasz ją i pracujesz w niej - na KVM, QEMU i libvirt, bez terminala i bez XML.">
+<link rel="icon" type="image/svg+xml" href="../img/kvimo.svg">
+<link rel="alternate" hreflang="en" href="https://cyryllo.github.io/kvimo/">
+<link rel="alternate" hreflang="pl" href="https://cyryllo.github.io/kvimo/pl/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap-wide">
+    <a class="brand" href="./"><img src="../img/kvimo.svg" alt="" width="32" height="32">Kvimo</a>
+    <nav aria-label="Strona">
+      <a href="#funkcje">Funkcje</a>
+      <a href="#instalacja">Instalacja</a>
+      <a href="#plan">Plan</a>
+      <a href="https://github.com/cyryllo/kvimo">GitHub</a>
+      <a class="lang" href="../" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <div class="wrap intro">
+    <span class="status">Wersja @VERSION@ · darmowy i otwarty (GPL-3.0) · Debian 13</span>
+    <h1>Maszyny wirtualne na Linuksie, po prostu</h1>
+    <p class="lead">Potrzebujesz Windowsa w okienku do jednego programu, innej dystrybucji Linuksa do testów
+      albo czystej maszyny do nauki? Kvimo tworzy maszynę z pliku ISO w czterech krokach, uruchamia ją
+      i pozwala w niej pracować - bez terminala i bez XML. Pod spodem działa wirtualizacja wbudowana
+      w Linuksa: KVM, QEMU i libvirt.</p>
+    <div class="badges"><span>KVM / QEMU / libvirt</span><span>Linux i Windows w maszynie</span><span>Po polsku i po angielsku</span><span>Bez uprawnień administratora</span></div>
+    <div class="actions">
+      <a class="button primary" href="#instalacja">Instalacja</a>
+      <a class="button" href="https://github.com/cyryllo/kvimo/releases/latest">Pobierz .deb</a>
+      <a class="button" href="https://github.com/cyryllo/kvimo">Kod źródłowy na GitHubie</a>
+    </div>
+    <p class="callout"><strong>Program w budowie.</strong> Kvimo działa i da się go używać na co dzień, ale nie ma
+      jeszcze wszystkich zaplanowanych funkcji, a rzeczy mogą się zmieniać między wersjami.
+      <a href="https://github.com/cyryllo/kvimo/issues">Zgłoszenia błędów i uwagi</a> są mile widziane.</p>
+  </div>
+
+  <div class="wrap-wide">
+    <figure class="shot">
+      <a href="../img/glowne-okno.png"><img src="../img/glowne-okno.png" alt="Okno główne Kvimo: lista maszyn po lewej, szczegóły maszyny Debian 13 w ramkach po prawej, z podglądem ekranu" width="1424" height="860"></a>
+      <figcaption>Jedno okno na wszystkie maszyny: stan, podgląd ekranu i wszystkie ustawienia na pierwszy rzut oka.</figcaption>
+    </figure>
+  </div>
+
+  <section id="funkcje">
+    <div class="wrap">
+      <h2>Wszystko, czego potrzebuje użytkownik desktopu</h2>
+      <p class="section-lead">Tak wygodny jak popularne programy do maszyn wirtualnych, ale zbudowany na tym, co
+        Linux ma wbudowane. Maszyny trzyma libvirt, więc widzą je też virt-manager i virsh.</p>
+    </div>
+    <div class="wrap-wide features">
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4"/><circle cx="12" cy="12" r="5"/></svg>
+        <h3>Kreator, który zna Twój komputer</h3>
+        <p>Linux, Windows 10 i Windows 11. Kvimo proponuje procesor, pamięć i dysk dopasowane do komputera,
+          a suwaki pokazują, co jest bezpieczne. Windows 11 sam dostaje UEFI, Secure Boot i TPM 2.0.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/></svg>
+        <h3>Ekran maszyny</h3>
+        <p>Ekran otwiera się w osobnym oknie, z podpowiedzią, jak odzyskać mysz i klawiaturę, wspólnym
+          schowkiem i rozdzielczością dopasowaną do okna. Na liście maszyn żywa miniatura.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l2.4 6.6L21 11l-6.6 2.4L12 20l-2.4-6.6L3 11l6.6-2.4z"/></svg>
+        <h3>Grafika 3D dla Linuksa</h3>
+        <p>Akceleracja OpenGL (VirGL): system w maszynie rysuje na karcie graficznej komputera, a komputer
+          dalej z niej korzysta. Kvimo najpierw sprawdza, czy komputer to potrafi, i mówi, czego brakuje.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2v14"/><path d="M8 6l4-4 4 4"/><path d="M7 11v2a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2v-2"/><circle cx="12" cy="19" r="2"/></svg>
+        <h3>USB i wspólne foldery</h3>
+        <p>Pendrive, kamera czy programator trafia do maszyny jednym przełącznikiem, a reguła zrobi to za
+          każdym razem. Katalog z komputera widać w maszynie (virtiofs), także w Windows.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v5M5 17v-2a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2"/></svg>
+        <h3>Sieć jednym kliknięciem</h3>
+        <p>Przez router (NAT), jak zwykła karta w sieci domowej albo sieć wewnętrzna bez internetu. Pełny most
+          idzie przez NetworkManager, z podglądem zmian i cofaniem jednym przyciskiem.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+        <h3>Snapshoty</h3>
+        <p>Zapisz stan maszyny przed ryzykowną aktualizacją i wróć do niego w chwilę - także dla działającej
+          maszyny z UEFI.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/></svg>
+        <h3>Biblioteka obrazów płyt</h3>
+        <p>Obrazy ISO wspólne dla wszystkich maszyn, z paskiem postępu dla dużych plików. Zmiana i wysunięcie
+          płyty także na włączonej maszynie. Płytę ze sterownikami virtio-win dla Windows kreator znajdzie sam.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9l3 3-3 3M12 15h5"/></svg>
+        <h3>Konsola szeregowa</h3>
+        <p>Terminal w zakładce okna Kvimo, który działa nawet bez sieci w maszynie - na wypadek, gdy system
+          w maszynie nie wstaje.</p>
+      </article>
+      <article class="feature">
+        <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5"/><path d="M9 2v4M15 2v4M9 18v4M15 18v4M2 9h4M2 15h4M18 9h4M18 15h4"/></svg>
+        <h3>Co potrafi mój komputer?</h3>
+        <p>Jedno okno odpowiada TAK albo NIE: wirtualizacja w procesorze, IOMMU, karty graficzne, 3D dla
+          Linuksa, podział karty Intel. Z wyjaśnieniem, co włączyć - i bez zmieniania czegokolwiek.</p>
+      </article>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap-wide split">
+      <div>
+        <h2>Ustawienia bez plików konfiguracyjnych</h2>
+        <ul style="margin-top:1.25rem">
+          <li><strong>Jedno okno Ustawienia</strong> ze stroną na każdą część: ogólne, system, ekran, dyski
+            i napędy, sieć, USB, foldery wspólne, schowek.</li>
+          <li><strong>Suwaki zamiast liczb</strong>: procesor i pamięć ze strefami, które pokazują, co jest
+            bezpieczne dla komputera.</li>
+          <li><strong>Zmiana nazwy maszyny</strong>, liczby rdzeni i pamięci, dodanie napędu albo karty
+            sieciowej.</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <a href="../img/ustawienia-maszyny.png"><img src="../img/ustawienia-maszyny.png" alt="Okno ustawień maszyny z listą stron po lewej i stroną System z suwakami procesora i pamięci" loading="lazy"></a>
+      </figure>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap-wide split">
+      <div>
+        <h2>Nic nie zmienia się za Twoimi plecami</h2>
+        <ul class="promises" style="margin-top:1.25rem">
+          <li><strong>Żadnych cichych zmian w systemie.</strong> Wszystko, co wymaga uprawnień administratora,
+            program najpierw pokazuje, robi przez polkit i zachowuje kopię, żeby dało się to cofnąć.</li>
+          <li><strong>Do pracy nie trzeba uprawnień administratora.</strong> Wystarczy konto w grupie
+            <code>libvirt</code>; przy pierwszym uruchomieniu Kvimo to sprawdzi i zaproponuje dodanie.</li>
+          <li><strong>Komputer zostaje sprawny.</strong> Maszyna nie zabierze całej pamięci i procesora.</li>
+          <li><strong>Pliki dysków są usuwane</strong> tylko wtedy, gdy wyraźnie to zaznaczysz.</li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <a href="../img/siec.png"><img src="../img/siec.png" alt="Strona Sieć w ustawieniach maszyny: lista sieci wirtualnych na tym komputerze i formularz nowej sieci" loading="lazy"></a>
+      </figure>
+    </div>
+  </section>
+
+  <section id="instalacja">
+    <div class="wrap">
+      <h2>Instalacja</h2>
+      <p class="section-lead">Kvimo powstaje i jest testowany na Debianie 13. Paczka dociąga wszystko, czego
+        potrzebuje: libvirt, QEMU, firmware UEFI, emulator TPM i virt-viewer.</p>
+      <div class="steps">
+        <div class="step recommended">
+          <span class="tag">Polecane</span>
+          <h3>Debian 13: paczka .deb</h3>
+          <p>Pobierz <code>kvimo_@VERSION@_all.deb</code> ze
+            <a href="https://github.com/cyryllo/kvimo/releases/latest">strony wydań</a> i zainstaluj:</p>
+<pre><code>sudo apt install ./kvimo_@VERSION@_all.deb</code></pre>
+          <p>Kvimo pojawi się w menu programów (System). Przy pierwszym uruchomieniu sprawdzi, czy Twoje konto
+            jest w grupie <code>libvirt</code>, i zaproponuje dodanie go.</p>
+        </div>
+        <div class="step">
+          <h3>Z kodu źródłowego</h3>
+          <p>Dla programistów i do próbowania najnowszych zmian przed wydaniem. Wszystkie kroki są
+            w <a href="https://github.com/cyryllo/kvimo/blob/main/README_PL.md#z-kodu-źródłowego">README</a>.</p>
+<pre><code>git clone https://github.com/cyryllo/kvimo.git
+cd kvimo
+python3 -m venv --system-site-packages .venv
+. .venv/bin/activate
+pip install -e .
+python -m kvimo</code></pre>
+        </div>
+      </div>
+      <p class="note">Inne dystrybucje oraz paczki RPM, AUR i Flatpak są w planach.
+        <a href="https://github.com/cyryllo/kvimo/issues">Zgłoszenia błędów</a> są mile widziane.</p>
+    </div>
+  </section>
+
+  <section id="plan">
+    <div class="wrap">
+      <h2>Plan</h2>
+      <div class="roadmap">
+        <div class="milestone done"><span class="state">Gotowe</span><h3>Podstawy</h3>
+          <p>Lista maszyn, kreator, ekran, snapshoty, biblioteka obrazów płyt.</p></div>
+        <div class="milestone done"><span class="state">Gotowe</span><h3>Współpraca z komputerem</h3>
+          <p>USB, wspólne foldery, schowek, konsola szeregowa, sieci (NAT, most, wewnętrzna).</p></div>
+        <div class="milestone done"><span class="state">Gotowe (OpenGL)</span><h3>Grafika 3D dla Linuksa w maszynie</h3>
+          <p>OpenGL z VirGL działa. Vulkan (Venus) czeka, aż libvirt zacznie go obsługiwać.</p></div>
+        <div class="milestone now"><span class="state">W toku</span><h3>Sprawdzanie sprzętu i oddanie karty graficznej</h3>
+          <p>Okno „Mój komputer” jest gotowe; następne jest oddanie maszynie całej karty graficznej (VFIO,
+            Intel SR-IOV).</p></div>
+        <div class="milestone now"><span class="state">W toku</span><h3>Paczki</h3>
+          <p><code>.deb</code> dla Debiana 13 jest gotowa; RPM, AUR i Flatpak w planach.</p></div>
+        <div class="milestone later"><span class="state">Później</span><h3>I więcej</h3>
+          <p>Uruchamianie maszyn razem z komputerem, ciemny motyw, pobieranie gotowych obrazów systemów,
+            klonowanie, menu maszyn w ikonie zasobnika, import maszyn z innych programów.</p></div>
+      </div>
+
+<div class="kawa-box" lang="pl">
+  <svg class="kawa-ikona" aria-hidden="true" width="56" height="52" viewBox="0 0 24 22" fill="none" stroke="#F2A33A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M4 8h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V8z"></path>
+    <path d="M16 9h1.5a2.5 2.5 0 0 1 0 5H16"></path>
+    <path d="M7 2v3M10 2v3M13 2v3"></path>
+  </svg>
+  <div class="kawa-tekst">
+    <p class="kawa-tytul">Przydaje Ci się Kvimo?</p>
+    <p class="kawa-opis">Wszystko tutaj jest darmowe i otwarte. Kawa pomaga opłacić serwery i domeny i daje mi czas na dalszą pracę.</p>
+  </div>
+  <a class="kawa-przycisk" href="https://buycoffee.to/cyryllo" target="_blank" rel="noopener">Postaw mi kawę</a>
+</div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap-wide">
+    <span>Kvimo to niezależny projekt, niezwiązany z projektami QEMU, libvirt ani VirtualBox.</span>
+    <span><a href="https://github.com/cyryllo/kvimo/issues">Zgłoś błąd</a> ·
+      <a href="https://github.com/cyryllo/kvimo/blob/main/LICENSE">GPL-3.0</a> ·
+      <a href="https://buycoffee.to/cyryllo" target="_blank" rel="noopener">Postaw mi kawę</a></span>
+  </div>
+</footer>
+</body>
+</html>

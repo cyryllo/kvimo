@@ -1,0 +1,40 @@
+# Project website on GitHub Pages: site/ (English, Polish in site/pl/) with screenshots from docs/screenshots.
+# Runs when the site, the screenshots or the version change on main (or by hand).
+name: Pages
+
+on:
+  push:
+    branches: [main]
+    paths: ["site/**", "docs/screenshots/**", "tools/build-site.sh", "src/kvimo/resources/kvimo.svg", "pyproject.toml", ".github/workflows/pages.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  # WHY two jobs (GitHub's own pattern): the deploy job gets the uploaded artifact reliably.
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Build the site
+        run: tools/build-site.sh
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: build/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

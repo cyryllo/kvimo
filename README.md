@@ -1,267 +1,298 @@
 # Kvimo
 
-**Okienkowy menedżer maszyn wirtualnych dla Linuksa.** Tworzysz maszynę z pliku
-ISO, uruchamiasz ją i pracujesz w niej, bez terminala i bez znajomości XML.
-Pod spodem działa sprawdzony silnik wirtualizacji z jądra Linuksa: KVM, QEMU
-i libvirt.
+**Website:** [cyryllo.github.io/kvimo](https://cyryllo.github.io/kvimo/) · **Download:** [latest release](https://github.com/cyryllo/kvimo/releases/latest) · **Po polsku:** [README_PL.md](README_PL.md)
+
+**A desktop virtual machine manager for Linux.** Create a machine from an ISO
+file, start it and work in it, with no terminal and no XML. Underneath runs the
+proven virtualization engine built into the Linux kernel: KVM, QEMU and
+libvirt.
 
 > [!WARNING]
-> **Program jest w budowie.** Działa i da się go używać, a dla Debiana 13 jest
-> gotowa paczka `.deb` ([wydania](https://github.com/cyryllo/kvimo/releases/latest)).
-> Nie ma jeszcze wszystkich zaplanowanych funkcji, a rzeczy mogą się zmieniać
-> między wersjami. Zgłoszenia błędów i uwagi są mile widziane.
+> **Kvimo is a work in progress.** It works and you can use it, and there is
+> a ready `.deb` package for Debian 13
+> ([releases](https://github.com/cyryllo/kvimo/releases/latest)).
+> Not all planned features are there yet, and things may change between
+> versions. Bug reports and feedback are welcome.
 
-![Okno główne Kvimo](docs/screenshots/glowne-okno.png)
+![Kvimo main window](docs/screenshots/en/main-window.png)
 
-## Do czego to jest
+## What it is for
 
-Kvimo jest dla zwykłego użytkownika komputera z Linuksem, który chce mieć
-w okienku drugi system: Windows do jednego programu, inną dystrybucję Linuksa
-do testów albo czystą maszynę do nauki. Ma być tak wygodny jak popularne
-programy do maszyn wirtualnych, ale korzysta z tego, co Linux ma wbudowane.
+Kvimo is for an ordinary Linux desktop user who wants a second system in
+a window: Windows for that one program, another Linux distribution to try out,
+or a clean machine to learn on. It aims to be as easy as popular virtual
+machine programs, but it uses what Linux already has built in.
 
-- **Prosto:** kreator w czterech krokach, suwaki zamiast liczb w plikach
-  konfiguracyjnych, komunikaty po polsku i bez żargonu.
-- **Bezpiecznie dla komputera:** program pilnuje, żeby maszyna nie zabrała
-  komputerowi całej pamięci i procesora, i niczego nie zmienia w systemie
-  bez pytania.
-- **Szybko:** maszyny działają na KVM, czyli z prędkością bliską prawdziwego
-  sprzętu.
-- **Bez zamykania w jednym programie:** maszyny trzyma libvirt, więc widzą je
-  też inne narzędzia (np. virt-manager, virsh).
+- **Simple:** a four-step wizard, sliders instead of numbers in config files,
+  plain-language messages in English and Polish.
+- **Safe for your computer:** Kvimo makes sure a machine does not take all of
+  the computer's memory and processor, and it never changes your system
+  without asking.
+- **Fast:** machines run on KVM, at close to the speed of real hardware.
+- **No lock-in:** machines are kept by libvirt, so other tools see them too
+  (e.g. virt-manager, virsh).
 
-Kvimo nie służy do zarządzania serwerami, klastrami ani zdalnymi hostami.
-Do tego są inne narzędzia.
+Kvimo is not meant for managing servers, clusters or remote hosts. Other tools
+do that.
 
-## Co już działa
+## What works already
 
-### Maszyny
+### Machines
 
-- Lista maszyn ze stanem odświeżanym na żywo i miniaturą ekranu działającej maszyny.
-- Panel maszyny jak w VirtualBoxie: widok **Szczegóły** pokazuje wszystkie parametry
-  w ramkach (system, procesor i pamięć, ekran, dyski i napędy, sieć, USB,
-  foldery, schowek) z małym podglądem ekranu; snapshoty i terminal mają osobne widoki. Zmiany robi się w oknie
-  **Ustawienia…** z listą stron, także nazwę, liczbę rdzeni i pamięć wyłączonej maszyny.
-- Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
-  usuwanie z pytaniem, czy skasować dysk.
-- Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
-  i klawiaturą do swojego komputera, i opisem przycisków na pasku tego okna
-  (zawsze pod ręką w menu „⋯” → „Pomoc: okno ekranu”).
-- Snapshoty: zapisanie stanu maszyny i powrót do niego, także dla działającej
-  maszyny z UEFI.
+- A list of machines with their state updated live and a thumbnail of the
+  screen of a running machine.
+- A machine panel like in VirtualBox: the **Details** view shows all settings
+  in frames (system, processor and memory, screen, disks and drives, network,
+  USB, folders, clipboard) with a small screen preview; snapshots and the
+  terminal have their own views. Changes are made in the **Settings…** window
+  with a list of pages, including the name, the number of cores and the memory
+  of a machine that is shut off.
+- Start, pause, restart and shut down (also forced) from a button bar,
+  deleting with a question whether to remove the disk.
+- The machine's screen in its own window (virt-viewer), with a hint on how to
+  get your mouse and keyboard back to your computer and what the buttons on
+  that window's bar do (always at hand in the "⋯" menu → "Help: screen window").
+- Snapshots: save the state of a machine and go back to it, also for a running
+  machine with UEFI.
 
-![Okno ustawień maszyny](docs/screenshots/ustawienia-maszyny.png)
+![Machine settings window](docs/screenshots/en/machine-settings.png)
 
-### Grafika 3D dla Linuksa
+### 3D graphics for Linux
 
-Strona „Ekran” w ustawieniach maszyny włącza akcelerację OpenGL (VirGL): system
-w maszynie rysuje pulpit i programy 3D na karcie graficznej komputera, a komputer
-dalej normalnie z niej korzysta. Kvimo samo sprawdza, czy komputer to obsługuje,
-i mówi, czego brakuje. Przy włączonym 3D nie ma podglądu ekranu w Kvimo
-i snapshotu działającej maszyny (ograniczenie QEMU), co program pokazuje wprost.
-Vulkan (Venus) czeka, aż libvirt zacznie go obsługiwać.
+The "Screen" page in the machine settings turns on OpenGL acceleration (VirGL):
+the system in the machine draws its desktop and 3D programs on your computer's
+graphics card, and your computer keeps using the card as usual. Kvimo checks by
+itself whether your computer supports it and tells you what is missing. With 3D
+on there is no screen preview in Kvimo and no snapshot of a running machine
+(a QEMU limitation), and Kvimo says so. Vulkan (Venus) waits until libvirt
+supports it.
 
-### Mój komputer
+### My computer
 
-Ikona „Mój komputer” (po prawej w górnym pasku, obok stanu połączenia) sprawdza, co potrafi ten komputer:
-wirtualizację w procesorze, IOMMU, karty graficzne (która wyświetla pulpit,
-czy jest w osobnej grupie IOMMU), akcelerację 3D dla Linuksa i podział karty
-Intel (SR-IOV). Odpowiada prostym TAK albo NIE z wyjaśnieniem, co włączyć.
-Sam odczyt: niczego w systemie nie zmienia.
+The "My computer" icon (top right, next to the connection state) checks what
+this computer can do: virtualization in the processor, IOMMU, graphics cards
+(which one shows the desktop, whether it is in its own IOMMU group), 3D
+acceleration for Linux and splitting an Intel card (SR-IOV). It answers with
+a plain YES or NO and explains what to turn on. It only reads: nothing in the
+system is changed.
 
-### Kreator nowej maszyny
+### New machine wizard
 
-Linux, Windows 10 i Windows 11. Program sam proponuje zasoby dopasowane do
-komputera. Suwaki pokazują, co jest bezpieczne, przy czym komputer może zwolnić,
-a co musi zostać dla niego. Windows 11 dostaje automatycznie UEFI z Secure Boot
-i moduł TPM 2.0. Instalator Windows startuje z płyty sam: Kvimo naciska za Ciebie
-klawisz „Press any key to boot from CD or DVD”.
+Linux, Windows 10 and Windows 11. Kvimo suggests resources that fit your
+computer. The sliders show what is safe, where your computer may slow down and
+what has to stay for it. Windows 11 automatically gets UEFI with Secure Boot and
+a TPM 2.0 module. The Windows installer boots from the disc by itself: Kvimo
+presses the "Press any key to boot from CD or DVD" key for you.
 
-### Obrazy płyt
+### Disc images
 
-Biblioteka obrazów ISO wspólna dla wszystkich maszyn (przycisk „Obrazy płyt”).
-Dodany obraz jest wgrywany do magazynu maszyn, bo maszyny nie mają dostępu do
-katalogu domowego; usunąć można obraz, którego nie używa żadna maszyna.
-W panelu maszyny karta „Napędy CD/DVD”: zmiana i wysunięcie płyty (także na
-włączonej maszynie), dodanie i usunięcie napędu.
+A library of ISO images shared by all machines (the "Disc images" button).
+An added image is uploaded to the machine storage, because machines cannot
+read your home folder; an image that no machine uses can be removed. In the
+machine panel, "CD/DVD drives": change and eject a disc (also while the machine
+is running), add and remove a drive.
 
-![Kreator nowej maszyny: zasoby](docs/screenshots/kreator-zasoby.png)
+### Working with your computer
 
-### Współpraca z komputerem
-
-- **Urządzenia USB:** pendrive, kamera czy programator podpinasz do maszyny
-  jednym przełącznikiem. Reguła „zawsze do tej maszyny” podpina urządzenie samo.
-- **Wspólne foldery:** katalog z komputera widoczny w maszynie (virtiofs).
-- **Wspólny schowek i dopasowanie rozdzielczości** do rozmiaru okna. Program
-  mówi, co doinstalować w maszynie, jeśli coś nie działa.
-
-![Podpowiedź przed otwarciem ekranu maszyny](docs/screenshots/ekran-podpowiedz.png)
+- **USB devices:** plug a flash drive, a camera or a programmer into a machine
+  with one switch. An "always to this machine" rule plugs the device in by
+  itself.
+- **Shared folders:** a folder from your computer visible in the machine
+  (virtiofs).
+- **Shared clipboard and resolution that follows the window size.** Kvimo
+  tells you what to install in the machine if something does not work.
 
 ### Terminal
 
-Konsola szeregowa w zakładce okna programu. Działa nawet bez sieci w maszynie,
-więc pomaga, gdy system w maszynie nie wstaje albo nie ma internetu.
+A serial console in a tab of the Kvimo window. It works even without a network
+in the machine, so it helps when the system in the machine does not start or
+has no internet.
 
-### Sieć
+### Network
 
-Trzy rodzaje połączenia do wyboru jednym kliknięciem:
+Three kinds of connection, one click each:
 
-- **Jak przez router (NAT):** maszyna ma internet przez komputer. Działa zawsze, także na Wi-Fi.
-- **Jak zwykła karta:** maszyna dostaje adres z domowego routera. Jest wariant
-  szybki, bez zmian w systemie, i pełny most przez NetworkManager, z podglądem
-  zmian i cofaniem jednym przyciskiem.
-- **Sieć wewnętrzna:** maszyny widzą siebie i komputer, bez internetu.
+- **Through a router (NAT):** the machine reaches the internet through your
+  computer. Always works, also on Wi-Fi.
+- **Like a regular network card:** the machine gets an address from your home
+  router. There is a quick variant with no changes to the system, and a full
+  bridge through NetworkManager, with a preview of the changes and undo with
+  one button.
+- **Internal network:** machines see each other and your computer, with no
+  internet.
 
-Do tego tworzenie i usuwanie własnych sieci wirtualnych.
+Plus creating and removing your own virtual networks.
 
-![Sieć w ustawieniach maszyny](docs/screenshots/siec.png)
+![Network in the machine settings](docs/screenshots/en/network.png)
 
-### Wygoda
+### Comfort
 
-- **Zasobnik systemowy:** zamknięcie okna chowa Kvimo do zasobnika, a maszyny
-  działają dalej. Ikona pokazuje okno, jej menu ma „Zakończ” (także Ctrl+Q).
-- **Ustawienia:** chowanie do zasobnika i podpowiedź przed otwarciem ekranu
-  można wyłączyć w oknie „Ustawienia”.
-- **Język:** polski i angielski. Domyślnie jak w systemie; inny można wybrać
-  w oknie „Ustawienia” (zadziała po ponownym uruchomieniu).
+- **System tray:** closing the window hides Kvimo in the tray, and the machines
+  keep running. The icon shows the window, its menu has "Quit" (also Ctrl+Q).
+- **Settings:** hiding in the tray and the hint before opening a machine's
+  screen can be turned off in the "Settings" window.
+- **Language:** English and Polish. By default the system's language; another
+  one can be chosen in the "Settings" window (takes effect after a restart).
 
-## Co jeszcze będzie
+## What is coming
 
-| Etap | Co | Stan |
+| Stage | What | State |
 | --- | --- | --- |
-| 0 | Szkielet programu, połączenie z libvirt | gotowe |
-| 1 | Lista maszyn, kreator, ekran, snapshoty | gotowe |
-| 2 | USB, wspólne foldery, schowek, terminal, sieci | gotowe |
-| 3 | Akceleracja grafiki 3D dla maszyn z Linuksem (virtio-gpu) | OpenGL gotowe, Vulkan czeka na libvirt |
-| 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | sprawdzanie sprzętu gotowe, oddanie karty w planach |
-| 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | `.deb` dla Debiana 13 gotowa, reszta w planach |
+| 0 | Program skeleton, connection to libvirt | done |
+| 1 | Machine list, wizard, screen, snapshots | done |
+| 2 | USB, shared folders, clipboard, terminal, networks | done |
+| 3 | 3D graphics acceleration for Linux machines (virtio-gpu) | OpenGL done, Vulkan waits for libvirt |
+| 4 | Hardware check and giving a graphics card to a machine (VFIO, Intel SR-IOV) | hardware check done, giving a card planned |
+| 5 | `.deb` package, then RPM, AUR and Flatpak | `.deb` for Debian 13 done, the rest planned |
 
-Później, między innymi: uruchamianie wybranych maszyn razem z komputerem,
-ciemny motyw, pobieranie gotowych obrazów systemów,
-klonowanie maszyn, start i stop maszyn z ikony w zasobniku, import maszyn z innych programów.
+Later, among others: starting chosen machines together with the computer,
+a dark theme, downloading ready system images, cloning machines, starting and
+stopping machines from the tray icon, importing machines from other programs.
 
-## Zasady
+## Principles
 
-- **Program nigdy nie zmienia ustawień systemu po cichu.** Przy pierwszej maszynie
-  proponuje założenie magazynu dysków w `/var/lib/libvirt/images` i włączenie
-  sieci wirtualnej `default`, a robi to dopiero po kliknięciu „Utwórz maszynę”,
-  z listą zmian w podsumowaniu.
-- **Most sieciowy** tworzy przez NetworkManager dopiero po pokazaniu dokładnych
-  poleceń. Kopia ustawień połączenia trafia do `~/.config/kvimo/kopie/`,
-  a „Usuń most…” przywraca poprzednie połączenie.
-- **Nie potrzebuje uprawnień administratora.** Wystarczy konto w grupie `libvirt`.
-  Przy pierwszym uruchomieniu Kvimo sprawdza to i proponuje dodanie konta do grupy:
-  pokazuje dokładne polecenie, zapisuje kopię `/etc/group` w `~/.config/kvimo/kopie/`
-  i wykonuje zmianę przez polkit dopiero po Twojej zgodzie.
-- **Pliki dysków** usuwa tylko wtedy, gdy wyraźnie zaznaczysz to przy usuwaniu maszyny.
+- **Kvimo never changes system settings quietly.** For the first machine it
+  offers to create the disk storage in `/var/lib/libvirt/images` and to turn on
+  the `default` virtual network, and it does that only after you click "Create
+  machine", with the list of changes in the summary.
+- **A network bridge** is created through NetworkManager only after showing the
+  exact commands. A copy of the connection settings goes to
+  `~/.config/kvimo/kopie/`, and "Remove bridge…" brings back the previous
+  connection.
+- **No administrator rights needed.** An account in the `libvirt` group is
+  enough. On the first start Kvimo checks this and offers to add your account
+  to the group: it shows the exact command, saves a copy of `/etc/group` in
+  `~/.config/kvimo/kopie/` and makes the change through polkit only after you
+  agree.
+- **Disk files** are deleted only when you clearly tick that when deleting
+  a machine.
 
-## Instalacja (Debian 13)
+## Installing (Debian 13)
 
-### Z paczki .deb
+### From the .deb package
 
-Gotowa paczka jest w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
+The package is in the [releases on GitHub](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.5.1_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.5.1_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
 ```
 
-Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu
-sprawdzi, czy Twoje konto jest w grupie `libvirt`, i zaproponuje dodanie go.
+Kvimo shows up in the applications menu (System category). On the first start
+it checks whether your account is in the `libvirt` group and offers to add it.
 
-Paczkę można też zbudować samemu z kodu:
+You can also build the package yourself from the source:
 
 ```bash
 sudo apt install debhelper dh-python pybuild-plugin-pyproject python3-all \
   python3-setuptools git
 git clone https://github.com/cyryllo/kvimo.git
 cd kvimo
-./tools/build-deb.sh                       # wynik: dist/kvimo_<wersja>_all.deb
+./tools/build-deb.sh                       # result: dist/kvimo_<version>_all.deb
 sudo apt install ./dist/kvimo_*_all.deb
 ```
 
-### Z kodu źródłowego
+### From the source code
 
-Dla programistów i do próbowania najnowszych zmian przed wydaniem.
+For developers and for trying the newest changes before a release.
 
 ```bash
 sudo apt install qemu-system-x86 libvirt-daemon-system libvirt-clients \
   python3-libvirt python3-pyqt6 python3-pyte virt-viewer ovmf swtpm virtiofsd \
   qemu-system-modules-opengl python3-pytest python3-venv git
-sudo usermod -aG libvirt $USER   # potem wyloguj się i zaloguj ponownie
+sudo usermod -aG libvirt $USER   # then log out and log in again
 ```
 
-Sprawdzenie, że libvirt odpowiada bez sudo:
+Check that libvirt answers without sudo:
 
 ```bash
 virsh -c qemu:///system list --all
 ```
 
-Pobranie i uruchomienie:
+Get it and run it:
 
 ```bash
 git clone https://github.com/cyryllo/kvimo.git
 cd kvimo
-# --system-site-packages: środowisko widzi python3-libvirt i PyQt6 z apt
+# --system-site-packages: the environment sees python3-libvirt and PyQt6 from apt
 python3 -m venv --system-site-packages .venv
 . .venv/bin/activate
 pip install -e '.[dev]'
 
-python -m kvimo                        # Twoje maszyny (qemu:///system)
-python -m kvimo --uri test:///default  # sterownik testowy, bez prawdziwych maszyn
-python -m kvimo --debug                # szczegółowy log
+python -m kvimo                        # your machines (qemu:///system)
+python -m kvimo --uri test:///default  # test driver, no real machines
+python -m kvimo --debug                # detailed log
 ```
 
-### Sterowniki dla Windows
+### Drivers for Windows
 
-Dla maszyn z Windows warto pobrać płytę ze sterownikami
+For Windows machines, download the driver disc
 [virtio-win.iso](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso)
-do `~/Pobrane`. Kreator znajdzie ją sam i doda do biblioteki obrazów płyt.
+to your Downloads folder. The wizard finds it by itself and adds it to the
+disc image library.
 
-## Dla programistów
+## For developers
 
-Python 3 i PyQt6, a maszynami steruje libvirt-python. Kod dzieli się na trzy części:
+Python 3 and PyQt6; machines are controlled through libvirt-python. The code
+has these parts:
 
-- `src/kvimo/core/`: cała rozmowa z libvirt (maszyny, snapshoty, sieci, USB...),
-- `src/kvimo/hw/`: odczyt informacji o komputerze (firmware UEFI, sieć hosta,
-  możliwości QEMU, procesor, IOMMU i karty graficzne) i ich ocena (`report.py`),
-- `src/kvimo/ui/`: okna. Nie wołają libvirt bezpośrednio, tylko funkcje z `core`,
-  zawsze w wątku tła (`ui/tasks.py`). Okno główne (`ui/main_window.py`) składa się
-  z części w `ui/window/`: akcje na maszynie, sieć, urządzenia (USB, napędy,
-  foldery, terminal, schowek), grafika 3D, snapshoty, zasobnik i ustawienia.
-- `src/kvimo/templates/`: szablony XML maszyn (Linux, Windows).
-- `tools/`: narzędzia programisty (tłumaczenia).
+- `src/kvimo/core/`: all talk with libvirt (machines, snapshots, networks,
+  USB...),
+- `src/kvimo/hw/`: reading information about the computer (UEFI firmware, host
+  network, QEMU capabilities, processor, IOMMU and graphics cards) and judging
+  it (`report.py`),
+- `src/kvimo/ui/`: windows. They never call libvirt directly, only functions
+  from `core`, always in a background thread (`ui/tasks.py`). The main window
+  (`ui/main_window.py`) is made of parts in `ui/window/`: machine actions,
+  network, devices (USB, drives, folders, terminal, clipboard), 3D graphics,
+  snapshots, tray and settings.
+- `src/kvimo/templates/`: XML templates of machines (Linux, Windows).
+- `tools/`: developer tools (translations, building the `.deb`).
+- `site/`: the project website (GitHub Pages), English and Polish.
 
-Plan budowy i projekt interfejsu są w [`docs/`](docs/), a lista rzeczy do
-sprawdzenia ręcznie w [`docs/do-przetestowania.md`](docs/do-przetestowania.md).
+The build plan and the interface design are in [`docs/`](docs/) (in Polish),
+and the list of things to check by hand is in
+[`docs/do-przetestowania.md`](docs/do-przetestowania.md).
 
-### Testy i sprawdzanie kodu
+### Tests and code checks
 
 ```bash
 pytest
-python -m pyflakes src tests   # nieużywane importy, niezdefiniowane nazwy
+python -m pyflakes src tests   # unused imports, undefined names
 ```
 
-Testy z libvirt używają sterownika `test:///default` (bez prawdziwych maszyn
-i plików) i są pomijane, gdy biblioteki `libvirt` nie ma. Test XML maszyn
-korzysta z `virt-xml-validate` (pakiet libvirt-clients).
+Tests with libvirt use the `test:///default` driver (no real machines or
+files) and are skipped when the `libvirt` library is missing. The machine XML
+test uses `virt-xml-validate` (package libvirt-clients).
 
-### Tłumaczenia
+### Translations
 
-Teksty w kodzie są po polsku i idą przez mechanizm tłumaczeń Qt. Angielski jest
-w `src/kvimo/i18n/kvimo_en.ts` (źródło, można edytować w Qt Linguist)
-i `kvimo_en.qm` (skompilowany). Po angielsku: `LANGUAGE=en python -m kvimo`.
+Texts in the code are in Polish and go through Qt's translation system.
+English is in `src/kvimo/i18n/kvimo_en.ts` (the source, editable in Qt
+Linguist) and `kvimo_en.qm` (compiled). In English: `LANGUAGE=en python -m kvimo`.
 
-Po dodaniu albo zmianie tekstów w interfejsie:
+After adding or changing texts in the interface:
 
 ```bash
-python tools/i18n.py update    # dopisuje nowe teksty do .ts
-# przetłumacz wpisy oznaczone type="unfinished"
-python tools/i18n.py release   # kompiluje .qm (pakiet qt6-l10n-tools)
+python tools/i18n.py update    # adds new texts to the .ts
+# translate the entries marked type="unfinished"
+python tools/i18n.py release   # compiles the .qm (package qt6-l10n-tools)
 ```
 
-Test `tests/test_i18n.py` nie przejdzie, gdy jakiś tekst nie ma tłumaczenia
-albo `.qm` jest starszy niż `.ts`.
+The test `tests/test_i18n.py` fails when a text has no translation or the
+`.qm` is older than the `.ts`.
 
-## Licencja
+## Support this project
 
-GPL v3 lub nowsza (wymóg PyQt6). Zobacz [LICENSE](LICENSE).
+Kvimo is free and open source, and it will stay that way. If you find it
+useful, you can buy me a coffee. Donations help cover servers and domains and
+buy hardware for testing.
+
+[![Buy me a coffee](https://img.shields.io/badge/Buy_me_a_coffee-buycoffee.to-F2A33A?style=for-the-badge)](https://buycoffee.to/cyryllo)
+
+Link: https://buycoffee.to/cyryllo
+
+Note: buycoffee.to is a Polish service. Payments by card, Google Pay and Apple Pay are available.
+
+## License
+
+GPL v3 or later (required by PyQt6). See [LICENSE](LICENSE).
