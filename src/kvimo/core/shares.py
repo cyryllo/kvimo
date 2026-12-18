@@ -25,7 +25,9 @@ from xml.sax.saxutils import escape
 
 from kvimo.core import connection
 from kvimo.core.connection import LibvirtConnection
-from kvimo.core.machines import MachineError, MachineProblem, MachineState, call, domain_state, lookup
+from kvimo.core.machines import (
+    MachineError, MachineProblem, MachineState, call, domain_state, lookup, register_namespaces,
+)
 
 log = logging.getLogger(__name__)
 
@@ -100,16 +102,9 @@ def filesystem_xml(share: Share) -> str:
             f"<target dir='{escape(share.tag)}'/>{readonly}</filesystem>")
 
 
-def _register_namespaces(xml: str) -> None:
-    # ElementTree zapisuje obce przestrzenie nazw jako ns0, ns1... Rejestrujemy
-    # przedrostki z oryginału (np. libosinfo w metadanych), żeby XML wyglądał tak samo.
-    for prefix, uri in re.findall(r'xmlns:([A-Za-z0-9_.-]+)="([^"]+)"', xml):
-        ET.register_namespace(prefix, uri)
-
-
 def with_share(xml: str, share: Share) -> str:
     """XML maszyny z dodanym folderem i pamięcią współdzieloną (jeśli jej brakowało)."""
-    _register_namespaces(xml)
+    register_namespaces(xml)
     root = ET.fromstring(xml)
     backing = root.find("memoryBacking")
     if backing is None:
@@ -137,7 +132,7 @@ def with_share(xml: str, share: Share) -> str:
 
 
 def without_share(xml: str, tag: str) -> str:
-    _register_namespaces(xml)
+    register_namespaces(xml)
     root = ET.fromstring(xml)
     devices = root.find("devices")
     if devices is not None:

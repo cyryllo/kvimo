@@ -452,6 +452,10 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         padding: 13px 15px;
     }}
     QPushButton#choice:disabled {{ color: {p.text_disabled}; }}
+    /* Wyłączony kafelek (np. tryb grafiki niedostępny na tym komputerze): tytuł
+       i opis to osobne etykiety, więc szarzejemy je wprost. */
+    QPushButton#choice:disabled {{ background: {p.background}; }}
+    QLabel#cardHeading:disabled, QLabel#cardNote:disabled {{ color: {p.text_disabled}; }}
     """
 
 

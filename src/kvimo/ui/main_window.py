@@ -34,6 +34,7 @@ from kvimo.ui.vm_details import VmDetails
 from kvimo.ui.icons import app_icon
 from kvimo.ui.window.actions import ActionsMixin
 from kvimo.ui.window.devices import DevicesMixin
+from kvimo.ui.window.graphics import GraphicsMixin
 from kvimo.ui.window.network import NetworkMixin
 from kvimo.ui.window.snapshots import SnapshotsMixin
 from kvimo.ui.window.tray import TrayMixin
@@ -91,7 +92,7 @@ class _EventBridge(QObject):
     device = pyqtSignal(object)    # DeviceEvent (urządzenie hosta podłączone/odłączone)
 
 
-class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, SnapshotsMixin,
+class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, SnapshotsMixin,
                  TrayMixin, QMainWindow):
     """Okno główne. Nie woła libvirt bezpośrednio, tylko przez kvimo.core."""
 
@@ -274,6 +275,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, SnapshotsMixin,
         self.details.action_requested.connect(self._on_action)
         self.details.snapshot_requested.connect(self._on_snapshot_action)
         self.details.guest_channels_requested.connect(self._enable_guest_channels)
+        self.details.graphics_card.change_requested.connect(self._on_graphics_change)
         self.details.usb_toggled.connect(self._on_usb_toggled)
         self.details.usb_rule_changed.connect(self._on_usb_rule_changed)
         self.details.share_add_requested.connect(self._add_share)
@@ -447,6 +449,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, SnapshotsMixin,
         self.show_connected(conn.info)
         self._reload_list()
         self._apply_usb_rules()
+        self._load_gpu_support()
         self._screen_timer.start()
         self.check_network()
 
@@ -544,6 +547,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, SnapshotsMixin,
             self.details.set_details(details)
             if self.details.info is not None and self.details.info.uuid == uuid:
                 self._update_terminal(details)
+                self._show_graphics(details)
 
         # Błąd szczegółów nie jest wart okna: lista i tak pokazuje stan.
         self.run_task(lambda: machines.get_details(conn, uuid), done,
@@ -604,8 +608,8 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, SnapshotsMixin,
 
     def _refresh_screen(self, uuid: str) -> None:
         conn = self._connection
-        if conn is None or uuid in self._shots_pending:
-            return
+        if conn is None or uuid in self._shots_pending or self._has_accel3d(uuid):
+            return   # przy akceleracji 3D QEMU nie robi zrzutu ekranu ("no surface")
         self._shots_pending.add(uuid)
 
         def done(shot: screen.Screenshot) -> None:

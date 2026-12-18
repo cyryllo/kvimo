@@ -13,7 +13,7 @@ from PyQt6.QtCore import pyqtSlot, QCoreApplication
 
 from kvimo.core import snapshots
 from kvimo.core.machines import MachineState
-from kvimo.ui.dialogs import ConfirmDialog, show_error
+from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
 from kvimo.ui.snapshots_tab import CreateSnapshotDialog
 
 log = logging.getLogger(__name__)
@@ -47,6 +47,14 @@ class SnapshotsMixin:
 
         if action == "create":
             running = info.state in (MachineState.RUNNING, MachineState.PAUSED)
+            if running and self._has_accel3d(uuid):
+                # QEMU nie zapisze stanu karty 3D ("virgl is not yet migratable"),
+                # więc zamiast błędu libvirt mówimy wprost, co zrobić.
+                ErrorDialog(self, _tr("Snapshot dopiero po wyłączeniu maszyny"),
+                            _tr("Ta maszyna ma akcelerację 3D, a stanu karty 3D nie da się "
+                                "zapisać. Wyłącz maszynę i zrób snapshot wtedy (zapisze się "
+                                "stan dysku).")).exec()
+                return
             dialog = CreateSnapshotDialog(self, info.name, running)
             if dialog.exec() != dialog.DialogCode.Accepted:
                 return

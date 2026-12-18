@@ -1,0 +1,199 @@
+"""Akceleracja 3D: XML maszyny, karty hosta i sprawdzenie QEMU."""
+
+from __future__ import annotations
+
+import shutil
+import subprocess
+import xml.etree.ElementTree as ET
+from collections.abc import Iterator
+from pathlib import Path
+
+import pytest
+
+from kvimo.core import gpu, machines
+from kvimo.core.connection import LibvirtConnection
+from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
+from kvimo.core.builder import MachineSpec, render_xml
+from kvimo.hw import probe
+from kvimo.hw.firmware import UefiFirmware
+
+FW = UefiFirmware("/usr/share/OVMF/OVMF_CODE_4M.fd", "/usr/share/OVMF/OVMF_VARS_4M.fd",
+                  secure_boot=False, requires_smm=False, description="test")
+NODE = "/dev/dri/by-path/pci-0000:0c:00.0-render"
+
+
+def _linux_xml() -> str:
+    spec = MachineSpec("Debian", "linux", "/iso/x.iso", vcpus=2, memory_gib=4, disk_gib=20,
+                       lock_memory=False)
+    return render_xml(spec, disk="/pool/d.qcow2", iso="/iso/x.iso", nvram="/pool/n.qcow2",
+                      firmware=FW)
+
+
+def _validate(tmp_path: Path, xml: str) -> None:
+    validator = shutil.which("virt-xml-validate")
+    if validator is None:
+        pytest.skip("brak virt-xml-validate (pakiet libvirt-clients)")
+    f = tmp_path / "domain.xml"
+    f.write_text(xml, encoding="utf-8")
+    result = subprocess.run([validator, str(f), "domain"], capture_output=True, text=True)
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+def test_opengl_on_and_off(tmp_path: Path) -> None:
+    plain = _linux_xml()
+    assert not machines.parse_domain_xml(plain).accel3d
+
+    xml = gpu.with_opengl(plain, NODE)
+    _validate(tmp_path, xml)
+    root = ET.fromstring(xml)
+    assert machines.parse_domain_xml(xml).accel3d
+    spice = root.find("./devices/graphics[@type='spice']")
+    assert [l.get("type") for l in spice.findall("listen")] == ["none"]
+    assert spice.get("autoport") is None and spice.get("listen") is None
+    assert spice.find("gl").attrib == {"enable": "yes", "rendernode": NODE}
+    assert gpu.render_node_of(xml) == NODE
+    # Metadane (system w maszynie) zostają z tym samym przedrostkiem.
+    assert "libosinfo:os" in xml
+    # Drugie włączenie nie dubluje elementów.
+    again = gpu.with_opengl(xml, NODE)
+    assert again.count("<acceleration") == 1 and again.count("<gl ") == 1
+
+    off = gpu.without_opengl(xml)
+    _validate(tmp_path, off)
+    root = ET.fromstring(off)
+    assert not machines.parse_domain_xml(off).accel3d
+    spice = root.find("./devices/graphics[@type='spice']")
+    assert spice.find("gl") is None
+    assert spice.find("listen").attrib == gpu.PLAIN_LISTEN
+    assert spice.get("autoport") == "yes"
+
+
+def test_opengl_turns_qxl_into_virtio() -> None:
+    xml = ("<domain type='kvm'><name>x</name><devices>"
+           "<graphics type='spice' port='5900' autoport='no'><listen type='address' address='0.0.0.0'/></graphics>"
+           "<video><model type='qxl' ram='65536' vram='65536' vgamem='16384' heads='1' primary='yes'/></video>"
+           "</devices></domain>")
+    model = ET.fromstring(gpu.with_opengl(xml, "")).find("./devices/video/model")
+    assert model.get("type") == "virtio" and model.get("vram") is None and model.get("heads") == "1"
+    gl = ET.fromstring(gpu.with_opengl(xml, "")).find("./devices/graphics/gl")
+    assert gl.attrib == {"enable": "yes"}       # bez karty: wybiera libvirt
+
+
+def test_opengl_needs_spice() -> None:
+    xml = ("<domain type='kvm'><name>x</name><devices><graphics type='vnc'/>"
+           "<video><model type='virtio'/></video></devices></domain>")
+    with pytest.raises(machines.MachineError) as err:
+        gpu.with_opengl(xml, NODE)
+    assert err.value.problem is machines.MachineProblem.NOT_SUPPORTED
+
+
+DRM = """<device><name>drm_renderD128</name>
+  <devnode type='dev'>/dev/dri/renderD128</devnode>
+  <devnode type='link'>/dev/dri/by-path/pci-0000:0c:00.0-render</devnode>
+  <parent>pci_0000_0c_00_0</parent>
+  <capability type='drm'><type>render</type></capability></device>"""
+CARD = DRM.replace("renderD128", "card0").replace("<type>render</type>", "<type>primary</type>")
+PCI = """<device><name>pci_0000_0c_00_0</name><driver><name>amdgpu</name></driver>
+  <capability type='pci'><product id='0x15bf'>Phoenix1</product>
+  <vendor id='0x1002'>Advanced Micro Devices, Inc. [AMD/ATI]</vendor></capability></device>"""
+
+
+def test_parse_host_devices() -> None:
+    assert gpu.parse_render_node(DRM) == ("/dev/dri/renderD128", NODE, "pci_0000_0c_00_0")
+    assert gpu.parse_render_node(CARD) is None
+    vendor, product, driver = gpu.parse_pci_names(PCI)
+    assert (product, driver) == ("Phoenix1", "amdgpu")
+    assert gpu.HostGpu(NODE, "/dev/dri/renderD128", vendor, product, driver).label == "AMD Phoenix1"
+    assert gpu.short_vendor("Intel Corporation") == "Intel"
+    assert gpu.short_vendor("NVIDIA Corporation") == "NVIDIA"
+
+
+def test_host_support() -> None:
+    card = gpu.HostGpu(NODE, "/dev/dri/renderD128", "AMD", "X", "amdgpu")
+    assert gpu.HostSupport((card,), True).opengl
+    assert not gpu.HostSupport((card,), False).opengl      # brak modułu OpenGL w QEMU
+    assert not gpu.HostSupport((), True).opengl            # brak karty
+    assert gpu.HostSupport((), True).gpu is None
+
+
+def test_qemu_devices(tmp_path: Path) -> None:
+    fake = tmp_path / "qemu"
+    fake.write_text('#!/bin/sh\necho \'name "virtio-vga", bus PCI\'\n'
+                    'echo \'name "virtio-vga-gl", bus PCI\'\n')
+    fake.chmod(0o755)
+    assert probe.qemu_devices(str(fake)) == {"virtio-vga", "virtio-vga-gl"}
+    assert probe.qemu_devices(str(tmp_path / "brak")) == frozenset()
+
+
+@pytest.fixture
+def conn() -> Iterator[LibvirtConnection]:
+    with LibvirtConnection.open("test:///default") as c:
+        yield c
+
+
+def test_set_opengl_on_test_driver(conn: LibvirtConnection) -> None:
+    raw = conn.raw
+    dom = raw.defineXML("<domain type='test'><name>kvimo-test-3d</name><memory unit='MiB'>256</memory>"
+                        "<os><type>hvm</type></os><devices><graphics type='spice' autoport='yes'>"
+                        "<listen type='address' address='127.0.0.1'/></graphics>"
+                        "<video><model type='virtio' heads='1' primary='yes'/></video></devices></domain>")
+    uuid = dom.UUIDString()
+    try:
+        gpu.set_opengl(conn, uuid, True, NODE)
+        assert machines.get_details(conn, uuid).accel3d
+        gpu.set_opengl(conn, uuid, False)
+        assert not machines.get_details(conn, uuid).accel3d
+        dom.create()
+        with pytest.raises(machines.MachineError) as err:   # działająca: najpierw wyłącz
+            gpu.set_opengl(conn, uuid, True, NODE)
+        assert err.value.problem is machines.MachineProblem.WRONG_STATE
+    finally:
+        if dom.isActive():
+            dom.destroy()
+        dom.undefine()
+
+
+# --- okienka ----------------------------------------------------------------------
+
+def _details(state: MachineState, accel3d: bool, windows: bool = False) -> MachineDetails:
+    os_id = "http://microsoft.com/win/11" if windows else "http://debian.org/debian/13"
+    return MachineDetails(MachineInfo("u", "Debian", state, 2, 4096), (), (), True, False, os_id,
+                          graphics=("spice",), accel3d=accel3d)
+
+
+CARD_OK = gpu.HostGpu(NODE, "/dev/dri/renderD128", "Advanced Micro Devices, Inc. [AMD/ATI]",
+                      "Phoenix1", "amdgpu")
+
+
+def test_graphics_card_states(app) -> None:  # noqa: ANN001
+    from kvimo.ui.graphics_card import GraphicsCard
+
+    card = GraphicsCard()
+    ok = gpu.HostSupport((CARD_OK,), True)
+    card.set_state(_details(MachineState.SHUTOFF, False), ok)
+    assert card.change.isEnabled() and not card.pill.isVisibleTo(card)
+    assert "AMD Phoenix1" in card.note.text()
+
+    card.set_state(_details(MachineState.RUNNING, True), ok)
+    assert card.pill.text() and not card.change.isEnabled()
+    assert "Wyłącz maszynę" in card.note.text()
+
+    card.set_state(_details(MachineState.SHUTOFF, False), gpu.HostSupport((CARD_OK,), False))
+    assert "qemu-system-modules-opengl" in card.note.text()
+
+    card.set_state(_details(MachineState.SHUTOFF, False, windows=True), ok)
+    assert not card.change.isVisibleTo(card)
+
+
+def test_graphics_dialog(app) -> None:  # noqa: ANN001
+    from kvimo.ui.graphics_card import GraphicsModeDialog
+
+    ok = gpu.HostSupport((CARD_OK,), True)
+    dialog = GraphicsModeDialog(None, "Debian", False, ok)
+    assert not dialog.opengl() and dialog.opengl_choice.isEnabled()
+    dialog.opengl_choice.click()
+    assert dialog.opengl()
+    # Bez modułu OpenGL wyboru nie ma, chyba że maszyna już ma 3D (wtedy da się wyłączyć).
+    assert not GraphicsModeDialog(None, "D", False, gpu.HostSupport((), True)).opengl_choice.isEnabled()
+    on = GraphicsModeDialog(None, "D", True, gpu.HostSupport((), True))
+    assert on.opengl() and on.opengl_choice.isEnabled()

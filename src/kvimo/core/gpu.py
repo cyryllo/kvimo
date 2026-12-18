@@ -1,0 +1,240 @@
+"""Akceleracja grafiki 3D dla maszyn z Linuksem (etap 3): OpenGL przez VirGL.
+
+CO:
+- Karty graficzne hosta, które mogą renderować dla maszyn (węzły /dev/dri/renderD*),
+  odczytane przez libvirt razem z nazwą karty.
+- Czy ten komputer obsługuje OpenGL w maszynach (karta + moduł OpenGL w QEMU).
+- Włączanie i wyłączanie akceleracji w konfiguracji maszyny.
+
+JAK DZIAŁA VirGL: system w maszynie widzi kartę virtio i wysyła polecenia
+OpenGL do QEMU, a biblioteka virglrenderer wykonuje je na karcie hosta. Host
+dalej normalnie używa swojej karty (to dzielenie karty, nie oddanie jej).
+W libvirt to dwa ustawienia:
+- <video><model type='virtio'><acceleration accel3d='yes'/></model></video>
+- <graphics type='spice'><listen type='none'/><gl enable='yes' rendernode=.../></graphics>
+Ekran SPICE z OpenGL działa tylko lokalnie (listen 'none'): okno ekranu łączy się
+przez libvirt (virt-viewer --attach), tak jak Kvimo robi to zawsze.
+
+OGRANICZENIA (sprawdzone na libvirt 11.3 i QEMU 10.0, Debian 13):
+- Snapshot działającej maszyny nie działa: QEMU nie umie zapisać stanu karty 3D
+  ("virgl is not yet migratable"). Snapshot wyłączonej maszyny działa.
+- Zrzut ekranu (miniatura w Kvimo) nie działa: obraz powstaje od razu na karcie
+  hosta, QEMU nie trzyma jego kopii ("screendump: no surface").
+- Vulkan (Venus) odłożony: libvirt nie ma dla niego ustawień, a obejście przez
+  parametry QEMU wymaga wyłączenia ochrony seccomp dla wszystkich maszyn
+  (szczegóły w docs/plan.md, etap 3). Native context: QEMU 10.0 go nie ma.
+- Windows nie ma stabilnych sterowników do tego trybu.
+"""
+
+from __future__ import annotations
+
+import logging
+import re
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+
+from kvimo.core import connection
+from kvimo.core.connection import LibvirtConnection
+from kvimo.core.machines import (
+    MachineError, MachineProblem, MachineState, call, has_accel3d, lookup, register_namespaces,
+    require_state,
+)
+from kvimo.hw import probe
+
+log = logging.getLogger(__name__)
+
+# Ekran bez akceleracji: jak w szablonach Kvimo (tylko ten komputer, port wybiera libvirt).
+PLAIN_LISTEN = {"type": "address", "address": "127.0.0.1"}
+# Atrybuty <model>, które mają sens tylko dla kart QXL/VGA (pamięć karty).
+_LEGACY_VIDEO_ATTRS = ("vram", "ram", "vgamem", "vram64")
+# Atrybuty <graphics> związane z siecią; przy listen 'none' libvirt ich nie przyjmie.
+_NETWORK_GRAPHICS_ATTRS = ("port", "tlsPort", "autoport", "listen", "websocket")
+
+
+@dataclass(frozen=True)
+class HostGpu:
+    render_node: str    # ścieżka do podania libvirt, najlepiej stała (/dev/dri/by-path/...)
+    device: str         # zwykła nazwa węzła, np. /dev/dri/renderD128
+    vendor: str         # producent z bazy PCI, np. "Advanced Micro Devices, Inc. [AMD/ATI]"
+    product: str        # model z bazy PCI, np. "Phoenix1"
+    driver: str         # sterownik w jądrze hosta, np. "amdgpu"
+
+    @property
+    def label(self) -> str:
+        """Krótka nazwa do okna, np. "AMD Phoenix1"."""
+        return " ".join(p for p in (short_vendor(self.vendor), self.product) if p) or self.device
+
+
+@dataclass(frozen=True)
+class HostSupport:
+    gpus: tuple[HostGpu, ...]
+    qemu_gl: bool       # QEMU ma urządzenie virtio-vga-gl (moduł OpenGL)
+
+    @property
+    def opengl(self) -> bool:
+        return bool(self.gpus) and self.qemu_gl
+
+    @property
+    def gpu(self) -> HostGpu | None:
+        """Karta, której użyje maszyna: pierwsza na liście (zwykle jedyna)."""
+        return self.gpus[0] if self.gpus else None
+
+
+def short_vendor(vendor: str) -> str:
+    """ "Advanced Micro Devices, Inc. [AMD/ATI]" -> "AMD", "Intel Corporation" -> "Intel"."""
+    bracket = re.search(r"\[([^\]/]+)", vendor)
+    if bracket:
+        return bracket.group(1).strip()
+    return vendor.split()[0].rstrip(",") if vendor.split() else ""
+
+
+# --- karty hosta -------------------------------------------------------------------
+
+def parse_render_node(xml: str) -> tuple[str, str, str] | None:
+    """Z opisu urządzenia DRM: (węzeł, stała ścieżka, rodzic PCI). None: to nie węzeł renderowania."""
+    root = ET.fromstring(xml)
+    cap = root.find("capability[@type='drm']")
+    if cap is None or cap.findtext("type") != "render":
+        return None
+    dev = root.findtext("devnode[@type='dev']") or ""
+    link = root.findtext("devnode[@type='link']") or ""
+    if not dev:
+        return None
+    return dev, link or dev, root.findtext("parent") or ""
+
+
+def parse_pci_names(xml: str) -> tuple[str, str, str]:
+    """Z opisu urządzenia PCI: (producent, model, sterownik)."""
+    root = ET.fromstring(xml)
+    cap = root.find("capability[@type='pci']")
+    vendor = cap.findtext("vendor") if cap is not None else ""
+    product = cap.findtext("product") if cap is not None else ""
+    return (vendor or "").strip(), (product or "").strip(), (root.findtext("driver/name") or "")
+
+
+def list_gpus(conn: LibvirtConnection) -> list[HostGpu]:
+    """Karty hosta z węzłem renderowania, w kolejności nazw węzłów (renderD128 pierwszy)."""
+    libvirt = connection._load_libvirt()
+    flag = getattr(libvirt, "VIR_CONNECT_LIST_NODE_DEVICES_CAP_DRM", 0)
+    gpus = []
+    for node in call("Lista kart graficznych", lambda: conn.raw.listAllDevices(flag), quiet=True):
+        parsed = parse_render_node(call("Opis karty", node.XMLDesc, quiet=True))
+        if parsed is None:
+            continue
+        dev, stable, parent = parsed
+        vendor = product = driver = ""
+        if parent:
+            try:
+                vendor, product, driver = parse_pci_names(
+                    call("Opis karty PCI", conn.raw.nodeDeviceLookupByName(parent).XMLDesc,
+                         quiet=True))
+            except (MachineError, libvirt.libvirtError) as exc:
+                log.debug("Nazwa karty %s: %r", parent, exc)
+        gpus.append(HostGpu(stable, dev, vendor, product, driver))
+    return sorted(gpus, key=lambda g: g.device)
+
+
+def qemu_binary(conn: LibvirtConnection) -> str:
+    """Ścieżka QEMU, którego libvirt użyje dla maszyn x86_64 (q35, KVM)."""
+    xml = call("Możliwości QEMU",
+               lambda: conn.raw.getDomainCapabilities(None, "x86_64", "q35", "kvm", 0), quiet=True)
+    return ET.fromstring(xml).findtext("path") or "qemu-system-x86_64"
+
+
+def host_support(conn: LibvirtConnection) -> HostSupport:
+    """Czy ten komputer da maszynom OpenGL: karta z węzłem renderowania i moduł OpenGL w QEMU."""
+    gpus = tuple(list_gpus(conn))
+    try:
+        binary = qemu_binary(conn)
+    except MachineError as exc:
+        log.info("Nie znam ścieżki QEMU (%s), sprawdzam domyślne", exc.details)
+        binary = "qemu-system-x86_64"
+    qemu_gl = probe.VIRTIO_GL_DEVICE in probe.qemu_devices(binary)
+    log.info("Akceleracja 3D: karty %s, OpenGL w QEMU: %s",
+             [g.label for g in gpus] or "brak", qemu_gl)
+    return HostSupport(gpus, qemu_gl)
+
+
+# --- konfiguracja maszyny --------------------------------------------------------------
+
+def render_node_of(xml: str) -> str:
+    """Karta hosta, na której renderuje maszyna (z <gl rendernode>); pusty, gdy wybiera libvirt."""
+    gl = ET.fromstring(xml).find("./devices/graphics/gl")
+    return gl.get("rendernode", "") if gl is not None else ""
+
+
+def _primary_video(root: ET.Element) -> ET.Element | None:
+    models = root.findall("./devices/video/model")
+    return next((m for m in models if m.get("primary") == "yes"), models[0] if models else None)
+
+
+def _spice(root: ET.Element) -> ET.Element | None:
+    return root.find("./devices/graphics[@type='spice']")
+
+
+def with_opengl(xml: str, render_node: str) -> str:
+    """XML maszyny z akceleracją OpenGL (VirGL) na wskazanej karcie hosta."""
+    register_namespaces(xml)
+    root = ET.fromstring(xml)
+    model, spice = _primary_video(root), _spice(root)
+    if model is None or spice is None:
+        raise MachineError(MachineProblem.NOT_SUPPORTED,
+                           "Akceleracja 3D wymaga karty graficznej i ekranu SPICE")
+    # Karta: virtio z 3D. Maszyna z kartą QXL (np. dodana innym programem) dostaje
+    # virtio; Linux ma do niej sterownik w jądrze od lat.
+    model.set("type", "virtio")
+    for attr in _LEGACY_VIDEO_ATTRS:
+        model.attrib.pop(attr, None)
+    for old in model.findall("acceleration"):
+        model.remove(old)
+    ET.SubElement(model, "acceleration", accel3d="yes")
+    # Ekran: tylko lokalnie i z OpenGL. Stary <listen> (adres, port) libvirt by odrzucił.
+    for attr in _NETWORK_GRAPHICS_ATTRS:
+        spice.attrib.pop(attr, None)
+    for old in spice.findall("listen") + spice.findall("gl"):
+        spice.remove(old)
+    spice.insert(0, ET.Element("listen", type="none"))
+    gl = ET.SubElement(spice, "gl", enable="yes")
+    if render_node:
+        gl.set("rendernode", render_node)
+    return ET.tostring(root, encoding="unicode")
+
+
+def without_opengl(xml: str) -> str:
+    """XML maszyny ze zwykłą grafiką: bez 3D, ekran jak w szablonach Kvimo."""
+    register_namespaces(xml)
+    root = ET.fromstring(xml)
+    for model in root.findall("./devices/video/model"):
+        for old in model.findall("acceleration"):
+            model.remove(old)
+    spice = _spice(root)
+    if spice is not None:
+        for old in spice.findall("gl"):
+            spice.remove(old)
+        if not any(el.get("type") == "address" for el in spice.findall("listen")):
+            for old in spice.findall("listen"):
+                spice.remove(old)
+            spice.insert(0, ET.Element("listen", PLAIN_LISTEN))
+            spice.set("autoport", "yes")
+    return ET.tostring(root, encoding="unicode")
+
+
+def set_opengl(conn: LibvirtConnection, uuid: str, enabled: bool, render_node: str = "") -> None:
+    """Włącza albo wyłącza OpenGL w maszynie. Tylko przy wyłączonej maszynie.
+
+    DLACZEGO tylko wyłączona: karta graficzna i ekran zmieniają się dopiero przy
+    starcie, więc przy działającej maszynie okno pokazywałoby stan, który jeszcze
+    nie obowiązuje.
+    """
+    libvirt = connection._load_libvirt()
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.SHUTOFF}, "Zmiana grafiki")
+    xml = call("Konfiguracja maszyny",
+               lambda: dom.XMLDesc(getattr(libvirt, "VIR_DOMAIN_XML_INACTIVE", 2)))
+    if has_accel3d(ET.fromstring(xml)) == enabled and (
+            not enabled or render_node_of(xml) == render_node):
+        return
+    new_xml = with_opengl(xml, render_node) if enabled else without_opengl(xml)
+    call("Zapis konfiguracji maszyny", lambda: conn.raw.defineXML(new_xml))
+    log.info("Akceleracja 3D w %s: %s%s", uuid, "OpenGL" if enabled else "wyłączona",
+             f" ({render_node})" if enabled and render_node else "")

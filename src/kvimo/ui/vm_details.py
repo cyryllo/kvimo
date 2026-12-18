@@ -1,7 +1,7 @@
 """Prawa część okna głównego: wybrana maszyna, przyciski akcji i zakładki.
 
-Zakładki w etapie 1: Przegląd i Snapshoty. Terminal, Sieć, USB, Foldery
-i Grafika z makiety dochodzą w etapach 2 i 3.
+Zakładki: Przegląd, Terminal, Sieć, USB, Foldery i Snapshoty. Grafika (etap 3)
+jest kartą w przeglądzie, jak w makiecie.
 Panel nie woła core: wysyła sygnał `action_requested`, a resztę robi okno główne.
 """
 
@@ -358,8 +358,11 @@ class VmDetails(QWidget):
         from kvimo.ui.snapshots_tab import SnapshotsCard, SnapshotsTab
         from kvimo.ui.shares_tab import SharesCard, SharesTab
         from kvimo.ui.usb_tab import UsbCard, UsbTab
-        # Karty w kolejności z makiety: Ekran, Zasoby, USB, Foldery, Snapshoty,
+        # Karty w kolejności z makiety: Ekran, Zasoby, Grafika, USB, Foldery, Snapshoty,
         # a na końcu schowek (nowa karta etapu 2).
+        from kvimo.ui.graphics_card import GraphicsCard
+        self.graphics_card = GraphicsCard()
+        self.overview.add_card(self.graphics_card)
         self.usb_card = UsbCard()
         self.overview.add_card(self.usb_card)
         from kvimo.ui.iso_library import CdDrivesCard
@@ -441,6 +444,12 @@ class VmDetails(QWidget):
             self.set_info(details.info)
             self.overview.set_details(details)
             self.guest_card.set_details(details)
+            if details.accel3d and details.info.state in (MachineState.RUNNING,
+                                                           MachineState.PAUSED):
+                # QEMU nie robi zrzutu ekranu karty 3D (obraz powstaje na karcie hosta).
+                self.overview.screen.show_message(
+                    _tr("Podgląd ekranu nie działa przy akceleracji 3D.\nKliknij "
+                        "„Otwórz ekran”, żeby zobaczyć maszynę."))
 
     def set_usb(self, devices: list, rules: set, names: dict) -> None:
         """Lista USB dla wybranej maszyny (rules: producent/model z regułą dla niej)."""

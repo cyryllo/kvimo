@@ -16,6 +16,7 @@ DLACZEGO tak:
 from __future__ import annotations
 
 import logging
+import re
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -249,6 +250,7 @@ class MachineDetails:
     channels: dict[str, str | None] = field(default_factory=dict)
     graphics: tuple[str, ...] = ()   # rodzaje ekranu, np. ("spice",)
     serial: bool = False             # port szeregowy (konsola w zakładce Terminal)
+    accel3d: bool = False            # karta virtio z akceleracją 3D (OpenGL, VirGL)
 
     @property
     def is_windows(self) -> bool:
@@ -267,6 +269,31 @@ class _ParsedXml:
     channels: dict[str, str | None] = field(default_factory=dict)
     graphics: tuple[str, ...] = ()
     serial: bool = False
+    accel3d: bool = False
+
+
+def register_namespaces(xml: str) -> None:
+    """Przed zmianą XML maszyny przez ElementTree.
+
+    ElementTree zapisuje obce przestrzenie nazw jako ns0, ns1... Rejestrujemy
+    przedrostki z oryginału (np. libosinfo w metadanych), żeby XML wyglądał tak samo.
+    """
+    for prefix, uri in re.findall(r'xmlns:([A-Za-z0-9_.-]+)="([^"]+)"', xml):
+        ET.register_namespace(prefix, uri)
+
+
+def has_accel3d(root: ET.Element) -> bool:
+    """Czy główna karta graficzna ma włączoną akcelerację 3D (VirGL).
+
+    DLACZEGO tylko <acceleration accel3d='yes'>: to jedyne ustawienie libvirt,
+    które zmienia kartę na wersję z OpenGL (virtio-vga-gl). Ekran z <gl> bez
+    niego to zwykła grafika.
+    """
+    for model in root.findall("./devices/video/model"):
+        acc = model.find("acceleration")
+        if model.get("type") == "virtio" and acc is not None and acc.get("accel3d") == "yes":
+            return True
+    return False
 
 
 def parse_domain_xml(xml: str) -> _ParsedXml:
@@ -315,6 +342,7 @@ def parse_domain_xml(xml: str) -> _ParsedXml:
         channels=channels,
         graphics=graphics,
         serial=root.find("./devices/serial") is not None or root.find("./devices/console") is not None,
+        accel3d=has_accel3d(root),
     )
 
 
@@ -365,7 +393,7 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
     return MachineDetails(info=info, disks=disks, nics=nics, uefi=parsed.uefi,
                           memory_locked=parsed.memory_locked, os_id=parsed.os_id,
                           channels=parsed.channels, graphics=parsed.graphics,
-                          serial=parsed.serial)
+                          serial=parsed.serial, accel3d=parsed.accel3d)
 
 
 # --- pierwsze uruchomienie instalatora Windows ---------------------------------
