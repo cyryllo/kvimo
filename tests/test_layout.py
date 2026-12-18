@@ -74,7 +74,8 @@ def test_change_opens_settings_on_page(app: QApplication) -> None:
     # "Pokaż…" przy snapshotach przechodzi do widoku Snapshoty, nie do ustawień.
     d.summary.sections["snapshots"].button.click()
     assert d.tabs.currentWidget() is d.snapshots_tab
-    assert d.summary.sections["general"].button is None     # Ogólne: nic do zmiany
+    d.summary.sections["general"].button.click()          # Ogólne: zmiana nazwy
+    assert d.settings_dialog.current_key() == "general"
     d.settings_dialog.close()
 
 

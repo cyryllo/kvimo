@@ -205,6 +205,25 @@ class ActionsMixin:
                       lambda exc: (show_error(self, exc, _tr("Nie udało się zmienić zasobów")),
                                    self._load_details(uuid)))
 
+    def _rename_machine(self, name: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self._reselect_uuid = uuid
+
+        def done(_r: object) -> None:
+            if self.machine_list.info(uuid) is not None:
+                self.machine_list.select(uuid)
+            self._load_details(uuid)
+
+        def failed(exc: Exception) -> None:
+            self._reselect_uuid = ""
+            show_error(self, exc, _tr("Nie udało się zmienić nazwy"))
+            self._load_details(uuid)
+
+        self.run_task(lambda: machines.rename(conn, uuid, name), done, failed)
+
     def _delete(self, conn: LibvirtConnection, info: MachineInfo) -> None:
         details = self._details_cache.get(info.uuid)
         disks = [d for d in details.disks if d.device == "disk" and d.path] if details else []

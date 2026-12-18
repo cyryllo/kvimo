@@ -83,6 +83,8 @@ class _Section(QFrame):
         self._grid.setColumnMinimumWidth(0, 140)
         self._grid.setColumnStretch(1, 1)
         col.addLayout(self._grid)
+        # Ramka bywa wyższa niż treść (równa siatka): wolne miejsce pod wierszami.
+        col.addStretch(1)
         self.rows: list[tuple[QLabel, QLabel]] = []
 
     def set_rows(self, rows: list[tuple[str, str]]) -> None:
@@ -102,7 +104,7 @@ class _Section(QFrame):
             value.setTextFormat(Qt.TextFormat.PlainText)
             value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
             self._grid.addWidget(label, i, 0, Qt.AlignmentFlag.AlignTop)
-            self._grid.addWidget(value, i, 1)
+            self._grid.addWidget(value, i, 1, Qt.AlignmentFlag.AlignTop)
             self.rows.append((label, value))
 
     def values(self) -> list[str]:
@@ -121,16 +123,16 @@ class SummaryView(QScrollArea):
 
         self.setWidgetResizable(True)
         body = QWidget(objectName="scrollBody")
-        # Dwie niezależne kolumny ramek (każda układa się bez przerw); podgląd
-        # ekranu na górze prawej kolumny. Na szerokim oknie bez przewijania.
-        row = QHBoxLayout(body)
+        # Równa siatka dwóch kolumn: ramki obok siebie zaczynają się na tej samej
+        # wysokości i są równie wysokie. Podgląd zajmuje po prawej wysokość dwóch
+        # pierwszych ramek z lewej (Ogólne i System), więc pod nim nie ma dziury.
+        grid = QGridLayout(body)
         gap = theme.METRICS.gap
-        row.setContentsMargins(0, gap, theme.METRICS.scroll_gap, gap)
-        row.setSpacing(gap)
-        columns = (QVBoxLayout(), QVBoxLayout())
-        for column in columns:
-            column.setSpacing(gap)
-            row.addLayout(column, 1)
+        grid.setContentsMargins(0, gap, theme.METRICS.scroll_gap, gap)
+        grid.setHorizontalSpacing(gap)
+        grid.setVerticalSpacing(gap)
+        grid.setColumnStretch(0, 1)
+        grid.setColumnStretch(1, 1)
 
         preview = QFrame(objectName="summarySection")
         pcol = QVBoxLayout(preview)
@@ -158,7 +160,7 @@ class SummaryView(QScrollArea):
         change = _tr("Zmień…")
         self.sections: dict[str, _Section] = {}
         for key, title, action, shape in (
-                (PAGE_GENERAL, _tr("Ogólne"), "", "info"),   # nic do zmiany: bez przycisku
+                (PAGE_GENERAL, _tr("Ogólne"), change, "info"),
                 (PAGE_SYSTEM, _tr("System"), change, "chip"),
                 (PAGE_DISPLAY, _tr("Ekran"), change, "monitor"),
                 (PAGE_STORAGE, _tr("Dyski i napędy"), change, "disc"),
@@ -171,15 +173,17 @@ class SummaryView(QScrollArea):
             if section.button is not None:
                 section.button.clicked.connect(lambda _c=False, k=key: self.settings_requested.emit(k))
             self.sections[key] = section
-        # Lewa: parametry maszyny; prawa: podgląd i dodatki (podobne wysokości).
         sec = self.sections
-        left = [sec[PAGE_GENERAL], sec[PAGE_SYSTEM], sec[PAGE_DISPLAY], sec[PAGE_STORAGE],
-                sec[PAGE_NETWORK]]
-        right = [preview, sec[PAGE_USB], sec[PAGE_SHARES], sec[PAGE_GUEST], sec[SECTION_SNAPSHOTS]]
-        for column, widgets in zip(columns, (left, right)):
-            for widget in widgets:
-                column.addWidget(widget)
-            column.addStretch(1)
+        grid.addWidget(sec[PAGE_GENERAL], 0, 0)
+        grid.addWidget(sec[PAGE_SYSTEM], 1, 0)
+        grid.addWidget(preview, 0, 1, 2, 1)
+        pairs = ((PAGE_DISPLAY, PAGE_STORAGE), (PAGE_NETWORK, PAGE_USB),
+                 (PAGE_SHARES, PAGE_GUEST), (SECTION_SNAPSHOTS, None))
+        for row, (left, right) in enumerate(pairs, start=2):
+            grid.addWidget(sec[left], row, 0)
+            if right:
+                grid.addWidget(sec[right], row, 1)
+        grid.setRowStretch(len(pairs) + 2, 1)   # wolne miejsce pod siatką, nie w ramkach
         self.setWidget(body)
 
         self._details: MachineDetails | None = None

@@ -559,3 +559,23 @@ def set_resources(conn: LibvirtConnection, uuid: str, vcpus: int, memory_mib: in
     for size, flags in mem_steps:
         call("Zmiana pamięci", lambda s=size, f=flags: dom.setMemoryFlags(s, f))
     log.info("Zasoby maszyny %s: %d rdzeni, %d MiB", uuid, vcpus, memory_mib)
+
+
+def rename(conn: LibvirtConnection, uuid: str, new_name: str) -> None:
+    """Zmienia nazwę wyłączonej maszyny. Snapshoty zostają (sprawdzone na libvirt 11.3).
+
+    Pliki dysków zostają pod dotychczasowymi nazwami; to tylko nazwa maszyny.
+    """
+    name = new_name.strip()
+    if not name:
+        raise MachineError(MachineProblem.NOT_SUPPORTED, "Pusta nazwa maszyny")
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.SHUTOFF}, "Zmiana nazwy")
+    if name == dom.name():
+        return
+    others = {d.name().casefold() for d in call("Lista maszyn", conn.raw.listAllDomains)
+              if d.UUIDString() != uuid}
+    if name.casefold() in others:
+        raise MachineError(MachineProblem.ALREADY_EXISTS, f"Maszyna {name!r} już jest")
+    call(f"Zmiana nazwy maszyny {uuid}", lambda: dom.rename(name, 0))
+    log.info("Maszyna %s ma nową nazwę: %s", uuid, name)

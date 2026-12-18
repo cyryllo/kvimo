@@ -41,7 +41,7 @@ Do tego są inne narzędzia.
 - Panel maszyny jak w VirtualBoxie: widok **Szczegóły** pokazuje wszystkie parametry
   na jednej liście (system, procesor i pamięć, ekran, dyski i napędy, sieć, USB,
   foldery, schowek, snapshoty) z małym podglądem ekranu. Zmiany robi się w oknie
-  **Ustawienia…** z listą stron, także liczbę rdzeni i pamięć wyłączonej maszyny.
+  **Ustawienia…** z listą stron, także nazwę, liczbę rdzeni i pamięć wyłączonej maszyny.
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
   usuwanie z pytaniem, czy skasować dysk.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą

@@ -220,6 +220,7 @@ class VmDetails(QWidget):
     share_add_requested = pyqtSignal()
     share_remove_requested = pyqtSignal(str)      # tag folderu
     resources_change_requested = pyqtSignal(int, int)   # (rdzenie, pamięć MiB)
+    rename_requested = pyqtSignal(str)            # nowa nazwa maszyny
     host_resources_needed = pyqtSignal()          # strona System potrzebuje danych komputera
     network_shown = pyqtSignal()                  # otwarto stronę Sieć: trzeba ją wczytać
 
@@ -349,6 +350,7 @@ class VmDetails(QWidget):
             GeneralPage, MachineSettingsDialog, StoragePage, SystemPage,
         )
         self.general_page = GeneralPage()
+        self.general_page.rename_requested.connect(self.rename_requested)
         self.system_page = SystemPage()
         self.system_page.save_requested.connect(self.resources_change_requested)
         self.graphics_card = GraphicsCard()

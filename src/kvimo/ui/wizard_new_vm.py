@@ -64,6 +64,17 @@ def auto_settings(key: str) -> list[str]:
             _tr("Kanał wspólnego schowka")]
 
 
+def name_problem_text(problem: NameProblem | None) -> str:
+    """Zdanie o problemie z nazwą maszyny (kreator i zmiana nazwy w ustawieniach)."""
+    return {
+        None: "",
+        NameProblem.EMPTY: _tr("Wpisz nazwę maszyny."),
+        NameProblem.TOO_LONG: _tr("Nazwa jest za długa."),
+        NameProblem.BAD_CHARS: _tr("Nazwa nie może zawierać ukośnika „/”."),
+        NameProblem.TAKEN: _tr("Maszyna o tej nazwie już jest."),
+    }[problem]
+
+
 @dataclass
 class HostState:
     """Dane o komputerze zebrane w tle po otwarciu kreatora."""
@@ -250,14 +261,7 @@ class NewMachineWizard(QDialog):
 
     def _name_problem_text(self) -> str:
         names = self.host.names if self.host else set()
-        problem = builder.name_problem(self.name_edit.text(), names)
-        return {
-            None: "",
-            NameProblem.EMPTY: _tr("Wpisz nazwę maszyny."),
-            NameProblem.TOO_LONG: _tr("Nazwa jest za długa."),
-            NameProblem.BAD_CHARS: _tr("Nazwa nie może zawierać ukośnika „/”."),
-            NameProblem.TAKEN: _tr("Maszyna o tej nazwie już jest."),
-        }[problem]
+        return name_problem_text(builder.name_problem(self.name_edit.text(), names))
 
     # --- krok 2: plik ISO -------------------------------------------------------------
 

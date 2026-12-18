@@ -237,3 +237,16 @@ def test_reboot_and_reset(conn: LibvirtConnection, vm: str) -> None:
     machines.reboot(conn, vm)
     machines.reset(conn, vm)
     assert machines.get_machine(conn, vm).state is MachineState.RUNNING
+
+
+
+def test_rename(conn: LibvirtConnection, vm: str) -> None:
+    machines.rename(conn, vm, "kvimo-test-nowa nazwa")
+    assert machines.get_machine(conn, vm).name == "kvimo-test-nowa nazwa"
+    with pytest.raises(machines.MachineError) as err:      # zajęta (inna wielkość liter też)
+        machines.rename(conn, vm, "TEST")
+    assert err.value.problem is machines.MachineProblem.ALREADY_EXISTS
+    machines.start(conn, vm)
+    with pytest.raises(machines.MachineError) as err:
+        machines.rename(conn, vm, "kvimo-test-inna")
+    assert err.value.problem is machines.MachineProblem.WRONG_STATE

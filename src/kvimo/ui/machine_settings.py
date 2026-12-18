@@ -9,13 +9,15 @@ dalej obsługuje ich sygnały tak samo. Okno nie jest modalne: zmiany stanu masz
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from PyQt6.QtCore import QCoreApplication, QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QDialog, QGridLayout, QHBoxLayout, QLabel, QListWidget, QListWidgetItem, QPushButton,
-    QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
+    QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from kvimo.core.builder import PROFILES, HostResources, resource_limits
+from kvimo.core.builder import MAX_NAME, PROFILES, HostResources, name_problem, resource_limits
 from kvimo.core.machines import MachineDetails, MachineState
 from kvimo.ui import icons, theme
 from kvimo.ui.vm_summary import (
@@ -45,7 +47,9 @@ def _page(note: str = "") -> tuple[QWidget, QVBoxLayout]:
 
 
 class GeneralPage(QWidget):
-    """Nazwa, system i identyfikator maszyny (tylko do odczytu)."""
+    """Nazwa (do zmiany przy wyłączonej maszynie), system i identyfikator maszyny."""
+
+    rename_requested = pyqtSignal(str)
 
     def __init__(self) -> None:
         super().__init__()
@@ -53,12 +57,28 @@ class GeneralPage(QWidget):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(page)
+        # Nazwy innych maszyn (do sprawdzenia, czy nowa nie jest zajęta); ustawia okno główne.
+        self.names: Callable[[], set[str]] = lambda: set()
         grid = QGridLayout()
         grid.setHorizontalSpacing(24)
         grid.setVerticalSpacing(8)
+        grid.addWidget(QLabel(_tr("Nazwa"), objectName="rowLabel"), 0, 0)
+        name_row = QHBoxLayout()
+        self.name = QLineEdit()
+        self.name.setMaxLength(MAX_NAME)
+        self.name.textChanged.connect(self._update)
+        self.name.returnPressed.connect(self._rename)
+        self.b_rename = QPushButton(_tr("Zmień nazwę"))
+        self.b_rename.clicked.connect(self._rename)
+        name_row.addWidget(self.name, 1)
+        name_row.addWidget(self.b_rename)
+        grid.addLayout(name_row, 0, 1)
+        self.name_note = QLabel(objectName="cardNote")
+        self.name_note.setWordWrap(True)
+        grid.addWidget(self.name_note, 1, 1)
         self.values: dict[str, QLabel] = {}
-        for i, (key, label) in enumerate((("name", _tr("Nazwa")), ("os", _tr("System")),
-                                          ("uuid", _tr("Identyfikator (UUID)")))):
+        for i, (key, label) in enumerate((("os", _tr("System")),
+                                          ("uuid", _tr("Identyfikator (UUID)"))), start=2):
             grid.addWidget(QLabel(label, objectName="rowLabel"), i, 0)
             value = QLabel(objectName="rowValue")
             value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -67,11 +87,42 @@ class GeneralPage(QWidget):
         grid.setColumnStretch(1, 1)
         col.addLayout(grid)
         col.addStretch(1)
+        self._details: MachineDetails | None = None
 
     def set_details(self, details: MachineDetails) -> None:
-        self.values["name"].setText(details.info.name)
+        changed = (self._details is None or self._details.info.uuid != details.info.uuid
+                   or self._details.info.name != details.info.name)
+        self._details = details
+        if changed:
+            self.name.setText(details.info.name)
         self.values["os"].setText(os_name(details.os_id))
         self.values["uuid"].setText(details.info.uuid)
+        self._update()
+
+    def _problem(self) -> str:
+        from kvimo.ui.wizard_new_vm import name_problem_text
+
+        d = self._details
+        others = {n for n in self.names() if d is None or n != d.info.name}
+        return name_problem_text(name_problem(self.name.text(), others))
+
+    def _update(self, _text: str = "") -> None:
+        d = self._details
+        off = d is not None and d.info.state is MachineState.SHUTOFF
+        self.name.setEnabled(off)
+        problem = self._problem() if off else ""
+        changed = d is not None and self.name.text().strip() != d.info.name
+        self.b_rename.setEnabled(off and changed and not problem)
+        if not off and d is not None:
+            self.name_note.setText(_tr("Wyłącz maszynę, żeby zmienić nazwę."))
+        else:
+            self.name_note.setText(problem or _tr("Pliki dysków zostają pod dotychczasowymi "
+                                                  "nazwami; zmienia się tylko nazwa maszyny."))
+
+    def _rename(self) -> None:
+        if self.b_rename.isEnabled():
+            self.b_rename.setEnabled(False)
+            self.rename_requested.emit(self.name.text().strip())
 
 
 class SystemPage(QWidget):

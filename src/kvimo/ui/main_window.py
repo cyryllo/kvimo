@@ -110,6 +110,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self._details_cache: dict[str, MachineDetails] = {}
         self.settings = settings.load()
         self._shots_pending: set[str] = set()
+        self._reselect_uuid = ""   # maszyna do ponownego wybrania (np. po zmianie nazwy)
 
         self._tasks = TaskRunner(self)
         self._bridge = _EventBridge(self)
@@ -307,6 +308,9 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         nt.section.delete_requested.connect(self._network_delete)
         self.details.network_shown.connect(self._on_network_shown)
         self.details.resources_change_requested.connect(self._set_resources)
+        self.details.rename_requested.connect(self._rename_machine)
+        self.details.general_page.names = lambda: {
+            i.name for u in self.machine_list.uuids() if (i := self.machine_list.info(u))}
         self.details.host_resources_needed.connect(self._load_host_resources)
         self._right.addWidget(self._build_empty_state())  # 0
         self._right.addWidget(self.details)                # 1
@@ -588,6 +592,10 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         def done(info: MachineInfo) -> None:
             self.machine_list.upsert(info)
             self._update_right()
+            if info.uuid == self._reselect_uuid:
+                # Po zmianie nazwy libvirt zgłasza "usunięto" i "dodano": wracamy do maszyny.
+                self._reselect_uuid = ""
+                self.machine_list.select(info.uuid)
             if event.crashed and info.state is MachineState.SHUTOFF:
                 self._show_crash(info)
             if self.machine_list.current_uuid() == info.uuid:
