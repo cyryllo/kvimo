@@ -86,6 +86,9 @@ class UsbList(QWidget):
         while self._col.count():
             widget = self._col.takeAt(0).widget()
             if widget is not None:
+                # Chowamy od razu: samo deleteLater zostawiało stary wiersz na chwilę
+                # pod nowym i napisy mogły się nakładać.
+                widget.hide()
                 widget.deleteLater()
         self.rows = []
         if not devices:

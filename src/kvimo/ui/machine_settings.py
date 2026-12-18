@@ -1,7 +1,7 @@
 """Okno "Ustawienia" maszyny: lista stron po lewej, treść po prawej (jak w VirtualBoxie).
 
 Strony: Ogólne, System (procesor i pamięć), Ekran (tryb grafiki), Dyski i napędy,
-Sieć, USB, Foldery wspólne, Schowek i rozdzielczość. Większość stron to te same
+Sieć, USB, Foldery wspólne, Schowek. Większość stron to te same
 widżety, które wcześniej były zakładkami i kartami panelu maszyny; okno główne
 dalej obsługuje ich sygnały tak samo. Okno nie jest modalne: zmiany stanu maszyny
 (zdarzenia libvirt) odświeżają je na bieżąco.
@@ -281,13 +281,16 @@ class MachineSettingsDialog(QDialog):
             col = QVBoxLayout(body)
             col.setSpacing(12)
             col.addWidget(QLabel(title, objectName="cardTitle"))
-            col.addWidget(widget, 1)
             if isinstance(widget, QScrollArea):
+                col.addWidget(widget, 1)
                 # Strona sama się przewija (np. Sieć): bez drugiego przewijania dookoła,
                 # które dawało poziomy pasek i ucinało prawą krawędź.
                 col.setContentsMargins(24, 20, 12, 12)
                 self.stack.addWidget(body)
                 continue
+            # Treść dostaje całą wysokość strony (lista USB nie podaje dobrze swojej
+            # wysokości i bez tego wiersze nachodziły na siebie).
+            col.addWidget(widget, 1)
             # Te same marginesy i tytuł dla każdej strony.
             col.setContentsMargins(24, 20, 24 + theme.METRICS.scroll_gap, 20)
             scroll = QScrollArea()

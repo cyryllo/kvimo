@@ -168,7 +168,7 @@ class SummaryView(QScrollArea):
                 (PAGE_NETWORK, _tr("Sieć"), change, "network"),
                 (PAGE_USB, _tr("USB"), change, "usb"),
                 (PAGE_SHARES, _tr("Foldery wspólne"), change, "folder"),
-                (PAGE_GUEST, _tr("Schowek i rozdzielczość"), change, "clipboard")):
+                (PAGE_GUEST, _tr("Schowek"), change, "clipboard")):
             section = _Section(title, action, shape)
             if section.button is not None:
                 section.button.clicked.connect(lambda _c=False, k=key: self.settings_requested.emit(k))

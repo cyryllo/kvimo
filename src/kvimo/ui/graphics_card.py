@@ -54,8 +54,9 @@ class GraphicsCard(QWidget):
 
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        frame, col = card(_tr("Grafika"))
+        frame, col = card("")   # tytuł daje strona "Ekran" okna ustawień
         outer.addWidget(frame)
+        outer.addStretch(1)     # ramka tak wysoka jak treść, bez pustego pola pod nią
         self.pill = QLabel(objectName="pill")
         col.addWidget(self.pill, 0, Qt.AlignmentFlag.AlignLeft)
         self.text = QLabel(objectName="cardBody")

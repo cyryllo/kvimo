@@ -117,18 +117,22 @@ class ScreenView(QLabel):
 
 
 def card(title: str, note: str = "") -> tuple[QFrame, QVBoxLayout]:
-    """Biała karta z tytułem (jak sekcje w makiecie). Zwraca ramkę i jej układ."""
+    """Biała karta z tytułem (jak sekcje w makiecie). Zwraca ramkę i jej układ.
+
+    Pusty `title` i `note`: karta bez nagłówka (np. strona okna ustawień ma już tytuł).
+    """
     frame = QFrame(objectName="card")
     layout = QVBoxLayout(frame)
     pad = theme.METRICS.card_padding
     layout.setContentsMargins(pad, pad, pad, pad)
     layout.setSpacing(12)
-    head = QHBoxLayout()
-    head.addWidget(QLabel(title, objectName="cardHeading"))
-    head.addStretch(1)
-    if note:
-        head.addWidget(QLabel(note, objectName="cardNote"))
-    layout.addLayout(head)
+    if title or note:
+        head = QHBoxLayout()
+        head.addWidget(QLabel(title, objectName="cardHeading"))
+        head.addStretch(1)
+        if note:
+            head.addWidget(QLabel(note, objectName="cardNote"))
+        layout.addLayout(head)
     return frame, layout
 
 
@@ -141,7 +145,7 @@ def guest_tools_hint(windows: bool) -> str:
 
 
 class GuestCard(QWidget):
-    """Karta "Schowek i rozdzielczość": czy działa wspólny schowek i co doinstalować."""
+    """Karta "Schowek" (wspólny schowek i dopasowanie rozdzielczości): czy działa wspólny schowek i co doinstalować."""
 
     enable_requested = pyqtSignal()
 
@@ -149,8 +153,9 @@ class GuestCard(QWidget):
         super().__init__()
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
-        frame, col = card(_tr("Schowek i rozdzielczość"))
+        frame, col = card("")   # tytuł daje strona okna ustawień
         outer.addWidget(frame)
+        outer.addStretch(1)     # ramka tak wysoka jak treść, bez pustego pola pod nią
         self.pill = QLabel(objectName="pill")
         col.addWidget(self.pill, 0, Qt.AlignmentFlag.AlignLeft)
         self.text = QLabel(objectName="muted")
@@ -371,7 +376,7 @@ class VmDetails(QWidget):
             (PAGE_NETWORK, _tr("Sieć"), self.network_tab),
             (PAGE_USB, _tr("USB"), self.usb_tab),
             (PAGE_SHARES, _tr("Foldery wspólne"), self.shares_tab),
-            (PAGE_GUEST, _tr("Schowek i rozdzielczość"), self.guest_card),
+            (PAGE_GUEST, _tr("Schowek"), self.guest_card),
         ])
         self.settings_dialog.page_shown.connect(self._on_settings_page)
 

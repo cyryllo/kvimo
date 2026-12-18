@@ -1104,57 +1104,52 @@ sudo apt install virt-viewer</translation>
   <context>
     <name>graphics</name>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="83" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="84" />
       <source>Akceleracja 3D włączona</source>
       <translation>3D acceleration on</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="161" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="162" />
       <source>Akceleracja działa w maszynach z Linuksem: potrzebne są w nich sterowniki Mesa, które mają wszystkie popularne dystrybucje.</source>
       <translation>Acceleration works in machines with Linux: they need the Mesa drivers, which all popular distributions include.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="169" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="170" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="96" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="97" />
       <source>Dla Windows akceleracja 3D przez dzielenie karty nie ma stabilnych sterowników. Grafika dla Windows przyjdzie w kolejnej wersji Kvimo.</source>
       <translation>Windows has no stable drivers for 3D acceleration with a shared graphics card. Graphics for Windows will come in a later version of Kvimo.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="132" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="133" />
       <source>Do pracy biurowej i instalacji systemu. Działa na każdym komputerze, z podglądem ekranu i snapshotami w każdej chwili.</source>
       <translation>For office work and installing a system. Works on every computer, with screen preview and snapshots at any time.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="57" />
-      <source>Grafika</source>
-      <translation>Graphics</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="126" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="127" />
       <source>Grafika maszyny „{name}”</source>
       <translation>Graphics of machine “{name}”</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="85" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="86" />
       <source>Host zachowuje obraz. Podgląd ekranu w Kvimo i snapshot działającej maszyny nie działają w tym trybie.</source>
       <translation>The host keeps its display. Screen preview in Kvimo and snapshots of a running machine do not work in this mode.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="141" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="142" />
       <source>Jeszcze niedostępny. libvirt nie ma tego trybu, a obejście wymaga wyłączenia ochrony seccomp dla wszystkich maszyn na tym komputerze.</source>
       <translation>Not available yet. libvirt does not support this mode, and the workaround requires turning off seccomp protection for all machines on this computer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="84" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="85" />
       <source>Karta dzielona z hostem, tryb OpenGL.</source>
       <translation>Graphics card shared with the host, OpenGL mode.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="144" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="145" />
       <source>Native context</source>
       <translation>Native context</translation>
     </message>
@@ -1164,22 +1159,22 @@ sudo apt install virt-viewer</translation>
       <translation>No graphics card that can render for machines was found (/dev/dri/renderD* devices).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="145" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="146" />
       <source>Niedostępny. Wymaga nowszych wersji QEMU i virglrenderer niż w tym systemie.</source>
       <translation>Not available. Requires newer versions of QEMU and virglrenderer than this system has.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="135" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="136" />
       <source>OpenGL (VirGL)</source>
       <translation>OpenGL (VirGL)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="89" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="90" />
       <source>Przy tym ustawieniu restart maszyny z otwartym oknem ekranu może ją wyłączyć, a pulpit może startować bez akceleracji (czarny obraz). Wyłącz maszynę, kliknij „Zmień tryb” i zapisz OpenGL, żeby przejść na nowe ustawienie.</source>
       <translation>With this setting, restarting the machine while the screen window is open may turn it off, and the desktop may start without acceleration (black screen). Turn the machine off, click “Change mode” and save OpenGL to switch to the new setting.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="136" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="137" />
       <source>Płynny pulpit i programy 3D. Karta {gpu} rysuje dla maszyny, a host dalej z niej korzysta. Bez podglądu ekranu w Kvimo i bez snapshotu działającej maszyny.</source>
       <translation>Smooth desktop and 3D programs. The {gpu} card renders for the machine, and the host keeps using it. No screen preview in Kvimo and no snapshots of a running machine.</translation>
     </message>
@@ -1194,52 +1189,52 @@ sudo apt install virt-viewer</translation>
       <translation>Checking what this computer can do…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="88" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="89" />
       <source>Starsze ustawienie 3D</source>
       <translation>Older 3D setting</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="103" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="104" />
       <source>Ten komputer może dać tej maszynie płynny pulpit i 3D (OpenGL) na karcie {gpu}.</source>
       <translation>This computer can give this machine a smooth desktop and 3D (OpenGL) on the {gpu} card.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="121" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="122" />
       <source>Tryb grafiki</source>
       <translation>Graphics mode</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="140" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="141" />
       <source>Vulkan (Venus)</source>
       <translation>Vulkan (Venus)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="111" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="112" />
       <source>Wyłącz maszynę, żeby zmienić tryb.</source>
       <translation>Turn the machine off to change the mode.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="171" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="172" />
       <source>Zapisz</source>
       <translation>Save</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="68" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="69" />
       <source>Zmień tryb</source>
       <translation>Change mode</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="131" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="132" />
       <source>Zwykła</source>
       <translation>Standard</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="101" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="102" />
       <source>Zwykła grafika, bez akceleracji 3D.</source>
       <translation>Standard graphics, without 3D acceleration.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/graphics_card.py" line="95" />
+      <location filename="../../../src/kvimo/ui/graphics_card.py" line="96" />
       <source>Zwykła grafika.</source>
       <translation>Standard graphics.</translation>
     </message>
@@ -1767,7 +1762,7 @@ sudo apt install virt-viewer</translation>
       <translation>Machine settings</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="312" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="315" />
       <source>Ustawienia maszyny „{name}”</source>
       <translation>Settings of machine “{name}”</translation>
     </message>
@@ -1787,7 +1782,7 @@ sudo apt install virt-viewer</translation>
       <translation>Turn the machine off to change the processor or memory.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="305" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="308" />
       <source>Zamknij</source>
       <translation>Close</translation>
     </message>
@@ -2408,14 +2403,10 @@ To mount it automatically, add to /etc/fstab:
       <translation>Processor</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="171" />
       <location filename="../../../src/kvimo/ui/vm_summary.py" line="321" />
       <source>Schowek</source>
       <translation>Clipboard</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="171" />
-      <source>Schowek i rozdzielczość</source>
-      <translation>Clipboard and resolution</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/vm_summary.py" line="168" />
@@ -2552,22 +2543,22 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
   <context>
     <name>usb</name>
     <message>
-      <location filename="../../../src/kvimo/ui/usb_tab.py" line="133" />
+      <location filename="../../../src/kvimo/ui/usb_tab.py" line="136" />
       <source>Maszyna jest wyłączona. Urządzenia podepniesz, gdy będzie działać.</source>
       <translation>The machine is shut off. You can attach devices while it is running.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/usb_tab.py" line="92" />
+      <location filename="../../../src/kvimo/ui/usb_tab.py" line="95" />
       <source>Nie widać żadnych urządzeń USB.</source>
       <translation>No USB devices found.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/usb_tab.py" line="131" />
+      <location filename="../../../src/kvimo/ui/usb_tab.py" line="134" />
       <source>Przełącznik podpina urządzenie do maszyny. Komputer nie widzi go, dopóki go nie odepniesz albo nie wyłączysz maszyny.</source>
       <translation>The switch attaches the device to the machine. The computer cannot see it until you detach it or shut the machine down.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/usb_tab.py" line="143" />
+      <location filename="../../../src/kvimo/ui/usb_tab.py" line="146" />
       <source>Urządzenia USB</source>
       <translation>USB devices</translation>
     </message>
@@ -2597,7 +2588,7 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
       <translation>USB storage</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/usb_tab.py" line="99" />
+      <location filename="../../../src/kvimo/ui/usb_tab.py" line="102" />
       <source>używa go maszyna „{name}”</source>
       <translation>used by machine “{name}”</translation>
     </message>
@@ -2607,7 +2598,7 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
       <translation>{name}: attached to the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/usb_tab.py" line="122" />
+      <location filename="../../../src/kvimo/ui/usb_tab.py" line="125" />
       <source>„Zawsze do tej maszyny”: urządzenie podepnie się samo, gdy maszyna wystartuje albo gdy włożysz je do komputera przy działającej maszynie. Rozpoznawane jest po producencie i modelu.</source>
       <translation>“Always to this machine”: the device attaches itself when the machine starts, or when you plug it in while the machine is running. It is recognised by its maker and model.</translation>
     </message>
@@ -2615,17 +2606,17 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
   <context>
     <name>vm_details</name>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="472" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="477" />
       <source>, starsze ustawienie</source>
       <translation>, older setting</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="470" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="475" />
       <source>Akceleracja 3D (OpenGL)</source>
       <translation>3D acceleration (OpenGL)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="469" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="474" />
       <source>Akceleracja 3D (OpenGL) na karcie {gpu}</source>
       <translation>3D acceleration (OpenGL) on {gpu}</translation>
     </message>
@@ -2635,32 +2626,32 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
       <translation>None</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="191" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="196" />
       <source>Brakuje programu w maszynie</source>
       <translation>A program is missing in the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="370" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="375" />
       <source>Dyski i napędy</source>
       <translation>Disks and drives</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="187" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="192" />
       <source>Działa</source>
       <translation>Working</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="369" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="374" />
       <source>Ekran</source>
       <translation>Screen</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="268" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="273" />
       <source>Ekran w osobnym oknie. {keys} zwalnia mysz i klawiaturę, {full} przełącza pełny ekran.</source>
       <translation>Screen in a separate window. {keys} releases the mouse and keyboard, {full} toggles full screen.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="373" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="378" />
       <source>Foldery wspólne</source>
       <translation>Shared folders</translation>
     </message>
@@ -2680,80 +2671,79 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
       <translation>Like a regular network card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="195" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="200" />
       <source>Jeśli program już jest, uruchom maszynę ponownie.</source>
       <translation>If the program is already installed, restart the machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="443" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="448" />
       <source>Kliknij "Otwórz ekran", żeby pracować w maszynie. {keys} zwalnia mysz i klawiaturę.</source>
       <translation>Click "Open screen" to work in the machine. {keys} releases the mouse and keyboard.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="439" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="444" />
       <source>Kliknij "Uruchom", żeby ją włączyć.</source>
       <translation>Click "Start" to turn it on.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="438" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="443" />
       <source>Maszyna jest wyłączona.</source>
       <translation>The machine is shut off.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="367" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="372" />
       <source>Ogólne</source>
       <translation>General</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="267" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="272" />
       <source>Otwórz ekran</source>
       <translation>Open screen</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="442" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="447" />
       <source>Pobieram obraz ekranu…</source>
       <translation>Getting the screen image…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="459" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="464" />
       <source>Podgląd ekranu nie działa przy akceleracji 3D.
 Kliknij „Otwórz ekran”, żeby zobaczyć maszynę.</source>
       <translation>Screen preview does not work with 3D acceleration.
 Click “Open screen” to see the machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="295" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="300" />
       <source>Pomoc: okno ekranu</source>
       <translation>Help: screen window</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="280" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="285" />
       <source>Procesor, pamięć, ekran, dyski i napędy, sieć, USB, foldery wspólne</source>
       <translation>Processor, memory, display, disks and drives, network, USB, shared folders</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="275" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="280" />
       <source>Prosi system w maszynie o ponowne uruchomienie.</source>
       <translation>Asks the system in the machine to restart.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="277" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="282" />
       <source>Prosi system w maszynie o wyłączenie.</source>
       <translation>Asks the system in the machine to shut down.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="274" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="279" />
       <source>Restart</source>
       <translation>Restart</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="152" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="374" />
-      <source>Schowek i rozdzielczość</source>
-      <translation>Clipboard and resolution</translation>
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="379" />
+      <source>Schowek</source>
+      <translation>Clipboard</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="371" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="376" />
       <source>Sieć</source>
       <translation>Network</translation>
     </message>
@@ -2763,132 +2753,132 @@ Click “Open screen” to see the machine.</translation>
       <translation>Internal network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="339" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="344" />
       <source>Snapshoty</source>
       <translation>Snapshots</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="368" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="373" />
       <source>System</source>
       <translation>System</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="336" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="341" />
       <source>Szczegóły</source>
       <translation>Details</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="180" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="185" />
       <source>Ta maszyna ma ekran VNC. Wspólny schowek działa tylko z ekranem SPICE.</source>
       <translation>This machine uses a VNC screen. The shared clipboard only works with a SPICE screen.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="341" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="346" />
       <source>Terminal</source>
       <translation>Terminal</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="372" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="377" />
       <source>USB</source>
       <translation>USB</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="271" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="276" />
       <source>Uruchom</source>
       <translation>Start</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="279" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="284" />
       <source>Ustawienia</source>
       <translation>Settings</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="283" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="288" />
       <source>Usuń</source>
       <translation>Delete</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="286" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="291" />
       <source>Więcej</source>
       <translation>More</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="287" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="288" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="292" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="293" />
       <source>Więcej akcji</source>
       <translation>More actions</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="188" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="193" />
       <source>Wspólny schowek i dopasowanie rozdzielczości do okna są aktywne.</source>
       <translation>The shared clipboard and matching the resolution to the window are active.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="184" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="189" />
       <source>Wspólny schowek i dopasowanie rozdzielczości do okna są wyłączone w ustawieniach tej maszyny.</source>
       <translation>The shared clipboard and matching the resolution to the window are turned off in this machine's settings.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="273" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="278" />
       <source>Wstrzymaj</source>
       <translation>Pause</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="291" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="296" />
       <source>Wymuś ponowne uruchomienie</source>
       <translation>Force restart</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="278" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="293" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="308" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="283" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="298" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="313" />
       <source>Wymuś wyłączenie</source>
       <translation>Force shutdown</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="304" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="309" />
       <source>Wysłano prośbę o wyłączenie. Jeśli system w maszynie nie reaguje, możesz wymusić wyłączenie.</source>
       <translation>A shutdown request was sent. If the system in the machine does not respond, you can force a shutdown.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="276" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="281" />
       <source>Wyłącz</source>
       <translation>Shut down</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="183" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="188" />
       <source>Wyłączone</source>
       <translation>Off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="272" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="277" />
       <source>Wznów</source>
       <translation>Resume</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="161" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="166" />
       <source>Włącz</source>
       <translation>Enable</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="198" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="203" />
       <source>Zadziała po uruchomieniu maszyny, jeśli jest w niej odpowiedni program.</source>
       <translation>It will work once the machine starts, if the right program is installed in it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="139" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="143" />
       <source>Zainstaluj w maszynie pakiety spice-vdagent i qemu-guest-agent, np.:
 sudo apt install spice-vdagent qemu-guest-agent</source>
       <translation>Install the spice-vdagent and qemu-guest-agent packages in the machine, e.g.:
 sudo apt install spice-vdagent qemu-guest-agent</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="137" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="141" />
       <source>Zainstaluj w maszynie program virtio-win-guest-tools z płyty ze sterownikami virtio-win.</source>
       <translation>Install virtio-win-guest-tools in the machine from the virtio-win driver disc.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="474" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="479" />
       <source>Zwykła</source>
       <translation>Standard</translation>
     </message>
