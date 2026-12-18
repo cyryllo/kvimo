@@ -132,3 +132,10 @@ def test_viewer_env_wayland() -> None:
     assert "GDK_BACKEND" not in viewer_env(False, {"DISPLAY": ":0", "XDG_SESSION_TYPE": "x11"})
     # Wybór użytkownika ma pierwszeństwo.
     assert viewer_env(False, {**wayland, "GDK_BACKEND": "wayland"})["GDK_BACKEND"] == "wayland"
+
+
+def test_fixed_size_for_3d() -> None:
+    from kvimo.core.console import viewer_command
+    assert "--auto-resize=never" in viewer_command("qemu:///system", "u", fixed_size=True)
+    assert "--auto-resize=never" not in viewer_command("qemu:///system", "u")
+    assert viewer_command("qemu:///system", "u", fixed_size=True)[-2:] == ["--uuid", "u"]
