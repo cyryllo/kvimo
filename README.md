@@ -6,10 +6,10 @@ Pod spodem działa sprawdzony silnik wirtualizacji z jądra Linuksa: KVM, QEMU
 i libvirt.
 
 > [!WARNING]
-> **Program jest w budowie.** Działa i da się go używać, ale nie ma jeszcze
-> wszystkich zaplanowanych funkcji ani gotowej paczki do instalacji. Na razie
-> uruchamia się go z kodu źródłowego. Rzeczy mogą się zmieniać między wersjami.
-> Zgłoszenia błędów i uwagi są mile widziane.
+> **Program jest w budowie.** Działa i da się go używać, a dla Debiana 13 jest
+> gotowa paczka `.deb` ([wydania](https://github.com/cyryllo/kvimo/releases/latest)).
+> Nie ma jeszcze wszystkich zaplanowanych funkcji, a rzeczy mogą się zmieniać
+> między wersjami. Zgłoszenia błędów i uwagi są mile widziane.
 
 ![Okno główne Kvimo](docs/screenshots/glowne-okno.png)
 
@@ -129,11 +129,11 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 | 2 | USB, wspólne foldery, schowek, terminal, sieci | gotowe |
 | 3 | Akceleracja grafiki 3D dla maszyn z Linuksem (virtio-gpu) | OpenGL gotowe, Vulkan czeka na libvirt |
 | 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | sprawdzanie sprzętu gotowe, oddanie karty w planach |
-| 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | w planach |
+| 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | `.deb` dla Debiana 13 gotowa, reszta w planach |
 
 Później, między innymi: uruchamianie wybranych maszyn razem z komputerem,
 ciemny motyw, pobieranie gotowych obrazów systemów,
-klonowanie maszyn, ikona w zasobniku, import maszyn z innych programów.
+klonowanie maszyn, start i stop maszyn z ikony w zasobniku, import maszyn z innych programów.
 
 ## Zasady
 
@@ -145,6 +145,9 @@ klonowanie maszyn, ikona w zasobniku, import maszyn z innych programów.
   poleceń. Kopia ustawień połączenia trafia do `~/.config/kvimo/kopie/`,
   a „Usuń most…” przywraca poprzednie połączenie.
 - **Nie potrzebuje uprawnień administratora.** Wystarczy konto w grupie `libvirt`.
+  Przy pierwszym uruchomieniu Kvimo sprawdza to i proponuje dodanie konta do grupy:
+  pokazuje dokładne polecenie, zapisuje kopię `/etc/group` w `~/.config/kvimo/kopie/`
+  i wykonuje zmianę przez polkit dopiero po Twojej zgodzie.
 - **Pliki dysków** usuwa tylko wtedy, gdy wyraźnie zaznaczysz to przy usuwaniu maszyny.
 
 ## Instalacja (Debian 13)
@@ -172,6 +175,8 @@ sudo apt install ./dist/kvimo_*_all.deb
 ```
 
 ### Z kodu źródłowego
+
+Dla programistów i do próbowania najnowszych zmian przed wydaniem.
 
 ```bash
 sudo apt install qemu-system-x86 libvirt-daemon-system libvirt-clients \
@@ -201,9 +206,11 @@ python -m kvimo --uri test:///default  # sterownik testowy, bez prawdziwych masz
 python -m kvimo --debug                # szczegółowy log
 ```
 
+### Sterowniki dla Windows
+
 Dla maszyn z Windows warto pobrać płytę ze sterownikami
 [virtio-win.iso](https://fedorapeople.org/groups/virt/virtio-win/direct-downloads/stable-virtio/virtio-win.iso)
-do `~/Pobrane`. Kreator znajdzie ją sam.
+do `~/Pobrane`. Kreator znajdzie ją sam i doda do biblioteki obrazów płyt.
 
 ## Dla programistów
 
