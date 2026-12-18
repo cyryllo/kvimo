@@ -39,8 +39,8 @@ Do tego są inne narzędzia.
 
 - Lista maszyn ze stanem odświeżanym na żywo i miniaturą ekranu działającej maszyny.
 - Panel maszyny jak w VirtualBoxie: widok **Szczegóły** pokazuje wszystkie parametry
-  na jednej liście (system, procesor i pamięć, ekran, dyski i napędy, sieć, USB,
-  foldery, schowek, snapshoty) z małym podglądem ekranu. Zmiany robi się w oknie
+  w ramkach (system, procesor i pamięć, ekran, dyski i napędy, sieć, USB,
+  foldery, schowek) z małym podglądem ekranu; snapshoty i terminal mają osobne widoki. Zmiany robi się w oknie
   **Ustawienia…** z listą stron, także nazwę, liczbę rdzeni i pamięć wyłączonej maszyny.
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
   usuwanie z pytaniem, czy skasować dysk.

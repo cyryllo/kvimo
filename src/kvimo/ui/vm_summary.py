@@ -1,7 +1,8 @@
 """Widok "Szczegóły" maszyny: zwarta lista parametrów w sekcjach (jak w VirtualBoxie).
 
 Każda sekcja ma przycisk "Zmień…", który otwiera okno ustawień na właściwej
-stronie (`settings_requested(strona)`). Obok listy jest mały podgląd ekranu.
+stronie (`settings_requested(strona)`). Obok jest mały podgląd ekranu. Snapshoty
+mają własny widok obok Szczegółów.
 Widok tylko pokazuje dane; nie woła core.
 """
 
@@ -27,7 +28,6 @@ PAGE_NETWORK = "network"
 PAGE_USB = "usb"
 PAGE_SHARES = "shares"
 PAGE_GUEST = "guest"
-SECTION_SNAPSHOTS = "snapshots"   # nie strona ustawień: przechodzi do widoku Snapshoty
 
 
 def _tr(text: str) -> str:
@@ -115,7 +115,7 @@ class _Section(QFrame):
 class SummaryView(QScrollArea):
     """Parametry maszyny w sekcjach i mały podgląd ekranu."""
 
-    settings_requested = pyqtSignal(str)   # strona okna ustawień albo SECTION_SNAPSHOTS
+    settings_requested = pyqtSignal(str)   # strona okna ustawień
 
     def __init__(self) -> None:
         super().__init__()
@@ -167,8 +167,7 @@ class SummaryView(QScrollArea):
                 (PAGE_NETWORK, _tr("Sieć"), change, "network"),
                 (PAGE_USB, _tr("USB"), change, "usb"),
                 (PAGE_SHARES, _tr("Foldery wspólne"), change, "folder"),
-                (PAGE_GUEST, _tr("Schowek i rozdzielczość"), change, "clipboard"),
-                (SECTION_SNAPSHOTS, _tr("Snapshoty"), _tr("Pokaż…"), "camera")):
+                (PAGE_GUEST, _tr("Schowek i rozdzielczość"), change, "clipboard")):
             section = _Section(title, action, shape)
             if section.button is not None:
                 section.button.clicked.connect(lambda _c=False, k=key: self.settings_requested.emit(k))
@@ -177,12 +176,12 @@ class SummaryView(QScrollArea):
         grid.addWidget(sec[PAGE_GENERAL], 0, 0)
         grid.addWidget(sec[PAGE_SYSTEM], 1, 0)
         grid.addWidget(preview, 0, 1, 2, 1)
+        # Snapshoty mają własny widok obok Szczegółów, więc tu bez ramki.
         pairs = ((PAGE_DISPLAY, PAGE_STORAGE), (PAGE_NETWORK, PAGE_USB),
-                 (PAGE_SHARES, PAGE_GUEST), (SECTION_SNAPSHOTS, None))
+                 (PAGE_SHARES, PAGE_GUEST))
         for row, (left, right) in enumerate(pairs, start=2):
             grid.addWidget(sec[left], row, 0)
-            if right:
-                grid.addWidget(sec[right], row, 1)
+            grid.addWidget(sec[right], row, 1)
         grid.setRowStretch(len(pairs) + 2, 1)   # wolne miejsce pod siatką, nie w ramkach
         self.setWidget(body)
 
@@ -271,17 +270,6 @@ class SummaryView(QScrollArea):
                 text += _tr(" (po ponownym uruchomieniu)")
             rows.append((s.tag, text))
         self.sections[PAGE_SHARES].set_rows(rows)
-
-    def set_snapshots(self, items: list) -> None:
-        """Snapshoty (snapshots.SnapshotInfo): liczba i ostatni."""
-        if not items:
-            self.sections[SECTION_SNAPSHOTS].set_rows([])
-            return
-        latest = max(items, key=lambda s: s.created)
-        self.sections[SECTION_SNAPSHOTS].set_rows([
-            (_tr("Liczba"), str(len(items))),
-            (_tr("Ostatni"), f"{latest.name} ({latest.created:%d.%m.%Y %H:%M})"),
-        ])
 
     def _show_guest(self, details: MachineDetails) -> None:
         from kvimo.core.guest import integration_from

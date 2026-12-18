@@ -327,14 +327,12 @@ class VmDetails(QWidget):
         from kvimo.ui.snapshots_tab import SnapshotsTab
         from kvimo.ui.terminal_tab import TerminalTab
         from kvimo.ui.usb_tab import UsbTab
-        from kvimo.ui.vm_summary import SECTION_SNAPSHOTS, SummaryView
+        from kvimo.ui.vm_summary import SummaryView
 
         self.tabs = QTabWidget()
         self.tabs.setDocumentMode(True)
         self.summary = SummaryView()
-        self.summary.settings_requested.connect(
-            lambda key: self.tabs.setCurrentWidget(self.snapshots_tab)
-            if key == SECTION_SNAPSHOTS else self.open_settings(key))
+        self.summary.settings_requested.connect(self.open_settings)
         self.tabs.addTab(self.summary, _tr("Szczegóły"))
         self.snapshots_tab = SnapshotsTab()
         self.snapshots_tab.requested.connect(self.snapshot_requested)
@@ -493,7 +491,6 @@ class VmDetails(QWidget):
     def set_snapshots(self, uuid: str, items: list) -> None:
         if self.info is not None and self.info.uuid == uuid:
             self.snapshots_tab.set_snapshots(items)
-            self.summary.set_snapshots(items)
 
     def set_drives(self, uuid: str, drives: list) -> None:
         if self.info is not None and self.info.uuid == uuid:
