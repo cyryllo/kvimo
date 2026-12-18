@@ -1958,12 +1958,12 @@ sudo apt install openssh-client</translation>
       <translation>Screen</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="304" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="307" />
       <source>Ekran w osobnym oknie. {keys} zwalnia mysz i klawiaturę, {full} przełącza pełny ekran.</source>
       <translation>Screen in a separate window. {keys} releases the mouse and keyboard, {full} toggles full screen.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="392" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="395" />
       <source>Foldery</source>
       <translation>Folders</translation>
     </message>
@@ -1983,22 +1983,27 @@ sudo apt install openssh-client</translation>
       <translation>Like a regular network card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="439" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="258" />
+      <source>Jeśli program już jest, uruchom maszynę ponownie.</source>
+      <translation>If the program is already installed, restart the machine.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="442" />
       <source>Kliknij "Otwórz ekran", żeby pracować w maszynie. {keys} zwalnia mysz i klawiaturę.</source>
       <translation>Click "Open screen" to work in the machine. {keys} releases the mouse and keyboard.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="434" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="437" />
       <source>Kliknij "Uruchom", żeby ją włączyć.</source>
       <translation>Click "Start" to turn it on.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="433" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="436" />
       <source>Maszyna jest wyłączona.</source>
       <translation>The machine is shut off.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="303" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="306" />
       <source>Otwórz ekran</source>
       <translation>Open screen</translation>
     </message>
@@ -2008,19 +2013,19 @@ sudo apt install openssh-client</translation>
       <translation>Memory</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="437" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="440" />
       <source>Pobieram obraz ekranu…</source>
       <translation>Getting the screen image…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="451" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="454" />
       <source>Podgląd ekranu nie działa przy akceleracji 3D.
 Kliknij „Otwórz ekran”, żeby zobaczyć maszynę.</source>
       <translation>Screen preview does not work with 3D acceleration.
 Click “Open screen” to see the machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="323" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="326" />
       <source>Pomoc: okno ekranu</source>
       <translation>Help: screen window</translation>
     </message>
@@ -2030,7 +2035,7 @@ Click “Open screen” to see the machine.</translation>
       <translation>Processor</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="356" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="359" />
       <source>Przegląd</source>
       <translation>Overview</translation>
     </message>
@@ -2041,7 +2046,7 @@ Click “Open screen” to see the machine.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/vm_details.py" line="167" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="386" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="389" />
       <source>Sieć</source>
       <translation>Network</translation>
     </message>
@@ -2051,7 +2056,7 @@ Click “Open screen” to see the machine.</translation>
       <translation>Internal network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="395" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="398" />
       <source>Snapshoty</source>
       <translation>Snapshots</translation>
     </message>
@@ -2061,12 +2066,12 @@ Click “Open screen” to see the machine.</translation>
       <translation>This machine uses a VNC screen. The shared clipboard only works with a SPICE screen.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="384" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="387" />
       <source>Terminal</source>
       <translation>Terminal</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="388" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="391" />
       <source>USB</source>
       <translation>USB</translation>
     </message>
@@ -2076,18 +2081,18 @@ Click “Open screen” to see the machine.</translation>
       <translation>Boot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="307" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="310" />
       <source>Uruchom</source>
       <translation>Start</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="312" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="315" />
       <source>Usuń</source>
       <translation>Delete</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="317" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="318" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="320" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="321" />
       <source>Więcej akcji</source>
       <translation>More actions</translation>
     </message>
@@ -2102,24 +2107,24 @@ Click “Open screen” to see the machine.</translation>
       <translation>The shared clipboard and matching the resolution to the window are turned off in this machine's settings.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="309" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="312" />
       <source>Wstrzymaj</source>
       <translation>Pause</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="311" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="321" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="337" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="314" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="324" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="340" />
       <source>Wymuś wyłączenie</source>
       <translation>Force shutdown</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="333" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="336" />
       <source>Wysłano prośbę o wyłączenie. Jeśli system w maszynie nie reaguje, możesz wymusić wyłączenie.</source>
       <translation>A shutdown request was sent. If the system in the machine does not respond, you can force a shutdown.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="310" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="313" />
       <source>Wyłącz</source>
       <translation>Shut down</translation>
     </message>
@@ -2129,7 +2134,7 @@ Click “Open screen” to see the machine.</translation>
       <translation>Off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="308" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="311" />
       <source>Wznów</source>
       <translation>Resume</translation>
     </message>
@@ -2139,7 +2144,7 @@ Click “Open screen” to see the machine.</translation>
       <translation>Enable</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="258" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="261" />
       <source>Zadziała po uruchomieniu maszyny, jeśli jest w niej odpowiedni program.</source>
       <translation>It will work once the machine starts, if the right program is installed in it.</translation>
     </message>

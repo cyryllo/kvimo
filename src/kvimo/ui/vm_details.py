@@ -252,7 +252,10 @@ class GuestCard(QWidget):
                                   "są aktywne."))
         elif running:
             self._pill("warn", _tr("Brakuje programu w maszynie"))
-            self.text.setText(guest_tools_hint(details.is_windows))
+            # Program bywa zainstalowany, ale nie działa: np. kanał dodany na żywo,
+            # a usługa agenta w maszynie startuje tylko przy starcie systemu.
+            self.text.setText(guest_tools_hint(details.is_windows) + "\n"
+                              + _tr("Jeśli program już jest, uruchom maszynę ponownie."))
         else:
             self._pill("", "")
             self.text.setText(_tr("Zadziała po uruchomieniu maszyny, jeśli jest w niej "
