@@ -25,6 +25,7 @@ Depends: ${misc:Depends},
          ovmf,
          swtpm-tools,
          virt-viewer,
+         pkexec,
          dnsmasq-base
 Recommends: virtiofsd,
             qemu-system-gui,

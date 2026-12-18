@@ -8,6 +8,7 @@ programu (przyciski 44 px, kolory z theme.py, teksty przez tłumaczenia Qt).
 from __future__ import annotations
 
 from PyQt6.QtCore import QCoreApplication, Qt
+from PyQt6.QtGui import QShowEvent
 from PyQt6.QtWidgets import (
     QCheckBox, QDialog, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QVBoxLayout, QWidget,
 )
@@ -81,6 +82,22 @@ class _Dialog(QDialog):
         self._layout.addSpacing(8)
         self._layout.addLayout(self._buttons)
 
+    def _fit_height(self) -> None:
+        """Wysokość okna dla zawijanego tekstu przy obecnej szerokości.
+
+        DLACZEGO: Qt liczy najmniejszą wysokość okna tak, jakby tekst był w jednej
+        linii, więc długi opis (np. podgląd poleceń) był ucinany u góry i u dołu.
+        """
+        if self._layout.hasHeightForWidth():
+            height = self._layout.totalHeightForWidth(self.width())
+            self.setMinimumHeight(height)
+            if self.height() < height:
+                self.resize(self.width(), height)
+
+    def showEvent(self, event: QShowEvent) -> None:  # noqa: N802 (nazwa z Qt)
+        super().showEvent(event)
+        self._fit_height()
+
 
 class ErrorDialog(_Dialog):
     """Błąd: proste zdanie, podpowiedź i szczegóły techniczne pod przyciskiem."""
@@ -112,7 +129,9 @@ class ErrorDialog(_Dialog):
         visible = not self._details.isVisible()
         self._details.setVisible(visible)
         self._toggle.setText(self.tr("Ukryj szczegóły") if visible else self.tr("Pokaż szczegóły"))
+        self.setMinimumHeight(0)
         self.adjustSize()
+        self._fit_height()
 
 
 def show_error(parent: QWidget | None, exc: Exception, action: str = "") -> None:

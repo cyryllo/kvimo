@@ -39,23 +39,26 @@
   <context>
     <name>MainWindow</name>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="378" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="386" />
       <source>Adres połączenia: {uri}</source>
       <translation>Connection address: {uri}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="376" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="471" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="384" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="486" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="50" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="59" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="139" />
       <source>Brak połączenia</source>
       <translation>Not connected</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="394" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="403" />
       <source>Brak uprawnień do zarządzania maszynami</source>
       <translation>No permission to manage machines</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="390" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="399" />
       <source>Brakuje biblioteki libvirt dla Pythona</source>
       <translation>The libvirt library for Python is missing</translation>
     </message>
@@ -65,16 +68,41 @@
       <translation>The screen viewer program is missing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="142" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="143" />
       <source>Co potrafi ten komputer: wirtualizacja, IOMMU, karty graficzne</source>
       <translation>What this computer can do: virtualization, IOMMU, graphics cards</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="395" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="133" />
+      <source>Dodaj do grupy</source>
+      <translation>Add to group</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="65" />
+      <source>Dodaj konto do grupy w terminalu, a potem wyloguj się i zaloguj ponownie:</source>
+      <translation>Add the account to the group in a terminal, then log out and log in again:</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="84" />
+      <source>Dodaj mnie do grupy libvirt…</source>
+      <translation>Add me to the libvirt group…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="404" />
       <source>Dodaj swoje konto do grupy libvirt, a potem wyloguj się i zaloguj ponownie:
 sudo usermod -aG libvirt $USER</source>
       <translation>Add your account to the libvirt group, then log out and log in again:
 sudo usermod -aG libvirt $USER</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="140" />
+      <source>Dodano konto do grupy libvirt</source>
+      <translation>Account added to the libvirt group</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="127" />
+      <source>Dodać konto do grupy libvirt?</source>
+      <translation>Add the account to the libvirt group?</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="228" />
@@ -102,34 +130,69 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>NetworkManager does not manage the {iface} card, so Kvimo will not create a bridge.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="317" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="324" />
       <source>Kliknij "Nowa maszyna" na górze okna. Wystarczy plik ISO z instalatorem systemu.</source>
       <translation>Click "New machine" at the top of the window. All you need is an ISO file with a system installer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="474" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="489" />
       <source>Kliknij "Spróbuj ponownie", gdy usługa znów działa.</source>
       <translation>Click "Try again" once the service is running again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="606" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="54" />
+      <source>Kliknij „Uruchom Kvimo ponownie” albo wyloguj się i zaloguj ponownie.</source>
+      <translation>Click “Restart Kvimo”, or log out and log in again.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="142" />
+      <source>Kliknij „Uruchom Kvimo ponownie”. Inne programy zobaczą grupę po ponownym zalogowaniu.</source>
+      <translation>Click “Restart Kvimo”. Other programs will see the group after you log in again.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="621" />
       <source>Kliknij „Uruchom”, żeby ją włączyć.</source>
       <translation>Click “Start” to turn it on.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="660" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="51" />
+      <source>Konto jest już w grupie libvirt</source>
+      <translation>The account is already in the libvirt group</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="61" />
+      <source>Konto „{user}” nie należy do grupy libvirt. Bez niej każde uruchomienie Kvimo pytałoby o hasło administratora.</source>
+      <translation>The account “{user}” is not in the libvirt group. Without it, every start of Kvimo would ask for the administrator password.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="141" />
+      <source>Kopia pliku /etc/group: {path}</source>
+      <translation>Copy of /etc/group: {path}</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="675" />
       <source>Kvimo działa dalej w zasobniku systemowym. Kliknij ikonę, żeby wrócić, albo wybierz z jej menu „Zakończ”.</source>
       <translation>Kvimo keeps running in the system tray. Click the icon to come back, or choose “Quit” from its menu.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="388" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="397" />
       <source>Kvimo działa na Linuksie z KVM. Tutaj możesz tylko obejrzeć okno programu.</source>
       <translation>Kvimo runs on Linux with KVM. Here you can only look at the program window.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="387" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="63" />
+      <source>Kvimo może dodać konto do grupy (system raz zapyta o hasło). Możesz też zrobić to sam:</source>
+      <translation>Kvimo can add the account to the group (the system will ask for the password once). You can also do it yourself:</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="396" />
       <source>Kvimo nie działa na tym systemie</source>
       <translation>Kvimo does not work on this system</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="60" />
+      <source>Kvimo potrzebuje dostępu do maszyn</source>
+      <translation>Kvimo needs access to virtual machines</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="273" />
@@ -162,7 +225,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>The machine stays as it is now. You will not be able to go back to this snapshot.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="599" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="614" />
       <source>Maszyna „{name}” wyłączyła się awaryjnie.</source>
       <translation>Machine “{name}” stopped unexpectedly.</translation>
     </message>
@@ -182,7 +245,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>A bridge requires NetworkManager (nmcli).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="141" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="142" />
       <source>Mój komputer</source>
       <translation>My computer</translation>
     </message>
@@ -207,7 +270,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>There is no “default” virtual network, so machines will have no internet. Kvimo can create it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="316" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="323" />
       <source>Nie masz jeszcze żadnej maszyny</source>
       <translation>You don't have any machines yet</translation>
     </message>
@@ -232,12 +295,17 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not add the console</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="148" />
+      <source>Nie udało się dodać konta do grupy</source>
+      <translation>Could not add the account to the group</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="189" />
       <source>Nie udało się dodać napędu</source>
       <translation>Could not add the drive</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="517" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="532" />
       <source>Nie udało się odczytać listy maszyn</source>
       <translation>Could not read the list of machines</translation>
     </message>
@@ -257,7 +325,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not attach the device</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="401" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="410" />
       <source>Nie udało się połączyć z libvirt</source>
       <translation>Could not connect to libvirt</translation>
     </message>
@@ -275,6 +343,11 @@ sudo usermod -aG libvirt $USER</translation>
       <location filename="../../../src/kvimo/ui/window/actions.py" line="121" />
       <source>Nie udało się uruchomić maszyny</source>
       <translation>Could not start the machine</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="163" />
+      <source>Nie udało się uruchomić usługi</source>
+      <translation>Could not start the service</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/network.py" line="188" />
@@ -374,12 +447,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not take the snapshot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="137" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="138" />
       <source>Nowa maszyna</source>
       <translation>New machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="139" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="140" />
       <source>Obrazy płyt</source>
       <translation>Disc images</translation>
     </message>
@@ -399,22 +472,48 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Show Kvimo</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="237" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="342" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="408" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="238" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="349" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="417" />
       <source>Pokaż szczegóły</source>
       <translation>Show details</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="472" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="68" />
+      <source>Połącz mimo to</source>
+      <translation>Connect anyway</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="487" />
       <source>Połączenie z libvirt zostało przerwane</source>
       <translation>The connection to libvirt was lost</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="363" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="364" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="371" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="372" />
       <source>Połączono z libvirt</source>
       <translation>Connected to libvirt</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="128" />
+      <source>Program doda konto „{user}” do grupy libvirt. System zapyta o hasło administratora.
+
+Przed zmianą program zapisze kopię pliku /etc/group w ~/.config/kvimo/kopie/.
+
+Polecenie, które zostanie wykonane:
+{command}
+
+Cofnięcie, gdyby było potrzebne:
+{undo}</source>
+      <translation>The program will add the account “{user}” to the libvirt group. The system will ask for the administrator password.
+
+Before the change, the program saves a copy of /etc/group in ~/.config/kvimo/kopie/.
+
+Command that will be run:
+{command}
+
+To undo it, if ever needed:
+{undo}</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/network.py" line="233" />
@@ -458,7 +557,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Stop sharing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="603" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="618" />
       <source>Przy akceleracji 3D zdarza się to przy restarcie systemu w maszynie, gdy otwarte jest okno ekranu (błąd QEMU). System w maszynie zdążył się już zamknąć.</source>
       <translation>With 3D acceleration this happens when the system in the machine restarts while the screen window is open (a QEMU bug). The system in the machine had already shut down.</translation>
     </message>
@@ -493,19 +592,22 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Snapshot only after the machine is turned off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="399" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="408" />
       <source>Sprawdź, czy pakiet libvirt-daemon-system jest zainstalowany i czy usługa libvirt jest uruchomiona.</source>
       <translation>Check that the libvirt-daemon-system package is installed and that the libvirt service is running.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="240" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="241" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="76" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="96" />
       <source>Spróbuj ponownie</source>
       <translation>Try again</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="402" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="411" />
       <location filename="../../../src/kvimo/ui/window/actions.py" line="184" />
       <location filename="../../../src/kvimo/ui/window/devices.py" line="102" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="171" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="77" />
       <source>Szczegóły techniczne są pod przyciskiem poniżej.</source>
       <translation>Technical details are under the button below.</translation>
@@ -514,6 +616,11 @@ virsh -c qemu:///system net-destroy default</translation>
       <location filename="../../../src/kvimo/ui/window/snapshots.py" line="54" />
       <source>Ta maszyna ma akcelerację 3D, a stanu karty 3D nie da się zapisać. Wyłącz maszynę i zrób snapshot wtedy (zapisze się stan dysku).</source>
       <translation>This machine has 3D acceleration, and the state of a 3D graphics card cannot be saved. Turn the machine off and take the snapshot then (the disk state will be saved).</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="52" />
+      <source>Ta sesja została uruchomiona przed dodaniem konta do grupy, więc jeszcze jej nie widzi.</source>
+      <translation>This session was started before the account was added to the group, so it does not see it yet.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="234" />
@@ -573,12 +680,32 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Share the folder with the machine?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="408" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="417" />
       <source>Ukryj szczegóły</source>
       <translation>Hide details</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="146" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="85" />
+      <source>Uruchom Kvimo ponownie</source>
+      <translation>Restart Kvimo</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="158" />
+      <source>Uruchom usługę</source>
+      <translation>Start service</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="86" />
+      <source>Uruchom usługę libvirt…</source>
+      <translation>Start the libvirt service…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="153" />
+      <source>Uruchomić usługę libvirt?</source>
+      <translation>Start the libvirt service?</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="147" />
       <source>Ustawienia</source>
       <translation>Settings</translation>
     </message>
@@ -658,14 +785,31 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Also delete the machine's disk ({size})</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="473" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="488" />
       <source>Usługa libvirt mogła zostać zatrzymana albo uruchomiona ponownie.</source>
       <translation>The libvirt service may have been stopped or restarted.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="398" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="407" />
       <source>Usługa libvirt nie działa</source>
       <translation>The libvirt service is not running</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="154" />
+      <source>Usługa libvirt zarządza maszynami. Program uruchomi ją i ustawi, żeby startowała razem z komputerem. System zapyta o hasło administratora.
+
+Polecenie, które zostanie wykonane:
+{command}
+
+Cofnięcie, gdyby było potrzebne:
+{undo}</source>
+      <translation>The libvirt service manages virtual machines. The program will start it and make it start together with the computer. The system will ask for the administrator password.
+
+Command that will be run:
+{command}
+
+To undo it, if ever needed:
+{undo}</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/network.py" line="232" />
@@ -688,7 +832,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Choose a folder to share</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="261" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="268" />
       <location filename="../../../src/kvimo/ui/window/network.py" line="71" />
       <source>Włącz sieć</source>
       <translation>Enable network</translation>
@@ -711,7 +855,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Takes effect after the machine restarts</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="391" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="400" />
       <source>Zainstaluj pakiet python3-libvirt, a potem uruchom program ponownie:
 sudo apt install python3-libvirt</source>
       <translation>Install the python3-libvirt package, then start the program again:
@@ -745,17 +889,17 @@ sudo apt install virt-viewer</translation>
       <translation>The change is saved. The folder will disappear from the machine after it restarts.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="365" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="373" />
       <source>{hv} {hv_ver} · libvirt {lv_ver} · {uri}</source>
       <translation>{hv} {hv_ver} · libvirt {lv_ver} · {uri}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="356" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="364" />
       <source>Łączenie z libvirt…</source>
       <translation>Connecting to libvirt…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="355" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="363" />
       <source>Łączenie…</source>
       <translation>Connecting…</translation>
     </message>

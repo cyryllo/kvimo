@@ -36,6 +36,7 @@ from kvimo.ui.window.actions import ActionsMixin
 from kvimo.ui.window.devices import DevicesMixin
 from kvimo.ui.window.graphics import GraphicsMixin
 from kvimo.ui.window.network import NetworkMixin
+from kvimo.ui.window.setup import SetupMixin
 from kvimo.ui.window.snapshots import SnapshotsMixin
 from kvimo.ui.window.tray import TrayMixin
 
@@ -93,7 +94,7 @@ class _EventBridge(QObject):
 
 
 class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, SnapshotsMixin,
-                 TrayMixin, QMainWindow):
+                 SetupMixin, TrayMixin, QMainWindow):
     """Okno główne. Nie woła libvirt bezpośrednio, tylko przez kvimo.core."""
 
     def __init__(self, uri: str = DEFAULT_URI, *, autoconnect: bool = True) -> None:
@@ -239,10 +240,16 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self._retry_button = QPushButton(icons.icon("refresh", on_accent=True),
                                          self.tr("Spróbuj ponownie"))
         self._retry_button.setProperty("primary", True)
-        self._retry_button.clicked.connect(self.connect_libvirt)
+        self._retry_button.clicked.connect(self._on_retry)
+        # Naprawa przy pierwszym uruchomieniu (grupa libvirt, usługa): ui/window/setup.py.
+        self._fix_button = QPushButton()
+        self._fix_button.setProperty("primary", True)
+        self._fix_button.clicked.connect(self._run_fix)
+        self._fix_button.hide()
         buttons.addStretch(1)
         buttons.addWidget(self._details_button)
         buttons.addWidget(self._retry_button)
+        buttons.addWidget(self._fix_button)
         col.addLayout(buttons)
 
         outer.addLayout(centered(card))
@@ -342,6 +349,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self._details_button.setText(self.tr("Pokaż szczegóły"))
         self._details_button.setVisible(bool(details))
         self._retry_button.setVisible(state == "error")
+        self._offer_fix("")
         connected = state == "ok"
         self._pages.setCurrentIndex(1 if connected else 0)
         for i in range(self._header_buttons.count()):
@@ -379,6 +387,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
             hint=hint,
             details=error.details,
         )
+        self._offer_fix_for(error.problem)
 
     def _describe(self, problem: ConnectionProblem) -> tuple[str, str]:
         """Tytuł i podpowiedź dla użytkownika. Prosty język, bez żargonu."""
@@ -419,9 +428,15 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         return self._tasks
 
     @pyqtSlot()
-    def connect_libvirt(self) -> None:
-        """Startuje łączenie w wątku tła. Ponowne kliknięcie w trakcie nic nie robi."""
+    def connect_libvirt(self, force: bool = False) -> None:
+        """Startuje łączenie w wątku tła. Ponowne kliknięcie w trakcie nic nie robi.
+
+        `force=False`: przy połączeniu systemowym najpierw sprawdza grupę libvirt
+        (ui/window/setup.py); konto spoza grupy dostałoby od polkit pytanie o hasło.
+        """
         if self._thread is not None:
+            return
+        if not force and self._group_blocks_connection():
             return
         self._drop_connection()
         self.show_connecting()

@@ -273,7 +273,7 @@ Po tym etapie program sam ocenia komputer i prowadzi użytkownika przez oddanie 
 Po tym etapie program instaluje się jednym plikiem na Debianie i Ubuntu, a potem na Fedorze i Archu.
 
 - [x] Paczka `.deb` dla Debiana 13 z zależnościami, skrótem w menu i ikoną (`tools/build-deb.sh`, opis w `packaging/debian`, skrót, ikona i AppStream w `packaging/linux`; lintian bez uwag; instalacja przez apt sprawdzona w maszynie z Debianem 13 bez libvirt i QEMU: apt dociągnął 107 pakietów, program działa na Qt 6.8 z Debiana)
-- [ ] Pierwsze uruchomienie: sprawdzenie grupy `libvirt` i działania usługi, z propozycją naprawy
+- [x] Pierwsze uruchomienie: sprawdzenie grupy `libvirt` (przed łączeniem, żeby polkit nie pytał o hasło) i działania usługi, z propozycją naprawy przez pkexec z podglądem, kopią `/etc/group` i poleceniem cofnięcia; po dodaniu do grupy ponowne uruchomienie Kvimo przez `sg libvirt` bez wylogowania
 - [ ] Test na Ubuntu LTS, tej samej paczki lub osobnej
 - [ ] Budowanie paczek automatycznie przy wydaniu (Forgejo Actions lub GitHub Actions)
 - [ ] Fedora (RPM) i Arch (AUR): różnią się głównie nazwy pakietów i ścieżki do plików UEFI
