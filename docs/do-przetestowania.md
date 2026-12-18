@@ -35,7 +35,6 @@ punkty usuwamy z listy (historia jest w gicie).
      Uruchom. Sprawdzenie: `sc query VirtioFsSvc`.
   4. Folder powinien pojawić się jako nowy dysk (zwykle Z:). Sprawdź zapis
      w obie strony i tryb „tylko do odczytu”.
-- [ ] Linux: wpis w `/etc/fstab` (montowanie przy starcie).
 
 ## USB
 
@@ -62,7 +61,6 @@ punkty usuwamy z listy (historia jest w gicie).
 
 ## Obrazy płyt i napędy CD/DVD
 
-- [ ] Okno „Obrazy płyt”: dodanie dużego ISO z paskiem postępu i przerwanie.
 - [ ] Zmiana płyty w działającym Windows (np. włożenie virtio-win po instalacji).
 
 ## Grafika 3D (OpenGL)
