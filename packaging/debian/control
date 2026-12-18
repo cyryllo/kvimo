@@ -30,13 +30,12 @@ Depends: ${misc:Depends},
 Recommends: virtiofsd,
             qemu-system-gui,
             qemu-system-modules-opengl,
-            network-manager,
-            openssh-client
+            network-manager
 Description: friendly virtual machine manager for KVM/QEMU
  Kvimo runs virtual machines on Linux through KVM, QEMU and libvirt, in
  a simple window: a list of machines with screen previews, a wizard for
  Linux and Windows 11 (UEFI, Secure Boot, TPM), snapshots, USB devices,
- shared folders (virtiofs), shared clipboard, a serial console and SSH
- tab, virtual networks and 3D acceleration (OpenGL) for Linux guests.
+ shared folders (virtiofs), shared clipboard, a serial console tab,
+ virtual networks and 3D acceleration (OpenGL) for Linux guests.
  .
  The user has to be a member of the libvirt group.

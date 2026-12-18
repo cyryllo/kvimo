@@ -16,8 +16,8 @@
     <ul>
       <li>Machine list with live screen previews, wizard for Linux and Windows 11</li>
       <li xml:lang="pl">Lista maszyn z podglądem ekranu, kreator dla Linuksa i Windows 11</li>
-      <li>USB devices, shared folders, shared clipboard, serial console and SSH</li>
-      <li xml:lang="pl">Urządzenia USB, wspólne foldery, wspólny schowek, konsola szeregowa i SSH</li>
+      <li>USB devices, shared folders, shared clipboard and serial console</li>
+      <li xml:lang="pl">Urządzenia USB, wspólne foldery, wspólny schowek i konsola szeregowa</li>
       <li>3D acceleration (OpenGL) for Linux guests</li>
       <li xml:lang="pl">Akceleracja 3D (OpenGL) dla maszyn z Linuksem</li>
     </ul>

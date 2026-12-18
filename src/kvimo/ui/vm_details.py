@@ -207,8 +207,8 @@ class VmDetails(QWidget):
     Widżety stron (np. `network_tab`, `cd_card`) są polami tej klasy, więc okno
     główne obsługuje je tak jak wcześniej.
 
-    Sygnały: `action_requested(nazwa)`: open_screen, start, pause, resume, shutdown,
-    force_off, delete, screen_help. `snapshot_requested(akcja, nazwa)`: create,
+    Sygnały: `action_requested(nazwa)`: open_screen, start, pause, resume, reboot,
+    reset, shutdown, force_off, delete, screen_help. `snapshot_requested(akcja, nazwa)`: create,
     revert, delete.
     """
 
@@ -242,13 +242,25 @@ class VmDetails(QWidget):
         names.addWidget(self.state)
         head.addLayout(names, 1)
 
-        def button(text: str, shape: str, action: str, primary: bool = False) -> QPushButton:
-            b = QPushButton(icons.icon(shape, on_accent=primary), text)
-            b.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
-            if primary:
-                b.setProperty("primary", True)
+        # Pasek akcji: ikona nad krótkim podpisem (jak w VirtualBoxie), zwarty.
+        tools = QHBoxLayout()
+        tools.setSpacing(2)
+        head.addLayout(tools)
+
+        def tool(text: str, shape: str, primary: bool = False) -> QToolButton:
+            b = QToolButton(objectName="tool")
+            b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
+            b.setIcon(icons.icon(shape, accent=primary, size=theme.METRICS.tool_icon_size))
+            b.setIconSize(QSize(theme.METRICS.tool_icon_size, theme.METRICS.tool_icon_size))
+            b.setText(text)
+            b.setProperty("primary", primary)
+            b.setCursor(Qt.CursorShape.PointingHandCursor)
+            tools.addWidget(b)
+            return b
+
+        def button(text: str, shape: str, action: str, primary: bool = False) -> QToolButton:
+            b = tool(text, shape, primary)
             b.clicked.connect(lambda: self.action_requested.emit(action))
-            head.addWidget(b)
             return b
 
         self.b_open = button(_tr("Otwórz ekran"), "monitor", "open_screen", primary=True)
@@ -258,29 +270,30 @@ class VmDetails(QWidget):
         self.b_start = button(_tr("Uruchom"), "play", "start", primary=True)
         self.b_resume = button(_tr("Wznów"), "play", "resume")
         self.b_pause = button(_tr("Wstrzymaj"), "pause", "pause")
+        self.b_reboot = button(_tr("Restart"), "refresh", "reboot")
+        self.b_reboot.setToolTip(_tr("Prosi system w maszynie o ponowne uruchomienie."))
         self.b_shutdown = button(_tr("Wyłącz"), "power", "shutdown")
+        self.b_shutdown.setToolTip(_tr("Prosi system w maszynie o wyłączenie."))
         self.b_force = button(_tr("Wymuś wyłączenie"), "stop", "force_off")
-        self.b_settings = QPushButton(icons.icon("settings"), _tr("Ustawienia…"))
-        self.b_settings.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        self.b_settings = tool(_tr("Ustawienia"), "settings")
         self.b_settings.setToolTip(_tr("Procesor, pamięć, ekran, dyski i napędy, sieć, USB, "
                                        "foldery wspólne"))
         self.b_settings.clicked.connect(lambda: self.open_settings(PAGE_GENERAL))
-        head.addWidget(self.b_settings)
         self.b_delete = button(_tr("Usuń"), "trash", "delete")
 
-        # Menu "więcej" przy działającej maszynie: rzadkie i groźne akcje schowane.
-        self.b_more = QToolButton(objectName="action")
-        self.b_more.setText("⋯")
+        # Menu "Więcej" przy działającej maszynie: rzadkie i groźne akcje schowane.
+        self.b_more = tool(_tr("Więcej"), "more")
         self.b_more.setToolTip(_tr("Więcej akcji"))
         self.b_more.setAccessibleName(_tr("Więcej akcji"))
         self.b_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(self.b_more)
+        self.a_reset = menu.addAction(icons.icon("refresh"), _tr("Wymuś ponowne uruchomienie"),
+                                      lambda: self.action_requested.emit("reset"))
         self.a_force = menu.addAction(icons.icon("stop"), _tr("Wymuś wyłączenie"),
                                       lambda: self.action_requested.emit("force_off"))
         menu.addAction(icons.icon("monitor"), _tr("Pomoc: okno ekranu"),
                        lambda: self.action_requested.emit("screen_help"))
         self.b_more.setMenu(menu)
-        head.addWidget(self.b_more)
         col.addLayout(head)
 
         # Ramka po "Wyłącz": system gościa może prośbę zignorować.
@@ -407,11 +420,13 @@ class VmDetails(QWidget):
         self.b_start.setVisible(off)
         self.b_resume.setVisible(paused)
         self.b_pause.setVisible(running)
+        self.b_reboot.setVisible(running)
         self.b_shutdown.setVisible(running)
         # Wstrzymana maszyna nie odbierze prośby o wyłączenie, więc tylko wymuszenie.
         self.b_force.setVisible(paused or s is MachineState.OTHER)
         self.b_more.setVisible(running or paused)
         self.a_force.setVisible(running)   # przy wstrzymanej jest osobny przycisk
+        self.a_reset.setVisible(running or paused)
         self.b_delete.setVisible(off)
         if changed_machine or not running:
             self.banner.hide()

@@ -162,7 +162,7 @@ Po tym etapie maszyna współpracuje z resztą komputera: widzi pendrive, ma wsp
 - [x] Zakładki "USB" i "Foldery" w szczegółach maszyny
 - [x] Wybór widżetu terminala: własny widżet na bibliotece `pyte` zamiast QTermWidget
 - [x] `terminal.py`: strumień konsoli szeregowej z libvirt, konsola włączona w szablonach Linux
-- [x] SSH do gościa: odczyt adresu IP z libvirt i połączenie w tej samej zakładce
+- [x] SSH do gościa: odczyt adresu IP z libvirt i połączenie w tej samej zakładce (usunięte w 0.5.0 na prośbę użytkownika: zostaje konsola szeregowa; adres IP widać w Szczegółach)
 - [x] Automatyczne dołączanie płyty ze sterownikami virtio-win przy tworzeniu maszyny z Windows
 
 **Gotowe, gdy:** pendrive włożony do laptopa pojawia się w maszynie po jednym kliknięciu, a plik zapisany we wspólnym folderze widać po obu stronach.
@@ -291,7 +291,6 @@ Po tym etapie program instaluje się jednym plikiem na Debianie i Ubuntu, a pote
 - *Recommends* (konkretne funkcje):
   - `virtiofsd`: wspólne foldery
   - `network-manager`: mostek sieciowy (`nmcli`)
-  - `openssh-client`: SSH w zakładce Terminal
   - `qemu-system-gui`, `qemu-system-modules-opengl`: akceleracja 3D (VirGL)
   - `virgl-server`: dopiero gdy wrócimy do Vulkana (Venus, `/usr/libexec/virgl_render_server`); na razie niepotrzebny
 - Poza paczką: `virtio-win.iso` (sterowniki Windows) nie ma w Debianie; kreator podaje adres na stronie Fedory, użytkownik dodaje obraz do biblioteki.

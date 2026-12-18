@@ -42,7 +42,8 @@ Do tego są inne narzędzia.
   na jednej liście (system, procesor i pamięć, ekran, dyski i napędy, sieć, USB,
   foldery, schowek, snapshoty) z małym podglądem ekranu. Zmiany robi się w oknie
   **Ustawienia…** z listą stron, także liczbę rdzeni i pamięć wyłączonej maszyny.
-- Start, wstrzymanie, wyłączenie (także wymuszone) i usuwanie z pytaniem, czy skasować dysk.
+- Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
+  usuwanie z pytaniem, czy skasować dysk.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
   i klawiaturą do swojego komputera, i opisem przycisków na pasku tego okna
   (zawsze pod ręką w menu „⋯” → „Pomoc: okno ekranu”).
@@ -98,10 +99,8 @@ włączonej maszynie), dodanie i usunięcie napędu.
 
 ### Terminal
 
-Konsola szeregowa (działa nawet bez sieci w maszynie) i SSH z adresem
-odczytanym automatycznie, w zakładce okna programu.
-
-![Zakładka Terminal](docs/screenshots/terminal.png)
+Konsola szeregowa w zakładce okna programu. Działa nawet bez sieci w maszynie,
+więc pomaga, gdy system w maszynie nie wstaje albo nie ma internetu.
 
 ### Sieć
 
@@ -115,7 +114,7 @@ Trzy rodzaje połączenia do wyboru jednym kliknięciem:
 
 Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 
-![Zakładka Sieć](docs/screenshots/siec.png)
+![Sieć w ustawieniach maszyny](docs/screenshots/siec.png)
 
 ### Wygoda
 

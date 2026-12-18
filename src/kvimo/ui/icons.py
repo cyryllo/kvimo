@@ -42,6 +42,18 @@ _SHAPES: dict[str, str] = {
     "chevron_down": '<path d="M6 9l6 6 6-6"/>',
     "settings": ('<path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/>'
                  '<circle cx="8" cy="17" r="2"/>'),
+    # Kółko z literą i: "Ogólne" w widoku Szczegóły.
+    "info": '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>',
+    # Wtyczka USB: urządzenia USB.
+    "usb": ('<path d="M12 3v14"/><path d="M9 6l3-3 3 3"/><circle cx="12" cy="19" r="2"/>'
+            '<path d="M12 13l-4-2V8M12 11l4-2V7"/><rect x="15" y="5" width="2" height="2"/>'
+            '<circle cx="8" cy="7" r="1"/>'),
+    # Podkładka z kartką: schowek.
+    "clipboard": ('<rect x="6" y="4" width="12" height="17" rx="2"/>'
+                  '<path d="M9 4V3h6v1M9 10h6M9 14h6"/>'),
+    # Trzy kropki: menu "Więcej".
+    "more": ('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/>'
+             '<circle cx="19" cy="12" r="1.2"/>'),
     # Układ scalony z nóżkami: "Mój komputer" (sprawdzenie sprzętu).
     "chip": ('<rect x="7" y="7" width="10" height="10" rx="1.5"/>'
              '<path d="M10 3v4M14 3v4M10 17v4M14 17v4M3 10h4M3 14h4M17 10h4M17 14h4"/>'),
@@ -70,13 +82,15 @@ def _pixmap(shape: str, color: str, size: int) -> QPixmap:
 
 
 @lru_cache(maxsize=None)
-def icon(shape: str, on_accent: bool = False) -> QIcon:
-    """Ikona `shape` dla zwykłego przycisku albo (on_accent=True) przycisku w kolorze akcentu."""
+def icon(shape: str, on_accent: bool = False, accent: bool = False,
+         size: int | None = None) -> QIcon:
+    """Ikona `shape`: zwykła, biała na przycisku w kolorze akcentu (on_accent)
+    albo w kolorze akcentu (accent, np. główna akcja w pasku narzędzi)."""
     p = theme.LIGHT
-    size = theme.METRICS.icon_size
+    size = size or theme.METRICS.icon_size
+    color = p.on_accent if on_accent else p.accent if accent else p.text
     result = QIcon()
-    result.addPixmap(_pixmap(shape, p.on_accent if on_accent else p.text, size),
-                     QIcon.Mode.Normal)
+    result.addPixmap(_pixmap(shape, color, size), QIcon.Mode.Normal)
     result.addPixmap(_pixmap(shape, p.text_disabled, size), QIcon.Mode.Disabled)
     return result
 

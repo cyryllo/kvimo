@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import time
 
 import pytest
 from PyQt6.QtCore import Qt
@@ -46,24 +45,3 @@ def test_serial_in_xml() -> None:
     assert not terminal.has_serial("<domain><devices/></domain>")
     parsed = machines.parse_domain_xml("<domain><os/><devices><console type='pty'/></devices></domain>")
     assert parsed.serial
-
-
-def test_ssh_session_gets_controlling_tty(monkeypatch: pytest.MonkeyPatch) -> None:
-    # Zamiast ssh: polecenie, które sprawdza, czy dostało terminal sterujący
-    # (bez niego ssh nie zapytałoby o hasło) i rozmiar okna.
-    monkeypatch.setattr(terminal, "ssh_command", lambda user, host: [
-        "setsid", "-c", "sh", "-c", "tty; stty size; read x; echo got:$x"])
-    out: list[bytes] = []
-    closed: list[str] = []
-    session = terminal.SshSession("u", "h")
-    session.start(out.append, closed.append, cols=100, rows=30)
-    time.sleep(0.5)
-    session.write(b"abc\r")
-    deadline = time.monotonic() + 5
-    while not closed and time.monotonic() < deadline:
-        time.sleep(0.05)
-    text = b"".join(out).decode(errors="replace")
-    assert "/dev/pts/" in text
-    assert "30 100" in text
-    assert "got:abc" in text
-    assert closed and closed[0] == "exit 0"

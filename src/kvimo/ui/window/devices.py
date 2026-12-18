@@ -106,21 +106,17 @@ class DevicesMixin:
     # --- terminal ------------------------------------------------------------------
 
     def _update_terminal(self, details: MachineDetails) -> None:
-        """Stan zakładki Terminal; adresy do SSH odczytujemy w tle (DHCP, agent)."""
+        """Stan zakładki Terminal; adresy IP (dla Szczegółów) odczytujemy w tle (DHCP, agent)."""
         conn = self._connection
         running = details.info.state in (MachineState.RUNNING, MachineState.PAUSED)
-        tab = self.details.terminal_tab
-        tab.set_machine(details.info.uuid, running, details.serial, details.is_windows,
-                        [a for n in details.nics for a in getattr(n, "addresses", ())])
+        self.details.terminal_tab.set_machine(details.info.uuid, running, details.serial,
+                                              details.is_windows)
         if conn is None or not running:
             return
         uuid = details.info.uuid
 
         def done(nics: list) -> None:
-            if self.details.info is not None and self.details.info.uuid == uuid:
-                addresses = [a for n in nics for a in n.addresses]
-                tab.set_machine(uuid, True, details.serial, details.is_windows, addresses)
-                self.details.set_addresses(uuid, addresses)
+            self.details.set_addresses(uuid, [a for n in nics for a in n.addresses])
 
         self.run_task(lambda: networks.list_nics(conn, uuid), done,
                       lambda exc: log.debug("Adresy maszyny %s: %r", uuid, exc))

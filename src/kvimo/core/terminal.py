@@ -1,29 +1,21 @@
-"""Terminal maszyny: konsola szeregowa (przez libvirt) i SSH (program ssh w pseudoterminalu).
+"""Terminal maszyny: konsola szeregowa przez libvirt.
 
-Obie sesje mają ten sam interfejs: start(on_data, on_closed), write(bajty),
-resize(kolumny, wiersze), close(). Funkcje zwrotne są wołane w wątkach tła;
-warstwa ui przenosi je do wątku okna sygnałem Qt.
+Sesja ma interfejs start(on_data, on_closed), write(bajty), resize(kolumny,
+wiersze), close(). Funkcje zwrotne są wołane w wątkach tła; warstwa ui
+przenosi je do wątku okna sygnałem Qt.
 
 DLACZEGO tak:
 - Konsola szeregowa działa bez sieci w maszynie. libvirt wymaga strumienia
   nieblokującego obsługiwanego przez pętlę zdarzeń (opis virDomainOpenConsole),
   więc czytanie i pisanie dzieje się w wątku pętli zdarzeń (core/events.py).
   Okno tylko odkłada dane do wysłania i nie czeka na libvirt.
-- SSH daje kolory, kopiowanie i polskie znaki. Uruchamiamy zwykły program ssh
-  w pseudoterminalu: pyta o hasło i klucz hosta jak w każdym terminalu.
-  `setsid -c` daje mu własny terminal sterujący (bez niego ssh nie zapyta
-  o hasło), bez wywoływania fork z wątków programu.
+- SSH w zakładce usunięty na prośbę użytkownika (wersja 0.5.0): do maszyny łączy
+  się zwykłym terminalem, a konsola szeregowa działa także bez sieci.
 """
 
 from __future__ import annotations
 
-import fcntl
 import logging
-import os
-import shutil
-import struct
-import subprocess
-import termios
 import threading
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
@@ -159,76 +151,6 @@ class SerialConsole:
     def close(self) -> None:
         self._closed = True
         self._release()
-
-
-class SshMissing(Exception):
-    """Brak programu ssh albo setsid."""
-
-
-def ssh_command(user: str, host: str) -> list[str]:
-    target = f"{user}@{host}" if user else host
-    return ["setsid", "-c", "ssh", "-o", "ServerAliveInterval=15", target]
-
-
-class SshSession:
-    """Program ssh w pseudoterminalu."""
-
-    def __init__(self, user: str, host: str) -> None:
-        self.user, self.host = user, host
-        self._fd: int | None = None
-        self._proc: subprocess.Popen | None = None
-        self._closed = False
-
-    def start(self, on_data: DataFn, on_closed: ClosedFn, cols: int = 80, rows: int = 24) -> None:
-        for program in ("ssh", "setsid"):
-            if shutil.which(program) is None:
-                raise SshMissing(program)
-        master, slave = os.openpty()
-        self._fd = master
-        self.resize(cols, rows)
-        env = dict(os.environ, TERM="xterm-256color")
-        try:
-            self._proc = subprocess.Popen(ssh_command(self.user, self.host), stdin=slave,
-                                          stdout=slave, stderr=slave, env=env, close_fds=True)
-        finally:
-            os.close(slave)
-        threading.Thread(target=self._read, args=(on_data, on_closed),
-                         name="kvimo-ssh", daemon=True).start()
-
-    def _read(self, on_data: DataFn, on_closed: ClosedFn) -> None:
-        while True:
-            try:
-                data = os.read(self._fd, _CHUNK)
-            except OSError:
-                data = b""
-            if not data:
-                break
-            on_data(data)
-        code = self._proc.wait() if self._proc is not None else 0
-        self._closed = True
-        on_closed(f"exit {code}")
-
-    def write(self, data: bytes) -> None:
-        if self._fd is not None and not self._closed:
-            try:
-                os.write(self._fd, data)
-            except OSError:
-                log.debug("SSH: zapis po zamknięciu", exc_info=True)
-
-    def resize(self, cols: int, rows: int) -> None:
-        if self._fd is not None:
-            fcntl.ioctl(self._fd, termios.TIOCSWINSZ, struct.pack("HHHH", rows, cols, 0, 0))
-
-    def close(self) -> None:
-        self._closed = True
-        if self._proc is not None and self._proc.poll() is None:
-            self._proc.terminate()
-        if self._fd is not None:
-            try:
-                os.close(self._fd)
-            except OSError:
-                pass
-            self._fd = None
 
 
 def require_running_serial(conn: LibvirtConnection, uuid: str) -> None:

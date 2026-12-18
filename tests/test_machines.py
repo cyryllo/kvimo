@@ -226,3 +226,14 @@ def test_set_resources_needs_shutoff(conn: LibvirtConnection, vm: str) -> None:
     with pytest.raises(machines.MachineError) as err:
         machines.set_resources(conn, vm, 2, 512)
     assert err.value.problem is machines.MachineProblem.WRONG_STATE
+
+
+
+def test_reboot_and_reset(conn: LibvirtConnection, vm: str) -> None:
+    with pytest.raises(machines.MachineError) as err:      # wyłączona: nie ma czego restartować
+        machines.reboot(conn, vm)
+    assert err.value.problem is machines.MachineProblem.WRONG_STATE
+    machines.start(conn, vm)
+    machines.reboot(conn, vm)
+    machines.reset(conn, vm)
+    assert machines.get_machine(conn, vm).state is MachineState.RUNNING

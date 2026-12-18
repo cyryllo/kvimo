@@ -50,8 +50,6 @@ sprawdzeniu zaznacz `[x]` i dopisz datę albo uwagi.
 - [x] Linux: konsola szeregowa, logowanie i polecenia (próba automatyczna; Debian
       z obrazu chmurowego ma konsolę włączoną).
 - [x] Sesja SSH w pseudoterminalu (próba automatyczna).
-- [ ] Zakładka „Terminal” w oknie: SSH z hasłem i pytaniem o klucz hosta, Windows
-      z OpenSSH Server.
 
 ## Sieć
 

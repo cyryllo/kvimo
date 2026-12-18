@@ -471,6 +471,24 @@ def shutdown(conn: LibvirtConnection, uuid: str) -> None:
     call(f"Wyłączenie maszyny {uuid}", dom.shutdown)
 
 
+def reboot(conn: LibvirtConnection, uuid: str) -> None:
+    """Prosi system w maszynie o ponowne uruchomienie (jak "Uruchom ponownie" w menu systemu).
+
+    Wraca od razu. Działa przez ACPI albo agenta QEMU; system może prośbę
+    zignorować, wtedy zostaje reset().
+    """
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.RUNNING}, "Ponowne uruchomienie")
+    call(f"Ponowne uruchomienie maszyny {uuid}", lambda: dom.reboot(0))
+
+
+def reset(conn: LibvirtConnection, uuid: str) -> None:
+    """Uruchamia maszynę ponownie natychmiast, jak przycisk RESET. Niezapisane dane giną."""
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.RUNNING, MachineState.PAUSED}, "Wymuszony restart")
+    call(f"Wymuszony restart maszyny {uuid}", lambda: dom.reset(0))
+
+
 def force_off(conn: LibvirtConnection, uuid: str) -> None:
     """Wyłącza maszynę natychmiast, jak wyciągnięcie wtyczki. Niezapisane dane w maszynie giną."""
     dom = lookup(conn, uuid)

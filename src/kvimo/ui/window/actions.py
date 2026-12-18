@@ -79,6 +79,8 @@ class ActionsMixin:
             "pause": (machines.pause, _tr("Nie udało się wstrzymać maszyny")),
             "resume": (machines.resume, _tr("Nie udało się wznowić maszyny")),
             "shutdown": (machines.shutdown, _tr("Nie udało się wyłączyć maszyny")),
+            "reboot": (machines.reboot, _tr("Nie udało się uruchomić maszyny ponownie")),
+            "reset": (machines.reset, _tr("Nie udało się uruchomić maszyny ponownie")),
             "force_off": (machines.force_off, _tr("Nie udało się wyłączyć maszyny")),
         }
         if action not in simple:

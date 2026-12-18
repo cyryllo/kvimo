@@ -98,6 +98,7 @@ class Metrics:
     scrollbar_width: int = 10
     scroll_gap: int = 14             # odstęp treści od paska przewijania
     preview_width: int = 360         # mały podgląd ekranu w widoku Szczegóły
+    tool_icon_size: int = 22         # ikony w pasku akcji maszyny (podpis pod ikoną)
     summary_max_width: int = 760     # lista parametrów w widoku Szczegóły
     settings_nav_width: int = 240    # lista stron w oknie ustawień maszyny
 
@@ -151,7 +152,7 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     }}
     #statusDot[state="ok"] {{ background: {p.ok}; }}
     #statusDot[state="error"] {{ background: {p.error}; }}
-    #card {{
+    #card, #summarySection {{
         background: {p.surface};
         border: 1px solid {p.border};
         border-radius: {m.radius_card}px;
@@ -245,6 +246,20 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     }}
     QPushButton[danger="true"]:hover {{ background: {p.error_hover}; }}
     QToolButton#action::menu-indicator {{ image: none; width: 0; }}
+    /* Pasek akcji maszyny: ikona nad podpisem, jak w VirtualBoxie. */
+    QToolButton#tool {{
+        border: 1px solid transparent;
+        border-radius: {m.radius_button}px;
+        background: transparent;
+        padding: 4px 8px;
+        min-width: 64px;
+        font-size: {m.font_size_small}px;
+        color: {p.text};
+    }}
+    QToolButton#tool:hover {{ background: {p.surface}; border-color: {p.border}; }}
+    QToolButton#tool:pressed {{ background: {p.sidebar}; }}
+    QToolButton#tool[primary="true"] {{ color: {p.accent}; font-weight: 600; }}
+    QToolButton#tool::menu-indicator {{ image: none; width: 0; }}
 
     /* --- paski przewijania: cienkie, zaokrąglone, bez strzałek --- */
     QScrollBar:vertical {{

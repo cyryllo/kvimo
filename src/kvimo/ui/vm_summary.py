@@ -12,11 +12,11 @@ import re
 
 from PyQt6.QtCore import QCoreApplication, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
-from kvimo.ui import theme
+from kvimo.ui import icons, theme
 
 # Strony okna ustawień (klucze wspólne z ui/machine_settings.py).
 PAGE_GENERAL = "general"
@@ -49,17 +49,26 @@ def os_name(os_id: str | None) -> str:
     return " ".join([parts[0].capitalize(), *parts[1:]])
 
 
-class _Section(QWidget):
-    """Nagłówek sekcji z przyciskiem "Zmień…" i wiersze "etykieta: wartość"."""
+class _Section(QFrame):
+    """Sekcja w osobnej ramce: ikona, nazwa, przycisk "Zmień…" i wiersze "etykieta: wartość".
 
-    def __init__(self, title: str, action: str = "") -> None:
-        super().__init__()
+    DLACZEGO ramki: same nagłówki nad wierszami zlewały się w jedną długą listę.
+    """
+
+    def __init__(self, title: str, action: str = "", shape: str = "") -> None:
+        super().__init__(objectName="summarySection")
         col = QVBoxLayout(self)
-        col.setContentsMargins(0, 0, 0, 0)
-        col.setSpacing(4)
+        col.setContentsMargins(16, 12, 16, 14)
+        col.setSpacing(8)
         head = QHBoxLayout()
         head.setContentsMargins(0, 0, 0, 0)
-        head.addWidget(QLabel(title.upper(), objectName="sectionLabel"))
+        head.setSpacing(8)
+        if shape:
+            icon = QLabel()
+            size = theme.METRICS.icon_size
+            icon.setPixmap(icons.icon(shape, accent=True).pixmap(size, size))
+            head.addWidget(icon)
+        head.addWidget(QLabel(title, objectName="cardHeading"))
         head.addStretch(1)
         self.button: QPushButton | None = None
         if action:
@@ -68,7 +77,7 @@ class _Section(QWidget):
             head.addWidget(self.button)
         col.addLayout(head)
         self._grid = QGridLayout()
-        self._grid.setContentsMargins(12, 0, 0, 0)
+        self._grid.setContentsMargins(0, 0, 0, 0)
         self._grid.setHorizontalSpacing(24)
         self._grid.setVerticalSpacing(4)
         self._grid.setColumnMinimumWidth(0, 140)
@@ -112,51 +121,65 @@ class SummaryView(QScrollArea):
 
         self.setWidgetResizable(True)
         body = QWidget(objectName="scrollBody")
+        # Dwie niezależne kolumny ramek (każda układa się bez przerw); podgląd
+        # ekranu na górze prawej kolumny. Na szerokim oknie bez przewijania.
         row = QHBoxLayout(body)
         gap = theme.METRICS.gap
         row.setContentsMargins(0, gap, theme.METRICS.scroll_gap, gap)
-        row.setSpacing(gap * 2)
+        row.setSpacing(gap)
+        columns = (QVBoxLayout(), QVBoxLayout())
+        for column in columns:
+            column.setSpacing(gap)
+            row.addLayout(column, 1)
 
-        # Lista ma ograniczoną szerokość: na szerokim oknie "Zmień…" zostaje blisko treści.
-        left_box = QWidget()
-        left_box.setMaximumWidth(theme.METRICS.summary_max_width)
-        left = QVBoxLayout(left_box)
-        left.setContentsMargins(0, 0, 0, 0)
-        left.setSpacing(18)
+        preview = QFrame(objectName="summarySection")
+        pcol = QVBoxLayout(preview)
+        pcol.setContentsMargins(16, 12, 16, 14)
+        pcol.setSpacing(8)
+        phead = QHBoxLayout()
+        phead.setSpacing(8)
+        picon = QLabel()
+        size = theme.METRICS.icon_size
+        picon.setPixmap(icons.icon("monitor", accent=True).pixmap(size, size))
+        phead.addWidget(picon)
+        phead.addWidget(QLabel(_tr("Podgląd"), objectName="cardHeading"))
+        phead.addStretch(1)
+        pcol.addLayout(phead)
+        self.screen = ScreenView()
+        # Stały rozmiar 16:10: w kolumnie z zawijanym tekstem Qt liczył wysokość
+        # podglądu dla szerszego pola i obraz wychodził wąski i wysoki.
+        width = theme.METRICS.preview_width
+        self.screen.setFixedSize(width, width * 10 // 16)
+        pcol.addWidget(self.screen, 0, Qt.AlignmentFlag.AlignLeft)
+        self.screen_hint = QLabel(objectName="cardNote")
+        self.screen_hint.setWordWrap(True)
+        pcol.addWidget(self.screen_hint)
+
         change = _tr("Zmień…")
         self.sections: dict[str, _Section] = {}
-        for key, title, action in (
-                (PAGE_GENERAL, _tr("Ogólne"), ""),   # nic do zmiany: bez przycisku
-                (PAGE_SYSTEM, _tr("System"), change),
-                (PAGE_DISPLAY, _tr("Ekran"), change),
-                (PAGE_STORAGE, _tr("Dyski i napędy"), change),
-                (PAGE_NETWORK, _tr("Sieć"), change),
-                (PAGE_USB, _tr("USB"), change),
-                (PAGE_SHARES, _tr("Foldery wspólne"), change),
-                (PAGE_GUEST, _tr("Schowek i rozdzielczość"), change),
-                (SECTION_SNAPSHOTS, _tr("Snapshoty"), _tr("Pokaż…"))):
-            section = _Section(title, action)
+        for key, title, action, shape in (
+                (PAGE_GENERAL, _tr("Ogólne"), "", "info"),   # nic do zmiany: bez przycisku
+                (PAGE_SYSTEM, _tr("System"), change, "chip"),
+                (PAGE_DISPLAY, _tr("Ekran"), change, "monitor"),
+                (PAGE_STORAGE, _tr("Dyski i napędy"), change, "disc"),
+                (PAGE_NETWORK, _tr("Sieć"), change, "network"),
+                (PAGE_USB, _tr("USB"), change, "usb"),
+                (PAGE_SHARES, _tr("Foldery wspólne"), change, "folder"),
+                (PAGE_GUEST, _tr("Schowek i rozdzielczość"), change, "clipboard"),
+                (SECTION_SNAPSHOTS, _tr("Snapshoty"), _tr("Pokaż…"), "camera")):
+            section = _Section(title, action, shape)
             if section.button is not None:
                 section.button.clicked.connect(lambda _c=False, k=key: self.settings_requested.emit(k))
             self.sections[key] = section
-            left.addWidget(section)
-        left.addStretch(1)
-        row.addWidget(left_box, 3)
-        row.addStretch(1)
-
-        # Mały podgląd ekranu z prawej (jak "Podgląd" w VirtualBoxie).
-        right = QVBoxLayout()
-        right.setSpacing(6)
-        right.addWidget(QLabel(_tr("Podgląd").upper(), objectName="sectionLabel"))
-        self.screen = ScreenView()
-        self.screen.setFixedWidth(theme.METRICS.preview_width)
-        right.addWidget(self.screen)
-        self.screen_hint = QLabel(objectName="cardNote")
-        self.screen_hint.setWordWrap(True)
-        self.screen_hint.setFixedWidth(theme.METRICS.preview_width)
-        right.addWidget(self.screen_hint)
-        right.addStretch(1)
-        row.addLayout(right)
+        # Lewa: parametry maszyny; prawa: podgląd i dodatki (podobne wysokości).
+        sec = self.sections
+        left = [sec[PAGE_GENERAL], sec[PAGE_SYSTEM], sec[PAGE_DISPLAY], sec[PAGE_STORAGE],
+                sec[PAGE_NETWORK]]
+        right = [preview, sec[PAGE_USB], sec[PAGE_SHARES], sec[PAGE_GUEST], sec[SECTION_SNAPSHOTS]]
+        for column, widgets in zip(columns, (left, right)):
+            for widget in widgets:
+                column.addWidget(widget)
+            column.addStretch(1)
         self.setWidget(body)
 
         self._details: MachineDetails | None = None
