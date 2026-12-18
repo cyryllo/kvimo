@@ -47,13 +47,15 @@ def pick_iso_file(parent: QWidget) -> str:
 
 
 class _Progress(QObject):
-    changed = pyqtSignal(int, int)
+    changed = pyqtSignal("qint64", "qint64")   # bajty: ponad 2 GB nie mieszczą się w int
 
 
 class ImageUploader(QObject):
     """Wgrywa obraz do biblioteki w tle. Sygnały w wątku okna."""
 
-    progress = pyqtSignal(int, int)
+    # qint64, nie int: pyqtSignal(int) to liczba 32-bitowa i obraz 5 GB pokazywał się
+    # jako "1 GB" (sprawdzone na PyQt6). Rozmiary plików zawsze jako qint64.
+    progress = pyqtSignal("qint64", "qint64")
     finished = pyqtSignal(str)        # ścieżka obrazu w bibliotece
     failed = pyqtSignal(object)       # wyjątek (InterruptedError: przerwane)
 

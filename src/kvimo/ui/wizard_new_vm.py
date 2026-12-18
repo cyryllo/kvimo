@@ -97,7 +97,8 @@ def _load_host_state(conn: Any) -> HostState:
 class _Progress(QObject):
     """Przenosi postęp z wątku zadania do wątku okna."""
 
-    changed = pyqtSignal(object, int, int)   # (Stage albo napis, zrobione, razem)
+    # qint64: bajty kopiowanej płyty (Windows to ok. 6 GB) nie mieszczą się w 32 bitach.
+    changed = pyqtSignal(object, "qint64", "qint64")   # (Stage albo napis, zrobione, razem)
 
 
 def _button(text: str, shape: str = "", primary: bool = False) -> QPushButton:
