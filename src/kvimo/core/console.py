@@ -42,7 +42,7 @@ def viewer_command(uri: str, uuid: str) -> list[str]:
             f"--hotkeys={HOTKEYS}", "--uuid", uuid]
 
 
-def viewer_env(accel3d: bool, environ: dict[str, str] | None = None) -> dict[str, str]:
+def viewer_env(spice_gl: bool, environ: dict[str, str] | None = None) -> dict[str, str]:
     """Zmienne środowiska dla okna ekranu.
 
     DLACZEGO X11 na Waylandzie: virt-viewer to program GTK3, a GTK3 na Waylandzie
@@ -52,21 +52,22 @@ def viewer_env(accel3d: bool, environ: dict[str, str] | None = None) -> dict[str
     Przez warstwę X11 (Xwayland) skala wynosi 1 i pełny ekran ma dokładnie
     rozdzielczość monitora. GDK_SCALE=1 nie pomaga: GTK3 na Waylandzie go pomija.
 
-    Wyjątek: maszyny z akceleracją 3D. Obraz OpenGL przez Xwayland rysował się
-    jako poszarpane śmieci, więc one zostają na Waylandzie. Na pełnym ekranie
-    dostają wtedy podwójną rozdzielczość, ale obraz działa poprawnie.
+    Wyjątek: maszyny ze starszym ustawieniem 3D (OpenGL wprost w SPICE, Kvimo
+    0.4.1). Taki obraz przez Xwayland rysował się jako poszarpane śmieci, więc
+    one zostają na Waylandzie. Obecne 3D (egl-headless) wysyła zwykły obraz
+    i działa przez Xwayland jak każda maszyna.
     """
     env = dict(os.environ if environ is None else environ)
     wayland = bool(env.get("WAYLAND_DISPLAY")) or env.get("XDG_SESSION_TYPE") == "wayland"
-    if wayland and env.get("DISPLAY") and not accel3d and "GDK_BACKEND" not in env:
+    if wayland and env.get("DISPLAY") and not spice_gl and "GDK_BACKEND" not in env:
         env["GDK_BACKEND"] = "x11"
     return env
 
 
-def open_viewer(uri: str, uuid: str, accel3d: bool = False) -> subprocess.Popen:
+def open_viewer(uri: str, uuid: str, spice_gl: bool = False) -> subprocess.Popen:
     """Otwiera okno ekranu maszyny. Nie czeka na jego zamknięcie.
 
-    `accel3d`: maszyna z akceleracją 3D (inne środowisko okna, patrz viewer_env).
+    `spice_gl`: starsze ustawienie 3D (inne środowisko okna, patrz viewer_env).
     """
     path = shutil.which(VIEWER)
     if path is None:
@@ -76,7 +77,7 @@ def open_viewer(uri: str, uuid: str, accel3d: bool = False) -> subprocess.Popen:
     log.info("Otwieram ekran maszyny: %s", " ".join(cmd))
     # start_new_session: okno ekranu żyje dalej, gdy zamkniemy Kvimo.
     # Wyjście virt-viewer idzie do /dev/null, żeby nie zaśmiecać terminala.
-    env = viewer_env(accel3d)
+    env = viewer_env(spice_gl)
     if env.get("GDK_BACKEND") == "x11" and "GDK_BACKEND" not in os.environ:
         log.info("Okno ekranu przez Xwayland (skalowanie ułamkowe na Waylandzie)")
     proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,

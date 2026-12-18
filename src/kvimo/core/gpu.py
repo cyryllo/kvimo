@@ -9,11 +9,12 @@ CO:
 JAK DZIAŁA VirGL: system w maszynie widzi kartę virtio i wysyła polecenia
 OpenGL do QEMU, a biblioteka virglrenderer wykonuje je na karcie hosta. Host
 dalej normalnie używa swojej karty (to dzielenie karty, nie oddanie jej).
-W libvirt to dwa ustawienia:
+W libvirt to trzy ustawienia:
 - <video><model type='virtio'><acceleration accel3d='yes'/></model></video>
-- <graphics type='spice'><listen type='none'/><gl enable='yes' rendernode=.../></graphics>
-Ekran SPICE z OpenGL działa tylko lokalnie (listen 'none'): okno ekranu łączy się
-przez libvirt (virt-viewer --attach), tak jak Kvimo robi to zawsze.
+- <graphics type='egl-headless'><gl rendernode=.../></graphics>: QEMU rysuje na
+  karcie hosta i kopiuje gotowy obraz do zwykłego ekranu,
+- <graphics type='spice'> bez OpenGL: okno ekranu jak dla każdej maszyny.
+Dlaczego nie OpenGL wprost w SPICE: opis przy with_opengl().
 
 OGRANICZENIA (sprawdzone na libvirt 11.3 i QEMU 10.0, Debian 13):
 - Snapshot działającej maszyny nie działa: QEMU nie umie zapisać stanu karty 3D
@@ -47,8 +48,6 @@ log = logging.getLogger(__name__)
 PLAIN_LISTEN = {"type": "address", "address": "127.0.0.1"}
 # Atrybuty <model>, które mają sens tylko dla kart QXL/VGA (pamięć karty).
 _LEGACY_VIDEO_ATTRS = ("vram", "ram", "vgamem", "vram64")
-# Atrybuty <graphics> związane z siecią; przy listen 'none' libvirt ich nie przyjmie.
-_NETWORK_GRAPHICS_ATTRS = ("port", "tlsPort", "autoport", "listen", "websocket")
 
 
 @dataclass(frozen=True)
@@ -159,8 +158,17 @@ def host_support(conn: LibvirtConnection) -> HostSupport:
 
 def render_node_of(xml: str) -> str:
     """Karta hosta, na której renderuje maszyna (z <gl rendernode>); pusty, gdy wybiera libvirt."""
-    gl = ET.fromstring(xml).find("./devices/graphics/gl")
+    root = ET.fromstring(xml)
+    gl = root.find("./devices/graphics[@type='egl-headless']/gl")
+    if gl is None:
+        gl = root.find("./devices/graphics/gl")
     return gl.get("rendernode", "") if gl is not None else ""
+
+
+def uses_spice_gl(xml: str) -> bool:
+    """Czy maszyna ma starsze ustawienie 3D: OpenGL wprost w ekranie SPICE (Kvimo 0.4.1)."""
+    gl = ET.fromstring(xml).find("./devices/graphics[@type='spice']/gl")
+    return gl is not None and gl.get("enable") == "yes"
 
 
 def _primary_video(root: ET.Element) -> ET.Element | None:
@@ -172,8 +180,42 @@ def _spice(root: ET.Element) -> ET.Element | None:
     return root.find("./devices/graphics[@type='spice']")
 
 
+def _plain_spice(spice: ET.Element) -> None:
+    """Ekran SPICE bez OpenGL, tylko dla tego komputera (jak w szablonach Kvimo)."""
+    for old in spice.findall("gl"):
+        spice.remove(old)
+    if not any(el.get("type") == "address" for el in spice.findall("listen")):
+        for old in spice.findall("listen"):
+            spice.remove(old)
+        spice.insert(0, ET.Element("listen", PLAIN_LISTEN))
+        spice.set("autoport", "yes")
+
+
+def _remove_egl_headless(root: ET.Element) -> None:
+    devices = root.find("devices")
+    if devices is not None:
+        for old in devices.findall("graphics[@type='egl-headless']"):
+            devices.remove(old)
+
+
 def with_opengl(xml: str, render_node: str) -> str:
-    """XML maszyny z akceleracją OpenGL (VirGL) na wskazanej karcie hosta."""
+    """XML maszyny z akceleracją OpenGL (VirGL) na wskazanej karcie hosta.
+
+    JAK: karta virtio z 3D, zwykły ekran SPICE i dodatkowy ekran "egl-headless",
+    który rysuje na karcie hosta i kopiuje gotowy obraz do SPICE.
+
+    DLACZEGO nie OpenGL wprost w SPICE (<gl enable='yes'>, tak było w 0.4.1):
+    sprawdzone na Debianie 13 (QEMU 10.0, libspice-server 0.15.2), że wtedy
+    - QEMU przy każdej klatce czeka na potwierdzenie od okna ekranu; przy starcie
+      pulpitu z otwartym oknem KDE uznawało kartę za martwą i rysowało programowo
+      (czarny obraz),
+    - restart systemu w maszynie przy otwartym oknie kończył QEMU awarią
+      (spice_qxl_gl_scanout, 4 na 6 prób).
+    Z egl-headless: 0 awarii na 3 próby, pulpit zawsze z kartą 3D, glxgears
+    szybszy (2500-3300 zamiast 500-1800 klatek/s), a okno ekranu działa jak dla
+    zwykłych maszyn (także zdalnie i przez Xwayland). Podglądu ekranu w Kvimo
+    (zrzut) to nie przywraca: QEMU dalej odpowiada "no surface".
+    """
     register_namespaces(xml)
     root = ET.fromstring(xml)
     model, spice = _primary_video(root), _spice(root)
@@ -188,15 +230,15 @@ def with_opengl(xml: str, render_node: str) -> str:
     for old in model.findall("acceleration"):
         model.remove(old)
     ET.SubElement(model, "acceleration", accel3d="yes")
-    # Ekran: tylko lokalnie i z OpenGL. Stary <listen> (adres, port) libvirt by odrzucił.
-    for attr in _NETWORK_GRAPHICS_ATTRS:
-        spice.attrib.pop(attr, None)
-    for old in spice.findall("listen") + spice.findall("gl"):
-        spice.remove(old)
-    spice.insert(0, ET.Element("listen", type="none"))
-    gl = ET.SubElement(spice, "gl", enable="yes")
-    if render_node:
-        gl.set("rendernode", render_node)
+    # Ekran SPICE zwykły (także naprawa starszego ustawienia z OpenGL w SPICE).
+    _plain_spice(spice)
+    # Rysowanie na karcie hosta: osobny ekran bez okna, zaraz za SPICE.
+    _remove_egl_headless(root)
+    devices = root.find("devices")
+    egl = ET.Element("graphics", type="egl-headless")
+    if render_node:   # bez karty: libvirt wybiera sam
+        ET.SubElement(egl, "gl", rendernode=render_node)
+    devices.insert(list(devices).index(spice) + 1, egl)
     return ET.tostring(root, encoding="unicode")
 
 
@@ -207,15 +249,10 @@ def without_opengl(xml: str) -> str:
     for model in root.findall("./devices/video/model"):
         for old in model.findall("acceleration"):
             model.remove(old)
+    _remove_egl_headless(root)
     spice = _spice(root)
     if spice is not None:
-        for old in spice.findall("gl"):
-            spice.remove(old)
-        if not any(el.get("type") == "address" for el in spice.findall("listen")):
-            for old in spice.findall("listen"):
-                spice.remove(old)
-            spice.insert(0, ET.Element("listen", PLAIN_LISTEN))
-            spice.set("autoport", "yes")
+        _plain_spice(spice)
     return ET.tostring(root, encoding="unicode")
 
 
@@ -231,8 +268,10 @@ def set_opengl(conn: LibvirtConnection, uuid: str, enabled: bool, render_node: s
     require_state(dom, {MachineState.SHUTOFF}, "Zmiana grafiki")
     xml = call("Konfiguracja maszyny",
                lambda: dom.XMLDesc(getattr(libvirt, "VIR_DOMAIN_XML_INACTIVE", 2)))
+    # Nic do zmiany: ten sam stan i (przy 3D) ten sam sposób i ta sama karta.
+    # Starsze ustawienie (OpenGL w SPICE) zapisujemy na nowo, to naprawa.
     if has_accel3d(ET.fromstring(xml)) == enabled and (
-            not enabled or render_node_of(xml) == render_node):
+            not enabled or (not uses_spice_gl(xml) and render_node_of(xml) == render_node)):
         return
     new_xml = with_opengl(xml, render_node) if enabled else without_opengl(xml)
     call("Zapis konfiguracji maszyny", lambda: conn.raw.defineXML(new_xml))

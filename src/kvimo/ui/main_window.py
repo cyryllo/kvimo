@@ -612,9 +612,9 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         """Pasek po awaryjnym wyłączeniu maszyny (padł proces QEMU albo system w maszynie)."""
         log.warning("Maszyna %s wyłączyła się awaryjnie", info.name)
         text = self.tr("Maszyna „{name}” wyłączyła się awaryjnie.").format(name=info.name)
-        if self._has_accel3d(info.uuid):
-            # Błąd QEMU/SPICE w Debianie 13: reset karty 3D przy podłączonym oknie
-            # ekranu kończy proces QEMU (sprawdzone, docs/plan.md, etap 3).
+        if self._uses_spice_gl(info.uuid):
+            # Starsze ustawienie 3D (OpenGL w SPICE): reset karty przy podłączonym
+            # oknie ekranu kończy proces QEMU (docs/plan.md, etap 3).
             text += " " + self.tr("Przy akceleracji 3D zdarza się to przy restarcie systemu "
                                   "w maszynie, gdy otwarte jest okno ekranu (błąd QEMU). "
                                   "System w maszynie zdążył się już zamknąć.")

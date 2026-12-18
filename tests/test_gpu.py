@@ -47,25 +47,47 @@ def test_opengl_on_and_off(tmp_path: Path) -> None:
     _validate(tmp_path, xml)
     root = ET.fromstring(xml)
     assert machines.parse_domain_xml(xml).accel3d
+    # Rysowanie na karcie hosta: osobny ekran egl-headless ze wskazaną kartą.
+    egl = root.find("./devices/graphics[@type='egl-headless']")
+    assert egl.find("gl").attrib == {"rendernode": NODE}
+    # Okno ekranu: zwykły SPICE, bez OpenGL (stąd brak awarii i czarnego ekranu).
     spice = root.find("./devices/graphics[@type='spice']")
-    assert [l.get("type") for l in spice.findall("listen")] == ["none"]
-    assert spice.get("autoport") is None and spice.get("listen") is None
-    assert spice.find("gl").attrib == {"enable": "yes", "rendernode": NODE}
+    assert spice.find("gl") is None
+    assert spice.find("listen").attrib == gpu.PLAIN_LISTEN
+    assert not gpu.uses_spice_gl(xml)
     assert gpu.render_node_of(xml) == NODE
-    # Metadane (system w maszynie) zostają z tym samym przedrostkiem.
-    assert "libosinfo:os" in xml
-    # Drugie włączenie nie dubluje elementów.
-    again = gpu.with_opengl(xml, NODE)
-    assert again.count("<acceleration") == 1 and again.count("<gl ") == 1
+    assert "libosinfo:os" in xml                     # metadane z tym samym przedrostkiem
+    again = gpu.with_opengl(xml, NODE)               # drugie włączenie nie dubluje
+    assert again.count("<acceleration") == 1 and again.count("egl-headless") == 1
 
     off = gpu.without_opengl(xml)
     _validate(tmp_path, off)
     root = ET.fromstring(off)
     assert not machines.parse_domain_xml(off).accel3d
+    assert root.find("./devices/graphics[@type='egl-headless']") is None
+    assert root.find("./devices/graphics[@type='spice']/listen").attrib == gpu.PLAIN_LISTEN
+
+
+# Starsze ustawienie 3D z Kvimo 0.4.1: OpenGL wprost w SPICE (listen none).
+OLD_SPICE_GL = ("<domain type='kvm'><name>x</name><devices>"
+                "<graphics type='spice'><listen type='none'/>"
+                f"<gl enable='yes' rendernode='{NODE}'/></graphics>"
+                "<video><model type='virtio' heads='1' primary='yes'>"
+                "<acceleration accel3d='yes'/></model></video></devices></domain>")
+
+
+def test_old_spice_gl_is_repaired(tmp_path: Path) -> None:
+    assert gpu.uses_spice_gl(OLD_SPICE_GL)
+    assert gpu.render_node_of(OLD_SPICE_GL) == NODE
+    new = gpu.with_opengl(OLD_SPICE_GL, NODE)
+    root = ET.fromstring(new)
+    assert not gpu.uses_spice_gl(new)
     spice = root.find("./devices/graphics[@type='spice']")
-    assert spice.find("gl") is None
-    assert spice.find("listen").attrib == gpu.PLAIN_LISTEN
-    assert spice.get("autoport") == "yes"
+    assert spice.find("listen").attrib == gpu.PLAIN_LISTEN and spice.get("autoport") == "yes"
+    assert root.find("./devices/graphics[@type='egl-headless']/gl").get("rendernode") == NODE
+    # Wyłączenie starszego ustawienia też zostawia czysty ekran.
+    off = ET.fromstring(gpu.without_opengl(OLD_SPICE_GL))
+    assert off.find("./devices/graphics[@type='spice']/gl") is None
 
 
 def test_opengl_turns_qxl_into_virtio() -> None:
@@ -73,10 +95,13 @@ def test_opengl_turns_qxl_into_virtio() -> None:
            "<graphics type='spice' port='5900' autoport='no'><listen type='address' address='0.0.0.0'/></graphics>"
            "<video><model type='qxl' ram='65536' vram='65536' vgamem='16384' heads='1' primary='yes'/></video>"
            "</devices></domain>")
-    model = ET.fromstring(gpu.with_opengl(xml, "")).find("./devices/video/model")
+    root = ET.fromstring(gpu.with_opengl(xml, ""))
+    model = root.find("./devices/video/model")
     assert model.get("type") == "virtio" and model.get("vram") is None and model.get("heads") == "1"
-    gl = ET.fromstring(gpu.with_opengl(xml, "")).find("./devices/graphics/gl")
-    assert gl.attrib == {"enable": "yes"}       # bez karty: wybiera libvirt
+    egl = root.find("./devices/graphics[@type='egl-headless']")
+    assert egl is not None and egl.find("gl") is None      # bez karty: wybiera libvirt
+    # Istniejący adres ekranu (tu: z sieci) zostaje; Kvimo go nie zmienia.
+    assert root.find("./devices/graphics[@type='spice']/listen").get("address") == "0.0.0.0"
 
 
 def test_opengl_needs_spice() -> None:
@@ -199,7 +224,8 @@ def test_graphics_dialog(app) -> None:  # noqa: ANN001
     assert on.opengl() and on.opengl_choice.isEnabled()
 
 
-def test_crash_banner_mentions_3d(app) -> None:  # noqa: ANN001
+def test_crash_banner_mentions_old_3d(app) -> None:  # noqa: ANN001
+    from dataclasses import replace
     from kvimo.ui.main_window import MainWindow
 
     w = MainWindow(autoconnect=False)
@@ -208,7 +234,24 @@ def test_crash_banner_mentions_3d(app) -> None:  # noqa: ANN001
     w._show_crash(info)
     plain = w.details.info_banner.text()
     assert "awaryjnie" in plain and "3D" not in plain
+    # Obecne 3D (egl-headless) nie ma tej awarii, więc bez wzmianki o 3D.
     w._details_cache["u3d"] = _details(MachineState.SHUTOFF, True)
+    w._show_crash(info)
+    assert "3D" not in w.details.info_banner.text()
+    # Starsze ustawienie (OpenGL w SPICE): wyjaśnienie z 3D.
+    w._details_cache["u3d"] = replace(_details(MachineState.SHUTOFF, True), spice_gl=True)
     w._show_crash(info)
     assert "3D" in w.details.info_banner.text()
     assert w.details.info_banner.isVisibleTo(w.details)
+
+
+def test_graphics_card_old_setting(app) -> None:  # noqa: ANN001
+    from dataclasses import replace
+    from kvimo.ui.graphics_card import GraphicsCard
+
+    card = GraphicsCard()
+    ok = gpu.HostSupport((CARD_OK,), True)
+    card.set_state(replace(_details(MachineState.SHUTOFF, True), spice_gl=True), ok)
+    assert card.pill.property("kind") == "warn" and "Zmień tryb" in card.note.text()
+    card.set_state(_details(MachineState.SHUTOFF, True), ok)
+    assert card.pill.property("kind") == "ok" and "Zmień tryb" not in card.note.text()

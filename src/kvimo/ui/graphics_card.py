@@ -84,9 +84,12 @@ class GraphicsCard(QWidget):
             self.text.setText(_tr("Karta dzielona z hostem, tryb OpenGL."))
             notes.append(_tr("Host zachowuje obraz. Podgląd ekranu w Kvimo i snapshot "
                              "działającej maszyny nie działają w tym trybie."))
-            notes.append(_tr("Uwaga: restart systemu w maszynie przy otwartym oknie ekranu "
-                             "wyłącza maszynę (błąd QEMU). Zamknij okno ekranu przed "
-                             "restartem albo włącz maszynę ponownie w Kvimo."))
+            if details.spice_gl:
+                self._pill("warn", _tr("Starsze ustawienie 3D"))
+                notes.append(_tr("Przy tym ustawieniu restart maszyny z otwartym oknem ekranu "
+                                 "może ją wyłączyć, a pulpit może startować bez akceleracji "
+                                 "(czarny obraz). Wyłącz maszynę, kliknij „Zmień tryb” i zapisz "
+                                 "OpenGL, żeby przejść na nowe ustawienie."))
         elif details.is_windows:
             self._pill("", "")
             self.text.setText(_tr("Zwykła grafika."))
@@ -132,8 +135,7 @@ class GraphicsModeDialog(QDialog):
             _tr("OpenGL (VirGL)"),
             problem or _tr("Płynny pulpit i programy 3D. Karta {gpu} rysuje dla maszyny, "
                            "a host dalej z niej korzysta. Bez podglądu ekranu w Kvimo i bez "
-                           "snapshotu działającej maszyny. Restart systemu w maszynie przy "
-                           "otwartym oknie ekranu ją wyłącza.").format(gpu=gpu_label(support)))
+                           "snapshotu działającej maszyny.").format(gpu=gpu_label(support)))
         venus = ChoiceButton(
             _tr("Vulkan (Venus)"),
             _tr("Jeszcze niedostępny. libvirt nie ma tego trybu, a obejście wymaga "

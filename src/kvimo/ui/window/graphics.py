@@ -59,7 +59,9 @@ class GraphicsMixin:
         if dialog.exec() != dialog.DialogCode.Accepted:
             return
         want = dialog.opengl()
-        if want == details.accel3d:
+        # Ten sam wybór nic nie zmienia; wyjątek: starsze ustawienie 3D zapisujemy
+        # na nowo (naprawa czarnego ekranu i awarii przy restarcie).
+        if want == details.accel3d and not (want and details.spice_gl):
             return
         support = self._gpu_support
         node = support.gpu.render_node if want and support is not None and support.gpu else ""
@@ -97,6 +99,11 @@ class GraphicsMixin:
         # Wynik może przyjść po zamknięciu okna; wtedy go pomijamy.
         closed = True
         dialog.deleteLater()
+
+    def _uses_spice_gl(self, uuid: str) -> bool:
+        """Czy maszyna ma starsze ustawienie 3D (OpenGL wprost w SPICE, Kvimo 0.4.1)."""
+        details = self._details_cache.get(uuid)
+        return details is not None and details.spice_gl
 
     def _has_accel3d(self, uuid: str) -> bool:
         """Czy maszyna ma akcelerację 3D (według ostatnio wczytanych szczegółów)."""

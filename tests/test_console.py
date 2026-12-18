@@ -61,7 +61,7 @@ def test_tips_shown_until_switched_off(app: QApplication, monkeypatch: pytest.Mo
 
     opened: list[str] = []
     shown: list[str] = []
-    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid, accel3d=False: opened.append(uuid))
+    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid, spice_gl=False: opened.append(uuid))
 
     def fake_exec(self: ConsoleTipsDialog) -> int:
         shown.append("tips")
@@ -84,7 +84,7 @@ def test_cancel_in_tips_does_not_open(app: QApplication, monkeypatch: pytest.Mon
     from kvimo.ui.main_window import MainWindow
 
     opened: list[str] = []
-    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid, accel3d=False: opened.append(uuid))
+    monkeypatch.setattr(console, "open_viewer", lambda uri, uuid, spice_gl=False: opened.append(uuid))
     monkeypatch.setattr(ConsoleTipsDialog, "exec", lambda self: ConsoleTipsDialog.DialogCode.Rejected)
     window = MainWindow(autoconnect=False)
     window._open_screen(SimpleNamespace(info=SimpleNamespace(uri="x")), "u1")
@@ -125,7 +125,7 @@ def test_viewer_env_wayland() -> None:
     wayland = {"WAYLAND_DISPLAY": "wayland-0", "DISPLAY": ":1", "XDG_SESSION_TYPE": "wayland"}
     # Zwykła maszyna na Waylandzie: okno przez Xwayland (właściwa rozdzielczość pełnego ekranu).
     assert viewer_env(False, wayland)["GDK_BACKEND"] == "x11"
-    # Maszyna z 3D: zostaje na Waylandzie (OpenGL przez Xwayland się sypał).
+    # Starsze ustawienie 3D (OpenGL w SPICE): zostaje na Waylandzie (przez Xwayland się sypało).
     assert "GDK_BACKEND" not in viewer_env(True, wayland)
     # Bez Xwayland albo w sesji X11: bez zmian.
     assert "GDK_BACKEND" not in viewer_env(False, {"WAYLAND_DISPLAY": "wayland-0"})
