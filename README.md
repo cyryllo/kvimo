@@ -50,7 +50,9 @@ do that.
   running). Disks can only grow, never shrink, so no data is cut off; Kvimo
   then says how to enlarge the partition in Windows or Linux. An extra disk
   can be detached from a shut-off machine; its file is deleted only if you
-  tick that.
+  tick that. The **Disks** window in the top bar lists every disk file with
+  the machine that uses it, and deletes unused ones or attaches them to
+  another machine, so leftover files do not pile up.
 - Start, pause, restart and shut down (also forced) from a button bar,
   deleting with a question whether to remove the disk.
 - The machine's screen in its own window (virt-viewer), with a hint on how to
@@ -260,7 +262,8 @@ has these parts:
   network, devices (USB, drives, folders, terminal, clipboard), 3D graphics,
   snapshots, tray and settings.
 - `src/kvimo/templates/`: XML templates of machines (Linux, Windows).
-- `tools/`: developer tools (translations, building the `.deb`).
+- `tools/`: developer tools (translations, building the `.deb`, the website and the
+  README screenshots: `tools/readme_shots.py pl|en`).
 - `site/`: the project website (GitHub Pages), English and Polish.
 
 The build plan and the interface design are in [`docs/`](docs/) (in Polish),

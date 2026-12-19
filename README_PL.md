@@ -48,7 +48,10 @@ Do tego są inne narzędzia.
   maszynie). Dysk można tylko powiększyć, nigdy zmniejszyć, więc żadne dane
   nie zostaną ucięte; program mówi potem, jak powiększyć partycję w Windows
   albo w Linuksie. Dodatkowy dysk można odłączyć od wyłączonej maszyny; plik
-  dysku znika tylko wtedy, gdy to zaznaczysz.
+  dysku znika tylko wtedy, gdy to zaznaczysz. Okno **Dyski** w górnym pasku
+  pokazuje wszystkie pliki dysków i maszynę, która ich używa; nieużywane
+  można usunąć albo podłączyć do innej maszyny, więc zbędne pliki się nie
+  zbierają.
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
   usuwanie z pytaniem, czy skasować dysk.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
@@ -246,7 +249,8 @@ Python 3 i PyQt6, a maszynami steruje libvirt-python. Kod dzieli się na trzy cz
   z części w `ui/window/`: akcje na maszynie, sieć, urządzenia (USB, napędy,
   foldery, terminal, schowek), grafika 3D, snapshoty, zasobnik i ustawienia.
 - `src/kvimo/templates/`: szablony XML maszyn (Linux, Windows).
-- `tools/`: narzędzia programisty (tłumaczenia, budowanie paczki `.deb`).
+- `tools/`: narzędzia programisty (tłumaczenia, budowanie paczki `.deb` i strony,
+  zrzuty do README: `tools/readme_shots.py pl|en`).
 - `site/`: strona projektu (GitHub Pages), po angielsku i po polsku.
 
 Plan budowy i projekt interfejsu są w [`docs/`](docs/), a lista rzeczy do
