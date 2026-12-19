@@ -237,8 +237,9 @@ class ActionsMixin:
         dialog = ConfirmDialog(
             self,
             _tr("Usunąć maszynę „{name}”?").format(name=info.name),
-            _tr("Maszyna zniknie z listy razem ze snapshotami. Pliki dysków zostaną, "
-                    "chyba że zaznaczysz pole poniżej. Tego nie da się cofnąć."),
+            _tr("Maszyna zniknie z listy razem ze snapshotami. Pliki dysków zostaną "
+                    "(znajdziesz je w oknie „Dyski” w górnym pasku), chyba że zaznaczysz pole "
+                    "poniżej. Tego nie da się cofnąć."),
             _tr("Usuń maszynę"),
             danger=True, checkbox=checkbox, checkbox_note=note,
         )

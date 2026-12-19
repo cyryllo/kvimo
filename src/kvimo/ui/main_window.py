@@ -141,6 +141,8 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self.b_new.clicked.connect(self.new_machine)
         self.b_isos = self.add_header_button(self.tr("Obrazy płyt"), "disc")
         self.b_isos.clicked.connect(self.open_iso_library)
+        self.b_disks = self.add_header_button(self.tr("Dyski"), "drive")
+        self.b_disks.clicked.connect(self.open_disk_library)
         self.b_hardware = self.add_status_button(
             self.tr("Mój komputer: co potrafi ten komputer (wirtualizacja, IOMMU, karty "
                     "graficzne)"), "chip")
@@ -322,6 +324,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self.details.disks_card.add_requested.connect(self._disk_add)
         self.details.disks_card.grow_requested.connect(self._disk_grow)
         self.details.disks_card.remove_requested.connect(self._disk_remove)
+        self.details.disks_card.attach_requested.connect(self._disk_attach)
         self.details.terminal_tab.add_serial_requested.connect(self._add_serial)
         nt = self.details.network_tab
         nt.apply_requested.connect(self._nic_apply)

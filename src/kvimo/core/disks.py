@@ -81,45 +81,50 @@ def next_slot(domain_xml: str) -> DiskSlot:
     raise MachineError(MachineProblem.UNKNOWN, "Brak wolnej nazwy dysku")
 
 
-def disk_xml(path: str, slot: DiskSlot) -> str:
-    """Opis dysku qcow2, taki sam jak dysk systemowy w szablonach."""
+def disk_xml(path: str, slot: DiskSlot, fmt: str = "qcow2") -> str:
+    """Opis dysku, taki sam jak dysk systemowy w szablonach (format pliku: qcow2 albo raw)."""
     source = escape(path, {"'": "&apos;"})
     return ("<disk type='file' device='disk'>"
-            "<driver name='qemu' type='qcow2' discard='unmap'/>"
+            f"<driver name='qemu' type='{escape(fmt)}' discard='unmap'/>"
             f"<source file='{source}'/>"
             f"<target dev='{escape(slot.target)}' bus='{escape(slot.bus)}'/></disk>")
+
+
+def _attach(dom: Any, xml: str, slot: DiskSlot) -> bool:
+    """Podłącza opisany dysk do maszyny. True: będzie widoczny po ponownym uruchomieniu.
+
+    Działająca maszyna dostaje dysk virtio od razu (gniazda PCIe w zapasie);
+    SATA nie da się podłączyć na żywo, więc wtedy zmieniamy tylko konfigurację.
+    """
+    libvirt = _libvirt()
+    config = libvirt.VIR_DOMAIN_AFFECT_CONFIG
+    if _running(dom) and slot.bus == "virtio":
+        try:
+            # Na żywo i w konfiguracji naraz. Gdy część "na żywo" się nie uda,
+            # libvirt nie zapisuje też konfiguracji, więc niżej próbujemy jeszcze
+            # samej konfiguracji (dysk po ponownym uruchomieniu).
+            call(f"Podłączenie dysku {slot.target}",
+                 lambda: dom.attachDeviceFlags(xml, config | libvirt.VIR_DOMAIN_AFFECT_LIVE))
+            return False
+        except MachineError as exc:
+            log.warning("Dysk %s nie wszedł na żywo, będzie po restarcie: %s", slot.target, exc)
+    call(f"Dodanie dysku {slot.target}", lambda: dom.attachDeviceFlags(xml, config))
+    return _running(dom)
 
 
 def add_disk(conn: LibvirtConnection, uuid: str, size_gib: int) -> bool:
     """Tworzy pusty dysk `size_gib` GiB w magazynie i podłącza go do maszyny.
 
     Zwraca True, gdy dysk pojawi się dopiero po ponownym uruchomieniu maszyny.
-    Działająca maszyna dostaje dysk virtio od razu (gniazda PCIe w zapasie);
-    SATA nie da się podłączyć na żywo, więc wtedy zmieniamy tylko konfigurację.
     """
     if size_gib < 1:
         raise MachineError(MachineProblem.UNKNOWN, f"Za mały dysk: {size_gib} GiB")
-    libvirt = _libvirt()
     dom = lookup(conn, uuid)
     name = call("Nazwa maszyny", dom.name)
     slot = next_slot(_inactive_xml(dom))
     path = storage.create_disk(conn, name, size_gib)
-    xml = disk_xml(path, slot)
-    config = libvirt.VIR_DOMAIN_AFFECT_CONFIG
     try:
-        if _running(dom) and slot.bus == "virtio":
-            try:
-                # Na żywo i w konfiguracji naraz. Gdy część "na żywo" się nie uda,
-                # libvirt nie zapisuje też konfiguracji, więc niżej próbujemy jeszcze
-                # samej konfiguracji (dysk po ponownym uruchomieniu).
-                call(f"Podłączenie dysku {slot.target}",
-                     lambda: dom.attachDeviceFlags(xml, config | libvirt.VIR_DOMAIN_AFFECT_LIVE))
-                log.info("Maszyna %s: nowy dysk %s (%d GiB) podłączony na żywo", name, slot.target,
-                         size_gib)
-                return False
-            except MachineError as exc:
-                log.warning("Dysk %s nie wszedł na żywo, będzie po restarcie: %s", slot.target, exc)
-        call(f"Dodanie dysku {slot.target}", lambda: dom.attachDeviceFlags(xml, config))
+        needs_restart = _attach(dom, disk_xml(path, slot), slot)
     except MachineError:
         # Pusty, nowy plik bez maszyny tylko zajmowałby miejsce: sprzątamy go.
         try:
@@ -127,8 +132,9 @@ def add_disk(conn: LibvirtConnection, uuid: str, size_gib: int) -> bool:
         except Exception:  # noqa: BLE001 - błąd sprzątania nie może zasłonić właściwego
             log.exception("Nie udało się usunąć nowego dysku %s po błędzie", path)
         raise
-    log.info("Maszyna %s: nowy dysk %s (%d GiB) w konfiguracji", name, slot.target, size_gib)
-    return _running(dom)
+    log.info("Maszyna %s: nowy dysk %s (%d GiB), po restarcie: %s", name, slot.target, size_gib,
+             needs_restart)
+    return needs_restart
 
 
 def _find_disk(domain_xml: str, target: str) -> str:
@@ -273,6 +279,147 @@ def remove_disk(conn: LibvirtConnection, uuid: str, target: str, delete_file: bo
     # go nie używa, a plik po prostu zostaje.
     storage.delete_disk(conn, info.path)
     return True
+
+
+# --- pliki dysków w magazynie (okno "Dyski") ------------------------------------------
+# CO: lista plików dysków w magazynie programu z tym, kto ich używa; usuwanie
+# nieużywanych i podłączanie istniejącego pliku do maszyny.
+# DLACZEGO: po odłączeniu dysku bez usuwania pliku (domyślnie) plik zostaje;
+# bez tego okna śmieciłby w systemie, a usunąć go dało się tylko w terminalu.
+
+# Pliki zmiennych UEFI maszyn leżą w tym samym magazynie (storage.create_nvram).
+# To nie dyski: nie pokazujemy ich wcale, żeby nikt ich nie podłączył ani nie usunął.
+_NVRAM_MARKERS = ("_VARS.", "_VARS-")
+
+
+@dataclass(frozen=True)
+class DiskFile:
+    """Plik dysku w magazynie i kto go potrzebuje."""
+
+    name: str
+    path: str
+    capacity_bytes: int
+    allocation_bytes: int
+    fmt: str                      # qcow2, raw...
+    used_by: tuple[str, ...]      # maszyny, które mają go teraz w konfiguracji
+    in_snapshots: tuple[str, ...] # maszyny, których snapshoty go potrzebują
+
+    @property
+    def unused(self) -> bool:
+        return not self.used_by and not self.in_snapshots
+
+    def attachable_to(self, machine: str) -> bool:
+        """Wolny dysk albo potrzebny tylko snapshotom tej samej maszyny.
+
+        DLACZEGO nie z cudzych snapshotów: zapis z innej maszyny zmieniłby plik,
+        do którego tamten snapshot ma wrócić.
+        """
+        return not self.used_by and set(self.in_snapshots) <= {machine}
+
+
+class DiskInUse(Exception):
+    """Pliku dysku nie wolno ruszyć: używa go maszyna albo jej snapshoty."""
+
+    def __init__(self, used_by: tuple[str, ...], in_snapshots: tuple[str, ...]) -> None:
+        super().__init__(f"Dysk w użyciu: {used_by} / snapshoty: {in_snapshots}")
+        self.used_by = used_by
+        self.in_snapshots = in_snapshots
+
+
+def _sources(domain_xml: str) -> tuple[set[str], set[str]]:
+    """Pliki dysków i napędów (source file) oraz plik NVRAM z XML maszyny."""
+    root = ET.fromstring(domain_xml)
+    files = {s.get("file", "") for s in root.iter("source") if s.get("file")}
+    nvram = {n.text.strip() for n in root.iter("nvram") if n.text and n.text.strip()}
+    return files, nvram
+
+
+def _references(conn: LibvirtConnection) -> tuple[dict[str, set[str]], dict[str, set[str]], set[str]]:
+    """Kto używa plików: maszyny (konfiguracja i stan bieżący), snapshoty, NVRAM."""
+    libvirt = _libvirt()
+    flag = getattr(libvirt, "VIR_DOMAIN_XML_INACTIVE", 2)
+    used: dict[str, set[str]] = {}
+    snaps: dict[str, set[str]] = {}
+    nvrams: set[str] = set()
+    for dom in call("Lista maszyn", lambda: conn.raw.listAllDomains(0)):
+        name = dom.name()
+        try:
+            xmls = [dom.XMLDesc(flag)] + ([dom.XMLDesc(0)] if dom.isActive() else [])
+            snapshot_xmls = [s.getXMLDesc(0) for s in dom.listAllSnapshots(0)]
+        except libvirt.libvirtError as exc:
+            # Maszyna zniknęła w trakcie: jej plików nie liczymy, reszta działa dalej.
+            log.debug("Pomijam maszynę %s przy liczeniu plików: %s", name, exc)
+            continue
+        for xml in xmls:
+            files, nv = _sources(xml)
+            nvrams |= nv
+            for path in files:
+                used.setdefault(path, set()).add(name)
+        # Snapshot ma w sobie całą konfigurację maszyny z chwili zrobienia
+        # (i pliki zewnętrznych snapshotów); przywrócenie wymaga tych plików.
+        for xml in snapshot_xmls:
+            files, nv = _sources(xml)
+            nvrams |= nv
+            for path in files:
+                snaps.setdefault(path, set()).add(name)
+    return used, snaps, nvrams
+
+
+def list_disk_files(conn: LibvirtConnection, pool_name: str = storage.POOL_NAME) -> list[DiskFile]:
+    """Pliki dysków w magazynie (bez obrazów ISO i plików UEFI). Tylko odczyt."""
+    if storage.pool_info(conn, pool_name).status is not storage.PoolStatus.READY:
+        return []
+    pool = call("Magazyn dysków", lambda: conn.raw.storagePoolLookupByName(pool_name))
+    # Pliki mogły dojść albo zniknąć poza Kvimo (np. virsh, virt-manager).
+    call("Odświeżenie magazynu", lambda: pool.refresh(0), quiet=True)
+    used, snaps, nvrams = _references(conn)
+    result = []
+    for vol in call("Lista plików w magazynie", lambda: pool.listAllVolumes(0)):
+        name = vol.name()
+        path = vol.path()
+        if name.lower().endswith(".iso") or path in nvrams or any(m in name for m in _NVRAM_MARKERS):
+            continue
+        fmt_el = ET.fromstring(vol.XMLDesc(0)).find("./target/format")
+        fmt = fmt_el.get("type", "raw") if fmt_el is not None else "raw"
+        info = vol.info()   # [typ, pojemność, zajęte]
+        result.append(DiskFile(name, path, int(info[1]), int(info[2]), fmt,
+                               tuple(sorted(used.get(path, ()))),
+                               tuple(sorted(snaps.get(path, ())))))
+    return sorted(result, key=lambda f: f.name.casefold())
+
+
+def _disk_file(conn: LibvirtConnection, path: str, pool_name: str) -> DiskFile:
+    found = next((f for f in list_disk_files(conn, pool_name) if f.path == path), None)
+    if found is None:
+        raise MachineError(MachineProblem.NOT_FOUND, f"Brak pliku dysku {path}")
+    return found
+
+
+def delete_disk_file(conn: LibvirtConnection, path: str,
+                     pool_name: str = storage.POOL_NAME) -> None:
+    """Usuwa nieużywany plik dysku. Woła to ui tylko po wyraźnym potwierdzeniu.
+
+    Użycie sprawdzamy tu jeszcze raz (nie tylko w oknie): od otwarcia okna ktoś
+    mógł podłączyć ten plik do maszyny.
+    """
+    disk = _disk_file(conn, path, pool_name)
+    if not disk.unused:
+        raise DiskInUse(disk.used_by, disk.in_snapshots)
+    storage.delete_disk(conn, path)
+
+
+def attach_existing_disk(conn: LibvirtConnection, uuid: str, path: str,
+                         pool_name: str = storage.POOL_NAME) -> bool:
+    """Podłącza istniejący plik z magazynu do maszyny. True: widoczny po restarcie."""
+    dom = lookup(conn, uuid)
+    name = call("Nazwa maszyny", dom.name)
+    disk = _disk_file(conn, path, pool_name)
+    if not disk.attachable_to(name):
+        raise DiskInUse(disk.used_by, disk.in_snapshots)
+    slot = next_slot(_inactive_xml(dom))
+    needs_restart = _attach(dom, disk_xml(path, slot, disk.fmt), slot)
+    log.info("Maszyna %s: podłączono istniejący dysk %s jako %s", name, path, slot.target)
+    return needs_restart
 
 
 def free_space(conn: LibvirtConnection) -> int:

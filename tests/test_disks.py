@@ -317,3 +317,84 @@ def test_remove_disk_refuses(patched: dict[str, Any], target: str, state: Machin
     with pytest.raises(MachineError):
         disks.remove_disk(FakeConn(FakeVol(FakePool(GIB))), "u", target, delete_file=delete)
     assert dom.detached == [] and patched["deleted"] == []
+
+
+# --- okno "Dyski": pliki w magazynie (sterownik testowy) -------------------------
+
+POOL = "kvimo-test-dyski"
+
+
+@pytest.fixture
+def pool_conn() -> Any:
+    """Magazyn z plikami: wolny dysk, dysk maszyny, dysk tylko w snapshocie, NVRAM, ISO."""
+    from kvimo.core.connection import LibvirtConnection
+
+    def domain(disks_: list[str], uuid: str = "") -> str:
+        src = "".join(f"<disk type='file' device='disk'><source file='/{POOL}/{d}'/>"
+                      f"<target dev='vd{chr(97 + i)}'/></disk>" for i, d in enumerate(disks_))
+        return ("<domain type='test'><name>kvimo-test-dyski</name>"
+                + (f"<uuid>{uuid}</uuid>" if uuid else "") + "<memory>1024</memory>"
+                "<os><type>hvm</type><loader readonly='yes' type='pflash'>/kvimo-test/OVMF.fd"
+                f"</loader><nvram>/{POOL}/Win_VARS.qcow2</nvram></os>"
+                f"<devices>{src}</devices></domain>")
+
+    with LibvirtConnection.open("test:///default") as conn:
+        raw = conn.raw
+        try:
+            pool = raw.storagePoolDefineXML(storage.pool_xml(POOL, f"/{POOL}"), 0)
+            pool.create(0)
+            for name in ("wolny.qcow2", "maszyny.qcow2", "stary.qcow2", "Win_VARS.qcow2", "płyta.iso"):
+                pool.createXML(f"<volume><name>{name}</name><capacity unit='bytes'>{GIB}</capacity>"
+                               "<target><format type='qcow2'/></target></volume>", 0)
+            dom = raw.defineXML(domain(["maszyny.qcow2", "stary.qcow2"]))
+            dom.snapshotCreateXML("<domainsnapshot><name>s1</name></domainsnapshot>", 0)
+            # Ta sama maszyna już bez stary.qcow2: plik został tylko w snapshocie.
+            raw.defineXML(domain(["maszyny.qcow2"], dom.UUIDString()))
+            yield conn
+        finally:
+            # Sprzątanie także po błędzie w przygotowaniu (sterownik testowy jest wspólny).
+            for name in raw.listDefinedDomains():
+                if name == "kvimo-test-dyski":
+                    dom = raw.lookupByName(name)
+                    for snap in dom.listAllSnapshots(0):
+                        snap.delete(0)
+                    dom.undefine()
+            if POOL in raw.listStoragePools() + raw.listDefinedStoragePools():
+                pool = raw.storagePoolLookupByName(POOL)
+                if pool.isActive():
+                    for vol in pool.listAllVolumes(0):
+                        vol.delete(0)
+                    pool.destroy()
+                pool.undefine()
+
+
+def test_list_disk_files(pool_conn: Any) -> None:
+    files = {f.name: f for f in disks.list_disk_files(pool_conn, POOL)}
+    # Bez obrazów ISO i bez pliku UEFI (NVRAM) maszyny.
+    assert set(files) == {"wolny.qcow2", "maszyny.qcow2", "stary.qcow2"}
+    assert files["wolny.qcow2"].unused and files["wolny.qcow2"].capacity_bytes == GIB
+    assert files["maszyny.qcow2"].used_by == ("kvimo-test-dyski",)
+    stary = files["stary.qcow2"]
+    assert stary.used_by == () and stary.in_snapshots == ("kvimo-test-dyski",) and not stary.unused
+    # Ze snapshotów tej samej maszyny wolno podłączyć z powrotem, do innej nie.
+    assert stary.attachable_to("kvimo-test-dyski") and not stary.attachable_to("inna")
+    assert not files["maszyny.qcow2"].attachable_to("inna")
+
+
+def test_delete_disk_file_refuses_used(pool_conn: Any) -> None:
+    for name in ("maszyny.qcow2", "stary.qcow2"):
+        with pytest.raises(disks.DiskInUse):
+            disks.delete_disk_file(pool_conn, f"/{POOL}/{name}", POOL)
+    disks.delete_disk_file(pool_conn, f"/{POOL}/wolny.qcow2", POOL)
+    assert "wolny.qcow2" not in {f.name for f in disks.list_disk_files(pool_conn, POOL)}
+
+
+def test_attach_existing_disk(pool_conn: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    # Sterownik testowy nie podłącza dysków do konfiguracji: sprawdzamy, co trafia do _attach.
+    seen: list[str] = []
+    monkeypatch.setattr(disks, "_attach", lambda _dom, xml, _slot: seen.append(xml) or False)
+    uuid = pool_conn.raw.lookupByName("kvimo-test-dyski").UUIDString()
+    assert disks.attach_existing_disk(pool_conn, uuid, f"/{POOL}/wolny.qcow2", POOL) is False
+    assert f"/{POOL}/wolny.qcow2" in seen[0] and "dev='vdb'" in seen[0] and "type='qcow2'" in seen[0]
+    with pytest.raises(disks.DiskInUse):   # już podłączony (do tej samej maszyny)
+        disks.attach_existing_disk(pool_conn, uuid, f"/{POOL}/maszyny.qcow2", POOL)

@@ -321,6 +321,36 @@ class DevicesMixin:
                       lambda exc: (show_error(self, exc, _tr("Nie udało się powiększyć dysku")),
                                    self._load_details(uuid)))
 
+    def open_disk_library(self) -> None:
+        from kvimo.ui.disk_library import DiskLibraryDialog
+
+        DiskLibraryDialog(self).exec()
+        if self.details.info is not None:
+            self._load_details(self.details.info.uuid)
+
+    def _disk_attach(self) -> None:
+        from kvimo.ui.disk_library import DiskLibraryDialog, in_use_dialog
+
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        dialog = DiskLibraryDialog(self, pick_for=info.name)
+        if dialog.exec() != dialog.DialogCode.Accepted or not dialog.selected:
+            return
+        uuid, path = info.uuid, dialog.selected
+
+        def done(needs_restart: bool) -> None:
+            self._load_details(uuid)
+            self._restart_info(needs_restart)
+
+        def error(exc: Exception) -> None:
+            if isinstance(exc, disks.DiskInUse):
+                in_use_dialog(self, exc)
+            else:
+                show_error(self, exc, _tr("Nie udało się podłączyć dysku"))
+
+        self.run_task(lambda: disks.attach_existing_disk(conn, uuid, path), done, error)
+
     def _disk_remove(self, target: str) -> None:
         conn, info = self._connection, self.details.info
         if conn is None or info is None:
@@ -346,8 +376,9 @@ class DevicesMixin:
             # Pole "usuń też plik", domyślnie puste: plik znika tylko na wyraźne życzenie.
             dialog = ConfirmDialog(
                 self, title,
-                _tr("Maszyna przestanie widzieć ten dysk. Plik dysku zostanie na komputerze, "
-                    "chyba że zaznaczysz pole poniżej."),
+                _tr("Maszyna przestanie widzieć ten dysk. Plik dysku zostanie na komputerze "
+                    "(znajdziesz go w oknie „Dyski” w górnym pasku), chyba że zaznaczysz "
+                    "pole poniżej."),
                 _tr("Odłącz dysk"), danger=True,
                 checkbox=_tr("Usuń też plik dysku (wszystkie dane na nim znikną)"),
                 checkbox_note=removal.path)

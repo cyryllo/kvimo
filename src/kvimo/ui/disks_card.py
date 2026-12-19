@@ -99,6 +99,7 @@ class DisksCard(QWidget):
     add_requested = pyqtSignal()
     grow_requested = pyqtSignal(str)   # nazwa dysku w maszynie, np. "vda"
     remove_requested = pyqtSignal(str)
+    attach_requested = pyqtSignal()    # podłącz istniejący plik z magazynu (okno "Dyski")
 
     def __init__(self) -> None:
         super().__init__()
@@ -111,9 +112,18 @@ class DisksCard(QWidget):
         self._rows = QVBoxLayout()
         self._rows.setSpacing(10)
         col.addLayout(self._rows)
-        add = _button(_tr("Dodaj dysk"), "plus")
+        buttons = QHBoxLayout()
+        buttons.setSpacing(12)
+        add = _button(_tr("Dodaj nowy dysk"), "plus")
         add.clicked.connect(self.add_requested)
-        col.addWidget(add, 0, Qt.AlignmentFlag.AlignLeft)
+        attach = _button(_tr("Podłącz istniejący…"), "drive")
+        attach.setToolTip(_tr("Podłącz dysk, który już jest w magazynie, np. odłączony "
+                              "wcześniej od innej maszyny."))
+        attach.clicked.connect(self.attach_requested)
+        buttons.addWidget(add)
+        buttons.addWidget(attach)
+        buttons.addStretch(1)
+        col.addLayout(buttons)
 
     def set_details(self, details: MachineDetails) -> None:
         from kvimo.ui.vm_details import size_text
