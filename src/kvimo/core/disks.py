@@ -1,0 +1,215 @@
+"""Dyski maszyny: dodanie nowego dysku i powiększenie istniejącego.
+
+CO: nowy dysk to pusty plik qcow2 w magazynie (jak w kreatorze), podłączony
+na tej samej szynie co dysk systemowy. Powiększenie zmienia rozmiar pliku
+dysku; zmniejszania nie ma wcale.
+
+DLACZEGO bez zmniejszania: system w maszynie trzyma dane także na końcu dysku,
+więc ucięcie pliku niszczy partycje. libvirt też tego nie zrobi bez osobnej
+flagi (VIR_STORAGE_VOL_RESIZE_SHRINK), której tu nigdy nie podajemy.
+
+Sprawdzone na libvirt 11.3 i QEMU 10.0 (19.12.2026):
+- wyłączona maszyna: virStorageVolResize (qemu-img resize), działa także,
+  gdy dysk ma snapshoty;
+- działająca maszyna: tylko virDomainBlockResize; qemu-img nie dostaje
+  wtedy blokady pliku ("Failed to get write lock");
+- przywrócenie snapshotu sprzed powiększenia przywraca też stary rozmiar.
+"""
+
+from __future__ import annotations
+
+import logging
+import xml.etree.ElementTree as ET
+from dataclasses import dataclass
+from typing import Any
+from xml.sax.saxutils import escape
+
+from kvimo.core import connection, storage
+from kvimo.core.connection import LibvirtConnection
+from kvimo.core.machines import MachineError, MachineProblem, MachineState, call, domain_state, lookup
+
+log = logging.getLogger(__name__)
+
+GIB = storage.GIB
+
+# Prefiks nazwy urządzenia w maszynie dla każdej szyny.
+_PREFIX = {"virtio": "vd", "sata": "sd", "scsi": "sd", "ide": "hd"}
+
+
+@dataclass(frozen=True)
+class DiskSlot:
+    """Gdzie podłączyć nowy dysk: szyna i wolna nazwa urządzenia (np. virtio, vdb)."""
+
+    bus: str
+    target: str
+
+
+def _libvirt() -> Any:
+    return connection._load_libvirt()
+
+
+def _inactive_xml(dom: Any) -> str:
+    flag = getattr(_libvirt(), "VIR_DOMAIN_XML_INACTIVE", 2)
+    return call("Konfiguracja maszyny", lambda: dom.XMLDesc(flag))
+
+
+def _running(dom: Any) -> bool:
+    return domain_state(dom) in (MachineState.RUNNING, MachineState.PAUSED)
+
+
+def next_slot(domain_xml: str) -> DiskSlot:
+    """Szyna jak u pierwszego dysku maszyny i pierwsza wolna nazwa na niej.
+
+    DLACZEGO ta sama szyna: Windows instalowany bez sterowników virtio widzi
+    tylko dyski SATA; nowy dysk virtio byłby dla niego niewidoczny. Linux ma
+    dysk virtio, który jest szybszy i da się podłączyć do działającej maszyny.
+    Nazwy liczymy po wszystkich dyskach i napędach, bo SATA dzielą je z CD.
+    """
+    root = ET.fromstring(domain_xml)
+    bus = "virtio"
+    for disk in root.findall("./devices/disk"):
+        target = disk.find("target")
+        if disk.get("device") == "disk" and target is not None and target.get("bus"):
+            bus = target.get("bus", "virtio")
+            break
+    prefix = _PREFIX.get(bus, "vd")
+    used = {t.get("dev", "") for t in root.findall("./devices/disk/target")}
+    for letter in "abcdefghijklmnopqrstuvwxyz":
+        if f"{prefix}{letter}" not in used:
+            return DiskSlot(bus, f"{prefix}{letter}")
+    raise MachineError(MachineProblem.UNKNOWN, "Brak wolnej nazwy dysku")
+
+
+def disk_xml(path: str, slot: DiskSlot) -> str:
+    """Opis dysku qcow2, taki sam jak dysk systemowy w szablonach."""
+    source = escape(path, {"'": "&apos;"})
+    return ("<disk type='file' device='disk'>"
+            "<driver name='qemu' type='qcow2' discard='unmap'/>"
+            f"<source file='{source}'/>"
+            f"<target dev='{escape(slot.target)}' bus='{escape(slot.bus)}'/></disk>")
+
+
+def add_disk(conn: LibvirtConnection, uuid: str, size_gib: int) -> bool:
+    """Tworzy pusty dysk `size_gib` GiB w magazynie i podłącza go do maszyny.
+
+    Zwraca True, gdy dysk pojawi się dopiero po ponownym uruchomieniu maszyny.
+    Działająca maszyna dostaje dysk virtio od razu (gniazda PCIe w zapasie);
+    SATA nie da się podłączyć na żywo, więc wtedy zmieniamy tylko konfigurację.
+    """
+    if size_gib < 1:
+        raise MachineError(MachineProblem.UNKNOWN, f"Za mały dysk: {size_gib} GiB")
+    libvirt = _libvirt()
+    dom = lookup(conn, uuid)
+    name = call("Nazwa maszyny", dom.name)
+    slot = next_slot(_inactive_xml(dom))
+    path = storage.create_disk(conn, name, size_gib)
+    xml = disk_xml(path, slot)
+    config = libvirt.VIR_DOMAIN_AFFECT_CONFIG
+    try:
+        if _running(dom) and slot.bus == "virtio":
+            try:
+                # Na żywo i w konfiguracji naraz. Gdy część "na żywo" się nie uda,
+                # libvirt nie zapisuje też konfiguracji, więc niżej próbujemy jeszcze
+                # samej konfiguracji (dysk po ponownym uruchomieniu).
+                call(f"Podłączenie dysku {slot.target}",
+                     lambda: dom.attachDeviceFlags(xml, config | libvirt.VIR_DOMAIN_AFFECT_LIVE))
+                log.info("Maszyna %s: nowy dysk %s (%d GiB) podłączony na żywo", name, slot.target,
+                         size_gib)
+                return False
+            except MachineError as exc:
+                log.warning("Dysk %s nie wszedł na żywo, będzie po restarcie: %s", slot.target, exc)
+        call(f"Dodanie dysku {slot.target}", lambda: dom.attachDeviceFlags(xml, config))
+    except MachineError:
+        # Pusty, nowy plik bez maszyny tylko zajmowałby miejsce: sprzątamy go.
+        try:
+            storage.delete_disk(conn, path)
+        except Exception:  # noqa: BLE001 - błąd sprzątania nie może zasłonić właściwego
+            log.exception("Nie udało się usunąć nowego dysku %s po błędzie", path)
+        raise
+    log.info("Maszyna %s: nowy dysk %s (%d GiB) w konfiguracji", name, slot.target, size_gib)
+    return _running(dom)
+
+
+def _find_disk(domain_xml: str, target: str) -> str:
+    """Ścieżka pliku dysku `target` (tylko dyski, nie napędy CD)."""
+    for disk in ET.fromstring(domain_xml).findall("./devices/disk"):
+        tgt, src = disk.find("target"), disk.find("source")
+        if disk.get("device") == "disk" and tgt is not None and tgt.get("dev") == target:
+            path = src.get("file", "") if src is not None else ""
+            if path:
+                return path
+    raise MachineError(MachineProblem.NOT_FOUND, f"Brak dysku {target}")
+
+
+def grow_disk(conn: LibvirtConnection, uuid: str, target: str, new_bytes: int) -> None:
+    """Powiększa dysk `target` do `new_bytes`. Mniejszy albo ten sam rozmiar: błąd.
+
+    Wyłączona maszyna: przez magazyn (plik musi w nim leżeć). Działająca:
+    przez maszynę, która od razu widzi większy dysk. W obu przypadkach system
+    w maszynie musi jeszcze sam powiększyć partycję; mówi o tym okno programu.
+    """
+    libvirt = _libvirt()
+    dom = lookup(conn, uuid)
+    path = _find_disk(_inactive_xml(dom), target)
+    current = int(call(f"Rozmiar dysku {target}", lambda: dom.blockInfo(target, 0))[0])
+    if new_bytes <= current:
+        raise MachineError(MachineProblem.NOT_SUPPORTED,
+                           f"Dysk {target} można tylko powiększyć ({current} -> {new_bytes} B)")
+    vol = None
+    try:
+        vol = conn.raw.storageVolLookupByPath(path)
+    except libvirt.libvirtError:
+        pass   # plik poza magazynem: wolnego miejsca nie sprawdzimy, a wyłączonej nie powiększymy
+    if vol is not None:
+        pool = call("Magazyn dysku", vol.storagePoolLookupByVolume)
+        free = int(call("Wolne miejsce w magazynie", lambda: pool.info()[3]))
+        # Ta sama zasada co przy nowym dysku: nie obiecujemy miejsca, którego nie ma.
+        if new_bytes - current > free:
+            raise MachineError(MachineProblem.NO_SPACE,
+                               f"Powiększenie o {(new_bytes - current) // GIB} GiB, "
+                               f"wolne {free // GIB} GiB")
+    if _running(dom):
+        call(f"Powiększenie dysku {target}",
+             lambda: dom.blockResize(target, new_bytes, libvirt.VIR_DOMAIN_BLOCK_RESIZE_BYTES))
+    else:
+        if vol is None:
+            raise storage.DiskNotManaged(path)
+        # Bez flagi SHRINK: libvirt sam odmówi zmniejszenia, gdyby coś tu było nie tak.
+        call(f"Powiększenie dysku {target}", lambda: vol.resize(new_bytes, 0))
+    log.info("Maszyna %s: dysk %s powiększony z %d do %d B", uuid, target, current, new_bytes)
+
+
+def free_space(conn: LibvirtConnection) -> int:
+    """Wolne miejsce w magazynie dysków programu (0, gdy magazyn nie działa)."""
+    return storage.pool_info(conn).free_bytes
+
+
+@dataclass(frozen=True)
+class GrowRoom:
+    """Dane do okna powiększania: obecny rozmiar i ile wolno dodać."""
+
+    current_bytes: int
+    free_bytes: int | None   # wolne miejsce w magazynie dysku; None: plik poza magazynem
+    running: bool
+
+    @property
+    def possible(self) -> bool:
+        """Wyłączonej maszyny z dyskiem spoza magazynu program nie powiększy."""
+        return self.running or self.free_bytes is not None
+
+
+def grow_room(conn: LibvirtConnection, uuid: str, target: str) -> GrowRoom:
+    """Sprawdza (tylko odczyt), o ile można powiększyć dysk `target`."""
+    libvirt = _libvirt()
+    dom = lookup(conn, uuid)
+    path = _find_disk(_inactive_xml(dom), target)
+    current = int(call(f"Rozmiar dysku {target}", lambda: dom.blockInfo(target, 0))[0])
+    free: int | None = None
+    try:
+        vol = conn.raw.storageVolLookupByPath(path)
+    except libvirt.libvirtError:
+        vol = None
+    if vol is not None:
+        pool = call("Magazyn dysku", vol.storagePoolLookupByVolume)
+        free = int(call("Wolne miejsce w magazynie", lambda: pool.info()[3]))
+    return GrowRoom(current, free, _running(dom))
