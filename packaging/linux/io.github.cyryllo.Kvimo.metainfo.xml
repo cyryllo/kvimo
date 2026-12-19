@@ -16,6 +16,8 @@
     <ul>
       <li>Machine list with live screen previews, wizard for Linux and Windows 11</li>
       <li xml:lang="pl">Lista maszyn z podglądem ekranu, kreator dla Linuksa i Windows 11</li>
+      <li>Disks: add, enlarge (never shrink) and detach; the Disks window cleans up unused files</li>
+      <li xml:lang="pl">Dyski: dodawanie, powiększanie (bez zmniejszania) i odłączanie; okno „Dyski” sprząta nieużywane pliki</li>
       <li>USB devices, shared folders, shared clipboard and serial console</li>
       <li xml:lang="pl">Urządzenia USB, wspólne foldery, wspólny schowek i konsola szeregowa</li>
       <li>3D acceleration (OpenGL) for Linux guests</li>
