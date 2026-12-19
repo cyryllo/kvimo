@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kvimo"
-version = "0.5.4"
+version = "0.5.5"
 description = "Okienkowy menedżer maszyn wirtualnych na KVM/QEMU i libvirt"
 readme = "README.md"
 license = "GPL-3.0-or-later"
