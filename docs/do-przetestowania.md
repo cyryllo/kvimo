@@ -59,11 +59,6 @@ punkty usuwamy z listy (historia jest w gicie).
       maszyna widoczna w sieci domowej i z tego komputera, „Usuń most…”
       przywraca poprzednie połączenie. Kopia ustawień w `~/.config/kvimo/kopie/`.
 
-## Dyski
-
-- [ ] **Windows 11** (od 0.5.4): „Odłącz dysk” (kosz) przy dodanym dysku, przy
-      wyłączonej maszynie; najpierw bez zaznaczenia „Usuń też plik dysku”.
-
 ## Obrazy płyt i napędy CD/DVD
 
 - [ ] Zmiana płyty w działającym Windows (np. włożenie virtio-win po instalacji).
