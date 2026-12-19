@@ -135,16 +135,45 @@ class ErrorDialog(_Dialog):
 
 
 class InfoDialog(_Dialog):
-    """Informacja po udanej akcji, np. co jeszcze zrobić w systemie maszyny."""
+    """Informacja po udanej akcji, np. co jeszcze zrobić w systemie maszyny.
 
-    def __init__(self, parent: QWidget | None, title: str, body: str) -> None:
+    `steps`: dłuższa instrukcja (np. polecenia do wpisania) schowana pod przyciskiem
+    `steps_button`; w polu tekstowym, żeby dało się ją zaznaczyć i skopiować.
+    """
+
+    def __init__(self, parent: QWidget | None, title: str, body: str,
+                 steps: str = "", steps_button: str = "") -> None:
         super().__init__(parent, title, body)
+        self._steps: QPlainTextEdit | None = None
+        if steps:
+            self._steps = QPlainTextEdit(objectName="details")
+            self._steps.setReadOnly(True)
+            self._steps.setFont(theme.monospace_font())
+            self._steps.setPlainText(steps)
+            self._steps.setMinimumHeight(theme.METRICS.steps_height)
+            self._steps.hide()
+            self._layout.addWidget(self._steps)
+            toggle = QPushButton(steps_button)
+            toggle.clicked.connect(self._show_steps)
+            self._toggle = toggle
+            self._buttons.addWidget(toggle)
         close = QPushButton(self.tr("Zamknij"))
         close.setProperty("primary", True)
         close.setDefault(True)
         close.clicked.connect(self.accept)
         self._buttons.addWidget(close)
         self._finish_layout()
+
+    def _show_steps(self) -> None:
+        if self._steps is None:
+            return
+        self._steps.show()
+        self._toggle.hide()
+        # Szerzej, żeby polecenia mieściły się w jednej linii i nie trzeba było przewijać.
+        self.setMinimumWidth(max(self.width(), theme.METRICS.steps_width))
+        self.setMinimumHeight(0)
+        self.adjustSize()
+        self._fit_height()
 
 
 def show_error(parent: QWidget | None, exc: Exception, action: str = "") -> None:

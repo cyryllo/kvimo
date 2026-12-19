@@ -61,11 +61,8 @@ punkty usuwamy z listy (historia jest w gicie).
 
 ## Dyski
 
-- [ ] **Windows 11**: „Dodaj dysk” (SATA, widoczny po ponownym uruchomieniu)
-      i „Powiększ…” dysku C:, potem „Zarządzanie dyskami” → „Rozszerz wolumin”.
-      Za dyskiem C: bywa partycja odzyskiwania, która blokuje „Rozszerz wolumin”
-      (program o tym uprzedza); sprawdź, jak to wygląda w Twoim Windows 11.
-      Na koniec „Odłącz dysk” (kosz) przy dodanym dysku, przy wyłączonej maszynie.
+- [ ] **Windows 11** (od 0.5.4): „Odłącz dysk” (kosz) przy dodanym dysku, przy
+      wyłączonej maszynie; najpierw bez zaznaczenia „Usuń też plik dysku”.
 
 ## Obrazy płyt i napędy CD/DVD
 

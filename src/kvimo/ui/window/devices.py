@@ -264,7 +264,7 @@ class DevicesMixin:
                       lambda exc: show_error(self, exc, _tr("Nie udało się sprawdzić dysku")))
 
     def _disk_grow_ask(self, uuid: str, target: str, room: disks.GrowRoom) -> None:
-        from kvimo.ui.disks_card import DiskSizeDialog
+        from kvimo.ui.disks_card import DiskSizeDialog, windows_grow_warning
         from kvimo.ui.vm_details import size_text
 
         conn = self._connection
@@ -290,6 +290,9 @@ class DevicesMixin:
             return
         note = _tr("Rozmiar można tylko zwiększyć. Zmniejszyć się go nie da, bo grozi to "
                    "utratą danych.")
+        windows = self._disk_windows(uuid)
+        if windows:
+            note += " " + windows_grow_warning()
         if room.snapshots:
             note += " " + _tr("Ta maszyna ma snapshoty: przywrócenie wcześniejszego snapshotu "
                               "przywróci też poprzedni rozmiar dysku.")
@@ -301,13 +304,18 @@ class DevicesMixin:
         if dialog.exec() != dialog.DialogCode.Accepted:
             return
         new_bytes = dialog.value_gib() * disks.GIB
-        windows = self._disk_windows(uuid)
 
         def done(_r: object) -> None:
-            from kvimo.ui.disks_card import partition_hint
+            from kvimo.ui.disks_card import partition_hint, windows_recovery_steps
 
             self._load_details(uuid)
-            InfoDialog(self, _tr("Dysk powiększony"), partition_hint(windows, new_disk=False)).exec()
+            if windows:
+                InfoDialog(self, _tr("Dysk powiększony"), partition_hint(True, new_disk=False),
+                           steps=windows_recovery_steps(),
+                           steps_button=_tr("Pokaż, jak to zrobić")).exec()
+            else:
+                InfoDialog(self, _tr("Dysk powiększony"),
+                           partition_hint(False, new_disk=False)).exec()
 
         self.run_task(lambda: disks.grow_disk(conn, uuid, target, new_bytes), done,
                       lambda exc: (show_error(self, exc, _tr("Nie udało się powiększyć dysku")),

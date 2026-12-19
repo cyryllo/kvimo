@@ -101,6 +101,8 @@ class Metrics:
     tool_icon_size: int = 22         # ikony w pasku akcji maszyny (podpis pod ikoną)
     summary_max_width: int = 760     # lista parametrów w widoku Szczegóły
     summary_two_columns_width: int = 900   # od tej szerokości Szczegóły w dwóch kolumnach
+    steps_width: int = 720                 # okno z instrukcją krok po kroku (np. dysk w Windows)
+    steps_height: int = 400                # pole z tą instrukcją
     settings_nav_width: int = 240    # lista stron w oknie ustawień maszyny
 
 

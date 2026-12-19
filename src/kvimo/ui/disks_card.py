@@ -44,14 +44,53 @@ def partition_hint(windows: bool, new_disk: bool) -> str:
         return _tr("Dysk jest większy, ale partycja w Windows ma jeszcze stary rozmiar. "
                    "Otwórz „Zarządzanie dyskami” (prawy przycisk na menu Start), kliknij "
                    "prawym przyciskiem dysk C: i wybierz „Rozszerz wolumin”. Jeśli ta opcja "
-                   "jest szara, za dyskiem C: leży partycja odzyskiwania Windows; wtedy "
-                   "prościej dodać osobny dysk.")
+                   "jest szara, za dyskiem C: leży partycja odzyskiwania: kliknij "
+                   "„Pokaż, jak to zrobić”.")
     if new_disk:
         return _tr("W systemie maszyny utwórz na nowym dysku partycję, np. programem "
                    "„Dyski” (GNOME), „Menedżer partycji KDE” albo GParted.")
     return _tr("Dysk jest większy, ale partycja w systemie maszyny ma jeszcze stary rozmiar. "
                "Powiększ ją w maszynie, np. programem „Dyski” (GNOME), „Menedżer partycji KDE” "
                "albo GParted.")
+
+
+def windows_grow_warning() -> str:
+    """Uwaga w oknie powiększania dla Windows, zanim użytkownik coś zmieni."""
+    return _tr("W Windows 11 za dyskiem C: zwykle leży partycja odzyskiwania, więc żeby "
+               "powiększyć C:, trzeba potem wpisać kilka poleceń (program je pokaże). "
+               "Prościej dodać nowy dysk.")
+
+
+def windows_recovery_steps() -> str:
+    """Kroki odblokowania „Rozszerz wolumin” w Windows (partycja odzyskiwania za C:).
+
+    DLACZEGO tak: Windows rozszerza wolumin tylko o wolne miejsce tuż za nim.
+    reagentc /disable przenosi narzędzia odzyskiwania na C:, potem partycję
+    można usunąć, a reagentc /enable włącza je z powrotem już z dysku C:.
+    Sprawdzone na Windows 11 w Kvimo (19.12.2026).
+    """
+    return _tr(
+        "Zrób najpierw snapshot maszyny w Kvimo (na wszelki wypadek).\n"
+        "\n"
+        "1. W Windows: prawy przycisk na menu Start → „Terminal (Administrator)”.\n"
+        "\n"
+        "2. Przenieś narzędzia odzyskiwania na dysk C:\n"
+        "   reagentc /disable\n"
+        "\n"
+        "3. Usuń partycję odzyskiwania:\n"
+        "   diskpart\n"
+        "   select disk 0\n"
+        "   list partition\n"
+        "   (znajdź partycję typu „Odzyskiwanie”, ok. 1 GB, i wpisz jej numer zamiast N)\n"
+        "   select partition N\n"
+        "   delete partition override\n"
+        "   exit\n"
+        "\n"
+        "4. Włącz narzędzia odzyskiwania z powrotem i sprawdź (ma być „Enabled”):\n"
+        "   reagentc /enable\n"
+        "   reagentc /info\n"
+        "\n"
+        "5. „Zarządzanie dyskami” → prawy przycisk na C: → „Rozszerz wolumin”.")
 
 
 class DisksCard(QWidget):
