@@ -43,7 +43,9 @@ def partition_hint(windows: bool, new_disk: bool) -> str:
                        "zainicjuj nowy dysk i utwórz na nim nowy wolumin.")
         return _tr("Dysk jest większy, ale partycja w Windows ma jeszcze stary rozmiar. "
                    "Otwórz „Zarządzanie dyskami” (prawy przycisk na menu Start), kliknij "
-                   "prawym przyciskiem dysk C: i wybierz „Rozszerz wolumin”.")
+                   "prawym przyciskiem dysk C: i wybierz „Rozszerz wolumin”. Jeśli ta opcja "
+                   "jest szara, za dyskiem C: leży partycja odzyskiwania Windows; wtedy "
+                   "prościej dodać osobny dysk.")
     if new_disk:
         return _tr("W systemie maszyny utwórz na nowym dysku partycję, np. programem "
                    "„Dyski” (GNOME), „Menedżer partycji KDE” albo GParted.")

@@ -44,6 +44,10 @@ Do tego są inne narzędzia.
   w ramkach (system, procesor i pamięć, ekran, dyski i napędy, sieć, USB,
   foldery, schowek) z małym podglądem ekranu; snapshoty i terminal mają osobne widoki. Zmiany robi się w oknie
   **Ustawienia…** z listą stron, także nazwę, liczbę rdzeni i pamięć wyłączonej maszyny.
+- Dyski: dodanie nowego dysku i powiększenie istniejącego (także na włączonej
+  maszynie). Dysk można tylko powiększyć, nigdy zmniejszyć, więc żadne dane
+  nie zostaną ucięte; program mówi potem, jak powiększyć partycję w Windows
+  albo w Linuksie.
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
   usuwanie z pytaniem, czy skasować dysk.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą

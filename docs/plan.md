@@ -263,7 +263,6 @@ Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi
 
 | Funkcja | Co daje | Trudność |
 | --- | --- | --- |
-| **Dodawanie i powiększanie dysków** (następne do zrobienia) | Na stronie „Dyski i napędy” obok napędów CD: dodanie nowego dysku (nowy plik w magazynie albo istniejący plik) i powiększenie istniejącego. Bez zmniejszania: to grozi utratą danych. Powiększenie wyłączonej maszyny przez libvirt (zmiana rozmiaru woluminu), działającej przez zmianę rozmiaru urządzenia blokowego; potem system w maszynie musi powiększyć partycję, co program ma wyjaśnić prostymi słowami | Niska do średniej |
 | Ciemny motyw | Drugi zestaw kolorów, przełączany w ustawieniach lub zgodny z systemem | Niska, jeśli kolory od początku są w jednym pliku motywu |
 | Pobieranie gotowych obrazów systemów | Nowa maszyna bez szukania ISO | Niska |
 | Klonowanie maszyn i szablony | Szybkie kopie do testów | Niska |

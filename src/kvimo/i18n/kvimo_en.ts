@@ -1223,57 +1223,57 @@ sudo apt install virt-viewer</translation>
   <context>
     <name>disks</name>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="137" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="139" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="72" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="74" />
       <source>Dodaj dysk</source>
       <translation>Add disk</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/disks_card.py" line="44" />
-      <source>Dysk jest większy, ale partycja w Windows ma jeszcze stary rozmiar. Otwórz „Zarządzanie dyskami” (prawy przycisk na menu Start), kliknij prawym przyciskiem dysk C: i wybierz „Rozszerz wolumin”.</source>
-      <translation>The disk is bigger, but the partition in Windows still has the old size. Open &quot;Disk Management&quot; (right-click the Start menu), right-click drive C: and choose &quot;Extend Volume&quot;.</translation>
+      <source>Dysk jest większy, ale partycja w Windows ma jeszcze stary rozmiar. Otwórz „Zarządzanie dyskami” (prawy przycisk na menu Start), kliknij prawym przyciskiem dysk C: i wybierz „Rozszerz wolumin”. Jeśli ta opcja jest szara, za dyskiem C: leży partycja odzyskiwania Windows; wtedy prościej dodać osobny dysk.</source>
+      <translation>The disk is bigger, but the partition in Windows still has the old size. Open &quot;Disk Management&quot; (right-click the Start menu), right-click drive C: and choose &quot;Extend Volume&quot;. If that option is greyed out, a Windows recovery partition sits after drive C:; then it is easier to add a separate disk.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="50" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="52" />
       <source>Dysk jest większy, ale partycja w systemie maszyny ma jeszcze stary rozmiar. Powiększ ją w maszynie, np. programem „Dyski” (GNOME), „Menedżer partycji KDE” albo GParted.</source>
-      <translation>The disk is bigger, but the partition in the machine&apos;s system still has the old size. Enlarge it in the machine, e.g. with &quot;Disks&quot; (GNOME), &quot;KDE Partition Manager&quot; or GParted.</translation>
+      <translation>The disk is bigger, but the partition in the machine's system still has the old size. Enlarge it in the machine, e.g. with "Disks" (GNOME), "KDE Partition Manager" or GParted.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="101" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="103" />
       <source>Dysk {name}: {size}</source>
       <translation>Disk {name}: {size}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="67" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="69" />
       <source>Dyski</source>
       <translation>Disks</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="88" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="90" />
       <source>Maszyna nie ma dysku.</source>
       <translation>The machine has no disk.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="107" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="109" />
       <source>Powiększ dysk {name}</source>
       <translation>Enlarge disk {name}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="106" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="108" />
       <source>Powiększ…</source>
       <translation>Enlarge…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="121" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="123" />
       <source>Rozmiar</source>
       <translation>Size</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="126" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="128" />
       <source>Rozmiar dysku w GB</source>
       <translation>Disk size in GB</translation>
     </message>
@@ -1283,17 +1283,17 @@ sudo apt install virt-viewer</translation>
       <translation>In Windows open "Disk Management" (right-click the Start menu), initialize the new disk and create a new volume on it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="48" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="50" />
       <source>W systemie maszyny utwórz na nowym dysku partycję, np. programem „Dyski” (GNOME), „Menedżer partycji KDE” albo GParted.</source>
       <translation>In the machine's system create a partition on the new disk, e.g. with "Disks" (GNOME), "KDE Partition Manager" or GParted.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="128" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="130" />
       <source>od {low} do {high} GB</source>
       <translation>from {low} to {high} GB</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="97" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="99" />
       <source>{size} (zajęte {used})</source>
       <translation>{size} ({used} used)</translation>
     </message>

@@ -59,6 +59,18 @@ punkty usuwamy z listy (historia jest w gicie).
       maszyna widoczna w sieci domowej i z tego komputera, „Usuń most…”
       przywraca poprzednie połączenie. Kopia ustawień w `~/.config/kvimo/kopie/`.
 
+## Dyski
+
+- [ ] Ustawienia → Dyski i napędy → „Dodaj dysk” w działającej maszynie z Linuksem:
+      dysk widać w maszynie od razu (np. w programie „Dyski”), komunikat podpowiada
+      utworzenie partycji.
+- [ ] „Powiększ…” przy dysku systemowym, potem powiększenie partycji w maszynie
+      według podpowiedzi (Linux: Dyski / Menedżer partycji KDE / GParted).
+- [ ] **Windows 11**: „Dodaj dysk” (SATA, widoczny po ponownym uruchomieniu)
+      i „Powiększ…” dysku C:, potem „Zarządzanie dyskami” → „Rozszerz wolumin”.
+      Za dyskiem C: bywa partycja odzyskiwania, która blokuje „Rozszerz wolumin”
+      (program o tym uprzedza); sprawdź, jak to wygląda w Twoim Windows 11.
+
 ## Obrazy płyt i napędy CD/DVD
 
 - [ ] Zmiana płyty w działającym Windows (np. włożenie virtio-win po instalacji).

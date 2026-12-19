@@ -46,6 +46,9 @@ do that.
   terminal have their own views. Changes are made in the **Settings…** window
   with a list of pages, including the name, the number of cores and the memory
   of a machine that is shut off.
+- Disks: add a new disk or enlarge an existing one (also while the machine is
+  running). Disks can only grow, never shrink, so no data is cut off; Kvimo
+  then says how to enlarge the partition in Windows or Linux.
 - Start, pause, restart and shut down (also forced) from a button bar,
   deleting with a question whether to remove the disk.
 - The machine's screen in its own window (virt-viewer), with a hint on how to
