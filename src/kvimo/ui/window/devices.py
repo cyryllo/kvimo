@@ -313,6 +313,58 @@ class DevicesMixin:
                       lambda exc: (show_error(self, exc, _tr("Nie udało się powiększyć dysku")),
                                    self._load_details(uuid)))
 
+    def _disk_remove(self, target: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: disks.removal_info(conn, uuid, target),
+                      lambda removal: self._disk_remove_ask(uuid, removal),
+                      lambda exc: show_error(self, exc, _tr("Nie udało się sprawdzić dysku")))
+
+    def _disk_remove_ask(self, uuid: str, removal: disks.DiskRemoval) -> None:
+        conn = self._connection
+        if conn is None or self.details.info is None or self.details.info.uuid != uuid:
+            return
+        if not removal.can_remove:
+            # Przycisk jest wtedy wyłączony; tu tylko na wypadek, gdy stan zmienił się
+            # między kliknięciem a odczytem (np. maszyna właśnie wystartowała).
+            ErrorDialog(self, _tr("Tego dysku nie można teraz odłączyć"),
+                        _tr("To dysk z systemem maszyny.") if removal.system
+                        else _tr("Wyłącz maszynę, żeby odłączyć dysk.")).exec()
+            return
+        title = _tr("Odłączyć dysk {name}?").format(name=removal.target)
+        if removal.can_delete_file:
+            # Pole "usuń też plik", domyślnie puste: plik znika tylko na wyraźne życzenie.
+            dialog = ConfirmDialog(
+                self, title,
+                _tr("Maszyna przestanie widzieć ten dysk. Plik dysku zostanie na komputerze, "
+                    "chyba że zaznaczysz pole poniżej."),
+                _tr("Odłącz dysk"), danger=True,
+                checkbox=_tr("Usuń też plik dysku (wszystkie dane na nim znikną)"),
+                checkbox_note=removal.path)
+        else:
+            # Plik jest jeszcze potrzebny: bez pola wyboru, za to z powodem.
+            if removal.used_by:
+                why = _tr("Plik zostaje, bo używa go też: {names}.").format(
+                    names=", ".join(removal.used_by))
+            elif removal.snapshots:
+                why = _tr("Plik zostaje, bo potrzebują go snapshoty tej maszyny.")
+            else:
+                why = _tr("Plik zostaje, bo leży poza magazynem dysków maszyn.")
+            dialog = ConfirmDialog(
+                self, title,
+                _tr("Maszyna przestanie widzieć ten dysk.") + "\n\n" + why + "\n" + removal.path,
+                _tr("Odłącz dysk"), danger=True)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        delete_file = dialog.checked()
+        target = removal.target
+        self.run_task(lambda: disks.remove_disk(conn, uuid, target, delete_file),
+                      lambda _deleted: self._load_details(uuid),
+                      lambda exc: (show_error(self, exc, _tr("Nie udało się odłączyć dysku")),
+                                   self._load_details(uuid)))
+
     # --- wspólne foldery --------------------------------------------------------
 
     def _load_shares(self, uuid: str) -> None:

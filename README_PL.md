@@ -47,7 +47,8 @@ Do tego są inne narzędzia.
 - Dyski: dodanie nowego dysku i powiększenie istniejącego (także na włączonej
   maszynie). Dysk można tylko powiększyć, nigdy zmniejszyć, więc żadne dane
   nie zostaną ucięte; program mówi potem, jak powiększyć partycję w Windows
-  albo w Linuksie.
+  albo w Linuksie. Dodatkowy dysk można odłączyć od wyłączonej maszyny; plik
+  dysku znika tylko wtedy, gdy to zaznaczysz.
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
   usuwanie z pytaniem, czy skasować dysk.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą

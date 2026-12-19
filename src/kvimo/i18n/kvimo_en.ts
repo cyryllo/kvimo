@@ -47,13 +47,13 @@
   <context>
     <name>MainWindow</name>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="417" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="418" />
       <source>Adres połączenia: {uri}</source>
       <translation>Connection address: {uri}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="415" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="517" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="416" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="518" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="51" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="60" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="142" />
@@ -61,12 +61,12 @@
       <translation>Not connected</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="434" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="435" />
       <source>Brak uprawnień do zarządzania maszynami</source>
       <translation>No permission to manage machines</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="430" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="431" />
       <source>Brakuje biblioteki libvirt dla Pythona</source>
       <translation>The libvirt library for Python is missing</translation>
     </message>
@@ -97,7 +97,7 @@
       <translation>Add me to the libvirt group…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="435" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="436" />
       <source>Dodaj swoje konto do grupy libvirt, a potem wyloguj się i zaloguj ponownie:
 sudo usermod -aG libvirt $USER</source>
       <translation>Add your account to the libvirt group, then log out and log in again:
@@ -124,7 +124,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Disk enlarged</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="335" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="387" />
       <source>Folder jest zapisany w ustawieniach maszyny. Pojawi się w niej po ponownym uruchomieniu (wyłącz maszynę i uruchom ją znowu).</source>
       <translation>The folder is saved in the machine settings. It will appear in the machine after a restart (shut the machine down and start it again).</translation>
     </message>
@@ -149,12 +149,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>NetworkManager does not manage the {iface} card, so Kvimo will not create a bridge.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="354" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="355" />
       <source>Kliknij "Nowa maszyna" na górze okna. Wystarczy plik ISO z instalatorem systemu.</source>
       <translation>Click "New machine" at the top of the window. All you need is an ISO file with a system installer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="520" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="521" />
       <source>Kliknij "Spróbuj ponownie", gdy usługa znów działa.</source>
       <translation>Click "Try again" once the service is running again.</translation>
     </message>
@@ -169,7 +169,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Click “Restart Kvimo”. Other programs will see the group after you log in again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="656" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="657" />
       <source>Kliknij „Uruchom”, żeby ją włączyć.</source>
       <translation>Click “Start” to turn it on.</translation>
     </message>
@@ -189,12 +189,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Copy of /etc/group: {path}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="710" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="711" />
       <source>Kvimo działa dalej w zasobniku systemowym. Kliknij ikonę, żeby wrócić, albo wybierz z jej menu „Zakończ”.</source>
       <translation>Kvimo keeps running in the system tray. Click the icon to come back, or choose “Quit” from its menu.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="428" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="429" />
       <source>Kvimo działa na Linuksie z KVM. Tutaj możesz tylko obejrzeć okno programu.</source>
       <translation>Kvimo runs on Linux with KVM. Here you can only look at the program window.</translation>
     </message>
@@ -204,7 +204,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Kvimo can add the account to the group (the system will ask for the password once). You can also do it yourself:</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="427" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="428" />
       <source>Kvimo nie działa na tym systemie</source>
       <translation>Kvimo does not work on this system</translation>
     </message>
@@ -214,7 +214,17 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Kvimo needs access to virtual machines</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="380" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="357" />
+      <source>Maszyna przestanie widzieć ten dysk.</source>
+      <translation>The machine will no longer see this disk.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="341" />
+      <source>Maszyna przestanie widzieć ten dysk. Plik dysku zostanie na komputerze, chyba że zaznaczysz pole poniżej.</source>
+      <translation>The machine will no longer see this disk. The disk file stays on the computer unless you tick the box below.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="432" />
       <source>Maszyna przestanie widzieć ten folder. Pliki na tym komputerze zostają nietknięte.</source>
       <translation>The machine will no longer see this folder. The files on this computer are not touched.</translation>
     </message>
@@ -249,12 +259,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>The machine stays as it is now. You will not be able to go back to this snapshot.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="649" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="650" />
       <source>Maszyna „{name}” wyłączyła się awaryjnie.</source>
       <translation>Machine “{name}” stopped unexpectedly.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="363" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="415" />
       <source>Maszyna „{name}” zobaczy folder {path} i wszystko, co w nim jest.</source>
       <translation>Machine “{name}” will see the folder {path} and everything in it.</translation>
     </message>
@@ -294,12 +304,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>There is no “default” virtual network, so machines will have no internet. Kvimo can create it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="353" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="354" />
       <source>Nie masz jeszcze żadnej maszyny</source>
       <translation>You don't have any machines yet</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="346" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="398" />
       <source>Nie można udostępnić tego folderu</source>
       <translation>This folder cannot be shared</translation>
     </message>
@@ -334,7 +344,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not add the drive</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="563" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="564" />
       <source>Nie udało się odczytać listy maszyn</source>
       <translation>Could not read the list of machines</translation>
     </message>
@@ -342,6 +352,11 @@ sudo usermod -aG libvirt $USER</translation>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="85" />
       <source>Nie udało się odpiąć urządzenia</source>
       <translation>Could not detach the device</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="365" />
+      <source>Nie udało się odłączyć dysku</source>
+      <translation>Could not detach the disk</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/actions.py" line="185" />
@@ -359,7 +374,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not enlarge the disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="441" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="442" />
       <source>Nie udało się połączyć z libvirt</source>
       <translation>Could not connect to libvirt</translation>
     </message>
@@ -370,6 +385,7 @@ sudo usermod -aG libvirt $USER</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="264" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="323" />
       <source>Nie udało się sprawdzić dysku</source>
       <translation>Could not check the disk</translation>
     </message>
@@ -456,7 +472,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not resume the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="410" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="462" />
       <source>Nie udało się włączyć schowka</source>
       <translation>Could not enable the clipboard</translation>
     </message>
@@ -497,7 +513,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not change the disc</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="348" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="400" />
       <source>Nie udało się zmienić wspólnych folderów</source>
       <translation>Could not change the shared folders</translation>
     </message>
@@ -527,6 +543,17 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Disc images</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="343" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="358" />
+      <source>Odłącz dysk</source>
+      <translation>Detach disk</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="336" />
+      <source>Odłączyć dysk {name}?</source>
+      <translation>Detach disk {name}?</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="275" />
       <source>Plik dysku leży poza magazynem dysków maszyn. Uruchom maszynę i spróbuj ponownie: działającej maszynie dysk powiększy się od razu.</source>
       <translation>The disk file is outside the machine disk storage. Start the machine and try again: for a running machine the disk is enlarged right away.</translation>
@@ -535,6 +562,21 @@ sudo usermod -aG libvirt $USER</translation>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="237" />
       <source>Plik dysku rośnie w miarę zapełniania, więc na początku zajmuje mało miejsca. Wolne miejsce na dyski maszyn: {free} GB.</source>
       <translation>The disk file grows as it fills up, so at first it takes little space. Free space for machine disks: {free} GB.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="354" />
+      <source>Plik zostaje, bo leży poza magazynem dysków maszyn.</source>
+      <translation>The file stays, because it is outside the machine disk storage.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="352" />
+      <source>Plik zostaje, bo potrzebują go snapshoty tej maszyny.</source>
+      <translation>The file stays, because this machine&apos;s snapshots need it.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="349" />
+      <source>Plik zostaje, bo używa go też: {names}.</source>
+      <translation>The file stays, because it is also used by: {names}.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="78" />
@@ -553,8 +595,8 @@ sudo usermod -aG libvirt $USER</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/main_window.py" line="260" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="379" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="448" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="380" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="449" />
       <source>Pokaż szczegóły</source>
       <translation>Show details</translation>
     </message>
@@ -574,13 +616,13 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Connect anyway</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="518" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="519" />
       <source>Połączenie z libvirt zostało przerwane</source>
       <translation>The connection to libvirt was lost</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="402" />
       <location filename="../../../src/kvimo/ui/main_window.py" line="403" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="404" />
       <source>Połączono z libvirt</source>
       <translation>Connected to libvirt</translation>
     </message>
@@ -637,17 +679,17 @@ To do this, the libvirt service will create a virtual network interface virbr0 a
 virsh -c qemu:///system net-destroy default</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="379" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="431" />
       <source>Przestać udostępniać folder?</source>
       <translation>Stop sharing the folder?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="381" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="433" />
       <source>Przestań udostępniać</source>
       <translation>Stop sharing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="653" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="654" />
       <source>Przy akceleracji 3D zdarza się to przy restarcie systemu w maszynie, gdy otwarte jest okno ekranu (błąd QEMU). System w maszynie zdążył się już zamknąć.</source>
       <translation>With 3D acceleration this happens when the system in the machine restarts while the screen window is open (a QEMU bug). The system in the machine had already shut down.</translation>
     </message>
@@ -687,7 +729,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Snapshot only after the machine is turned off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="439" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="440" />
       <source>Sprawdź, czy pakiet libvirt-daemon-system jest zainstalowany i czy usługa libvirt jest uruchomiona.</source>
       <translation>Check that the libvirt-daemon-system package is installed and that the libvirt service is running.</translation>
     </message>
@@ -699,7 +741,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Try again</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="442" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="443" />
       <location filename="../../../src/kvimo/ui/window/actions.py" line="186" />
       <location filename="../../../src/kvimo/ui/window/devices.py" line="102" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="174" />
@@ -728,12 +770,17 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>This disk cannot be enlarged while the machine is shut off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="341" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="332" />
+      <source>Tego dysku nie można teraz odłączyć</source>
+      <translation>This disk cannot be detached now</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="393" />
       <source>Tego katalogu nie ma albo to nie jest katalog.</source>
       <translation>This folder does not exist or is not a folder.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="344" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="396" />
       <source>Ten katalog jest już udostępniony tej maszynie.</source>
       <translation>This folder is already shared with this machine.</translation>
     </message>
@@ -758,7 +805,12 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>The disk now has {size}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="342" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="333" />
+      <source>To dysk z systemem maszyny.</source>
+      <translation>This is the disk with the machine&apos;s system.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="394" />
       <source>To katalog systemowy. Maszyna mogłaby zepsuć w nim system tego komputera, więc program go nie udostępnia.</source>
       <translation>This is a system folder. The machine could break this computer's system through it, so Kvimo does not share it.</translation>
     </message>
@@ -775,22 +827,22 @@ virsh -c qemu:///system net-destroy default</translation>
 {paths}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="366" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="418" />
       <source>Tylko do odczytu (maszyna nie zmieni ani nie usunie plików)</source>
       <translation>Read-only (the machine cannot change or delete files)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="365" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="417" />
       <source>Udostępnij</source>
       <translation>Share</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="362" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="414" />
       <source>Udostępnić folder maszynie?</source>
       <translation>Share the folder with the machine?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="448" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="449" />
       <source>Ukryj szczegóły</source>
       <translation>Hide details</translation>
     </message>
@@ -820,7 +872,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Program settings: tray, language, tips</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="406" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="458" />
       <source>Ustawienie zostało zapisane. Wyłącz maszynę i uruchom ją ponownie, żeby włączyć wspólny schowek.</source>
       <translation>The setting has been saved. Shut the machine down and start it again to enable the shared clipboard.</translation>
     </message>
@@ -895,12 +947,17 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Also delete the machine's disk ({size})</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="519" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="344" />
+      <source>Usuń też plik dysku (wszystkie dane na nim znikną)</source>
+      <translation>Also delete the disk file (all data on it will be lost)</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/main_window.py" line="520" />
       <source>Usługa libvirt mogła zostać zatrzymana albo uruchomiona ponownie.</source>
       <translation>The libvirt service may have been stopped or restarted.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="438" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="439" />
       <source>Usługa libvirt nie działa</source>
       <translation>The libvirt service is not running</translation>
     </message>
@@ -947,9 +1004,14 @@ To undo it, if ever needed:
       <translation>Not enough space is left in the machine disk storage. Free up space on the computer's disk and try again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="357" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="409" />
       <source>Wybierz folder do udostępnienia</source>
       <translation>Choose a folder to share</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="334" />
+      <source>Wyłącz maszynę, żeby odłączyć dysk.</source>
+      <translation>Shut down the machine to detach the disk.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/main_window.py" line="290" />
@@ -978,14 +1040,14 @@ To undo it, if ever needed:
       <translation>Not enough space to enlarge the disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="332" />
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="405" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="384" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="457" />
       <location filename="../../../src/kvimo/ui/window/network.py" line="118" />
       <source>Zadziała po ponownym uruchomieniu maszyny</source>
       <translation>Takes effect after the machine restarts</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="431" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="432" />
       <source>Zainstaluj pakiet python3-libvirt, a potem uruchom program ponownie:
 sudo apt install python3-libvirt</source>
       <translation>Install the python3-libvirt package, then start the program again:
@@ -1014,22 +1076,22 @@ sudo apt install virt-viewer</translation>
       <translation>The change is saved in the machine settings. Shut the machine down and start it again for it to take effect.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/devices.py" line="333" />
+      <location filename="../../../src/kvimo/ui/window/devices.py" line="385" />
       <source>Zmiana jest zapisana. Folder zniknie z maszyny po jej ponownym uruchomieniu.</source>
       <translation>The change is saved. The folder will disappear from the machine after it restarts.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="404" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="405" />
       <source>{hv} {hv_ver} · libvirt {lv_ver} · {uri}</source>
       <translation>{hv} {hv_ver} · libvirt {lv_ver} · {uri}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="395" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="396" />
       <source>Łączenie z libvirt…</source>
       <translation>Connecting to libvirt…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="394" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="395" />
       <source>Łączenie…</source>
       <translation>Connecting…</translation>
     </message>
@@ -1223,19 +1285,19 @@ sudo apt install virt-viewer</translation>
   <context>
     <name>disks</name>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="139" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="156" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="74" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="75" />
       <source>Dodaj dysk</source>
       <translation>Add disk</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/disks_card.py" line="44" />
       <source>Dysk jest większy, ale partycja w Windows ma jeszcze stary rozmiar. Otwórz „Zarządzanie dyskami” (prawy przycisk na menu Start), kliknij prawym przyciskiem dysk C: i wybierz „Rozszerz wolumin”. Jeśli ta opcja jest szara, za dyskiem C: leży partycja odzyskiwania Windows; wtedy prościej dodać osobny dysk.</source>
-      <translation>The disk is bigger, but the partition in Windows still has the old size. Open &quot;Disk Management&quot; (right-click the Start menu), right-click drive C: and choose &quot;Extend Volume&quot;. If that option is greyed out, a Windows recovery partition sits after drive C:; then it is easier to add a separate disk.</translation>
+      <translation>The disk is bigger, but the partition in Windows still has the old size. Open "Disk Management" (right-click the Start menu), right-click drive C: and choose "Extend Volume". If that option is greyed out, a Windows recovery partition sits after drive C:; then it is easier to add a separate disk.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/disks_card.py" line="52" />
@@ -1243,39 +1305,54 @@ sudo apt install virt-viewer</translation>
       <translation>The disk is bigger, but the partition in the machine's system still has the old size. Enlarge it in the machine, e.g. with "Disks" (GNOME), "KDE Partition Manager" or GParted.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="103" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="105" />
       <source>Dysk {name}: {size}</source>
       <translation>Disk {name}: {size}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="69" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="70" />
       <source>Dyski</source>
       <translation>Disks</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="90" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="92" />
       <source>Maszyna nie ma dysku.</source>
       <translation>The machine has no disk.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="109" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="126" />
+      <source>Odłącz dysk</source>
+      <translation>Detach disk</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="115" />
+      <source>Odłącz dysk {name}</source>
+      <translation>Detach disk {name}</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="111" />
       <source>Powiększ dysk {name}</source>
       <translation>Enlarge disk {name}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="108" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="110" />
       <source>Powiększ…</source>
       <translation>Enlarge…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="123" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="140" />
       <source>Rozmiar</source>
       <translation>Size</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="128" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="145" />
       <source>Rozmiar dysku w GB</source>
       <translation>Disk size in GB</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="120" />
+      <source>To dysk z systemem maszyny. Jeśli maszyna nie jest potrzebna, usuń całą maszynę.</source>
+      <translation>This is the disk with the machine&apos;s system. If you do not need the machine, delete the whole machine.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/disks_card.py" line="42" />
@@ -1288,12 +1365,17 @@ sudo apt install virt-viewer</translation>
       <translation>In the machine's system create a partition on the new disk, e.g. with "Disks" (GNOME), "KDE Partition Manager" or GParted.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="130" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="124" />
+      <source>Wyłącz maszynę, żeby odłączyć dysk.</source>
+      <translation>Shut down the machine to detach the disk.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="147" />
       <source>od {low} do {high} GB</source>
       <translation>from {low} to {high} GB</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/disks_card.py" line="99" />
+      <location filename="../../../src/kvimo/ui/disks_card.py" line="101" />
       <source>{size} (zajęte {used})</source>
       <translation>{size} ({used} used)</translation>
     </message>

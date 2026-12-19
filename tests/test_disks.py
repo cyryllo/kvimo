@@ -62,17 +62,27 @@ def _err(text: str) -> libvirt.libvirtError:
 
 class FakeDom:
     def __init__(self, xml: str, state: MachineState, size: int = 20 * GIB,
-                 live_fails: bool = False, attach_fails: bool = False) -> None:
+                 live_fails: bool = False, attach_fails: bool = False, snapshots: int = 2,
+                 uuid: str = "u", name: str = "Debian 13") -> None:
         self.xml, self.state_value, self.size = xml, state, size
         self.live_fails, self.attach_fails = live_fails, attach_fails
+        self.snapshots, self.uuid, self.dom_name = snapshots, uuid, name
         self.attached: list[tuple[str, int]] = []
+        self.detached: list[tuple[str, int]] = []
         self.block_resized: list[int] = []
 
+    def UUIDString(self) -> str:  # noqa: N802
+        return self.uuid
+
+    def detachDeviceFlags(self, xml: str, flags: int) -> int:  # noqa: N802
+        self.detached.append((xml, flags))
+        return 0
+
     def name(self) -> str:
-        return "Debian 13"
+        return self.dom_name
 
     def snapshotNum(self, _flags: int) -> int:  # noqa: N802
-        return 2
+        return self.snapshots
 
     def XMLDesc(self, _flags: int = 0) -> str:  # noqa: N802 (nazwa z libvirt)
         return self.xml
@@ -114,8 +124,12 @@ class FakeVol:
 
 
 class FakeRaw:
-    def __init__(self, vol: FakeVol | None) -> None:
+    def __init__(self, vol: FakeVol | None, others: list[FakeDom] | None = None) -> None:
         self.vol = vol
+        self.others = others or []
+
+    def listAllDomains(self, _flags: int) -> list[FakeDom]:  # noqa: N802
+        return self.others
 
     def storageVolLookupByPath(self, _path: str) -> FakeVol:  # noqa: N802
         if self.vol is None:
@@ -124,8 +138,8 @@ class FakeRaw:
 
 
 class FakeConn:
-    def __init__(self, vol: FakeVol | None) -> None:
-        self.raw = FakeRaw(vol)
+    def __init__(self, vol: FakeVol | None, others: list[FakeDom] | None = None) -> None:
+        self.raw = FakeRaw(vol, others)
 
 
 @pytest.fixture
@@ -249,3 +263,57 @@ def test_machine_error_from_libvirt_is_wrapped() -> None:
     # call() zamienia błąd libvirt na MachineError, na którym polegają powyższe ścieżki.
     with pytest.raises(MachineError):
         machines.call("próba", lambda: (_ for _ in ()).throw(_err("x")))
+
+
+# --- odłączanie dysku ----------------------------------------------------------
+
+TWO_DISKS_XML = """<domain><devices>
+<disk type='file' device='disk'><source file='/img/deb.qcow2'/><target dev='vda' bus='virtio'/></disk>
+<disk type='file' device='disk'><source file='/img/dane.qcow2'/><target dev='vdb' bus='virtio'/></disk>
+</devices></domain>"""
+
+
+def test_removal_info(patched: dict[str, Any]) -> None:
+    patched["dom"] = FakeDom(TWO_DISKS_XML, MachineState.SHUTOFF, snapshots=0)
+    info = disks.removal_info(FakeConn(FakeVol(FakePool(GIB))), "u", "vdb")
+    assert (info.path, info.system, info.running, info.managed) == ("/img/dane.qcow2", False, False, True)
+    assert info.can_remove and info.can_delete_file
+    system = disks.removal_info(FakeConn(FakeVol(FakePool(GIB))), "u", "vda")
+    assert system.system and not system.can_remove
+
+
+def test_file_kept_when_snapshots_other_machine_or_outside_pool(patched: dict[str, Any]) -> None:
+    patched["dom"] = FakeDom(TWO_DISKS_XML, MachineState.SHUTOFF, snapshots=1)
+    assert not disks.removal_info(FakeConn(FakeVol(FakePool(GIB))), "u", "vdb").can_delete_file
+    patched["dom"] = FakeDom(TWO_DISKS_XML, MachineState.SHUTOFF, snapshots=0)
+    other = FakeDom(TWO_DISKS_XML, MachineState.SHUTOFF, uuid="inna", name="Kopia")
+    info = disks.removal_info(FakeConn(FakeVol(FakePool(GIB)), [other]), "u", "vdb")
+    assert info.used_by == ("Kopia",) and not info.can_delete_file
+    assert not disks.removal_info(FakeConn(None), "u", "vdb").can_delete_file
+
+
+def test_remove_disk_keeps_file_by_default(patched: dict[str, Any]) -> None:
+    dom = patched["dom"] = FakeDom(TWO_DISKS_XML, MachineState.SHUTOFF, snapshots=0)
+    assert disks.remove_disk(FakeConn(FakeVol(FakePool(GIB))), "u", "vdb", delete_file=False) is False
+    (xml, flags), = dom.detached
+    assert "dane.qcow2" in xml and "vdb" in xml and flags == libvirt.VIR_DOMAIN_AFFECT_CONFIG
+    assert patched["deleted"] == []
+
+
+def test_remove_disk_with_file(patched: dict[str, Any]) -> None:
+    dom = patched["dom"] = FakeDom(TWO_DISKS_XML, MachineState.SHUTOFF, snapshots=0)
+    assert disks.remove_disk(FakeConn(FakeVol(FakePool(GIB))), "u", "vdb", delete_file=True) is True
+    assert len(dom.detached) == 1 and patched["deleted"] == ["/img/dane.qcow2"]
+
+
+@pytest.mark.parametrize(("target", "state", "snapshots", "delete"), [
+    ("vdb", MachineState.RUNNING, 0, False),   # działająca maszyna
+    ("vda", MachineState.SHUTOFF, 0, False),   # dysk systemowy
+    ("vdb", MachineState.SHUTOFF, 1, True),    # plik potrzebny snapshotom
+])
+def test_remove_disk_refuses(patched: dict[str, Any], target: str, state: MachineState,
+                             snapshots: int, delete: bool) -> None:
+    dom = patched["dom"] = FakeDom(TWO_DISKS_XML, state, snapshots=snapshots)
+    with pytest.raises(MachineError):
+        disks.remove_disk(FakeConn(FakeVol(FakePool(GIB))), "u", target, delete_file=delete)
+    assert dom.detached == [] and patched["deleted"] == []

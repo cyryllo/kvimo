@@ -321,6 +321,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         cd.add_requested.connect(self._cd_add)
         self.details.disks_card.add_requested.connect(self._disk_add)
         self.details.disks_card.grow_requested.connect(self._disk_grow)
+        self.details.disks_card.remove_requested.connect(self._disk_remove)
         self.details.terminal_tab.add_serial_requested.connect(self._add_serial)
         nt = self.details.network_tab
         nt.apply_requested.connect(self._nic_apply)

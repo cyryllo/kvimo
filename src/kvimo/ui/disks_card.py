@@ -1,7 +1,7 @@
 """Karta "Dyski" na stronie "Dyski i napędy" i okno wyboru rozmiaru dysku.
 
-CO: lista dysków maszyny z przyciskiem "Powiększ…" przy każdym i "Dodaj dysk"
-na dole. Samo dodawanie i powiększanie robi okno główne (window/devices.py)
+CO: lista dysków maszyny z przyciskami "Powiększ…" i "Odłącz" przy każdym
+i "Dodaj dysk" na dole. Samo dodawanie i powiększanie robi okno główne (window/devices.py)
 w wątku tła; ta karta tylko pokazuje dane i zgłasza prośby sygnałami.
 """
 
@@ -12,7 +12,7 @@ from PyQt6.QtWidgets import (
     QHBoxLayout, QLabel, QPushButton, QSpinBox, QVBoxLayout, QWidget,
 )
 
-from kvimo.core.machines import MachineDetails
+from kvimo.core.machines import MachineDetails, MachineState
 from kvimo.ui import icons, theme
 from kvimo.ui.dialogs import _Dialog
 
@@ -59,6 +59,7 @@ class DisksCard(QWidget):
 
     add_requested = pyqtSignal()
     grow_requested = pyqtSignal(str)   # nazwa dysku w maszynie, np. "vda"
+    remove_requested = pyqtSignal(str)
 
     def __init__(self) -> None:
         super().__init__()
@@ -86,9 +87,10 @@ class DisksCard(QWidget):
                 widget.hide()
                 widget.deleteLater()
         shown = [d for d in details.disks if d.device == "disk"]
+        running = details.info.state in (MachineState.RUNNING, MachineState.PAUSED)
         if not shown:
             self._rows.addWidget(QLabel(_tr("Maszyna nie ma dysku."), objectName="muted"))
-        for disk in shown:
+        for index, disk in enumerate(shown):
             row_widget = QWidget()
             row = QHBoxLayout(row_widget)
             row.setContentsMargins(0, 0, 0, 0)
@@ -109,6 +111,21 @@ class DisksCard(QWidget):
             grow.setAccessibleName(_tr("Powiększ dysk {name}").format(name=disk.target))
             grow.clicked.connect(lambda _=False, t=disk.target: self.grow_requested.emit(t))
             row.addWidget(grow)
+            remove = QPushButton(icons.icon("trash"), "")
+            remove.setAccessibleName(_tr("Odłącz dysk {name}").format(name=disk.target))
+            # DLACZEGO te blokady: dysk systemowy jest potrzebny do startu, a dysk
+            # wyjęty spod działającego systemu grozi utratą danych.
+            if index == 0:
+                remove.setEnabled(False)
+                remove.setToolTip(_tr("To dysk z systemem maszyny. Jeśli maszyna nie jest "
+                                      "potrzebna, usuń całą maszynę."))
+            elif running:
+                remove.setEnabled(False)
+                remove.setToolTip(_tr("Wyłącz maszynę, żeby odłączyć dysk."))
+            else:
+                remove.setToolTip(_tr("Odłącz dysk"))
+            remove.clicked.connect(lambda _=False, t=disk.target: self.remove_requested.emit(t))
+            row.addWidget(remove)
             self._rows.addWidget(row_widget)
 
 

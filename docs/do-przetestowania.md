@@ -65,6 +65,7 @@ punkty usuwamy z listy (historia jest w gicie).
       i „Powiększ…” dysku C:, potem „Zarządzanie dyskami” → „Rozszerz wolumin”.
       Za dyskiem C: bywa partycja odzyskiwania, która blokuje „Rozszerz wolumin”
       (program o tym uprzedza); sprawdź, jak to wygląda w Twoim Windows 11.
+      Na koniec „Odłącz dysk” (kosz) przy dodanym dysku, przy wyłączonej maszynie.
 
 ## Obrazy płyt i napędy CD/DVD
 

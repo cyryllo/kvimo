@@ -1,8 +1,9 @@
-"""Dyski maszyny: dodanie nowego dysku i powiększenie istniejącego.
+"""Dyski maszyny: dodanie nowego dysku, powiększenie i odłączenie istniejącego.
 
 CO: nowy dysk to pusty plik qcow2 w magazynie (jak w kreatorze), podłączony
 na tej samej szynie co dysk systemowy. Powiększenie zmienia rozmiar pliku
-dysku; zmniejszania nie ma wcale.
+dysku; zmniejszania nie ma wcale. Odłączenie tylko przy wyłączonej maszynie,
+bez dysku systemowego; plik znika wyłącznie na wyraźne życzenie.
 
 DLACZEGO bez zmniejszania: system w maszynie trzyma dane także na końcu dysku,
 więc ucięcie pliku niszczy partycje. libvirt też tego nie zrobi bez osobnej
@@ -177,6 +178,101 @@ def grow_disk(conn: LibvirtConnection, uuid: str, target: str, new_bytes: int) -
         # Bez flagi SHRINK: libvirt sam odmówi zmniejszenia, gdyby coś tu było nie tak.
         call(f"Powiększenie dysku {target}", lambda: vol.resize(new_bytes, 0))
     log.info("Maszyna %s: dysk %s powiększony z %d do %d B", uuid, target, current, new_bytes)
+
+
+@dataclass(frozen=True)
+class DiskRemoval:
+    """Dane do pytania przed odłączeniem dysku i do decyzji, czy wolno usunąć plik."""
+
+    target: str
+    path: str
+    system: bool              # pierwszy dysk maszyny: z niego startuje system
+    running: bool
+    managed: bool             # plik leży w magazynie libvirt (tylko taki program usuwa)
+    snapshots: int
+    used_by: tuple[str, ...]  # inne maszyny, które mają ten sam plik
+
+    @property
+    def can_remove(self) -> bool:
+        return not self.system and not self.running
+
+    @property
+    def can_delete_file(self) -> bool:
+        """Plik wolno skasować tylko, gdy nic innego go nie potrzebuje.
+
+        DLACZEGO snapshoty blokują: przywrócenie snapshotu wraca do konfiguracji
+        z tym dyskiem; bez pliku snapshot przestałby się przywracać.
+        """
+        return self.managed and not self.used_by and self.snapshots == 0
+
+
+def _disk_elements(domain_xml: str) -> list[ET.Element]:
+    return [d for d in ET.fromstring(domain_xml).findall("./devices/disk")
+            if d.get("device") == "disk"]
+
+
+def _users_of(conn: LibvirtConnection, path: str, skip_uuid: str) -> tuple[str, ...]:
+    """Nazwy innych maszyn, które mają w konfiguracji ten sam plik dysku."""
+    flag = getattr(_libvirt(), "VIR_DOMAIN_XML_INACTIVE", 2)
+    names = []
+    for dom in call("Lista maszyn", lambda: conn.raw.listAllDomains(0)):
+        if dom.UUIDString() == skip_uuid:
+            continue
+        xml = call("Konfiguracja maszyny", lambda d=dom: d.XMLDesc(flag))
+        for disk in _disk_elements(xml):
+            src = disk.find("source")
+            if src is not None and src.get("file") == path:
+                names.append(dom.name())
+                break
+    return tuple(sorted(names))
+
+
+def removal_info(conn: LibvirtConnection, uuid: str, target: str) -> DiskRemoval:
+    """Sprawdza (tylko odczyt), czy dysk `target` można odłączyć i usunąć jego plik."""
+    libvirt = _libvirt()
+    dom = lookup(conn, uuid)
+    xml = _inactive_xml(dom)
+    path = _find_disk(xml, target)
+    first = _disk_elements(xml)[0].find("target")
+    system = first is not None and first.get("dev") == target
+    try:
+        conn.raw.storageVolLookupByPath(path)
+        managed = True
+    except libvirt.libvirtError:
+        managed = False
+    snapshots = int(call("Liczba snapshotów", lambda: dom.snapshotNum(0)))
+    return DiskRemoval(target, path, system, _running(dom), managed, snapshots,
+                       _users_of(conn, path, uuid))
+
+
+def remove_disk(conn: LibvirtConnection, uuid: str, target: str, delete_file: bool) -> bool:
+    """Odłącza dysk `target` od wyłączonej maszyny; z `delete_file` usuwa też plik.
+
+    Zwraca True, gdy plik został usunięty. Te same warunki co w removal_info
+    sprawdzamy tu jeszcze raz: stan mógł się zmienić od otwarcia pytania.
+    """
+    libvirt = _libvirt()
+    info = removal_info(conn, uuid, target)
+    if info.running:
+        raise MachineError(MachineProblem.WRONG_STATE, f"Dysk {target}: maszyna działa")
+    if info.system:
+        raise MachineError(MachineProblem.NOT_SUPPORTED, f"Dysk {target} to dysk systemowy")
+    if delete_file and not info.can_delete_file:
+        raise MachineError(MachineProblem.NOT_SUPPORTED,
+                           f"Pliku {info.path} nie wolno usunąć: {info}")
+    dom = lookup(conn, uuid)
+    element = next(d for d in _disk_elements(_inactive_xml(dom))
+                   if (t := d.find("target")) is not None and t.get("dev") == target)
+    xml = ET.tostring(element, encoding="unicode")
+    call(f"Odłączenie dysku {target}",
+         lambda: dom.detachDeviceFlags(xml, libvirt.VIR_DOMAIN_AFFECT_CONFIG))
+    log.info("Maszyna %s: odłączono dysk %s (%s)", uuid, target, info.path)
+    if not delete_file:
+        return False
+    # Najpierw odłączenie, potem plik: gdyby usuwanie się nie udało, maszyna już
+    # go nie używa, a plik po prostu zostaje.
+    storage.delete_disk(conn, info.path)
+    return True
 
 
 def free_space(conn: LibvirtConnection) -> int:
