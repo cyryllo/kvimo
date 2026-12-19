@@ -59,12 +59,6 @@ punkty usuwamy z listy (historia jest w gicie).
       maszyna widoczna w sieci domowej i z tego komputera, „Usuń most…”
       przywraca poprzednie połączenie. Kopia ustawień w `~/.config/kvimo/kopie/`.
 
-## Dyski
-
-- [ ] Okno „Dyski” w górnym pasku (od 0.5.5): plik `Windows-11-2.qcow2` po odłączonym
-      dysku jest „nieużywany”; „Usuń dysk” go kasuje. Dysk systemowy Windows ma
-      „używa: Windows 11” i nie da się go usunąć.
-
 ## Obrazy płyt i napędy CD/DVD
 
 - [ ] Zmiana płyty w działającym Windows (np. włożenie virtio-win po instalacji).
