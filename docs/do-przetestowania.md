@@ -61,11 +61,6 @@ punkty usuwamy z listy (historia jest w gicie).
 
 ## Dyski
 
-- [ ] Ustawienia → Dyski i napędy → „Dodaj dysk” w działającej maszynie z Linuksem:
-      dysk widać w maszynie od razu (np. w programie „Dyski”), komunikat podpowiada
-      utworzenie partycji.
-- [ ] „Powiększ…” przy dysku systemowym, potem powiększenie partycji w maszynie
-      według podpowiedzi (Linux: Dyski / Menedżer partycji KDE / GParted).
 - [ ] **Windows 11**: „Dodaj dysk” (SATA, widoczny po ponownym uruchomieniu)
       i „Powiększ…” dysku C:, potem „Zarządzanie dyskami” → „Rozszerz wolumin”.
       Za dyskiem C: bywa partycja odzyskiwania, która blokuje „Rozszerz wolumin”
