@@ -191,6 +191,7 @@ class GrowRoom:
     current_bytes: int
     free_bytes: int | None   # wolne miejsce w magazynie dysku; None: plik poza magazynem
     running: bool
+    snapshots: int = 0       # po przywróceniu starszego snapshotu dysk wraca do starego rozmiaru
 
     @property
     def possible(self) -> bool:
@@ -212,4 +213,5 @@ def grow_room(conn: LibvirtConnection, uuid: str, target: str) -> GrowRoom:
     if vol is not None:
         pool = call("Magazyn dysku", vol.storagePoolLookupByVolume)
         free = int(call("Wolne miejsce w magazynie", lambda: pool.info()[3]))
-    return GrowRoom(current, free, _running(dom))
+    snapshots = int(call("Liczba snapshotów", lambda: dom.snapshotNum(0)))
+    return GrowRoom(current, free, _running(dom), snapshots)

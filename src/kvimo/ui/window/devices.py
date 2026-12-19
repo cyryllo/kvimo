@@ -1,4 +1,4 @@
-"""Urządzenia i dodatki maszyny: USB, terminal, napędy CD/DVD, wspólne foldery,
+"""Urządzenia i dodatki maszyny: USB, terminal, dyski, napędy CD/DVD, wspólne foldery,
 kanały agentów (schowek).
 
 Część okna głównego (MainWindow dziedziczy tę klasę). Metody korzystają z pól
@@ -14,9 +14,9 @@ import os
 
 from PyQt6.QtCore import pyqtSlot, QCoreApplication
 
-from kvimo.core import guest, isos, networks, settings, shares, terminal, usb
+from kvimo.core import disks, guest, isos, networks, settings, shares, terminal, usb
 from kvimo.core.machines import MachineDetails, MachineState
-from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
+from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, InfoDialog, show_error
 
 log = logging.getLogger(__name__)
 
@@ -201,6 +201,117 @@ class DevicesMixin:
 
         self.run_task(lambda: isos.remove_drive(conn, uuid, target), done,
                       lambda exc: show_error(self, exc, _tr("Nie udało się usunąć napędu")))
+
+    # --- dyski: dodawanie i powiększanie -----------------------------------------
+    # Każdy krok libvirt idzie w wątku tła: najpierw odczyt wolnego miejsca, potem
+    # okno z rozmiarem, na końcu sama zmiana i podpowiedź, co zrobić w maszynie.
+
+    def _disk_windows(self, uuid: str) -> bool:
+        details = self._details_cache.get(uuid)
+        return bool(details is not None and details.is_windows)
+
+    def _disk_add(self) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: disks.free_space(conn), lambda free: self._disk_add_ask(uuid, free),
+                      lambda exc: show_error(self, exc, _tr("Nie udało się sprawdzić wolnego miejsca")))
+
+    def _disk_add_ask(self, uuid: str, free: int) -> None:
+        from kvimo.ui.disks_card import DiskSizeDialog
+
+        conn = self._connection
+        if conn is None or self.details.info is None or self.details.info.uuid != uuid:
+            return
+        max_gib = free // disks.GIB
+        if max_gib < 1:
+            ErrorDialog(self, _tr("Za mało miejsca na nowy dysk"),
+                        _tr("W magazynie dysków maszyn zostało mniej niż 1 GB. Zwolnij miejsce "
+                            "na dysku komputera i spróbuj ponownie.")).exec()
+            return
+        dialog = DiskSizeDialog(
+            self, _tr("Dodaj dysk"),
+            _tr("Nowy, pusty dysk dla maszyny {name}.").format(name=self.details.info.name),
+            minimum=1, maximum=max_gib, value=min(20, max_gib), confirm_text=_tr("Dodaj dysk"),
+            note=_tr("Plik dysku rośnie w miarę zapełniania, więc na początku zajmuje mało "
+                     "miejsca. Wolne miejsce na dyski maszyn: {free} GB.").format(free=max_gib))
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        size = dialog.value_gib()
+        windows = self._disk_windows(uuid)
+
+        def done(needs_restart: bool) -> None:
+            from kvimo.ui.disks_card import partition_hint
+
+            self._load_details(uuid)
+            body = partition_hint(windows, new_disk=True)
+            if needs_restart:
+                body = _tr("Maszyna zobaczy dysk po ponownym uruchomieniu (wyłącz ją "
+                           "i uruchom znowu).") + "\n\n" + body
+            InfoDialog(self, _tr("Dysk dodany"), body).exec()
+
+        self.run_task(lambda: disks.add_disk(conn, uuid, size), done,
+                      lambda exc: show_error(self, exc, _tr("Nie udało się dodać dysku")))
+
+    def _disk_grow(self, target: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: disks.grow_room(conn, uuid, target),
+                      lambda room: self._disk_grow_ask(uuid, target, room),
+                      lambda exc: show_error(self, exc, _tr("Nie udało się sprawdzić dysku")))
+
+    def _disk_grow_ask(self, uuid: str, target: str, room: disks.GrowRoom) -> None:
+        from kvimo.ui.disks_card import DiskSizeDialog
+        from kvimo.ui.vm_details import size_text
+
+        conn = self._connection
+        if conn is None or self.details.info is None or self.details.info.uuid != uuid:
+            return
+        if not room.possible:
+            ErrorDialog(self, _tr("Tego dysku nie da się powiększyć przy wyłączonej maszynie"),
+                        _tr("Plik dysku leży poza magazynem dysków maszyn. Uruchom maszynę "
+                            "i spróbuj ponownie: działającej maszynie dysk powiększy się od razu.")
+                        ).exec()
+            return
+        # Pełne GB: najmniej o 1 GB więcej niż teraz (zaokrąglone w górę), najwięcej
+        # tyle, ile mieści magazyn. Plik poza magazynem (działająca maszyna): bez
+        # znanego limitu, więc rozsądny sufit 1 TB więcej.
+        current_gib = -(-room.current_bytes // disks.GIB)
+        minimum = current_gib + 1 if room.current_bytes % disks.GIB == 0 else current_gib
+        extra = room.free_bytes if room.free_bytes is not None else 1024 * disks.GIB
+        maximum = (room.current_bytes + extra) // disks.GIB
+        if maximum < minimum:
+            ErrorDialog(self, _tr("Za mało miejsca, żeby powiększyć dysk"),
+                        _tr("W magazynie dysków maszyn zostało za mało miejsca. Zwolnij miejsce "
+                            "na dysku komputera i spróbuj ponownie.")).exec()
+            return
+        note = _tr("Rozmiar można tylko zwiększyć. Zmniejszyć się go nie da, bo grozi to "
+                   "utratą danych.")
+        if room.snapshots:
+            note += " " + _tr("Ta maszyna ma snapshoty: przywrócenie wcześniejszego snapshotu "
+                              "przywróci też poprzedni rozmiar dysku.")
+        dialog = DiskSizeDialog(
+            self, _tr("Powiększ dysk {name}").format(name=target),
+            _tr("Teraz dysk ma {size}.").format(size=size_text(room.current_bytes)),
+            minimum=minimum, maximum=maximum, value=min(maximum, current_gib + 10),
+            confirm_text=_tr("Powiększ"), note=note)
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        new_bytes = dialog.value_gib() * disks.GIB
+        windows = self._disk_windows(uuid)
+
+        def done(_r: object) -> None:
+            from kvimo.ui.disks_card import partition_hint
+
+            self._load_details(uuid)
+            InfoDialog(self, _tr("Dysk powiększony"), partition_hint(windows, new_disk=False)).exec()
+
+        self.run_task(lambda: disks.grow_disk(conn, uuid, target, new_bytes), done,
+                      lambda exc: (show_error(self, exc, _tr("Nie udało się powiększyć dysku")),
+                                   self._load_details(uuid)))
 
     # --- wspólne foldery --------------------------------------------------------
 

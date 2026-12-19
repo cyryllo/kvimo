@@ -20,6 +20,7 @@ from PyQt6.QtWidgets import (
 from kvimo.core.builder import MAX_NAME, PROFILES, HostResources, name_problem, resource_limits
 from kvimo.core.machines import MachineDetails, MachineState
 from kvimo.ui import icons, theme
+from kvimo.ui.disks_card import DisksCard
 from kvimo.ui.vm_summary import (
     PAGE_DISPLAY, PAGE_GENERAL, PAGE_GUEST, PAGE_NETWORK, PAGE_SHARES, PAGE_STORAGE, PAGE_SYSTEM,
     PAGE_USB, os_name,
@@ -227,32 +228,21 @@ class SystemPage(QWidget):
 
 
 class StoragePage(QWidget):
-    """Dyski (tylko do odczytu) i napędy CD/DVD (karta z panelu maszyny)."""
+    """Dyski (dodawanie, powiększanie) i napędy CD/DVD: obie karty z panelu maszyny."""
 
-    def __init__(self, cd_card: QWidget) -> None:
+    def __init__(self, disks_card: DisksCard, cd_card: QWidget) -> None:
         super().__init__()
         page, col = _page()
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 0, 0, 0)
         outer.addWidget(page)
-        self.disks = QLabel(objectName="cardBody")
-        self.disks.setWordWrap(True)
-        self.disks.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
-        col.addWidget(self.disks)
+        self.disks_card = disks_card
+        col.addWidget(disks_card)
         col.addWidget(cd_card)
         col.addStretch(1)
 
     def set_details(self, details: MachineDetails) -> None:
-        from kvimo.ui.vm_details import size_text
-
-        lines = []
-        for d in details.disks:
-            if d.device != "disk":
-                continue
-            size = size_text(d.capacity_bytes) if d.capacity_bytes else "—"
-            lines.append(_tr("Dysk {name}: {size}\n{path}").format(name=d.target, size=size,
-                                                                   path=d.path))
-        self.disks.setText("\n\n".join(lines) or _tr("Maszyna nie ma dysku."))
+        self.disks_card.set_details(details)
 
 
 class MachineSettingsDialog(QDialog):

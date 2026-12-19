@@ -71,6 +71,9 @@ class FakeDom:
     def name(self) -> str:
         return "Debian 13"
 
+    def snapshotNum(self, _flags: int) -> int:  # noqa: N802
+        return 2
+
     def XMLDesc(self, _flags: int = 0) -> str:  # noqa: N802 (nazwa z libvirt)
         return self.xml
 
@@ -238,7 +241,7 @@ def test_grow_file_outside_pool(patched: dict[str, Any]) -> None:
 def test_grow_room(patched: dict[str, Any]) -> None:
     patched["dom"] = FakeDom(LINUX_XML, MachineState.SHUTOFF, size=20 * GIB)
     room = disks.grow_room(FakeConn(FakeVol(FakePool(free=50 * GIB))), "u", "vda")
-    assert room == disks.GrowRoom(20 * GIB, 50 * GIB, running=False)
+    assert room == disks.GrowRoom(20 * GIB, 50 * GIB, running=False, snapshots=2)
     assert disks.grow_room(FakeConn(None), "u", "vda").free_bytes is None
 
 

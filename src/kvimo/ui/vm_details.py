@@ -349,6 +349,7 @@ class VmDetails(QWidget):
         # Strony okna ustawień (te same widżety, które wcześniej były kartami i zakładkami).
         from kvimo.ui.graphics_card import GraphicsCard
         from kvimo.ui.iso_library import CdDrivesCard
+        from kvimo.ui.disks_card import DisksCard
         from kvimo.ui.machine_settings import (
             GeneralPage, MachineSettingsDialog, StoragePage, SystemPage,
         )
@@ -358,7 +359,8 @@ class VmDetails(QWidget):
         self.system_page.save_requested.connect(self.resources_change_requested)
         self.graphics_card = GraphicsCard()
         self.cd_card = CdDrivesCard()
-        self.storage_page = StoragePage(self.cd_card)
+        self.disks_card = DisksCard()
+        self.storage_page = StoragePage(self.disks_card, self.cd_card)
         self.network_tab = NetworkTab()
         self.usb_tab = UsbTab()
         self.usb_tab.list.toggled.connect(self.usb_toggled)

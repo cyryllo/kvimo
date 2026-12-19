@@ -134,6 +134,19 @@ class ErrorDialog(_Dialog):
         self._fit_height()
 
 
+class InfoDialog(_Dialog):
+    """Informacja po udanej akcji, np. co jeszcze zrobić w systemie maszyny."""
+
+    def __init__(self, parent: QWidget | None, title: str, body: str) -> None:
+        super().__init__(parent, title, body)
+        close = QPushButton(self.tr("Zamknij"))
+        close.setProperty("primary", True)
+        close.setDefault(True)
+        close.clicked.connect(self.accept)
+        self._buttons.addWidget(close)
+        self._finish_layout()
+
+
 def show_error(parent: QWidget | None, exc: Exception, action: str = "") -> None:
     """Pokazuje błąd z core jako zrozumiałe zdanie. `action` to np. "Nie udało się uruchomić"."""
     title, hint = describe_error(exc)
