@@ -271,7 +271,7 @@ Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi
 | Przywracanie maszyn po restarcie komputera | Maszyny, które działały przed wyłączeniem, wracają w tym samym stanie (`libvirt-guests`: ON_SHUTDOWN=suspend, ON_BOOT=start; zmiana pliku w /etc, więc przez polkit z podglądem i cofaniem) | Średnia |
 | Import z VirtualBoxa (VDI, OVA) | Łatwa przesiadka dla użytkowników | Średnia |
 | Wbudowana konsola w oknie programu | Jedno okno zamiast dwóch. Usuwa też wady virt-viewera: pasek w pełnym ekranie z motywem Breeze ma przy najechaniu za duże, ucinane przyciski (sprawdzone 18.12.2026, motyw Adwaita nie pomaga) | Średnia |
-| Import i eksport w formacie Proxmoxa | Przenoszenie maszyn laptop - serwer | Średnia |
+| Import i eksport w formacie Proxmoxa | Przenoszenie maszyn laptop - serwer. **Najpierw import** (zaczynamy, gdy RX 570 trafi do desktopa; pierwsza maszyna: Windows 11 z oddaną kartą). Kreator „Importuj maszynę”: plik `qm config` (`.conf`) + dysk `.qcow2` przygotowany według [docs/help/proxmox_PL.md](help/proxmox_PL.md). Z `.conf`: procesory, pamięć, UEFI/BIOS, typ dysku (SCSI z virtio-scsi zostaje, bo Windows ma tylko ten sterownik), karta sieciowa z MAC, `smbios1` uuid jako UUID maszyny (aktywacja Windows). Pomijane z ostrzeżeniem: `hostpci`, `usb`, `efidisk0`, `tpmstate0` (nowe UEFI z kluczami MS i nowy TPM). Ten sam kreator bez `.conf` posłuży do samych dysków (VDI, VMDK, VHDX). Kopie `vzdump` (`.vma.zst`) i pobieranie przez SSH później | Średnia |
 | Kontenery LXC obok maszyn | Lekkie środowiska bez pełnej wirtualizacji | Średnia |
 | Tryb bez uprawnień (`qemu:///session`) | Działa bez grupy `libvirt` | Średnia |
 | Looking Glass przy pass-through | Obraz z oddanej karty w oknie na hoście | Wysoka |
