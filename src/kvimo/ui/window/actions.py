@@ -101,6 +101,8 @@ class ActionsMixin:
         if action not in simple:
             log.warning("Nieznana akcja %s", action)
             return
+        if action in ("reset", "force_off") and not self._confirm_force(info, action):
+            return
         fn, failure = simple[action]
 
         def done(_result: object) -> None:
@@ -115,6 +117,20 @@ class ActionsMixin:
 
         # Nowy stan przyjdzie zdarzeniem libvirt, więc tutaj tylko błędy.
         self.run_task(lambda: fn(conn, uuid), done, lambda exc: show_error(self, exc, failure))
+
+    def _confirm_force(self, info: MachineInfo, action: str) -> bool:
+        """Wymuszenie działa jak wyjęcie wtyczki, więc nie może pójść z jednego kliknięcia."""
+        if action == "reset":
+            title = _tr("Wymusić ponowne uruchomienie „{name}”?")
+            button = _tr("Wymuś ponowne uruchomienie")
+        else:
+            title = _tr("Wymusić wyłączenie „{name}”?")
+            button = _tr("Wymuś wyłączenie")
+        dialog = ConfirmDialog(
+            self, title.format(name=info.name),
+            _tr("Zadziała od razu, jak odłączenie prądu. Niezapisane dane w maszynie "
+                "przepadną."), button, danger=True)
+        return dialog.exec() == dialog.DialogCode.Accepted
 
     # --- menu pod prawym przyciskiem na liście ------------------------------------
 
@@ -299,6 +315,16 @@ class ActionsMixin:
         self.run_task(lambda: machines.set_autostart(conn, uuid, enabled),
                       lambda _r: self._load_details(uuid),
                       lambda exc: (show_error(self, exc, _tr("Nie udało się zmienić ustawienia")),
+                                   self._load_details(uuid)))
+
+    def _set_note(self, text: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: machines.set_note(conn, uuid, text),
+                      lambda _r: self._load_details(uuid),
+                      lambda exc: (show_error(self, exc, _tr("Nie udało się zapisać notatki")),
                                    self._load_details(uuid)))
 
     def _delete(self, conn: LibvirtConnection, info: MachineInfo) -> None:

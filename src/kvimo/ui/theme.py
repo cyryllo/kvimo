@@ -102,6 +102,7 @@ class Metrics:
     summary_max_width: int = 760     # lista parametrów w widoku Szczegóły
     summary_two_columns_width: int = 900   # od tej szerokości Szczegóły w dwóch kolumnach
     steps_width: int = 720                 # okno z instrukcją krok po kroku (np. dysk w Windows)
+    note_height: int = 110                 # pole notatki przy maszynie (ok. 4 linie)
     steps_height: int = 400                # pole z tą instrukcją
     settings_nav_width: int = 240    # lista stron w oknie ustawień maszyny
 
@@ -450,7 +451,13 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         border-radius: {m.radius_button}px;
         background: {p.surface};
     }}
-    QLineEdit:focus, QComboBox:focus {{ border-color: {p.accent}; }}
+    QPlainTextEdit#note {{
+        padding: 6px;
+        border: 1px solid {p.control_border};
+        border-radius: {m.radius_button}px;
+        background: {p.surface};
+    }}
+    QLineEdit:focus, QComboBox:focus, QPlainTextEdit#note:focus {{ border-color: {p.accent}; }}
     QCheckBox {{ spacing: 8px; }}
     QProgressBar {{
         border: 1px solid {p.border};

@@ -14,7 +14,7 @@ from collections.abc import Callable
 from PyQt6.QtCore import QCoreApplication, QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QCheckBox, QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
+    QPlainTextEdit, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
 from kvimo.core.builder import MAX_NAME, HostResources, name_problem, profile_for, resource_limits
@@ -52,6 +52,7 @@ class GeneralPage(QWidget):
 
     rename_requested = pyqtSignal(str)
     autostart_requested = pyqtSignal(bool)
+    note_requested = pyqtSignal(str)
 
     def __init__(self) -> None:
         super().__init__()
@@ -96,15 +97,42 @@ class GeneralPage(QWidget):
         self.autostart_note = QLabel(objectName="cardNote")
         self.autostart_note.setWordWrap(True)
         col.addWidget(self.autostart_note)
+        col.addSpacing(8)
+        col.addWidget(QLabel(_tr("Notatka"), objectName="rowLabel"))
+        self.note = QPlainTextEdit(objectName="note")
+        self.note.setPlaceholderText(_tr("np. do czego jest ta maszyna, login, adres"))
+        self.note.setTabChangesFocus(True)
+        self.note.setMaximumHeight(theme.METRICS.note_height)
+        self.note.textChanged.connect(self._update_note)
+        col.addWidget(self.note)
+        note_row = QHBoxLayout()
+        hint = QLabel(_tr("Nie wpisuj tu haseł: notatkę widzi każdy, kto zarządza maszynami "
+                          "na tym komputerze."), objectName="cardNote")
+        hint.setWordWrap(True)
+        note_row.addWidget(hint, 1)
+        self.b_note = QPushButton(_tr("Zapisz notatkę"))
+        self.b_note.clicked.connect(self._save_note)
+        note_row.addWidget(self.b_note)
+        col.addLayout(note_row)
+        self._saved_note = ""
         col.addStretch(1)
         self._details: MachineDetails | None = None
 
     def set_details(self, details: MachineDetails) -> None:
         changed = (self._details is None or self._details.info.uuid != details.info.uuid
                    or self._details.info.name != details.info.name)
+        other_machine = self._details is None or self._details.info.uuid != details.info.uuid
         self._details = details
         if changed:
             self.name.setText(details.info.name)
+        # Dane przychodzą co kilka sekund: nie nadpisujemy tego, co użytkownik właśnie pisze.
+        if other_machine or self.note.toPlainText().strip() == self._saved_note:
+            self._saved_note = details.note
+            if self.note.toPlainText().strip() != details.note:
+                self.note.setPlainText(details.note)
+        elif self.note.toPlainText().strip() == details.note:
+            self._saved_note = details.note   # właśnie zapisana
+        self._update_note()
         self.values["os"].setText(os_name(details.os_id))
         self.values["uuid"].setText(details.info.uuid)
         self.autostart.setChecked(details.autostart)
@@ -115,6 +143,14 @@ class GeneralPage(QWidget):
             _tr("Maszyna włączy się sama po starcie komputera, także gdy "
                 "Kvimo jest zamknięte. Możesz to zmienić w każdej chwili."))
         self._update()
+
+    def _update_note(self) -> None:
+        self.b_note.setEnabled(self._details is not None
+                               and self.note.toPlainText().strip() != self._saved_note)
+
+    def _save_note(self) -> None:
+        self.b_note.setEnabled(False)
+        self.note_requested.emit(self.note.toPlainText().strip())
 
     def _problem(self) -> str:
         from kvimo.ui.wizard_new_vm import name_problem_text

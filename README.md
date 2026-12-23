@@ -63,7 +63,10 @@ do that.
   Kvimo is closed (Settings → General).
 - Start, pause, restart and shut down (also forced) from a button bar,
   deleting with a question whether to remove the disk. The same actions are in
-  the right-click menu on the machine list.
+  the right-click menu on the machine list. Forced actions ask first, because
+  unsaved work in the machine would be lost.
+- Search above the machine list (Ctrl+F) and a **note** on each machine, for
+  example what it is for (Settings → General).
 - The machine's screen in its own window (virt-viewer), with a hint on how to
   get your mouse and keyboard back to your computer and what the buttons on
   that window's bar do (always at hand in the "⋯" menu → "Help: screen window").

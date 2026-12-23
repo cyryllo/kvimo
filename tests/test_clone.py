@@ -470,3 +470,89 @@ def test_right_click_menu(window: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     assert calls == [("r", "pause")]
     for state in MachineState:                      # każdy stan ma swoje menu
         window._build_machine_menu(MachineInfo("x", "X", state, 1, 1))
+
+
+# --- wymuszenia, szukanie, notatka -------------------------------------------------------
+
+def test_force_asks_first(window: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvimo.ui.dialogs import ConfirmDialog
+
+    window.machine_list.upsert(MachineInfo("r", "Działa", MachineState.RUNNING, 1, 1024))
+    window.pending.clear()
+    answer, titles = [0], []
+    monkeypatch.setattr(ConfirmDialog, "exec",
+                        lambda self: titles.append(self.windowTitle()) or answer[0])
+    for action in ("reset", "force_off"):
+        window.run_action("r", action)
+    assert len(titles) == 2 and not window.pending     # Anuluj: nic się nie dzieje
+    window.run_action("r", "shutdown")                 # zwykłe wyłączenie bez pytania
+    assert len(titles) == 2 and len(window.pending) == 1
+    answer[0] = 1
+    window.run_action("r", "force_off")
+    assert len(window.pending) == 2
+
+
+def test_search(window: Any) -> None:
+    ml = window.machine_list
+    ml.upsert(MachineInfo("w", "Windows 11", MachineState.SHUTOFF, 1, 1024))
+    ml.upsert(MachineInfo("t", "Łódź wzorzec", MachineState.SHUTOFF, 1, 1024, True))
+
+    def shown() -> set[str]:
+        return {u for u in ml.uuids() if not ml._items[u].isHidden()}
+
+    assert shown() == {"u1", "w", "t"}
+    ml.search.setText(" WIN ")
+    assert shown() == {"w"} and ml._templates_label.isHidden()
+    ml.search.returnPressed.emit()
+    assert ml.current_uuid() == "w"
+    ml.upsert(MachineInfo("n", "Nowa", MachineState.SHUTOFF, 1, 1024))   # doszła w trakcie
+    assert shown() == {"w"}
+    ml.search.setText("łódź")
+    assert shown() == {"t"} and not ml._templates_label.isHidden()
+    ml.search.setText("xyz")
+    assert shown() == set() and not ml._nothing.isHidden()
+    ml.search.returnPressed.emit()
+    assert ml.current_uuid() == "w"                    # nic nie znaleziono: wybór zostaje
+    ml.select("n")                                     # program wybiera ukrytą: szukanie znika
+    assert ml.search.text() == "" and len(shown()) == 4
+
+
+def test_note_roundtrip(conn: LibvirtConnection) -> None:
+    uuid = _uuid(conn)
+    assert machines.get_details(conn, uuid).note == ""
+    machines.set_note(conn, uuid, " Serwer <test> & \x1b\ndruga linia ")
+    assert machines.get_details(conn, uuid).note == "Serwer <test> & \ndruga linia"
+    dom = conn.raw.lookupByUUIDString(uuid)
+    dom.create()
+    machines.set_note(conn, uuid, "nowa")              # także na działającej, od razu widoczna
+    assert machines.get_details(conn, uuid).note == "nowa"
+    dom.destroy()
+    assert machines.get_details(conn, uuid).note == "nowa"
+    machines.set_note(conn, uuid, "")
+    assert machines.get_details(conn, uuid).note == ""
+
+
+def test_note_editor_keeps_unsaved_text(window: Any) -> None:
+    window._on_selected("u1")
+    info = window.machine_list.info("u1")
+    page = window.details.general_page
+    saved: list[str] = []
+    window.details.note_requested.disconnect()
+    window.details.note_requested.connect(saved.append)
+
+    def refresh(note: str) -> None:
+        window.details.set_details(MachineDetails(info, (), (), True, False, None, note=note))
+
+    refresh("stara")
+    assert page.note.toPlainText() == "stara" and not page.b_note.isEnabled()
+    page.note.setPlainText("w trakcie pisania")
+    refresh("stara")                                   # odświeżenie co 5 s nie kasuje tekstu
+    assert page.note.toPlainText() == "w trakcie pisania" and page.b_note.isEnabled()
+    page.b_note.click()
+    assert saved == ["w trakcie pisania"]
+    refresh("w trakcie pisania")
+    assert not page.b_note.isEnabled()
+    general = window.details.summary.sections["general"]
+    assert "w trakcie pisania" in general.values()
+    refresh("a\nb\nc\nd\ne")
+    assert "a\nb\nc\nd…" in general.values()            # długa skrócona w Szczegółach

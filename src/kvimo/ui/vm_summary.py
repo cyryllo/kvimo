@@ -29,6 +29,8 @@ PAGE_USB = "usb"
 PAGE_SHARES = "shares"
 PAGE_GUEST = "guest"
 
+NOTE_LINES, NOTE_CHARS = 4, 200   # ile notatki widać w Szczegółach; cała jest w ustawieniach
+
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("summary", text)
@@ -231,7 +233,16 @@ class SummaryView(QScrollArea):
             (_tr("System"), os_name(self._details.os_id) if self._is(info) else "—"),
             (_tr("Stan"), state_text),
             (_tr("Start z komputerem"), self._autostart_text(info)),
+            *self._note_rows(info),
         ])
+
+    def _note_rows(self, info: MachineInfo) -> list[tuple[str, str]]:
+        """Notatka, jeśli jest; długa skrócona, żeby nie rozpychała ramki."""
+        note = self._details.note if self._is(info) else ""
+        if not note:
+            return []
+        short = "\n".join(note.splitlines()[:NOTE_LINES])[:NOTE_CHARS].rstrip()
+        return [(_tr("Notatka"), short if short == note else short + "…")]
 
     def _autostart_text(self, info: MachineInfo) -> str:
         if not self._is(info):

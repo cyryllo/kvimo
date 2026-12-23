@@ -72,7 +72,8 @@ def vm(window: MainWindow) -> Iterator[str]:
     dom.undefine()
 
 
-def test_list_follows_events(app: QApplication, window: MainWindow, vm: str) -> None:
+def test_list_follows_events(app: QApplication, window: MainWindow, vm: str,
+                             monkeypatch: pytest.MonkeyPatch) -> None:
     # Nowa maszyna pojawia się na liście sama, ze zdarzenia "dodano".
     assert wait_until(app, lambda: window.machine_list.info(vm) is not None)
     window.machine_list.select(vm)
@@ -88,6 +89,9 @@ def test_list_follows_events(app: QApplication, window: MainWindow, vm: str) -> 
     assert wait_until(app, lambda: window.details.summary.screen.pixmap() is not None
                       and not window.details.summary.screen.pixmap().isNull())
 
+    # Wymuszenie najpierw pyta; w teście odpowiadamy „tak”.
+    monkeypatch.setattr("kvimo.ui.window.actions.ConfirmDialog.exec",
+                        lambda dialog: dialog.DialogCode.Accepted)
     window.details.action_requested.emit("force_off")
     assert wait_until(app, lambda: window.machine_list.info(vm).state is MachineState.SHUTOFF)
 

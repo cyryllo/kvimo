@@ -44,26 +44,42 @@
   <context>
     <name>MachineList</name>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_list.py" line="155" />
+      <location filename="../../../src/kvimo/ui/machine_list.py" line="167" />
       <source>MASZYNY</source>
       <translation>MACHINES</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_list.py" line="165" />
+      <location filename="../../../src/kvimo/ui/machine_list.py" line="180" />
       <source>SZABLONY</source>
       <translation>TEMPLATES</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/machine_list.py" line="161" />
+      <source>Skrót: {keys}. Enter wybiera pierwszą znalezioną.</source>
+      <translation>Shortcut: {keys}. Enter selects the first match.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/machine_list.py" line="156" />
+      <location filename="../../../src/kvimo/ui/machine_list.py" line="157" />
+      <source>Szukaj maszyny</source>
+      <translation>Find a machine</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/machine_list.py" line="168" />
+      <source>Żadna maszyna nie pasuje.</source>
+      <translation>No machine matches.</translation>
     </message>
   </context>
   <context>
     <name>MainWindow</name>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="431" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="436" />
       <source>Adres połączenia: {uri}</source>
       <translation>Connection address: {uri}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="429" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="531" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="434" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="536" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="51" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="60" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="142" />
@@ -71,17 +87,17 @@
       <translation>Not connected</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="448" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="453" />
       <source>Brak uprawnień do zarządzania maszynami</source>
       <translation>No permission to manage machines</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="444" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="449" />
       <source>Brakuje biblioteki libvirt dla Pythona</source>
       <translation>The libvirt library for Python is missing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="249" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="265" />
       <source>Brakuje programu do wyświetlania ekranu</source>
       <translation>The screen viewer program is missing</translation>
     </message>
@@ -107,7 +123,7 @@
       <translation>Add me to the libvirt group…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="449" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="454" />
       <source>Dodaj swoje konto do grupy libvirt, a potem wyloguj się i zaloguj ponownie:
 sudo usermod -aG libvirt $USER</source>
       <translation>Add your account to the libvirt group, then log out and log in again:
@@ -150,17 +166,17 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>The folder is saved in the machine settings. It will appear in the machine after a restart (shut the machine down and start it again).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="203" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="219" />
       <source>Instalator Windows prosi o naciśnięcie klawisza, żeby uruchomić się z płyty. Kvimo zrobi to za Ciebie, poczekaj kilka sekund.</source>
       <translation>The Windows installer asks for a key press to start from the disc. Kvimo will do it for you, wait a few seconds.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="211" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="227" />
       <source>Instalator Windows uruchamia się z płyty.</source>
       <translation>The Windows installer is starting from the disc.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="214" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="230" />
       <source>Instalator nie uruchomił się z płyty. Wymuś wyłączenie maszyny i uruchom ją ponownie. Jeśli to nie pomoże, otwórz ekran i naciśnij dowolny klawisz, gdy zobaczysz „Press any key to boot from CD or DVD”.</source>
       <translation>The installer did not start from the disc. Force the machine off and start it again. If that does not help, open the screen and press any key when you see “Press any key to boot from CD or DVD”.</translation>
     </message>
@@ -175,12 +191,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>NetworkManager does not manage the {iface} card, so Kvimo will not create a bridge.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="368" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="373" />
       <source>Kliknij "Nowa maszyna" na górze okna. Wystarczy plik ISO z instalatorem systemu.</source>
       <translation>Click "New machine" at the top of the window. All you need is an ISO file with a system installer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="534" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="539" />
       <source>Kliknij "Spróbuj ponownie", gdy usługa znów działa.</source>
       <translation>Click "Try again" once the service is running again.</translation>
     </message>
@@ -195,12 +211,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Click “Restart Kvimo”. Other programs will see the group after you log in again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="675" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="680" />
       <source>Kliknij „Uruchom”, żeby ją włączyć.</source>
       <translation>Click “Start” to turn it on.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="145" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="161" />
       <source>Klonuj…</source>
       <translation>Clone…</translation>
     </message>
@@ -225,12 +241,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Copy of /etc/group: {path}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="729" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="734" />
       <source>Kvimo działa dalej w zasobniku systemowym. Kliknij ikonę, żeby wrócić, albo wybierz z jej menu „Zakończ”.</source>
       <translation>Kvimo keeps running in the system tray. Click the icon to come back, or choose “Quit” from its menu.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="442" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="447" />
       <source>Kvimo działa na Linuksie z KVM. Tutaj możesz tylko obejrzeć okno programu.</source>
       <translation>Kvimo runs on Linux with KVM. Here you can only look at the program window.</translation>
     </message>
@@ -240,7 +256,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Kvimo can add the account to the group (the system will ask for the password once). You can also do it yourself:</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="441" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="446" />
       <source>Kvimo nie działa na tym systemie</source>
       <translation>Kvimo does not work on this system</translation>
     </message>
@@ -280,7 +296,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>The machine will lose its connection through this card.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="342" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="368" />
       <source>Maszyna usunięta, ale nie wszystkie dyski</source>
       <translation>Machine deleted, but not all of its disks</translation>
     </message>
@@ -290,7 +306,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>The machine will go back to the state it was in when the snapshot was taken. Everything that changed since then will be lost, unless you take a new snapshot first.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="317" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="343" />
       <source>Maszyna zniknie z listy razem ze snapshotami. Pliki dysków zostaną (znajdziesz je w oknie „Dyski” w górnym pasku), chyba że zaznaczysz pole poniżej. Tego nie da się cofnąć.</source>
       <translation>The machine will disappear from the list together with its snapshots. The disk files stay (you will find them in the "Disks" window in the top bar) unless you tick the box below. This cannot be undone.</translation>
     </message>
@@ -315,7 +331,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>The machine “{name}” is ready.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="668" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="673" />
       <source>Maszyna „{name}” wyłączyła się awaryjnie.</source>
       <translation>Machine “{name}” stopped unexpectedly.</translation>
     </message>
@@ -360,7 +376,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>There is no “default” virtual network, so machines will have no internet. Kvimo can create it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="367" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="372" />
       <source>Nie masz jeszcze żadnej maszyny</source>
       <translation>You don't have any machines yet</translation>
     </message>
@@ -400,7 +416,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not add the drive</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="581" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="586" />
       <source>Nie udało się odczytać listy maszyn</source>
       <translation>Could not read the list of machines</translation>
     </message>
@@ -415,7 +431,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not detach the disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="252" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="268" />
       <source>Nie udało się otworzyć ekranu maszyny</source>
       <translation>Could not open the machine screen</translation>
     </message>
@@ -435,7 +451,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not enlarge the disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="455" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="460" />
       <source>Nie udało się połączyć z libvirt</source>
       <translation>Could not connect to libvirt</translation>
     </message>
@@ -461,7 +477,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not check the free space</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="190" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="206" />
       <source>Nie udało się uruchomić maszyny</source>
       <translation>Could not start the machine</translation>
     </message>
@@ -482,7 +498,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not remove the card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="348" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="374" />
       <source>Nie udało się usunąć maszyny</source>
       <translation>Could not delete the machine</translation>
     </message>
@@ -548,6 +564,11 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not enable the network</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="327" />
+      <source>Nie udało się zapisać notatki</source>
+      <translation>Could not save the note</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="101" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="127" />
       <source>Nie udało się zapisać ustawień</source>
@@ -559,7 +580,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not change the graphics</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="289" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="305" />
       <source>Nie udało się zmienić nazwy</source>
       <translation>Could not rename the machine</translation>
     </message>
@@ -584,7 +605,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not change the disc</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="301" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="317" />
       <source>Nie udało się zmienić ustawienia</source>
       <translation>Could not change the setting</translation>
     </message>
@@ -594,7 +615,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Could not change the shared folders</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="272" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="288" />
       <source>Nie udało się zmienić zasobów</source>
       <translation>Could not change the resources</translation>
     </message>
@@ -630,7 +651,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Detach disk {name}?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="134" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="150" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="84" />
       <source>Otwórz ekran</source>
       <translation>Open screen</translation>
@@ -681,9 +702,9 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Show Kvimo</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="270" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="393" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="462" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="274" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="398" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="467" />
       <source>Pokaż szczegóły</source>
       <translation>Show details</translation>
     </message>
@@ -709,13 +730,13 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Connect anyway</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="532" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="537" />
       <source>Połączenie z libvirt zostało przerwane</source>
       <translation>The connection to libvirt was lost</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="416" />
-      <location filename="../../../src/kvimo/ui/main_window.py" line="417" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="421" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="422" />
       <source>Połączono z libvirt</source>
       <translation>Connected to libvirt</translation>
     </message>
@@ -782,7 +803,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Stop sharing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="672" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="677" />
       <source>Przy akceleracji 3D zdarza się to przy restarcie systemu w maszynie, gdy otwarte jest okno ekranu (błąd QEMU). System w maszynie zdążył się już zamknąć.</source>
       <translation>With 3D acceleration this happens when the system in the machine restarts while the screen window is open (a QEMU bug). The system in the machine had already shut down.</translation>
     </message>
@@ -797,7 +818,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Restore</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="140" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="156" />
       <source>Restart</source>
       <translation>Restart</translation>
     </message>
@@ -827,12 +848,12 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Snapshot only after the machine is turned off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="453" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="458" />
       <source>Sprawdź, czy pakiet libvirt-daemon-system jest zainstalowany i czy usługa libvirt jest uruchomiona.</source>
       <translation>Check that the libvirt-daemon-system package is installed and that the libvirt service is running.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="273" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="277" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="77" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="97" />
       <source>Spróbuj ponownie</source>
@@ -844,8 +865,8 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>The system in the copy has the same computer name and the same keys as the original. If both machines will run together, it is worth changing them.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="456" />
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="253" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="461" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="269" />
       <location filename="../../../src/kvimo/ui/window/devices.py" line="102" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="174" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="128" />
@@ -939,7 +960,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Creating the machine “{name}”. With large disks this takes a few minutes. You can use other machines in the meantime.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="343" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="369" />
       <source>Tych plików program nie może usunąć, bo nie leżą w magazynie dysków. Usuń je ręcznie, jeśli nie są potrzebne:
 {paths}</source>
       <translation>Kvimo cannot delete these files because they are not in the disk storage. Delete them yourself if you no longer need them:
@@ -961,12 +982,12 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Share the folder with the machine?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="462" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="467" />
       <source>Ukryj szczegóły</source>
       <translation>Hide details</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="144" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="160" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="86" />
       <source>Uruchom</source>
       <translation>Start</translation>
@@ -997,7 +1018,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Program settings: tray, language, tips</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="161" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="177" />
       <source>Ustawienia…</source>
       <translation>Settings…</translation>
     </message>
@@ -1012,7 +1033,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Remove the network card?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="316" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="342" />
       <source>Usunąć maszynę „{name}”?</source>
       <translation>Delete machine “{name}”?</translation>
     </message>
@@ -1042,7 +1063,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Remove card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="320" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="346" />
       <source>Usuń maszynę</source>
       <translation>Delete machine</translation>
     </message>
@@ -1067,12 +1088,12 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Delete snapshot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="310" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="336" />
       <source>Usuń też dysk maszyny</source>
       <translation>Also delete the machine's disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="309" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="335" />
       <source>Usuń też dysk maszyny ({size})</source>
       <translation>Also delete the machine's disk ({size})</translation>
     </message>
@@ -1082,17 +1103,17 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Also delete the disk file (all data on it will be lost)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="137" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="153" />
       <source>Usuń…</source>
       <translation>Delete…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="533" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="538" />
       <source>Usługa libvirt mogła zostać zatrzymana albo uruchomiona ponownie.</source>
       <translation>The libvirt service may have been stopped or restarted.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="452" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="457" />
       <source>Usługa libvirt nie działa</source>
       <translation>The libvirt service is not running</translation>
     </message>
@@ -1119,7 +1140,7 @@ To undo it, if ever needed:
       <translation>Create a bridge on this computer?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="150" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="166" />
       <source>Utwórz maszynę…</source>
       <translation>Create machine…</translation>
     </message>
@@ -1144,7 +1165,7 @@ To undo it, if ever needed:
       <translation>Not enough space is left in the machine disk storage. Free up space on the computer's disk and try again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="140" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="156" />
       <source>Wstrzymaj</source>
       <translation>Pause</translation>
     </message>
@@ -1154,22 +1175,34 @@ To undo it, if ever needed:
       <translation>Choose a folder to share</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="135" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="124" />
+      <source>Wymusić ponowne uruchomienie „{name}”?</source>
+      <translation>Force “{name}” to restart?</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="127" />
+      <source>Wymusić wyłączenie „{name}”?</source>
+      <translation>Force “{name}” to shut off?</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="125" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="151" />
       <source>Wymuś ponowne uruchomienie</source>
       <translation>Force restart</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="136" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="128" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="152" />
       <source>Wymuś wyłączenie</source>
       <translation>Force shutdown</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="113" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="115" />
       <source>Wysłano prośbę o wyłączenie maszyny „{name}”.</source>
       <translation>Asked the machine “{name}” to shut down.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="141" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="157" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="87" />
       <source>Wyłącz</source>
       <translation>Shut down</translation>
@@ -1180,13 +1213,13 @@ To undo it, if ever needed:
       <translation>Shut down the machine to detach the disk.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="142" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="158" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="88" />
       <source>Wznów</source>
       <translation>Resume</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="300" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="304" />
       <location filename="../../../src/kvimo/ui/window/network.py" line="71" />
       <source>Włącz sieć</source>
       <translation>Enable network</translation>
@@ -1221,6 +1254,11 @@ It is best to prepare the system first, so that the new machines are not mixed u
       <translation>Not enough space to enlarge the disk</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="131" />
+      <source>Zadziała od razu, jak odłączenie prądu. Niezapisane dane w maszynie przepadną.</source>
+      <translation>This works at once, like unplugging the power. Unsaved data in the machine will be lost.</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="423" />
       <location filename="../../../src/kvimo/ui/window/devices.py" line="496" />
       <location filename="../../../src/kvimo/ui/window/network.py" line="118" />
@@ -1228,14 +1266,14 @@ It is best to prepare the system first, so that the new machines are not mixed u
       <translation>Takes effect after the machine restarts</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="445" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="450" />
       <source>Zainstaluj pakiet python3-libvirt, a potem uruchom program ponownie:
 sudo apt install python3-libvirt</source>
       <translation>Install the python3-libvirt package, then start the program again:
 sudo apt install python3-libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="250" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="266" />
       <source>Zainstaluj pakiet virt-viewer:
 sudo apt install virt-viewer</source>
       <translation>Install the virt-viewer package:
@@ -1272,27 +1310,27 @@ sudo apt install virt-viewer</translation>
       <translation>Turn into a template</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="146" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="162" />
       <source>Zmień w szablon…</source>
       <translation>Turn into a template…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/actions.py" line="151" />
+      <location filename="../../../src/kvimo/ui/window/actions.py" line="167" />
       <source>Zmień z powrotem w zwykłą maszynę</source>
       <translation>Turn back into a regular machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="418" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="423" />
       <source>{hv} {hv_ver} · libvirt {lv_ver} · {uri}</source>
       <translation>{hv} {hv_ver} · libvirt {lv_ver} · {uri}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="409" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="414" />
       <source>Łączenie z libvirt…</source>
       <translation>Connecting to libvirt…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/main_window.py" line="408" />
+      <location filename="../../../src/kvimo/ui/main_window.py" line="413" />
       <source>Łączenie…</source>
       <translation>Connecting…</translation>
     </message>
@@ -2591,97 +2629,117 @@ Then in every new machine change the name and the SSH server keys:
   <context>
     <name>machine_settings</name>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="83" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="84" />
       <source>Identyfikator (UUID)</source>
       <translation>Identifier (UUID)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="155" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="191" />
       <source>Liczba rdzeni i pamięć maszyny. Zielona strefa zostawia komputerowi dość zasobów.</source>
       <translation>Number of cores and memory of the machine. The green zone leaves enough resources for the computer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="115" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="143" />
       <source>Maszyna włączy się sama po starcie komputera, także gdy Kvimo jest zamknięte. Możesz to zmienić w każdej chwili.</source>
       <translation>The machine starts on its own when the computer starts, even when Kvimo is closed. You can change this at any time.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="67" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="68" />
       <source>Nazwa</source>
       <translation>Name</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="161" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="109" />
+      <source>Nie wpisuj tu haseł: notatkę widzi każdy, kto zarządza maszynami na tym komputerze.</source>
+      <translation>Do not put passwords here: the note is visible to everyone who manages machines on this computer.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="101" />
+      <source>Notatka</source>
+      <translation>Note</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="197" />
       <source>Pamięć</source>
       <translation>Memory</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="136" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="172" />
       <source>Pliki dysków zostają pod dotychczasowymi nazwami; zmienia się tylko nazwa maszyny.</source>
       <translation>Disk files keep their current names; only the machine name changes.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="160" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="196" />
       <source>Procesor</source>
       <translation>Processor</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="82" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="83" />
       <source>System</source>
       <translation>System</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="113" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="141" />
       <source>To szablon: służy tylko do tworzenia maszyn i się nie uruchamia.</source>
       <translation>This is a template: it is only used to create machines and is never started.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="92" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="93" />
       <source>Uruchamiaj maszynę razem z komputerem</source>
       <translation>Start the machine together with the computer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="212" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="248" />
       <source>Uruchamianie: {fw}</source>
       <translation>Boot: {fw}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="267" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="303" />
       <source>Ustawienia maszyny</source>
       <translation>Machine settings</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="312" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="348" />
       <source>Ustawienia maszyny „{name}”</source>
       <translation>Settings of machine “{name}”</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="206" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="242" />
       <source>Wczytuję dane komputera…</source>
       <translation>Loading computer data…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="134" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="170" />
       <source>Wyłącz maszynę, żeby zmienić nazwę.</source>
       <translation>Turn the machine off to rename it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="222" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="258" />
       <source>Wyłącz maszynę, żeby zmienić procesor albo pamięć.</source>
       <translation>Turn the machine off to change the processor or memory.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="172" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="208" />
       <source>Zapisz</source>
       <translation>Save</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="73" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="113" />
+      <source>Zapisz notatkę</source>
+      <translation>Save the note</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="74" />
       <source>Zmień nazwę</source>
       <translation>Rename</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/machine_settings.py" line="186" />
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="103" />
+      <source>np. do czego jest ta maszyna, login, adres</source>
+      <translation>e.g. what this machine is for, login, address</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/machine_settings.py" line="222" />
       <source>{n} z {total}</source>
       <translation>{n} of {total}</translation>
     </message>
@@ -3190,189 +3248,194 @@ To mount it automatically, add to /etc/fstab:
   <context>
     <name>summary</name>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="311" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="322" />
       <source> (po ponownym uruchomieniu)</source>
       <translation> (after restart)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="309" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="320" />
       <source> (tylko do odczytu)</source>
       <translation> (read-only)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="266" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="277" />
       <source> (zajęte {used})</source>
       <translation> ({used} used)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="254" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="265" />
       <source>, zablokowana</source>
       <translation>, locked</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="298" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="309" />
       <source>Adres IP</source>
       <translation>IP address</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="327" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="338" />
       <source>Brakuje programu w maszynie</source>
       <translation>A program is missing in the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="267" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="278" />
       <source>Dysk {name}</source>
       <translation>Disk {name}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="167" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="169" />
       <source>Dyski i napędy</source>
       <translation>Disks and drives</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="325" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="336" />
       <source>Działa</source>
       <translation>Working</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="166" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="168" />
       <source>Ekran</source>
       <translation>Screen</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="170" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="172" />
       <source>Foldery wspólne</source>
       <translation>Shared folders</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="277" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="288" />
       <source>Grafika</source>
       <translation>Graphics</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="270" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="281" />
       <source>Karta {n}</source>
       <translation>Adapter {n}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="284" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="295" />
       <source>Napęd {name}</source>
       <translation>Drive {name}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="230" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="232" />
       <source>Nazwa</source>
       <translation>Name</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="239" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="250" />
       <source>Nie</source>
       <translation>No</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="321" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="332" />
       <source>Niedostępne (ekran VNC)</source>
       <translation>Not available (VNC display)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="164" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="245" />
+      <source>Notatka</source>
+      <translation>Note</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="166" />
       <source>Ogólne</source>
       <translation>General</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="257" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="268" />
       <source>Pamięć</source>
       <translation>Memory</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="279" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="290" />
       <source>Pamięć obrazu</source>
       <translation>Video memory</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="147" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="149" />
       <source>Podgląd</source>
       <translation>Preview</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="302" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="313" />
       <source>Podpięte</source>
       <translation>Attached</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="256" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="267" />
       <source>Procesor</source>
       <translation>Processor</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="171" />
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="330" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="173" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="341" />
       <source>Schowek</source>
       <translation>Clipboard</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="168" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="170" />
       <source>Sieć</source>
       <translation>Network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="329" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="340" />
       <source>Sprawdzę po uruchomieniu maszyny</source>
       <translation>Checked after the machine starts</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="232" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="234" />
       <source>Stan</source>
       <translation>State</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="233" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="235" />
       <source>Start z komputerem</source>
       <translation>Start with computer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="165" />
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="231" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="167" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="233" />
       <source>System</source>
       <translation>System</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="239" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="250" />
       <source>Tak</source>
       <translation>Yes</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="169" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="171" />
       <source>USB</source>
       <translation>USB</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="258" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="269" />
       <source>Uruchamianie</source>
       <translation>Boot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="323" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="334" />
       <source>Wyłączone</source>
       <translation>Off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="161" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="163" />
       <source>Zmień…</source>
       <translation>Change…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="100" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="102" />
       <source>brak</source>
       <translation>none</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="40" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="42" />
       <source>nieznany</source>
       <translation>unknown</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="285" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="296" />
       <source>pusty</source>
       <translation>empty</translation>
     </message>
@@ -3518,17 +3581,17 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
   <context>
     <name>vm_details</name>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="511" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="513" />
       <source>, starsze ustawienie</source>
       <translation>, older setting</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="509" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="511" />
       <source>Akceleracja 3D (OpenGL)</source>
       <translation>3D acceleration (OpenGL)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="508" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="510" />
       <source>Akceleracja 3D (OpenGL) na karcie {gpu}</source>
       <translation>3D acceleration (OpenGL) on {gpu}</translation>
     </message>
@@ -3543,7 +3606,7 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
       <translation>A program is missing in the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="401" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="403" />
       <source>Dyski i napędy</source>
       <translation>Disks and drives</translation>
     </message>
@@ -3553,17 +3616,17 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
       <translation>Working</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="400" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="402" />
       <source>Ekran</source>
       <translation>Screen</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="286" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="287" />
       <source>Ekran w osobnym oknie. {keys} zwalnia mysz i klawiaturę, {full} przełącza pełny ekran.</source>
       <translation>Screen in a separate window. {keys} releases the mouse and keyboard, {full} toggles full screen.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="404" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="406" />
       <source>Foldery wspólne</source>
       <translation>Shared folders</translation>
     </message>
@@ -3588,89 +3651,89 @@ sudo systemctl enable --now serial-getty@ttyS0.service</translation>
       <translation>If the program is already installed, restart the machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="481" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="483" />
       <source>Kliknij "Otwórz ekran", żeby pracować w maszynie. {keys} zwalnia mysz i klawiaturę.</source>
       <translation>Click "Open screen" to work in the machine. {keys} releases the mouse and keyboard.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="477" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="479" />
       <source>Kliknij "Uruchom", żeby ją włączyć.</source>
       <translation>Click "Start" to turn it on.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="474" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="476" />
       <source>Kliknij „Utwórz maszynę”, żeby zrobić z niego nową maszynę.</source>
       <translation>Click “Create machine” to make a new machine from it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="303" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="304" />
       <source>Klonuj</source>
       <translation>Clone</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="476" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="478" />
       <source>Maszyna jest wyłączona.</source>
       <translation>The machine is shut off.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="291" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="292" />
       <source>Nowa maszyna na podstawie tego szablonu.</source>
       <translation>A new machine based on this template.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="398" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="400" />
       <source>Ogólne</source>
       <translation>General</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="285" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="286" />
       <source>Otwórz ekran</source>
       <translation>Open screen</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="480" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="482" />
       <source>Pobieram obraz ekranu…</source>
       <translation>Getting the screen image…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="498" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="500" />
       <source>Podgląd ekranu nie działa przy akceleracji 3D.
 Kliknij „Otwórz ekran”, żeby zobaczyć maszynę.</source>
       <translation>Screen preview does not work with 3D acceleration.
 Click “Open screen” to see the machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="322" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="323" />
       <source>Pomoc: okno ekranu</source>
       <translation>Help: screen window</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="300" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="301" />
       <source>Procesor, pamięć, ekran, dyski i napędy, sieć, USB, foldery wspólne</source>
       <translation>Processor, memory, display, disks and drives, network, USB, shared folders</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="295" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="296" />
       <source>Prosi system w maszynie o ponowne uruchomienie.</source>
       <translation>Asks the system in the machine to restart.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="297" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="298" />
       <source>Prosi system w maszynie o wyłączenie.</source>
       <translation>Asks the system in the machine to shut down.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="294" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="295" />
       <source>Restart</source>
       <translation>Restart</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="405" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="407" />
       <source>Schowek</source>
       <translation>Clipboard</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="402" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="404" />
       <source>Sieć</source>
       <translation>Network</translation>
     </message>
@@ -3680,17 +3743,17 @@ Click “Open screen” to see the machine.</translation>
       <translation>Internal network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="367" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="368" />
       <source>Snapshoty</source>
       <translation>Snapshots</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="399" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="401" />
       <source>System</source>
       <translation>System</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="364" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="365" />
       <source>Szczegóły</source>
       <translation>Details</translation>
     </message>
@@ -3700,53 +3763,53 @@ Click “Open screen” to see the machine.</translation>
       <translation>This machine uses a VNC screen. The shared clipboard only works with a SPICE screen.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="369" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="370" />
       <source>Terminal</source>
       <translation>Terminal</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="473" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="475" />
       <source>To jest szablon.</source>
       <translation>This is a template.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="304" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="305" />
       <source>Tworzy niezależną kopię maszyny razem z dyskami.</source>
       <translation>Creates an independent copy of the machine with its disks.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="403" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="405" />
       <source>USB</source>
       <translation>USB</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="289" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="290" />
       <source>Uruchom</source>
       <translation>Start</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="299" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="300" />
       <source>Ustawienia</source>
       <translation>Settings</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="305" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="306" />
       <source>Usuń</source>
       <translation>Delete</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="290" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="291" />
       <source>Utwórz maszynę</source>
       <translation>Create machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="308" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="309" />
       <source>Więcej</source>
       <translation>More</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="309" />
       <location filename="../../../src/kvimo/ui/vm_details.py" line="310" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="311" />
       <source>Więcej akcji</source>
       <translation>More actions</translation>
     </message>
@@ -3761,29 +3824,29 @@ Click “Open screen” to see the machine.</translation>
       <translation>The shared clipboard and matching the resolution to the window are turned off in this machine's settings.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="293" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="294" />
       <source>Wstrzymaj</source>
       <translation>Pause</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="313" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="314" />
       <source>Wymuś ponowne uruchomienie</source>
       <translation>Force restart</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="298" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="315" />
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="335" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="299" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="316" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="336" />
       <source>Wymuś wyłączenie</source>
       <translation>Force shutdown</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="331" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="332" />
       <source>Wysłano prośbę o wyłączenie. Jeśli system w maszynie nie reaguje, możesz wymusić wyłączenie.</source>
       <translation>A shutdown request was sent. If the system in the machine does not respond, you can force a shutdown.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="296" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="297" />
       <source>Wyłącz</source>
       <translation>Shut down</translation>
     </message>
@@ -3793,7 +3856,7 @@ Click “Open screen” to see the machine.</translation>
       <translation>Off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="292" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="293" />
       <source>Wznów</source>
       <translation>Resume</translation>
     </message>
@@ -3820,17 +3883,17 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>Install virtio-win-guest-tools in the machine from the virtio-win driver disc.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="317" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="318" />
       <source>Zmień w szablon…</source>
       <translation>Turn into a template…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="320" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="321" />
       <source>Zmień z powrotem w zwykłą maszynę</source>
       <translation>Turn back into a regular machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="513" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="515" />
       <source>Zwykła</source>
       <translation>Standard</translation>
     </message>
@@ -3850,7 +3913,7 @@ sudo apt install spice-vdagent qemu-guest-agent</translation>
       <translation>core</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_details.py" line="514" />
+      <location filename="../../../src/kvimo/ui/vm_details.py" line="516" />
       <source>{mb} MB</source>
       <translation>{mb} MB</translation>
     </message>

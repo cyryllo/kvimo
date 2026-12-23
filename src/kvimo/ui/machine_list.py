@@ -7,9 +7,9 @@ ma plakietkę z inicjałami, działająca pokazuje miniaturę ekranu (plan, etap
 from __future__ import annotations
 
 from PyQt6.QtCore import QCoreApplication, QPoint, Qt, pyqtSignal
-from PyQt6.QtGui import QContextMenuEvent, QImage, QPixmap
+from PyQt6.QtGui import QContextMenuEvent, QImage, QKeySequence, QPixmap
 from PyQt6.QtWidgets import (
-    QButtonGroup, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
+    QButtonGroup, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
 from kvimo.core.machines import MachineInfo, MachineState
@@ -152,7 +152,22 @@ class MachineList(QWidget):
         outer = QVBoxLayout(self)
         outer.setContentsMargins(16, 16, 16, 16)
         outer.setSpacing(8)
+        self.search = QLineEdit()
+        self.search.setPlaceholderText(self.tr("Szukaj maszyny"))
+        self.search.setAccessibleName(self.tr("Szukaj maszyny"))
+        self.search.setClearButtonEnabled(True)
+        # Tylko kliknięcie lub Ctrl+F: inaczej pole zabiera klawiaturę zaraz po starcie.
+        self.search.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.search.setToolTip(self.tr("Skrót: {keys}. Enter wybiera pierwszą znalezioną.").format(
+            keys=QKeySequence(QKeySequence.StandardKey.Find).toString(
+                QKeySequence.SequenceFormat.NativeText)))
+        self.search.textChanged.connect(self._filter)
+        self.search.returnPressed.connect(self._select_first_found)
+        outer.addWidget(self.search)
         outer.addWidget(QLabel(self.tr("MASZYNY"), objectName="sectionLabel"))
+        self._nothing = QLabel(self.tr("Żadna maszyna nie pasuje."), objectName="cardNote")
+        self._nothing.hide()
+        outer.addWidget(self._nothing)
 
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -210,10 +225,30 @@ class MachineList(QWidget):
             self._items[info.uuid] = item
         column = self._templates if info.template else self._column
         column.insertWidget(self._position_for(info), item)
-        self._show_templates_label()
+        self._filter()
 
-    def _show_templates_label(self) -> None:
-        self._templates_label.setVisible(any(i.info.template for i in self._items.values()))
+    # --- szukanie ------------------------------------------------------------
+
+    def _filter(self, _text: str = "") -> None:
+        """Pokazuje maszyny z szukanym tekstem w nazwie. Wielkość liter nie ma znaczenia."""
+        wanted = self.search.text().strip().casefold()
+        found = []
+        for item in self._items.values():
+            match = wanted in item.info.name.casefold()
+            item.setVisible(match)
+            if match:
+                found.append(item)
+        self._templates_label.setVisible(any(i.info.template for i in found))
+        self._nothing.setVisible(bool(wanted) and not found)
+
+    def focus_search(self) -> None:
+        self.search.setFocus()
+        self.search.selectAll()
+
+    def _select_first_found(self) -> None:
+        uuid = self.first_uuid()
+        if uuid and not self._items[uuid].isHidden():
+            self.select(uuid)
 
     def _position_for(self, info: MachineInfo) -> int:
         return sum(1 for u, i in self._items.items()
@@ -227,7 +262,7 @@ class MachineList(QWidget):
         was_selected = item.isChecked()
         self._group.removeButton(item)
         (self._templates if item.info.template else self._column).removeWidget(item)
-        self._show_templates_label()
+        self._filter()
         item.deleteLater()
         if was_selected:
             first = self.first_uuid()
@@ -239,6 +274,8 @@ class MachineList(QWidget):
     def select(self, uuid: str) -> None:
         item = self._items.get(uuid)
         if item is not None:
+            if item.isHidden():
+                self.search.clear()   # np. nowa kopia: wybrana maszyna musi być widoczna
             item.setChecked(True)
             self.selected.emit(uuid)
 
@@ -254,12 +291,12 @@ class MachineList(QWidget):
         return item.uuid if isinstance(item, MachineItem) else ""
 
     def first_uuid(self) -> str:
-        for column in (self._column, self._templates):
-            for i in range(column.count()):
-                widget = column.itemAt(i).widget()
-                if isinstance(widget, MachineItem):
-                    return widget.uuid
-        return ""
+        """Pierwsza maszyna na liście; przy szukaniu pierwsza ze znalezionych."""
+        columns = (self._column, self._templates)
+        items = [w for c in columns for i in range(c.count())
+                 if isinstance(w := c.itemAt(i).widget(), MachineItem)]
+        shown = [w for w in items if not w.isHidden()]
+        return (shown or items)[0].uuid if items else ""
 
     def info(self, uuid: str) -> MachineInfo | None:
         item = self._items.get(uuid)

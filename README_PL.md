@@ -62,7 +62,10 @@ Do tego są inne narzędzia.
   jest zamknięte (Ustawienia → Ogólne).
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
   usuwanie z pytaniem, czy skasować dysk. Te same akcje są w menu pod prawym
-  przyciskiem myszy na liście maszyn.
+  przyciskiem myszy na liście maszyn. Przed wymuszeniem Kvimo pyta, bo
+  niezapisana praca w maszynie przepada.
+- Szukanie nad listą maszyn (Ctrl+F) i **notatka** przy każdej maszynie, na
+  przykład do czego służy (Ustawienia → Ogólne).
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
   i klawiaturą do swojego komputera, i opisem przycisków na pasku tego okna
   (zawsze pod ręką w menu „⋯” → „Pomoc: okno ekranu”).

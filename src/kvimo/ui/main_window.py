@@ -162,6 +162,10 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         quit_action.setShortcut(QKeySequence.StandardKey.Quit)
         quit_action.triggered.connect(self.quit_app)
         self.addAction(quit_action)
+        find_action = QAction(self)
+        find_action.setShortcut(QKeySequence.StandardKey.Find)
+        find_action.triggered.connect(self.machine_list.focus_search)
+        self.addAction(find_action)
         self._quitting = False
         self._tray_hint_shown = False
         self._machine_menu: QMenu | None = None
@@ -347,6 +351,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self.details.resources_change_requested.connect(self._set_resources)
         self.details.rename_requested.connect(self._rename_machine)
         self.details.autostart_requested.connect(self._set_autostart)
+        self.details.note_requested.connect(self._set_note)
         self.details.general_page.names = lambda: {
             i.name for u in self.machine_list.uuids() if (i := self.machine_list.info(u))}
         self.details.host_resources_needed.connect(self._load_host_resources)

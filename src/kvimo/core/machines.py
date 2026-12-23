@@ -278,6 +278,7 @@ class MachineDetails:
     video_model: str = ""            # karta graficzna maszyny, np. "virtio", "qxl"
     vgamem_kib: int | None = None    # pamięć obrazu karty QXL (decyduje o maks. rozdzielczości)
     autostart: bool = False          # maszyna startuje sama po włączeniu komputera
+    note: str = ""                   # notatka użytkownika (<description> w libvirt)
 
     @property
     def is_windows(self) -> bool:
@@ -300,6 +301,7 @@ class _ParsedXml:
     spice_gl: bool = False
     video_model: str = ""
     vgamem_kib: int | None = None
+    note: str = ""
 
 
 def register_namespaces(xml: str) -> None:
@@ -388,6 +390,7 @@ def parse_domain_xml(xml: str) -> _ParsedXml:
         accel3d=has_accel3d(root),
         spice_gl=any(g.get("enable") == "yes"
                      for g in root.findall("./devices/graphics[@type='spice']/gl")),
+        note=(root.findtext("description") or "").strip(),
         **_video_info(root),
     )
 
@@ -448,7 +451,8 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
                           channels=parsed.channels, graphics=parsed.graphics,
                           serial=parsed.serial, accel3d=parsed.accel3d,
                           spice_gl=parsed.spice_gl, video_model=parsed.video_model,
-                          vgamem_kib=parsed.vgamem_kib, autostart=_autostart(dom))
+                          vgamem_kib=parsed.vgamem_kib, autostart=_autostart(dom),
+                          note=parsed.note)
 
 
 # --- pierwsze uruchomienie instalatora Windows ---------------------------------
@@ -623,6 +627,22 @@ def set_autostart(conn: LibvirtConnection, uuid: str, enabled: bool) -> None:
         refuse_template(dom, "Automatyczny start")
     call(f"Automatyczny start maszyny {uuid}", lambda: dom.setAutostart(1 if enabled else 0))
     log.info("Maszyna %s: automatyczny start %s", uuid, "włączony" if enabled else "wyłączony")
+
+
+def set_note(conn: LibvirtConnection, uuid: str, text: str) -> None:
+    """Zapisuje notatkę przy maszynie, w każdym jej stanie. Pusta: usuwa notatkę.
+
+    To zwykły opis maszyny w libvirt, więc widzą go też inne programy (virt-manager).
+    """
+    libvirt = _libvirt()
+    dom = lookup(conn, uuid)
+    # XML nie przyjmuje znaków sterujących (np. wklejonych z terminala).
+    clean = "".join(c for c in text if c in "\n\t" or ord(c) >= 32).strip()
+    flags = libvirt.VIR_DOMAIN_AFFECT_CONFIG
+    if call("Stan maszyny", dom.isActive):
+        flags |= libvirt.VIR_DOMAIN_AFFECT_LIVE   # szczegóły działającej czytamy z jej stanu
+    call("Zapis notatki", lambda: dom.setMetadata(
+        libvirt.VIR_DOMAIN_METADATA_DESCRIPTION, clean or None, None, None, flags))
 
 
 def rename(conn: LibvirtConnection, uuid: str, new_name: str) -> None:
