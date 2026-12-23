@@ -180,19 +180,14 @@ def copy_iso_to_pool(conn: LibvirtConnection, source: str,
     pozwala przerwać kopiowanie (niepełny plik jest wtedy usuwany).
     Jeśli taki sam plik (nazwa i rozmiar) już jest w magazynie, nie kopiuje drugi raz.
     """
-    libvirt = _libvirt()
     pool = _active_pool(conn, pool_name)
     size = os.path.getsize(source)
     base = os.path.basename(source)
 
     # Ten sam plik skopiowany wcześniej (np. druga maszyna z tego samego ISO).
-    try:
-        existing = pool.storageVolLookupByName(base)
-        if existing.info()[1] == size:
-            log.info("ISO %s jest już w magazynie", base)
-            return existing.path()
-    except libvirt.libvirtError:
-        pass
+    if existing := find_same(pool, base, size):
+        log.info("ISO %s jest już w magazynie", base)
+        return existing
 
     free = int(call("Wolne miejsce w magazynie", lambda: pool.info()[3]))
     if size > free:
@@ -205,36 +200,54 @@ def copy_iso_to_pool(conn: LibvirtConnection, source: str,
     return path
 
 
+def find_same(pool: Any, name: str, size: int) -> str:
+    """Ścieżka pliku o tej nazwie i rozmiarze w magazynie; pusty napis, gdy go nie ma."""
+    try:
+        vol = pool.storageVolLookupByName(name)
+        return vol.path() if vol.info()[1] == size else ""
+    except _libvirt().libvirtError:
+        return ""
+
+
 def _upload(conn: LibvirtConnection, pool: Any, source: str, name: str,
             progress: Callable[[int, int], None] | None,
             cancelled: Callable[[], bool] | None) -> Any:
-    """Tworzy w magazynie plik raw `name` i wgrywa do niego `source` strumieniem libvirt.
+    """Wgrywa plik `source` do magazynu jako plik raw `name`. Zwraca wolumin libvirt."""
+    with open(source, "rb") as fh:
+        return upload_from(conn, pool, fh, os.path.getsize(source), name, progress, cancelled)
 
-    Przy błędzie albo przerwaniu usuwa niepełny plik. Zwraca wolumin libvirt.
+
+def upload_from(conn: LibvirtConnection, pool: Any, reader: Any, size: int, name: str,
+                progress: Callable[[int, int], None] | None,
+                cancelled: Callable[[], bool] | None,
+                fmt: str = "raw", capacity: int = 0) -> Any:
+    """Tworzy w magazynie plik `name` i zapisuje w nim `size` bajtów z `reader` (ma read()).
+
+    `fmt` i `capacity`: format i rozmiar dysku widziany przez maszynę, gdy wgrywamy gotowy
+    plik dysku. Przy błędzie albo przerwaniu usuwa niepełny plik. Zwraca wolumin libvirt.
     """
     libvirt = _libvirt()
-    size = os.path.getsize(source)
-    xml = (f"<volume><name>{escape(name)}</name><capacity unit='bytes'>{size}</capacity>"
-           "<target><format type='raw'/></target></volume>")
+    xml = (f"<volume><name>{escape(name)}</name>"
+           f"<capacity unit='bytes'>{capacity or size}</capacity>"
+           f"<target><format type='{fmt}'/></target></volume>")
     vol = call("Tworzenie miejsca na plik", lambda: pool.createXML(xml, 0))
     stream = call("Strumień kopiowania", lambda: conn.raw.newStream(0))
     done = 0
     try:
         call("Kopiowanie pliku", lambda: vol.upload(stream, 0, size, 0))
-        with open(source, "rb") as fh:
-            while True:
-                if cancelled is not None and cancelled():
-                    raise InterruptedError("Kopiowanie przerwane")
-                data = fh.read(_CHUNK)
-                if not data:
-                    break
-                view = memoryview(data)
-                while view:
-                    sent = call("Kopiowanie pliku", lambda: stream.send(view.tobytes()))
-                    view = view[sent:]
-                done += len(data)
-                if progress is not None:
-                    progress(done, size)
+        while True:
+            if cancelled is not None and cancelled():
+                raise InterruptedError("Kopiowanie przerwane")
+            data = reader.read(_CHUNK)
+            if not data:
+                break
+            view = memoryview(data)
+            while view:
+                sent = call("Kopiowanie pliku", lambda: stream.send(view.tobytes()))
+                view = view[sent:]
+            done += len(data)
+            if progress is not None:
+                progress(done, size)
         call("Koniec kopiowania", stream.finish)
     except BaseException:
         try:

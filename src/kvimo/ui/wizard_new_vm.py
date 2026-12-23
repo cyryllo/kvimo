@@ -321,11 +321,13 @@ class NewMachineWizard(QDialog):
         row = QHBoxLayout()
         self.b_add_iso = _button(_tr("Dodaj obraz z dysku…"), "plus")
         self.b_add_iso.clicked.connect(self._add_iso)
+        self.b_download = _button(_tr("Pobierz system…"), "download")
+        self.b_download.clicked.connect(self._download_iso)
         self.b_pool = _button(_tr("Załóż magazyn maszyn"), "plus")
         self.b_pool.clicked.connect(self._make_pool)
         self.b_stop_iso = _button(_tr("Przerwij"), "close")
         self.b_stop_iso.clicked.connect(lambda: self.uploader.cancel())
-        for b in (self.b_add_iso, self.b_pool, self.b_stop_iso):
+        for b in (self.b_add_iso, self.b_download, self.b_pool, self.b_stop_iso):
             row.addWidget(b)
         row.addStretch(1)
         col.addLayout(row)
@@ -405,7 +407,8 @@ class NewMachineWizard(QDialog):
                                           "obrazy płyt i dyski. Kliknij „Załóż magazyn maszyn” "
                                           "(katalog /var/lib/libvirt/images)."))
             elif not self._images:
-                self.iso_note.setText(_tr("Biblioteka jest pusta. Kliknij „Dodaj obraz z dysku…”."))
+                self.iso_note.setText(_tr("Biblioteka jest pusta. Dodaj obraz z dysku "
+                                          "albo pobierz system."))
             self._update()
 
         self._window.run_task(work, done, lambda exc: show_error(
@@ -415,6 +418,9 @@ class NewMachineWizard(QDialog):
         busy = self.uploader.busy
         self.b_add_iso.setVisible(self._pool_ready)
         self.b_add_iso.setEnabled(not busy)
+        # Lista do pobrania to same Linuksy; Windows trzeba pobrać ze strony Microsoftu.
+        self.b_download.setVisible(self._pool_ready and self.profile() == "linux")
+        self.b_download.setEnabled(not busy)
         self.b_pool.setVisible(not self._pool_ready)
         self.b_stop_iso.setVisible(busy)
         self.iso_bar.setVisible(busy)
@@ -437,17 +443,29 @@ class NewMachineWizard(QDialog):
         self.uploader.start(path)
         self._update_iso_buttons()
 
+    def _download_iso(self) -> None:
+        from kvimo.ui.download_dialog import pick_system
+
+        image = pick_system(self._window, self)
+        if image is None:
+            return
+        self.iso_bar.setValue(0)
+        self.iso_note.setText(_tr("Pobieram {name}…").format(name=image.label))
+        self.uploader.download(image)
+        self._update_iso_buttons()
+
     def _on_upload_progress(self, done: int, total: int) -> None:
         self.iso_bar.setValue(int(done * 1000 / total) if total else 0)
-        self.iso_note.setText(_tr("Wgrywam obraz do biblioteki: {done} z {total}").format(
-            done=size_text(done), total=size_text(total)))
+        self.iso_note.setText(self.uploader.progress_text(done, total))
 
     def _on_upload_failed(self, exc: Exception) -> None:
+        from kvimo.ui.iso_library import show_image_error
+
         self._update_iso_buttons()
         if isinstance(exc, InterruptedError):
-            self.iso_note.setText(_tr("Wgrywanie przerwane."))
+            self.iso_note.setText(_tr("Przerwane."))
             return
-        show_error(self, exc, _tr("Nie udało się dodać obrazu"))
+        show_image_error(self, exc)
 
     def _on_iso_selected(self) -> None:
         items = self.iso_list.selectedItems()
@@ -828,6 +846,7 @@ class NewMachineWizard(QDialog):
             repolish(label)
         if index == 1:
             self._update_drivers_box()
+            self._update_iso_buttons()
         if index == 2:
             self._prepare_resources()
         if index == 3:

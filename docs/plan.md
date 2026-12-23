@@ -275,7 +275,7 @@ Zatwierdzone 23.12.2026. Kolejność proponowana, każdy punkt osobno z testami.
   Podstawa późniejszego importu z Proxmoxa. Archiwa OVA później.
 - [ ] **Eksport maszyny do plików**: dysk i ustawienia w jednym katalogu, do kopii
   zapasowej albo przeniesienia na inny komputer.
-- [ ] **Pobieranie obrazów systemów w kreatorze** (Debian, Ubuntu, Fedora, Mint)
+- [x] **Pobieranie obrazów systemów w kreatorze** i w oknie „Obrazy płyt” (Debian, Ubuntu, Fedora, Mint)
   ze sprawdzeniem sumy kontrolnej.
 - [x] **Ciemny motyw**: jasny, ciemny albo zgodnie z systemem; zmiana działa od razu.
 - [ ] **Automatyczna nazwa i klucze SSH w maszynie z szablonu**: dziś Kvimo podaje

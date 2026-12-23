@@ -17,7 +17,8 @@ from PyQt6.QtWidgets import (
     QPushButton, QVBoxLayout, QWidget,
 )
 
-from kvimo.core import isos, storage
+from kvimo.core import downloads, isos, storage
+from kvimo.core.downloads import SystemImage
 from kvimo.core.isos import IsoImage
 from kvimo.ui import icons, theme
 from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
@@ -46,6 +47,19 @@ def pick_iso_file(parent: QWidget) -> str:
     return path
 
 
+def show_image_error(parent: QWidget, exc: Exception) -> None:
+    """Okno błędu przy dodawaniu albo pobieraniu obrazu."""
+    if isinstance(exc, downloads.ChecksumMismatch):
+        ErrorDialog(parent, _tr("Pobrany plik jest uszkodzony"),
+                    _tr("Jego suma kontrolna nie zgadza się z podaną przez twórców systemu, więc "
+                        "Kvimo go usunęło. Spróbuj pobrać obraz jeszcze raz."), str(exc)).exec()
+    elif isinstance(exc, downloads.DownloadProblem):
+        ErrorDialog(parent, _tr("Nie udało się pobrać obrazu"),
+                    _tr("Sprawdź połączenie z internetem i spróbuj ponownie."), str(exc)).exec()
+    else:
+        show_error(parent, exc, _tr("Nie udało się dodać obrazu"))
+
+
 class _Progress(QObject):
     changed = pyqtSignal("qint64", "qint64")   # bajty: ponad 2 GB nie mieszczą się w int
 
@@ -64,12 +78,27 @@ class ImageUploader(QObject):
         self._window = window
         self._cancel = threading.Event()
         self.busy = False
+        self.downloading = False
 
     def start(self, source: str) -> None:
+        """Wgrywa plik z dysku."""
+        self._run(lambda conn, **kw: isos.add_image(conn, source, **kw), downloading=False)
+
+    def download(self, image: SystemImage) -> None:
+        """Pobiera obraz systemu z internetu."""
+        self._run(lambda conn, **kw: downloads.download(conn, image, **kw), downloading=True)
+
+    def progress_text(self, done: int, total: int) -> str:
+        text = (_tr("Pobieram obraz: {done} z {total}") if self.downloading
+                else _tr("Wgrywam obraz: {done} z {total}"))
+        return text.format(done=size_text(done), total=size_text(total))
+
+    def _run(self, job: Any, downloading: bool) -> None:
         conn = self._window.connection
         if conn is None or self.busy:
             return
         self.busy = True
+        self.downloading = downloading
         self._cancel.clear()
         bridge = _Progress(self)
         bridge.changed.connect(self.progress)
@@ -83,8 +112,8 @@ class ImageUploader(QObject):
             self.failed.emit(exc)
 
         self._window.run_task(
-            lambda: isos.add_image(conn, source, progress=bridge.changed.emit,
-                                   cancelled=self._cancel.is_set), done, error)
+            lambda: job(conn, progress=bridge.changed.emit, cancelled=self._cancel.is_set),
+            done, error)
 
     def cancel(self) -> None:
         self._cancel.set()
@@ -126,6 +155,8 @@ class IsoLibraryDialog(QDialog):
         row.setSpacing(12)
         self.b_add = _button(_tr("Dodaj obraz…"), "plus")
         self.b_add.clicked.connect(self._add)
+        self.b_download = _button(_tr("Pobierz system…"), "download")
+        self.b_download.clicked.connect(self._download)
         self.b_pool = _button(_tr("Załóż magazyn maszyn"), "plus")
         self.b_pool.clicked.connect(self._make_pool)
         self.b_delete = _button(_tr("Usuń"), "trash")
@@ -133,6 +164,7 @@ class IsoLibraryDialog(QDialog):
         self.b_stop = _button(_tr("Przerwij"), "close")
         self.b_stop.clicked.connect(self._stop_upload)
         row.addWidget(self.b_add)
+        row.addWidget(self.b_download)
         row.addWidget(self.b_pool)
         row.addWidget(self.b_delete)
         row.addWidget(self.b_stop)
@@ -198,6 +230,8 @@ class IsoLibraryDialog(QDialog):
         has = bool(self.selected_path())
         self.b_add.setVisible(self._pool_ready)
         self.b_add.setEnabled(not busy)
+        self.b_download.setVisible(self._pool_ready)
+        self.b_download.setEnabled(not busy)
         self.b_pool.setVisible(not self._pool_ready)
         self.b_delete.setEnabled(has and not busy)
         self.b_stop.setVisible(busy)
@@ -224,14 +258,25 @@ class IsoLibraryDialog(QDialog):
         self.uploader.start(path)
         self._update()
 
+    def _download(self) -> None:
+        from kvimo.ui.download_dialog import pick_system
+
+        image = pick_system(self._window, self)
+        if image is None:
+            return
+        self.status.setText(_tr("Pobieram {name}…").format(name=image.label))
+        self.bar.setRange(0, 1000)
+        self.bar.setValue(0)
+        self.uploader.download(image)
+        self._update()
+
     def _stop_upload(self) -> None:
         self.uploader.cancel()
         self.status.setText(_tr("Przerywam…"))
 
     def _on_progress(self, done: int, total: int) -> None:
         self.bar.setValue(int(done * 1000 / total) if total else 0)
-        self.status.setText(_tr("Wgrywam obraz: {done} z {total}").format(
-            done=size_text(done), total=size_text(total)))
+        self.status.setText(self.uploader.progress_text(done, total))
 
     def _on_uploaded(self, path: str) -> None:
         self.status.setText(_tr("Obraz dodany."))
@@ -240,10 +285,10 @@ class IsoLibraryDialog(QDialog):
     def _on_upload_failed(self, exc: Exception) -> None:
         self._update()
         if isinstance(exc, InterruptedError):
-            self.status.setText(_tr("Wgrywanie przerwane. Niepełny plik został usunięty."))
+            self.status.setText(_tr("Przerwane. Niepełny plik został usunięty."))
             return
         self.status.setText("")
-        show_error(self, exc, _tr("Nie udało się dodać obrazu"))
+        show_image_error(self, exc)
 
     def _delete(self) -> None:
         conn = self._window.connection

@@ -481,6 +481,7 @@ def stylesheet(p: Palette, m: Metrics = METRICS) -> str:
 
     /* --- listy w kartach (snapshoty, dyski) --- */
     QListWidget {{
+        outline: 0;
         border: 1px solid {p.border};
         border-radius: {m.radius_button}px;
         background: {p.surface};

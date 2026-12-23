@@ -30,6 +30,7 @@ _SHAPES: dict[str, str] = {
                'a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/>'),
     "restore": '<path d="M4 9h11a5 5 0 0 1 0 10H8"/><path d="M8 5L4 9l4 4"/>',
     "refresh": '<path d="M20 12a8 8 0 1 1-2.3-5.7"/><path d="M20 4v5h-5"/>',
+    "download": '<path d="M12 4v11M7 10.5l5 5 5-5M5 20h14"/>',
     "close": '<path d="M6 6l12 12M18 6L6 18"/>',
     "back": '<path d="M19 12H5M11 6l-6 6 6 6"/>',
     "next": '<path d="M5 12h14M13 6l6 6-6 6"/>',
