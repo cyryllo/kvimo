@@ -86,3 +86,15 @@ punkty usuwamy z listy (historia jest w gicie).
 ## Snapshoty
 
 - [ ] Snapshot działającego Windows 11 (UEFI + TPM), przywrócenie, usunięcie.
+
+## Nowe w 0.7.0
+
+- [ ] Ciemny motyw na prawdziwym pulpicie (Ustawienia programu → Motyw): jasny, ciemny
+      i „jak w systemie” przy zmianie motywu w KDE.
+- [ ] „Pobierz system…” w kreatorze: pasek postępu, przerwanie, instalacja z pobranego obrazu.
+- [ ] „Importuj” z plikiem dysku z innego programu, najlepiej z Windows. Na Debianie
+      sprawdzone 23.12.2026 (dysk VMDK, start w UEFI).
+- [ ] „Eksportuj do plików…” i „Importuj” na innym komputerze (np. laptop), z zaznaczonym
+      „To ta sama maszyna”. Na tym samym komputerze Debian sprawdzony 23.12.2026.
+- [ ] Maszyna z szablonu z `qemu-guest-agent`: po pierwszym starcie pasek z informacją
+      o nowej nazwie i kluczach SSH.

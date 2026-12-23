@@ -38,7 +38,8 @@ Description: friendly virtual machine manager for KVM/QEMU
  Kvimo runs virtual machines on Linux through KVM, QEMU and libvirt, in
  a simple window: a list of machines with screen previews, a wizard for
  Linux and Windows 11 (UEFI, Secure Boot, TPM), snapshots, disks (add,
- enlarge, detach, clean up unused files), USB devices,
+ enlarge, detach, clean up unused files), importing disks from other
+ programs, exporting machines to files, USB devices,
  shared folders (virtiofs), shared clipboard, a serial console tab,
  virtual networks and 3D acceleration (OpenGL) for Linux guests.
  .

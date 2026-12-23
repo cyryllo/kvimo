@@ -279,9 +279,9 @@ Zatwierdzone 23.12.2026. Kolejność proponowana, każdy punkt osobno z testami.
 - [x] **Pobieranie obrazów systemów w kreatorze** i w oknie „Obrazy płyt” (Debian, Ubuntu, Fedora, Mint)
   ze sprawdzeniem sumy kontrolnej.
 - [x] **Ciemny motyw**: jasny, ciemny albo zgodnie z systemem; zmiana działa od razu.
-- [ ] **Automatyczna nazwa i klucze SSH w maszynie z szablonu**: dziś Kvimo podaje
-  polecenia do wpisania. Najpierw sprawdzić, czy da się to zrobić bez ręcznych
-  kroków; prawdopodobnie tylko dla Linuksa.
+- [x] **Automatyczna nazwa i klucze SSH w maszynie z szablonu**: przy pierwszym starcie,
+  przez `qemu-guest-agent` (Debian, Ubuntu). Fedora i RHEL domyślnie na to nie
+  pozwalają, tam Kvimo pokazuje polecenia do wpisania.
 
 Wbudowanego ekranu maszyny w oknie programu nie robimy (decyzja z 23.12.2026),
 zostaje osobne okno virt-viewer.
@@ -294,6 +294,7 @@ Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi
 | --- | --- | --- |
 | Przywracanie maszyn po restarcie komputera | Maszyny, które działały przed wyłączeniem, wracają w tym samym stanie (`libvirt-guests`: ON_SHUTDOWN=suspend, ON_BOOT=start; zmiana pliku w /etc, więc przez polkit z podglądem i cofaniem) | Średnia |
 | Import i eksport w formacie Proxmoxa | Przenoszenie maszyn laptop - serwer. **Najpierw import** (zaczynamy, gdy RX 570 trafi do desktopa; pierwsza maszyna: Windows 11 z oddaną kartą). Kreator „Importuj maszynę”: plik `qm config` (`.conf`) + dysk `.qcow2` przygotowany według [docs/help/proxmox_PL.md](help/proxmox_PL.md). Z `.conf`: procesory, pamięć, UEFI/BIOS, typ dysku (SCSI z virtio-scsi zostaje, bo Windows ma tylko ten sterownik), karta sieciowa z MAC, `smbios1` uuid jako UUID maszyny (aktywacja Windows). Pomijane z ostrzeżeniem: `hostpci`, `usb`, `efidisk0`, `tpmstate0` (nowe UEFI z kluczami MS i nowy TPM). Kreator korzysta z importu samych dysków z wersji 0.7.0. Kopie `vzdump` (`.vma.zst`) i pobieranie przez SSH później | Średnia |
+| Kopie zapasowe na Proxmox Backup Server | Pomysł z 23.12.2026. Proxmox ma klienta dla zwykłego Linuksa (`proxmox-backup-client`, repozytorium `pbs-client` dla trixie), logowanie tokenem API, szyfrowanie po stronie klienta i przestrzenie nazw. Kvimo robiłoby to, co eksport do plików, i wysyłało wynik na serwer: katalog jako archiwum `.pxar` albo dysk jako `.img`. Do sprawdzenia na prawdziwym serwerze, bo dokumentacja tego nie mówi: czy `.img` przyjmuje zwykły plik i qcow2 (raczej trzeba surowego), jak przywrócić obraz, czy da się zapisać kopię jako typ `vm`, żeby Proxmox VE ją odtworzył, oraz czy każda kopia czyta cały dysk. Klient spoza Debiana, więc opcjonalny: Kvimo tylko podpowie, jak go zainstalować. Najpierw maszyna wyłączona, potem działająca (snapshot) i harmonogram | Średnia |
 | Kontenery LXC obok maszyn | Lekkie środowiska bez pełnej wirtualizacji | Średnia |
 | Tryb bez uprawnień (`qemu:///session`) | Działa bez grupy `libvirt` | Średnia |
 | Looking Glass przy pass-through | Obraz z oddanej karty w oknie na hoście | Wysoka |

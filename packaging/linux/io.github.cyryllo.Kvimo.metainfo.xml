@@ -20,6 +20,8 @@
       <li xml:lang="pl">Dyski: dodawanie, powiększanie (bez zmniejszania) i odłączanie; okno „Dyski” sprząta nieużywane pliki</li>
       <li>Cloning machines, templates, and starting them together with the computer</li>
       <li xml:lang="pl">Klonowanie maszyn, szablony i uruchamianie ich razem z komputerem</li>
+      <li>Importing disks from other programs (VDI, VMDK, VHDX, qcow2) and exporting machines to files</li>
+      <li xml:lang="pl">Import dysków z innych programów (VDI, VMDK, VHDX, qcow2) i eksport maszyn do plików</li>
       <li>USB devices, shared folders, shared clipboard and serial console</li>
       <li xml:lang="pl">Urządzenia USB, wspólne foldery, wspólny schowek i konsola szeregowa</li>
       <li>3D acceleration (OpenGL) for Linux guests</li>
@@ -38,6 +40,7 @@
   </screenshots>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="0.7.0" date="2026-12-23"/>
     <release version="0.6.1" date="2026-12-23"/>
     <release version="0.6.0" date="2026-12-23"/>
     <release version="0.5.5" date="2026-12-19"/>

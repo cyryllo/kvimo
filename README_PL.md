@@ -57,7 +57,13 @@ Do tego są inne narzędzia.
   warto zmienić w systemie kopii.
 - **Szablony:** przygotowana maszyna zmieniona w szablon nie da się przypadkiem
   uruchomić. „Utwórz maszynę” robi z niej nową, niezależną maszynę; wybierasz
-  nazwę, rdzenie, pamięć, karty sieciowe i większy dysk.
+  nazwę, rdzenie, pamięć, karty sieciowe i większy dysk. Linux z pakietem
+  `qemu-guest-agent` (Debian, Ubuntu) dostaje przy pierwszym starcie własną nazwę
+  komputera i klucze SSH.
+- **Import dysków z innych programów:** z pliku VDI, VMDK, VHD, VHDX, qcow2 albo
+  surowego obrazu powstaje nowa maszyna. Plik źródłowy zostaje bez zmian.
+- **Eksport do plików:** dyski i ustawienia maszyny w jednym katalogu, do kopii
+  zapasowej albo przeniesienia na inny komputer; „Importuj” wczytuje go z powrotem.
 - **Start razem z komputerem:** wybrana maszyna włącza się sama, także gdy Kvimo
   jest zamknięte (Ustawienia → Ogólne).
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
@@ -66,7 +72,8 @@ Do tego są inne narzędzia.
   niezapisana praca w maszynie przepada.
 - **TPM 2.0 i Secure Boot** do wyboru także dla maszyn z Linuksem (Windows ma
   oba zawsze). TPM można też dodać do istniejącej maszyny.
-- Znak Linuksa albo Windows przy każdej maszynie na liście.
+- Znak systemu przy każdej maszynie na liście. Kvimo rozpoznaje system po płycie
+  i od agenta w maszynie; można go też wybrać (Ustawienia → Ogólne).
 - Szukanie nad listą maszyn (Ctrl+F) i **notatka** przy każdej maszynie, na
   przykład do czego służy (Ustawienia → Ogólne).
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
@@ -107,6 +114,8 @@ klawisz „Press any key to boot from CD or DVD”.
 Biblioteka obrazów ISO wspólna dla wszystkich maszyn (przycisk „Obrazy płyt”).
 Dodany obraz jest wgrywany do magazynu maszyn, bo maszyny nie mają dostępu do
 katalogu domowego; usunąć można obraz, którego nie używa żadna maszyna.
+„Pobierz system…” (także w kreatorze) pobiera aktualny obraz Debiana, Ubuntu,
+Fedory albo Linux Mint prosto od twórców i sprawdza jego sumę kontrolną.
 W panelu maszyny karta „Napędy CD/DVD”: zmiana i wysunięcie płyty (także na
 włączonej maszynie), dodanie i usunięcie napędu.
 
@@ -148,6 +157,7 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
   otwiera ich ekran i ma „Zakończ” (także Ctrl+Q).
 - **Ustawienia:** chowanie do zasobnika i podpowiedź przed otwarciem ekranu
   można wyłączyć w oknie „Ustawienia”.
+- **Motyw:** jasny, ciemny albo taki jak w systemie; zmiana działa od razu.
 - **Język:** polski i angielski. Domyślnie jak w systemie; inny można wybrać
   w oknie „Ustawienia” (zadziała po ponownym uruchomieniu).
 
@@ -162,8 +172,8 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 | 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | sprawdzanie sprzętu gotowe, oddanie karty w planach |
 | 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | `.deb` dla Debiana 13 gotowa, reszta w planach |
 
-Później, między innymi: ciemny motyw, pobieranie gotowych obrazów systemów,
-import maszyn z innych programów.
+Później, między innymi: import maszyn z Proxmoxa i kopie zapasowe na Proxmox
+Backup Server.
 
 ## Zasady
 
@@ -197,7 +207,7 @@ Kolejne wersje przychodzą ze zwykłą aktualizacją systemu. Pozostałe program
 Gotowa paczka jest też w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.6.1_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.7.0_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu

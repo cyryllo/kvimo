@@ -58,7 +58,13 @@ do that.
   changing in the system of the copy.
 - **Templates:** a prepared machine turned into a template cannot be started
   by accident. "Create machine" makes a new, independent machine from it; you
-  choose the name, cores, memory, network adapters and a larger disk.
+  choose the name, cores, memory, network adapters and a larger disk. Linux with
+  the `qemu-guest-agent` package (Debian, Ubuntu) gets its own hostname and SSH
+  keys on first start.
+- **Importing disks from other programs:** a VDI, VMDK, VHD, VHDX, qcow2 or raw
+  disk file becomes a new machine. The source file stays unchanged.
+- **Export to files:** a machine's disks and settings in one folder, as a backup
+  or to move it to another computer; "Import" loads it back.
 - **Start with the computer:** a chosen machine starts on its own, even when
   Kvimo is closed (Settings → General).
 - Start, pause, restart and shut down (also forced) from a button bar,
@@ -67,7 +73,9 @@ do that.
   unsaved work in the machine would be lost.
 - **TPM 2.0 and Secure Boot** for Linux machines too, if you want them (Windows
   always gets both). A TPM can also be added to an existing machine.
-- A Linux or Windows mark on every machine in the list.
+- A mark of the system on every machine in the list. Kvimo recognises the system
+  from the disc and from the agent in the machine; you can also choose it
+  (Settings → General).
 - Search above the machine list (Ctrl+F) and a **note** on each machine, for
   example what it is for (Settings → General).
 - The machine's screen in its own window (virt-viewer), with a hint on how to
@@ -111,7 +119,9 @@ A library of ISO images shared by all machines (the "Disc images" button).
 An added image is uploaded to the machine storage, because machines cannot
 read your home folder; an image that no machine uses can be removed. In the
 machine panel, "CD/DVD drives": change and eject a disc (also while the machine
-is running), add and remove a drive.
+is running), add and remove a drive. "Download a system…" (also in the wizard)
+gets the current image of Debian, Ubuntu, Fedora or Linux Mint straight from its
+makers and checks its checksum.
 
 ### Working with your computer
 
@@ -153,6 +163,7 @@ Plus creating and removing your own virtual networks.
   machines, opens their screen and has "Quit" (also Ctrl+Q).
 - **Settings:** hiding in the tray and the hint before opening a machine's
   screen can be turned off in the "Settings" window.
+- **Theme:** light, dark or the same as your system; it changes at once.
 - **Language:** English and Polish. By default the system's language; another
   one can be chosen in the "Settings" window (takes effect after a restart).
 
@@ -167,8 +178,8 @@ Plus creating and removing your own virtual networks.
 | 4 | Hardware check and giving a graphics card to a machine (VFIO, Intel SR-IOV) | hardware check done, giving a card planned |
 | 5 | `.deb` package, then RPM, AUR and Flatpak | `.deb` for Debian 13 done, the rest planned |
 
-Later, among others: a dark theme, downloading ready system images, importing
-machines from other programs.
+Later, among others: importing machines from Proxmox and backups to Proxmox
+Backup Server.
 
 ## Principles
 
@@ -205,7 +216,7 @@ Updates arrive with regular system updates. Other programs: https://deb.cyryllo.
 The package is also in the [releases on GitHub](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.6.1_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.7.0_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo shows up in the applications menu (System category). On the first start
