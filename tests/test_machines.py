@@ -280,3 +280,47 @@ def test_delete_takes_over_left_tpm_state(conn: LibvirtConnection, vm: str, tmp_
     (tmp_path / vm).mkdir()
     machines.delete(conn, vm)
     assert calls == [True]
+
+
+# --- rodzaj systemu (ikona na liście) ---------------------------------------------
+
+@pytest.mark.parametrize("os_id,expected", [
+    ("http://libosinfo.org/linux/2022", machines.OsFamily.LINUX),
+    ("http://debian.org/debian/13", machines.OsFamily.LINUX),
+    ("http://microsoft.com/win/11", machines.OsFamily.WINDOWS),
+    ("http://freebsd.org/freebsd/14.0", machines.OsFamily.UNKNOWN),
+    ("bez adresu", machines.OsFamily.UNKNOWN),
+    (None, machines.OsFamily.UNKNOWN),
+])
+def test_os_family(os_id: str | None, expected: machines.OsFamily) -> None:
+    assert machines.os_family(os_id) is expected
+
+
+def test_list_reads_system_from_metadata(conn: LibvirtConnection, vm: str) -> None:
+    assert machines.get_machine(conn, vm).os_id is None   # maszyna bez tej informacji
+    conn.raw.lookupByUUIDString(vm).setMetadata(
+        libvirt.VIR_DOMAIN_METADATA_ELEMENT,
+        "<libosinfo><os id='http://debian.org/debian/13'/></libosinfo>",
+        "libosinfo", machines.LIBOSINFO_NS, libvirt.VIR_DOMAIN_AFFECT_CONFIG)
+    assert machines.get_machine(conn, vm).os_id == "http://debian.org/debian/13"
+
+
+def test_tile_shows_system_or_initials(app) -> None:  # noqa: ANN001
+    from PyQt6.QtGui import QImage
+
+    from kvimo.ui.machine_list import MachineItem
+
+    def tile(os_id: str | None, state: MachineState = MachineState.SHUTOFF) -> MachineItem:
+        return MachineItem(machines.MachineInfo("1", "Debian 13", state, 1, 1024, os_id=os_id))
+
+    known, unknown = tile("http://debian.org/debian/13"), tile(None)
+    assert not known._badge.pixmap().isNull() and known._badge.text() == ""
+    assert unknown._badge.text() == "De"
+    # Miniatura działającej maszyny dostaje znak w rogu, reszta obrazu zostaje.
+    image = QImage(640, 480, QImage.Format.Format_RGB32)
+    image.fill(0xFF00FF00)
+    marked, plain = (tile(i, MachineState.RUNNING) for i in ("http://microsoft.com/win/11", None))
+    for item in (marked, plain):
+        item.show_thumbnail(image)
+    a, b = marked._badge.pixmap().toImage(), plain._badge.pixmap().toImage()
+    assert a != b and a.pixel(2, 2) == b.pixel(2, 2)

@@ -73,11 +73,15 @@ def _svg(shape: str, color: str) -> bytes:
 
 
 def _pixmap(shape: str, color: str, size: int) -> QPixmap:
+    return _render(_svg(shape, color), size)
+
+
+def _render(svg: bytes, size: int) -> QPixmap:
     # Rysujemy w 2x, żeby ikona była ostra na ekranach o dużej gęstości.
     scale = 2
     pixmap = QPixmap(size * scale, size * scale)
     pixmap.fill(Qt.GlobalColor.transparent)
-    renderer = QSvgRenderer(QByteArray(_svg(shape, color)))
+    renderer = QSvgRenderer(QByteArray(svg))
     painter = QPainter(pixmap)
     renderer.render(painter, QRectF(0, 0, size * scale, size * scale))
     painter.end()
@@ -97,6 +101,35 @@ def icon(shape: str, on_accent: bool = False, accent: bool = False,
     result.addPixmap(_pixmap(shape, color, size), QIcon.Mode.Normal)
     result.addPixmap(_pixmap(shape, p.text_disabled, size), QIcon.Mode.Disabled)
     return result
+
+
+# Znaki systemów na kafle maszyn, wypełnione, w siatce 24x24. Oba narysowane dla Kvimo:
+# logo Windows jest zastrzeżone, a pingwin nie jest kopią Tuksa, więc nie ma tu cudzej grafiki.
+_SYSTEMS: dict[str, str] = {
+    "windows": ('<g fill="{light}"><rect x="4" y="4" width="7.4" height="7.4" rx="1"/>'
+                '<rect x="12.6" y="4" width="7.4" height="7.4" rx="1"/>'
+                '<rect x="4" y="12.6" width="7.4" height="7.4" rx="1"/>'
+                '<rect x="12.6" y="12.6" width="7.4" height="7.4" rx="1"/></g>'),
+    "linux": ('<path d="M12 1.6c-3 0-4.6 2.200-4.600 5.200 0 2.600-3.200 5.400-3.200 9.600 0 3.600 3.200 5.800 '
+              '7.800 5.800s7.800-2.200 7.800-5.800c0-4.200-3.200-7-3.200-9.600 0-3-1.600-5.200-4.600-5.200z" '
+              'fill="{dark}" stroke="{light}" stroke-width="1.2"/>'
+              '<path d="M12 9.800c-2.600 0-4.900 3.400-4.900 6.500 0 2.700 2.100 4.200 4.900 4.200s4.900-1.500 4.900-4.200'
+              'c0-3.100-2.300-6.500-4.900-6.500z" fill="{light}"/>'
+              '<circle cx="10.300" cy="6.200" r="1.150" fill="{light}"/>'
+              '<circle cx="13.700" cy="6.200" r="1.150" fill="{light}"/>'
+              '<path d="M9.900 8.100h4.200L12 10.600z" fill="{beak}"/>'
+              '<ellipse cx="8.400" cy="21.400" rx="3" ry="1.500" fill="{beak}"/>'
+              '<ellipse cx="15.600" cy="21.400" rx="3" ry="1.500" fill="{beak}"/>'),
+}
+
+
+@lru_cache(maxsize=None)
+def system_pixmap(system: str, size: int) -> QPixmap:
+    """Znak systemu ("linux", "windows") na kolorową plakietkę maszyny."""
+    p = theme.LIGHT
+    body = _SYSTEMS[system].format(light=p.on_accent, dark=p.text, beak=p.zone_warn)
+    return _render(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{body}</svg>'
+                   .encode(), size)
 
 
 def names() -> list[str]:

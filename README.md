@@ -67,6 +67,7 @@ do that.
   unsaved work in the machine would be lost.
 - **TPM 2.0 and Secure Boot** for Linux machines too, if you want them (Windows
   always gets both). A TPM can also be added to an existing machine.
+- A Linux or Windows mark on every machine in the list.
 - Search above the machine list (Ctrl+F) and a **note** on each machine, for
   example what it is for (Settings → General).
 - The machine's screen in its own window (virt-viewer), with a hint on how to

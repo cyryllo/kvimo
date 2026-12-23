@@ -66,6 +66,7 @@ Do tego są inne narzędzia.
   niezapisana praca w maszynie przepada.
 - **TPM 2.0 i Secure Boot** do wyboru także dla maszyn z Linuksem (Windows ma
   oba zawsze). TPM można też dodać do istniejącej maszyny.
+- Znak Linuksa albo Windows przy każdej maszynie na liście.
 - Szukanie nad listą maszyn (Ctrl+F) i **notatka** przy każdej maszynie, na
   przykład do czego służy (Ustawienia → Ogólne).
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą

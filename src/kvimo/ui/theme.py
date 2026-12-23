@@ -88,6 +88,8 @@ class Metrics:
     item_min_height: int = 60
     thumb_width: int = 56
     thumb_height: int = 36
+    system_icon: int = 28          # znak systemu na plakietce maszyny
+    system_icon_small: int = 14    # ten sam znak w rogu miniatury ekranu
     page_padding: int = 24
     card_padding: int = 20
     gap: int = 16

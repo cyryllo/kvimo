@@ -264,10 +264,11 @@ Zatwierdzone 23.12.2026. Kolejność proponowana, każdy punkt osobno z testami.
 - [x] **TPM 2.0 i Secure Boot dla Linuksa, do wyboru** w kreatorze, domyślnie
   wyłączone. TPM można dodać i usunąć także później (Ustawienia → System);
   Secure Boot tylko przy tworzeniu maszyny.
-- [ ] **Ikona systemu na kaflu maszyny**: Linux i Windows zamiast inicjałów, przy
+- [x] **Ikona systemu na kaflu maszyny**: Linux i Windows zamiast inicjałów, przy
   działającej maszynie mała ikona w rogu miniatury. Nieznany system: inicjały.
-  Ikony dystrybucji razem z pobieraniem obrazów (i z `qemu-guest-agent`), po
-  sprawdzeniu zasad użycia każdego logo. Zamiast logo Windows własny symbol okna.
+  Znaki narysowane dla Kvimo (bez logo Windows i Tuksa).
+- [ ] **Ikony dystrybucji**, razem z pobieraniem obrazów i z `qemu-guest-agent` (system
+  maszyn, które nie mają go zapisanego), po sprawdzeniu zasad użycia każdego logo.
 - [ ] **Import dysków z innych programów** (VDI, VMDK, VHDX, qcow2): nowa maszyna
   z istniejącego dysku, zamiana na qcow2, plik źródłowy zostaje bez zmian.
   Podstawa późniejszego importu z Proxmoxa. Archiwa OVA później.

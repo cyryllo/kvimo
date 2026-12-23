@@ -73,6 +73,7 @@ class MachineInfo:
     vcpus: int
     memory_mib: int   # pamięć przydzielona w konfiguracji (maksymalna)
     template: bool = False   # wzorzec do tworzenia maszyn; Kvimo go nie uruchamia
+    os_id: str | None = None # identyfikator libosinfo (ikona systemu na liście)
 
 
 # Stany libvirt -> nasze stany. NAZWY stałych, liczby czytamy z biblioteki
@@ -193,6 +194,50 @@ def refuse_template(dom: Any, action: str) -> None:
         raise MachineError(MachineProblem.NOT_SUPPORTED, f"{action}: '{dom.name()}' to szablon")
 
 
+# Przestrzeń nazw libosinfo w metadanych maszyny. Używają jej też virt-manager
+# i GNOME Boxes, więc system wpisany przez nas widzą inne programy i odwrotnie.
+LIBOSINFO_NS = "http://libosinfo.org/xmlns/libvirt/domain/1.0"
+
+
+def _os_id(dom: Any) -> str | None:
+    """System zapisany przy maszynie albo None, gdy nikt go nie podał."""
+    libvirt = _libvirt()
+    try:
+        xml = dom.metadata(libvirt.VIR_DOMAIN_METADATA_ELEMENT, LIBOSINFO_NS,
+                           libvirt.VIR_DOMAIN_AFFECT_CONFIG)
+        # metadata() oddaje element bez przestrzeni nazw (sprawdzone na libvirt 11.3),
+        # inaczej niż XML całej maszyny; {*} pasuje w obu przypadkach.
+        os_el = ET.fromstring(xml).find("{*}os")
+    except (libvirt.libvirtError, ET.ParseError):
+        return None
+    return os_el.get("id") if os_el is not None else None
+
+
+class OsFamily(Enum):
+    LINUX = auto()
+    WINDOWS = auto()
+    UNKNOWN = auto()   # brak informacji albo inny system (np. FreeBSD)
+
+
+# Adresy, od których zaczynają się identyfikatory dystrybucji Linuksa w bazie libosinfo.
+# DLACZEGO lista, a nie "wszystko poza Windows": są tam też BSD, macOS i Solaris.
+_LINUX_IDS = ("libosinfo.org/linux", "debian.org", "ubuntu.com", "fedoraproject.org",
+              "linuxmint.com", "redhat.com", "centos.org", "rockylinux.org", "almalinux.org",
+              "opensuse.org", "suse.com", "archlinux.org", "manjaro.org", "alpinelinux.org",
+              "nixos.org", "gentoo.org", "oracle.com/ol", "system76.com", "elementary.io",
+              "voidlinux.org", "kali.org", "endlessos.com", "mageia.org", "altlinux.org")
+
+
+def os_family(os_id: str | None) -> OsFamily:
+    """Rodzaj systemu z identyfikatora libosinfo, np. "http://debian.org/debian/13"."""
+    if not os_id:
+        return OsFamily.UNKNOWN
+    address = os_id.split("://", 1)[-1].removeprefix("www.")
+    if address.startswith("microsoft.com/"):
+        return OsFamily.WINDOWS
+    return OsFamily.LINUX if address.startswith(_LINUX_IDS) else OsFamily.UNKNOWN
+
+
 def _info(dom: Any) -> MachineInfo:
     # info() zwraca [stan, pamięć maks. KiB, pamięć bieżąca KiB, liczba vCPU, czas CPU].
     # Jedno wywołanie zamiast kilku: mniej rozmów z usługą przy długiej liście.
@@ -204,6 +249,7 @@ def _info(dom: Any) -> MachineInfo:
         vcpus=vcpus,
         memory_mib=max_kib // 1024,
         template=is_template(dom),
+        os_id=_os_id(dom),
     )
 
 
@@ -231,11 +277,6 @@ def get_machine(conn: LibvirtConnection, uuid: str) -> MachineInfo:
 
 
 # --- szczegóły -------------------------------------------------------------
-
-# Przestrzeń nazw libosinfo w metadanych maszyny. Używają jej też virt-manager
-# i GNOME Boxes, więc system wpisany przez nas widzą inne programy i odwrotnie.
-LIBOSINFO_NS = "http://libosinfo.org/xmlns/libvirt/domain/1.0"
-
 
 class NetworkKind(Enum):
     """Rodzaj połączenia karty sieciowej, jak w planie (trzy rodzaje + inne)."""

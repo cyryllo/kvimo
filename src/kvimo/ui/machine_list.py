@@ -1,19 +1,20 @@
 """Lewa kolumna okna głównego: lista maszyn ze stanem i miniaturą ekranu.
 
 Każda maszyna to przycisk (do wyboru myszą i klawiaturą). Wyłączona maszyna
-ma plakietkę z inicjałami, działająca pokazuje miniaturę ekranu (plan, etap 1).
+ma plakietkę ze znakiem systemu (albo z inicjałami, gdy systemu nie
+znamy), działająca ma ten znak w rogu i pokazuje miniaturę ekranu (plan, etap 1).
 """
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QCoreApplication, QPoint, Qt, pyqtSignal
-from PyQt6.QtGui import QContextMenuEvent, QImage, QKeySequence, QPixmap
+from PyQt6.QtCore import QCoreApplication, QPoint, QRectF, Qt, pyqtSignal
+from PyQt6.QtGui import QColor, QContextMenuEvent, QImage, QKeySequence, QPainter, QPixmap
 from PyQt6.QtWidgets import (
     QButtonGroup, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from kvimo.core.machines import MachineInfo, MachineState
-from kvimo.ui import theme
+from kvimo.core.machines import MachineInfo, MachineState, OsFamily, os_family
+from kvimo.ui import icons, theme
 
 
 def state_text(state: MachineState) -> str:
@@ -45,6 +46,11 @@ def initials(name: str) -> str:
     if not letters:
         return "?"
     return (letters[0].upper() + (letters[1].lower() if len(letters) > 1 else ""))
+
+
+def system_key(info: MachineInfo) -> str:
+    """Nazwa znaku systemu w icons.system_pixmap albo "", gdy systemu nie znamy."""
+    return {OsFamily.LINUX: "linux", OsFamily.WINDOWS: "windows"}.get(os_family(info.os_id), "")
 
 
 def repolish(widget: QWidget) -> None:
@@ -115,11 +121,38 @@ class MachineItem(QPushButton):
 
     def show_badge(self) -> None:
         self._badge.setObjectName("badge")
-        self._badge.setPixmap(QPixmap())
-        self._badge.setText(initials(self.info.name))
+        system = system_key(self.info)
+        if system:
+            self._badge.setText("")
+            self._badge.setPixmap(icons.system_pixmap(system, theme.METRICS.system_icon))
+        else:
+            self._badge.setPixmap(QPixmap())
+            self._badge.setText(initials(self.info.name))
         # Kolor plakietki z palety motywu (theme.badge_color), nie wpisany tutaj.
         self._badge.setStyleSheet(f"background: {theme.badge_color(self.info.name)};")
         repolish(self._badge)
+
+    def _draw_system(self, thumb: QPixmap) -> None:
+        """Mały znak systemu w prawym dolnym rogu miniatury, na tle w kolorze plakietki."""
+        system = system_key(self.info)
+        if not system:
+            return
+        m = theme.METRICS
+        side = m.system_icon_small + 4
+        size = thumb.deviceIndependentSize()
+        # Miniatura bywa większa od pola (przycięta z obu stron): liczymy róg tego, co widać.
+        right = (size.width() + min(size.width(), m.thumb_width)) / 2
+        bottom = (size.height() + min(size.height(), m.thumb_height)) / 2
+        painter = QPainter(thumb)
+        painter.setRenderHints(QPainter.RenderHint.Antialiasing
+                               | QPainter.RenderHint.SmoothPixmapTransform)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(theme.badge_color(self.info.name)))
+        box = QRectF(right - side, bottom - side, side, side)
+        painter.drawRoundedRect(box, 4, 4)
+        mark = icons.system_pixmap(system, m.system_icon_small)
+        painter.drawPixmap(box.adjusted(2, 2, -2, -2), mark, QRectF(mark.rect()))
+        painter.end()
 
     def show_thumbnail(self, image: QImage) -> None:
         """Miniatura ekranu zamiast plakietki (tylko działająca maszyna)."""
@@ -132,6 +165,7 @@ class MachineItem(QPushButton):
                               Qt.TransformationMode.SmoothTransformation)
         pixmap = QPixmap.fromImage(scaled)
         pixmap.setDevicePixelRatio(dpr)
+        self._draw_system(pixmap)
         self._badge.setObjectName("thumb")
         self._badge.setStyleSheet("")
         self._badge.setText("")
