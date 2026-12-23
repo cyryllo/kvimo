@@ -8,10 +8,10 @@ Panel nie woła core: wysyła sygnał `action_requested`, a resztę robi okno g�
 from __future__ import annotations
 
 from PyQt6.QtCore import QCoreApplication, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QImage, QPixmap
+from PyQt6.QtGui import QImage, QPixmap, QWheelEvent
 from PyQt6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QMenu, QPushButton, QSizePolicy,
-    QTabWidget, QToolButton, QVBoxLayout, QWidget,
+    QTabBar, QTabWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
 from kvimo.core import console
@@ -66,6 +66,17 @@ def network_text(kind: NetworkKind | None) -> str:
         NetworkKind.OTHER: _tr("Inna"),
         None: _tr("Brak"),
     }[kind]
+
+
+class _TabBar(QTabBar):
+    """Pasek zakładek, na którym kółko myszy nic nie robi.
+
+    DLACZEGO: Qt przełącza kółkiem zakładki. Kto przewijał Szczegóły z myszą przy
+    górnej krawędzi, lądował niechcący w Snapshotach albo Terminalu.
+    """
+
+    def wheelEvent(self, event: QWheelEvent) -> None:  # noqa: N802 (nazwa z Qt)
+        event.accept()
 
 
 class ScreenView(QLabel):
@@ -346,6 +357,7 @@ class VmDetails(QWidget):
         from kvimo.ui.vm_summary import SummaryView
 
         self.tabs = QTabWidget()
+        self.tabs.setTabBar(_TabBar())
         self.tabs.setDocumentMode(True)
         self.summary = SummaryView()
         self.summary.settings_requested.connect(self.open_settings)

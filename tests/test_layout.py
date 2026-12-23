@@ -127,3 +127,26 @@ def test_shares_hint_follows_system(app: QApplication) -> None:
     assert "mount -t virtiofs" in d.shares_tab.hint.text()
     d.set_details(win)
     assert "WinFsp" in d.shares_tab.hint.text() and "„Pobrane”" in d.shares_tab.hint.text()
+
+
+def test_wheel_does_not_switch_tabs(app: QApplication) -> None:
+    from PyQt6.QtCore import QPoint, QPointF, Qt
+    from PyQt6.QtGui import QWheelEvent
+    from PyQt6.QtWidgets import QTabWidget
+
+    from kvimo.ui.vm_details import VmDetails
+
+    def wheel(tabs: QTabWidget, target: object) -> int:
+        for _ in range(3):
+            app.sendEvent(target, QWheelEvent(
+                QPointF(10, 10), QPointF(10, 10), QPoint(), QPoint(0, -120),
+                Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+                Qt.ScrollPhase.NoScrollPhase, False))
+        return tabs.currentIndex()
+
+    details = VmDetails()
+    details.show()
+    assert wheel(details.tabs, details.tabs.tabBar()) == 0
+    assert wheel(details.tabs, details.summary.viewport()) == 0   # także na końcu przewijania
+    details.tabs.setCurrentIndex(1)                               # kliknięcie działa dalej
+    assert details.tabs.currentIndex() == 1
