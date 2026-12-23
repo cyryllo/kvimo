@@ -55,6 +55,9 @@ Do tego są inne narzędzia.
 - **Klonowanie:** niezależna kopia wyłączonej maszyny z własnymi dyskami, nowym
   identyfikatorem i nowym adresem karty sieciowej (MAC). Program podpowiada, co
   warto zmienić w systemie kopii.
+- **Szablony:** przygotowana maszyna zmieniona w szablon nie da się przypadkiem
+  uruchomić. „Utwórz maszynę” robi z niej nową, niezależną maszynę; wybierasz
+  nazwę, rdzenie, pamięć, karty sieciowe i większy dysk.
 - **Start razem z komputerem:** wybrana maszyna włącza się sama, także gdy Kvimo
   jest zamknięte (Ustawienia → Ogólne).
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,

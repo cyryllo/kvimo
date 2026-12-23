@@ -56,6 +56,9 @@ do that.
 - **Cloning:** an independent copy of a shut-off machine with its own disks,
   a new identifier and a new network address (MAC). Kvimo says what is worth
   changing in the system of the copy.
+- **Templates:** a prepared machine turned into a template cannot be started
+  by accident. "Create machine" makes a new, independent machine from it; you
+  choose the name, cores, memory, network adapters and a larger disk.
 - **Start with the computer:** a chosen machine starts on its own, even when
   Kvimo is closed (Settings → General).
 - Start, pause, restart and shut down (also forced) from a button bar,

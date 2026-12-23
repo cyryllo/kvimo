@@ -265,7 +265,7 @@ Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi
 | --- | --- | --- |
 | Ciemny motyw | Drugi zestaw kolorów, przełączany w ustawieniach lub zgodny z systemem | Niska, jeśli kolory od początku są w jednym pliku motywu |
 | Pobieranie gotowych obrazów systemów | Nowa maszyna bez szukania ISO | Niska |
-| Szablony maszyn | Nowa maszyna z przygotowanego wzorca (samo klonowanie już jest) | Niska |
+| Automatyczna nazwa i klucze SSH w maszynie z szablonu | Dziś trzeba je zmienić ręcznie (Kvimo podaje polecenia) | Średnia |
 | Przywracanie maszyn po restarcie komputera | Maszyny, które działały przed wyłączeniem, wracają w tym samym stanie (`libvirt-guests`: ON_SHUTDOWN=suspend, ON_BOOT=start; zmiana pliku w /etc, więc przez polkit z podglądem i cofaniem) | Średnia |
 | Import z VirtualBoxa (VDI, OVA) | Łatwa przesiadka dla użytkowników | Średnia |
 | Wbudowana konsola w oknie programu | Jedno okno zamiast dwóch. Usuwa też wady virt-viewera: pasek w pełnym ekranie z motywem Breeze ma przy najechaniu za duże, ucinane przyciski (sprawdzone 18.12.2026, motyw Adwaita nie pomaga) | Średnia |

@@ -14,6 +14,8 @@ punkty usuwamy z listy (historia jest w gicie).
       uruchomienie” na działającej maszynie z Linuksem i z Windows.
 - [ ] „Klonuj” na wyłączonym Windows 11: kopia startuje (nowy TPM, więc przy
       BitLockerze poprosi o klucz odzyskiwania). Linux sprawdzony.
+- [ ] Szablon z Windows 11: przygotowanie przez sysprep (polecenia w „Jak przygotować
+      system”), potem „Utwórz maszynę”: nowy Windows pyta o konto i startuje.
 - [ ] Ustawienia → Ogólne → „Uruchamiaj maszynę razem z komputerem”: po restarcie
       komputera maszyna działa bez otwierania Kvimo.
 - [ ] Menu ikony w zasobniku: start, wyłączenie i ekran maszyny; stany maszyn
