@@ -10,10 +10,11 @@ from __future__ import annotations
 import logging
 
 from PyQt6.QtCore import QCoreApplication
-from PyQt6.QtWidgets import QMenu, QSystemTrayIcon
+from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
 from kvimo.core import settings
 from kvimo.core.machines import MachineInfo, MachineState
+from kvimo.ui import theme
 from kvimo.ui.dialogs import ErrorDialog
 from kvimo.ui.icons import app_icon, icon
 from kvimo.ui.machine_list import state_text
@@ -121,6 +122,7 @@ class TrayMixin:
         if dialog.exec() != dialog.DialogCode.Accepted:
             return
         dialog.apply_to(self.settings)
+        theme.apply(QApplication.instance(), self.settings.theme)   # od razu, bez restartu
         try:
             settings.save(self.settings)
         except OSError as exc:

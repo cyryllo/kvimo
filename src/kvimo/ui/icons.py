@@ -3,7 +3,7 @@
 CO: icon("play") zwraca QIcon narysowany z SVG w kolorze tekstu przycisku.
 DLACZEGO SVG w kodzie, a nie pliki: kolor kreski musi pochodzić z motywu
 (theme.py), a Qt nie obsługuje "currentColor". Rysujemy więc SVG z kolorem
-wstawionym z palety, osobno dla przycisku aktywnego i wyłączonego.
+wstawionym z palety, osobno dla przycisku aktywnego i wyłączonego, w chwili rysowania.
 """
 
 from __future__ import annotations
@@ -11,8 +11,8 @@ from __future__ import annotations
 from functools import lru_cache
 from importlib import resources
 
-from PyQt6.QtCore import QByteArray, QRectF, Qt
-from PyQt6.QtGui import QIcon, QPainter, QPixmap
+from PyQt6.QtCore import QByteArray, QRect, QRectF, QSize, Qt
+from PyQt6.QtGui import QIcon, QIconEngine, QPainter, QPixmap
 from PyQt6.QtSvg import QSvgRenderer
 
 from kvimo.ui import theme
@@ -72,10 +72,6 @@ def _svg(shape: str, color: str) -> bytes:
     ).encode()
 
 
-def _pixmap(shape: str, color: str, size: int) -> QPixmap:
-    return _render(_svg(shape, color), size)
-
-
 def _render(svg: bytes, size: int) -> QPixmap:
     # Rysujemy w 2x, żeby ikona była ostra na ekranach o dużej gęstości.
     scale = 2
@@ -89,18 +85,40 @@ def _render(svg: bytes, size: int) -> QPixmap:
     return pixmap
 
 
-@lru_cache(maxsize=None)
-def icon(shape: str, on_accent: bool = False, accent: bool = False,
-         size: int | None = None) -> QIcon:
+class _Engine(QIconEngine):
+    """Rysuje ikonę kolorem z bieżącego motywu.
+
+    DLACZEGO nie gotowe obrazki: po zmianie motywu w trakcie pracy ikony na wszystkich
+    otwartych oknach musiałyby powstać od nowa. Tak zmieniają się same przy odświeżeniu.
+    """
+
+    def __init__(self, shape: str, role: str) -> None:
+        super().__init__()
+        self._shape, self._role = shape, role
+
+    def paint(self, painter: QPainter, rect: QRect, mode: QIcon.Mode, _state: QIcon.State) -> None:
+        p = theme.current()
+        color = p.text_disabled if mode is QIcon.Mode.Disabled else getattr(p, self._role)
+        QSvgRenderer(QByteArray(_svg(self._shape, color))).render(painter, QRectF(rect))
+
+    def pixmap(self, size: QSize, mode: QIcon.Mode, state: QIcon.State) -> QPixmap:
+        pixmap = QPixmap(size)
+        pixmap.fill(Qt.GlobalColor.transparent)
+        painter = QPainter(pixmap)
+        self.paint(painter, QRect(0, 0, size.width(), size.height()), mode, state)
+        painter.end()
+        return pixmap
+
+    def clone(self) -> QIconEngine:
+        return _Engine(self._shape, self._role)
+
+
+def icon(shape: str, on_accent: bool = False, accent: bool = False) -> QIcon:
     """Ikona `shape`: zwykła, biała na przycisku w kolorze akcentu (on_accent)
     albo w kolorze akcentu (accent, np. główna akcja w pasku narzędzi)."""
-    p = theme.LIGHT
-    size = size or theme.METRICS.icon_size
-    color = p.on_accent if on_accent else p.accent if accent else p.text
-    result = QIcon()
-    result.addPixmap(_pixmap(shape, color, size), QIcon.Mode.Normal)
-    result.addPixmap(_pixmap(shape, p.text_disabled, size), QIcon.Mode.Disabled)
-    return result
+    if shape not in _SHAPES:
+        raise KeyError(shape)
+    return QIcon(_Engine(shape, "on_accent" if on_accent else "accent_text" if accent else "text"))
 
 
 # Znaki systemów na kafle maszyn, wypełnione, w siatce 24x24. Oba narysowane dla Kvimo:
@@ -131,7 +149,7 @@ def system_pixmap(system: str, size: int) -> QPixmap:
     więc Kvimo ich nie dołącza, ale wiele motywów (np. Papirus) już je ma. Wyjątkiem
     jest Debian, który pozwala na to licencją. Reszta dostaje pingwina.
     """
-    p = theme.LIGHT
+    p = theme.LIGHT   # plakietki są takie same w obu motywach
     if system not in _SYSTEMS:
         for name in (f"distributor-logo-{system}", f"distributor-logo-{system}-linux"):
             if QIcon.hasThemeIcon(name):
@@ -140,7 +158,7 @@ def system_pixmap(system: str, size: int) -> QPixmap:
             svg = resources.files("kvimo.resources").joinpath("debian.svg").read_bytes()
             return _render(svg, size)
         system = "linux"
-    body = _SYSTEMS[system].format(light=p.on_accent, dark=p.text, beak=p.zone_warn)
+    body = _SYSTEMS[system].format(light=p.on_accent, dark=p.ink, beak=p.zone_warn)
     return _render(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{body}</svg>'
                    .encode(), size)
 

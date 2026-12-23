@@ -13,7 +13,7 @@ import math
 from collections.abc import Callable
 
 from PyQt6.QtCore import QEvent, QObject, QRectF, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPaintEvent
+from PyQt6.QtGui import QColor, QFont, QIcon, QPainter, QPainterPath, QPaintEvent
 from PyQt6.QtWidgets import (
     QAbstractButton, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSlider, QVBoxLayout, QWidget,
 )
@@ -45,7 +45,7 @@ def ignore_wheel(widget: QWidget) -> None:
 
 
 def zone_color(zone: Zone) -> QColor:
-    p = theme.LIGHT
+    p = theme.current()
     return QColor({Zone.SAFE: p.zone_safe, Zone.WARN: p.zone_warn,
                    Zone.BLOCKED: p.zone_blocked}[zone])
 
@@ -74,7 +74,7 @@ class ZoneScale(QWidget):
             return
         lim = self.limits
         values = lim.values
-        p = theme.LIGHT
+        p = theme.current()
         bar_h = theme.METRICS.zone_bar_height
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -183,6 +183,20 @@ class ZoneSlider(QWidget):
         self.slider.setAccessibleDescription(self._value_text(value))
 
 
+class IconLabel(QWidget):
+    """Sama ikona. Rysuje ją od nowa przy każdym odświeżeniu, więc zmienia się z motywem."""
+
+    def __init__(self, icon: QIcon, size: int) -> None:
+        super().__init__()
+        self._icon = icon
+        self.setFixedSize(size, size)
+
+    def paintEvent(self, _event: QPaintEvent) -> None:  # noqa: N802
+        painter = QPainter(self)
+        self._icon.paint(painter, self.rect())
+        painter.end()
+
+
 class ToggleSwitch(QAbstractButton):
     """Przełącznik włącz/wyłącz (52x28 px w polu 44 px wysokości, jak w makiecie)."""
 
@@ -199,7 +213,7 @@ class ToggleSwitch(QAbstractButton):
         return QSize(m.toggle_width, m.button_min_height)
 
     def paintEvent(self, _event: QPaintEvent) -> None:  # noqa: N802
-        m, p = theme.METRICS, theme.LIGHT
+        m, p = theme.METRICS, theme.current()
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         if not self.isEnabled():
@@ -211,7 +225,7 @@ class ToggleSwitch(QAbstractButton):
         painter.drawRoundedRect(track, m.toggle_height / 2, m.toggle_height / 2)
         knob = m.toggle_height - 6
         x = m.toggle_width - knob - 3 if self.isChecked() else 3
-        painter.setBrush(QColor(p.surface))
+        painter.setBrush(QColor(p.on_accent))
         painter.drawEllipse(QRectF(x, top + 3, knob, knob))
         if self.hasFocus():
             pen = painter.pen()

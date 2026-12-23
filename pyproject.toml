@@ -12,7 +12,7 @@ requires-python = ">=3.11"
 # libvirt-python celowo nie jest tutaj: na Debianie instaluje się go z apt
 # (python3-libvirt), bo wersja z pip wymaga kompilacji z nagłówkami libvirt.
 # pyte: emulacja terminala w zakładce Terminal (Debian: python3-pyte).
-dependencies = ["PyQt6>=6.4", "pyte>=0.8"]
+dependencies = ["PyQt6>=6.5", "pyte>=0.8"]
 
 [project.optional-dependencies]
 dev = ["pytest>=7", "pyflakes>=3"]

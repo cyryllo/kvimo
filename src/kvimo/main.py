@@ -81,8 +81,9 @@ def main(argv: list[str] | None = None) -> int:
     # Identyfikator jak nazwa pliku .desktop (packaging/linux): po nim pulpit (Wayland)
     # znajduje ikonę i nazwę programu. Ten sam przyda się w paczce Flatpak.
     app.setDesktopFileName(APP_ID)
-    _install_translator(app, settings.load().language)
-    theme.apply(app)
+    saved = settings.load()
+    _install_translator(app, saved.language)
+    theme.apply(app, saved.theme)
 
     # Okno może być schowane do zasobnika; program kończy MainWindow (quit_app/closeEvent).
     app.setQuitOnLastWindowClosed(False)

@@ -272,7 +272,7 @@ class VmDetails(QWidget):
         def tool(text: str, shape: str, primary: bool = False) -> QToolButton:
             b = QToolButton(objectName="tool")
             b.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextUnderIcon)
-            b.setIcon(icons.icon(shape, accent=primary, size=theme.METRICS.tool_icon_size))
+            b.setIcon(icons.icon(shape, accent=primary))
             b.setIconSize(QSize(theme.METRICS.tool_icon_size, theme.METRICS.tool_icon_size))
             b.setText(text)
             b.setProperty("primary", primary)

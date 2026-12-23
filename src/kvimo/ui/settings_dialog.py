@@ -42,6 +42,19 @@ class SettingsDialog(QDialog):
         self.console_tips.setChecked(settings.show_console_tips)
         col.addWidget(self.console_tips)
 
+        theme_row = QHBoxLayout()
+        theme_row.addWidget(QLabel(_tr("Wygląd")))
+        self.theme = QComboBox()
+        ignore_wheel(self.theme)
+        for key, name in (("", _tr("Jak w systemie")), ("light", _tr("Jasny")),
+                          ("dark", _tr("Ciemny"))):
+            self.theme.addItem(name, key)
+        self.theme.setCurrentIndex(max(0, self.theme.findData(settings.theme)))
+        theme_row.addWidget(self.theme)
+        theme_row.addStretch(1)
+        col.addSpacing(4)
+        col.addLayout(theme_row)
+
         # Język: nazwy języków zawsze w ich własnym języku, żeby dało się je
         # rozpoznać niezależnie od obecnego tłumaczenia.
         lang_row = QHBoxLayout()
@@ -79,3 +92,4 @@ class SettingsDialog(QDialog):
         settings.close_to_tray = self.close_to_tray.isChecked()
         settings.show_console_tips = self.console_tips.isChecked()
         settings.language = self.language.currentData()
+        settings.theme = self.theme.currentData()

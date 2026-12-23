@@ -18,6 +18,7 @@ from PyQt6.QtWidgets import (
 from kvimo.core import systems
 from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
 from kvimo.ui import icons, theme
+from kvimo.ui.widgets import IconLabel
 
 # Strony okna ustawień (klucze wspólne z ui/machine_settings.py).
 PAGE_GENERAL = "general"
@@ -34,6 +35,13 @@ NOTE_LINES, NOTE_CHARS = 4, 200   # ile notatki widać w Szczegółach; cała je
 
 def _tr(text: str) -> str:
     return QCoreApplication.translate("summary", text)
+
+
+def firmware_text(details: MachineDetails) -> str:
+    """Sposób uruchamiania maszyny, np. "UEFI z Secure Boot"."""
+    if not details.uefi:
+        return "BIOS"
+    return _tr("UEFI z Secure Boot") if details.secure_boot else "UEFI"
 
 
 def os_name(os_id: str | None) -> str:
@@ -56,10 +64,7 @@ class _Section(QFrame):
         head.setContentsMargins(0, 0, 0, 0)
         head.setSpacing(8)
         if shape:
-            icon = QLabel()
-            size = theme.METRICS.icon_size
-            icon.setPixmap(icons.icon(shape, accent=True).pixmap(size, size))
-            head.addWidget(icon)
+            head.addWidget(IconLabel(icons.icon(shape, accent=True), theme.METRICS.icon_size))
         head.addWidget(QLabel(title, objectName="cardHeading"))
         head.addStretch(1)
         self.button: QPushButton | None = None
@@ -132,10 +137,7 @@ class SummaryView(QScrollArea):
         pcol.setSpacing(8)
         phead = QHBoxLayout()
         phead.setSpacing(8)
-        picon = QLabel()
-        size = theme.METRICS.icon_size
-        picon.setPixmap(icons.icon("monitor", accent=True).pixmap(size, size))
-        phead.addWidget(picon)
+        phead.addWidget(IconLabel(icons.icon("monitor", accent=True), theme.METRICS.icon_size))
         phead.addWidget(QLabel(_tr("Podgląd"), objectName="cardHeading"))
         phead.addStretch(1)
         pcol.addLayout(phead)
@@ -256,7 +258,8 @@ class SummaryView(QScrollArea):
         self.sections[PAGE_SYSTEM].set_rows([
             (_tr("Procesor"), cores_text(info.vcpus)),
             (_tr("Pamięć"), memory),
-            (_tr("Uruchamianie"), "UEFI" if details.uefi else "BIOS"),
+            (_tr("Uruchamianie"), firmware_text(details)),
+            *([(_tr("Moduł TPM"), "2.0")] if details.tpm else []),
         ])
         disks = []
         for d in details.disks:

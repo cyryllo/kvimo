@@ -100,7 +100,7 @@ class TerminalWidget(QWidget):
 
     @staticmethod
     def color(name: str, default: str) -> QColor:
-        p = theme.LIGHT
+        p = theme.current()
         if name == "default":
             return QColor(default)
         if name in _NAMED:
@@ -112,7 +112,7 @@ class TerminalWidget(QWidget):
         return QColor(default)
 
     def paintEvent(self, _event: QPaintEvent) -> None:  # noqa: N802
-        p = theme.LIGHT
+        p = theme.current()
         painter = QPainter(self)
         painter.fillRect(self.rect(), QColor(p.console_bg))
         painter.setFont(self.font())

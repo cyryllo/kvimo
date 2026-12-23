@@ -24,7 +24,7 @@ from kvimo.ui import icons, theme
 from kvimo.ui.disks_card import DisksCard
 from kvimo.ui.vm_summary import (
     PAGE_DISPLAY, PAGE_GENERAL, PAGE_GUEST, PAGE_NETWORK, PAGE_SHARES, PAGE_STORAGE, PAGE_SYSTEM,
-    PAGE_USB, os_name,
+    PAGE_USB, firmware_text, os_name,
 )
 from kvimo.ui.widgets import ZoneSlider, ignore_wheel
 
@@ -196,13 +196,6 @@ class GeneralPage(QWidget):
         if self.b_rename.isEnabled():
             self.b_rename.setEnabled(False)
             self.rename_requested.emit(self.name.text().strip())
-
-
-def firmware_text(details: MachineDetails) -> str:
-    """Sposób uruchamiania maszyny, np. "UEFI z Secure Boot"."""
-    if not details.uefi:
-        return "BIOS"
-    return _tr("UEFI z Secure Boot") if details.secure_boot else "UEFI"
 
 
 class SystemPage(QWidget):

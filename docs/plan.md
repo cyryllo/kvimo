@@ -277,7 +277,7 @@ Zatwierdzone 23.12.2026. Kolejność proponowana, każdy punkt osobno z testami.
   zapasowej albo przeniesienia na inny komputer.
 - [ ] **Pobieranie obrazów systemów w kreatorze** (Debian, Ubuntu, Fedora, Mint)
   ze sprawdzeniem sumy kontrolnej.
-- [ ] **Ciemny motyw**: przełącznik w ustawieniach albo zgodnie z systemem.
+- [x] **Ciemny motyw**: jasny, ciemny albo zgodnie z systemem; zmiana działa od razu.
 - [ ] **Automatyczna nazwa i klucze SSH w maszynie z szablonu**: dziś Kvimo podaje
   polecenia do wpisania. Najpierw sprawdzić, czy da się to zrobić bez ręcznych
   kroków; prawdopodobnie tylko dla Linuksa.

@@ -153,7 +153,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         # Ustawienia działają też bez połączenia z libvirt.
         # Ustawienia programu: ikona obok "Mój komputer"; działają też bez połączenia.
         self.b_settings = self.add_status_button(
-            self.tr("Ustawienia programu: zasobnik, język, podpowiedzi"), "settings")
+            self.tr("Ustawienia programu: zasobnik, wygląd, język, podpowiedzi"), "settings")
         self.b_settings.setProperty("always", True)
         self.b_settings.setEnabled(True)
         self.b_settings.clicked.connect(self.open_settings)
@@ -181,8 +181,16 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self._screen_timer.setInterval(SCREEN_REFRESH_MS)
         self._screen_timer.timeout.connect(self._refresh_screens)
 
+        # Pulpit zmienił motyw (np. ciemny po zmroku): Kvimo idzie za nim, jeśli tak ustawiono.
+        QApplication.styleHints().colorSchemeChanged.connect(self._on_system_theme)
+
         if autoconnect:
             self.connect_libvirt()
+
+    def _on_system_theme(self) -> None:
+        app = QApplication.instance()
+        if self.settings.theme == "" and theme.palette_for("") is not theme.current():
+            theme.apply(app, "")
 
     # --- budowa okna -------------------------------------------------------
 
@@ -218,7 +226,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         """Przycisk z samą ikoną po prawej, obok stanu połączenia (podpis w podpowiedzi)."""
         button = QToolButton(objectName="iconButton")
         size = theme.METRICS.tool_icon_size
-        button.setIcon(icons.icon(shape, size=size))
+        button.setIcon(icons.icon(shape))
         button.setIconSize(QSize(size, size))
         button.setToolTip(tooltip)
         button.setAccessibleName(tooltip.split(":")[0])

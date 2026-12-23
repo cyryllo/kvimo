@@ -509,7 +509,7 @@ class NewMachineWizard(QDialog):
 
         legend = QHBoxLayout()
         legend.setSpacing(20)
-        p = theme.LIGHT
+        p = theme.current()
         for color, text in ((p.zone_safe, _tr("bezpiecznie")),
                             (p.zone_warn, _tr("host może zwolnić")),
                             (p.zone_blocked, _tr("zablokowane, zostaje dla hosta"))):

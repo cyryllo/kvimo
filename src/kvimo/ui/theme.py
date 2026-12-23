@@ -1,16 +1,18 @@
 """Motyw interfejsu: wszystkie kolory, rozmiary i czcionki w jednym miejscu.
 
-DLACZEGO: później dojdzie ciemny motyw jako drugi zestaw wartości. Okienka
-nie mogą mieć kolorów wpisanych na sztywno, tylko nazwy obiektów (objectName)
-i właściwości, do których odwołuje się arkusz stylów poniżej.
+DLACZEGO: jasny i ciemny motyw to dwa zestawy tych samych nazw. Okienka nie mogą
+mieć kolorów wpisanych na sztywno, tylko nazwy obiektów (objectName) i właściwości,
+do których odwołuje się arkusz stylów poniżej. Kto rysuje sam, bierze current().
 Wartości pochodzą z makiety w docs/mockup.html.
 """
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
+from importlib import resources
 
-from PyQt6.QtGui import QFont, QFontDatabase
+from PyQt6.QtCore import Qt
+from PyQt6.QtGui import QColor, QFont, QFontDatabase, QGuiApplication, QPalette
 from PyQt6.QtWidgets import QApplication
 
 
@@ -24,12 +26,17 @@ class Palette:
     text: str = "#1B2230"
     text_muted: str = "#4A5464"
     text_disabled: str = "#9AA3B2"
-    accent: str = "#2456D6"
+    accent: str = "#2456D6"         # tło przycisku głównego, zaznaczenia, suwaki
+    accent_text: str = "#2456D6"    # akcent jako tekst albo ikona na karcie
+    accent_text_hover: str = "#173C9C"
     accent_hover: str = "#173C9C"
     on_accent: str = "#FFFFFF"
     ok: str = "#1B7F4B"             # kropka "Połączono"
-    error: str = "#B42318"
-    error_hover: str = "#8E1B13"
+    error: str = "#B42318"          # tekst błędu, kropka "Brak połączenia"
+    danger: str = "#B42318"         # tło przycisku, który coś usuwa
+    danger_hover: str = "#8E1B13"
+    arrow: str = "arrow-light.svg"  # strzałka listy rozwijanej (plik w kvimo/resources)
+    ink: str = "#1B2230"            # ciemne części rysunków, w obu motywach takie same
     pending: str = "#8A94A6"        # kropka "Łączenie..."
     console_bg: str = "#111827"     # tło pola ze szczegółami technicznymi
     console_text: str = "#E5E7EB"
@@ -125,18 +132,46 @@ class Metrics:
 
 
 LIGHT = Palette()
+# Ciemny motyw. Kontrast tekstu do tła pilnuje test (tests/test_theme.py): co najmniej 4,5:1.
+DARK = Palette(
+    arrow="arrow-dark.svg",
+    background="#12161D", surface="#1C222C", sidebar="#171C24", border="#2E3643",
+    control_border="#465064", text="#E6EAF1", text_muted="#A9B3C3", text_disabled="#6B7587",
+    accent="#3565DC", accent_hover="#4A78EA", accent_text="#8FB0FF", accent_text_hover="#B5CBFF",
+    ok="#45B97C", error="#FF8A7E", danger="#C03226", danger_hover="#D5463A", pending="#8A94A6",
+    console_bg="#0B0F15", console_text="#E5E7EB",
+    state_running="#5CCB8F", state_paused="#E3B25A", state_off="#A9B3C3", state_other="#FF8A7E",
+    pill_ok_bg="#1C3A2B", pill_ok_text="#7EDCA8", pill_warn_bg="#3D3115", pill_warn_text="#F2CC78",
+    step_todo_bg="#262D39",
+    zone_blocked="#B0403A", tick="#7C879A", tick_blocked="#8E98A9", toggle_off="#5B6678",
+    screen_bg="#0E1420", screen_text="#A9B3C3",
+)
 METRICS = Metrics()
+
+THEMES = ("light", "dark")   # w ustawieniach jest jeszcze "": tak jak w systemie
+_current = LIGHT
+
+
+def current() -> Palette:
+    """Paleta używana teraz. Widżety, które rysują same, pytają o nią przy każdym rysowaniu."""
+    return _current
 
 # Inter jak w projekcie; jeśli nie ma jej w systemie, Qt weźmie kolejną z listy.
 FONT_FAMILIES = ["Inter", "Noto Sans", "Cantarell", "Segoe UI", "sans-serif"]
 
 
-def badge_color(name: str, p: Palette = LIGHT) -> str:
+def badge_color(name: str) -> str:
     """Kolor plakietki maszyny. Stały dla danej nazwy (suma znaków, bez losowania)."""
-    return p.badges[sum(map(ord, name)) % len(p.badges)]
+    badges = LIGHT.badges   # biały znak na ciemnym kolorze pasuje do obu motywów
+    return badges[sum(map(ord, name)) % len(badges)]
 
 
-def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
+def _file(name: str) -> str:
+    """Ścieżka rysunku z pakietu: arkusz stylów Qt przyjmuje tylko pliki."""
+    return str(resources.files("kvimo.resources").joinpath(name))
+
+
+def stylesheet(p: Palette, m: Metrics = METRICS) -> str:
     """Arkusz stylów Qt dla całego programu."""
     return f"""
     QWidget {{
@@ -210,11 +245,11 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     QPushButton#linkButton {{
         border: none;
         background: transparent;
-        color: {p.accent};
+        color: {p.accent_text};
         padding: 2px 6px;
         min-height: 0;
     }}
-    QPushButton#linkButton:hover {{ color: {p.accent_hover}; text-decoration: underline; }}
+    QPushButton#linkButton:hover {{ color: {p.accent_text_hover}; text-decoration: underline; }}
     /* Lista stron w oknie ustawień maszyny. */
     QListWidget#settingsNav {{
         border: none;
@@ -260,12 +295,12 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     QPushButton[primary="true"]:hover {{ background: {p.accent_hover}; }}
     QPushButton[primary="true"]:disabled {{ background: {p.control_border}; color: {p.surface}; }}
     QPushButton[danger="true"] {{
-        background: {p.error};
+        background: {p.danger};
         color: {p.on_accent};
         border: 0;
         font-weight: 600;
     }}
-    QPushButton[danger="true"]:hover {{ background: {p.error_hover}; }}
+    QPushButton[danger="true"]:hover {{ background: {p.danger_hover}; }}
     QToolButton#action::menu-indicator {{ image: none; width: 0; }}
     /* Przycisk z samą ikoną w górnym pasku (np. "Mój komputer"). */
     QToolButton#iconButton {{
@@ -287,7 +322,7 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
     }}
     QToolButton#tool:hover {{ background: {p.surface}; border-color: {p.border}; }}
     QToolButton#tool:pressed {{ background: {p.sidebar}; }}
-    QToolButton#tool[primary="true"] {{ color: {p.accent}; font-weight: 600; }}
+    QToolButton#tool[primary="true"] {{ color: {p.accent_text}; font-weight: 600; }}
     QToolButton#tool::menu-indicator {{ image: none; width: 0; }}
 
     /* --- paski przewijania: cienkie, zaokrąglone, bez strzałek --- */
@@ -376,6 +411,7 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         border-top: 1px solid {p.border};
         top: -1px;
     }}
+    QTabBar {{ qproperty-drawBase: 0; }}
     QTabBar::tab {{
         min-height: {m.button_min_height}px;
         padding: 0 16px;
@@ -475,7 +511,25 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         background: {p.surface};
     }}
     QLineEdit:focus, QComboBox:focus, QPlainTextEdit#note:focus {{ border-color: {p.accent}; }}
+    QComboBox::drop-down {{ border: 0; width: 28px; }}
+    QComboBox::down-arrow {{ image: url("{_file(p.arrow)}"); width: 14px; height: 14px; }}
     QCheckBox {{ spacing: 8px; }}
+    QCheckBox::indicator {{
+        width: 16px;
+        height: 16px;
+        border: 1px solid {p.tick};
+        border-radius: 4px;
+        background: {p.surface};
+    }}
+    QCheckBox::indicator:hover {{ border-color: {p.accent}; }}
+    QCheckBox::indicator:checked {{
+        background: {p.accent};
+        border-color: {p.accent};
+        image: url("{_file("check.svg")}");
+    }}
+    QCheckBox::indicator:disabled {{ border-color: {p.border}; background: {p.sidebar}; }}
+    QCheckBox::indicator:checked:disabled {{ background: {p.control_border}; }}
+    QCheckBox:disabled {{ color: {p.text_disabled}; }}
     QProgressBar {{
         border: 1px solid {p.border};
         border-radius: 6px;
@@ -505,6 +559,28 @@ def stylesheet(p: Palette = LIGHT, m: Metrics = METRICS) -> str:
         border-radius: 10px;
         background: {p.accent};
         border: 2px solid {p.surface};
+    }}
+    /* Menu, podpowiedzi i rozwinięte listy: bez tego biorą kolory z motywu pulpitu. */
+    QMenu {{
+        background: {p.surface};
+        border: 1px solid {p.border};
+        padding: 4px;
+    }}
+    QMenu::item {{ padding: 6px 24px 6px 10px; border-radius: 6px; }}
+    QMenu::item:selected {{ background: {p.accent}; color: {p.on_accent}; }}
+    QMenu::item:disabled {{ color: {p.text_disabled}; background: transparent; }}
+    QMenu::separator {{ height: 1px; background: {p.border}; margin: 4px 8px; }}
+    QToolTip {{
+        background: {p.surface};
+        color: {p.text};
+        border: 1px solid {p.control_border};
+        padding: 4px 6px;
+    }}
+    QComboBox QAbstractItemView {{
+        background: {p.surface};
+        color: {p.text};
+        selection-background-color: {p.accent};
+        selection-color: {p.on_accent};
     }}
     QSlider::handle:horizontal:disabled {{ background: {p.control_border}; }}
 
@@ -554,10 +630,43 @@ def monospace_font() -> QFont:
     return font
 
 
-def apply(app: QApplication) -> None:
-    """Ustawia czcionkę i arkusz stylów dla całej aplikacji."""
+def _qt_palette(p: Palette) -> QPalette:
+    """Kolory dla tego, czego nie obejmuje arkusz stylów: pola, odnośniki, tekst zastępczy."""
+    role = QPalette.ColorRole
+    result = QPalette()
+    for target, color in (
+            (role.Window, p.surface), (role.WindowText, p.text), (role.Base, p.surface),
+            (role.AlternateBase, p.sidebar), (role.Text, p.text), (role.Button, p.surface),
+            (role.ButtonText, p.text), (role.BrightText, p.on_accent), (role.Link, p.accent_text),
+            (role.LinkVisited, p.accent_text), (role.Highlight, p.accent),
+            (role.HighlightedText, p.on_accent), (role.ToolTipBase, p.surface),
+            (role.ToolTipText, p.text), (role.PlaceholderText, p.text_muted)):
+        result.setColor(target, QColor(color))
+    for target in (role.WindowText, role.Text, role.ButtonText):
+        result.setColor(QPalette.ColorGroup.Disabled, target, QColor(p.text_disabled))
+    return result
+
+
+def palette_for(theme: str) -> Palette:
+    """Paleta dla ustawienia "light", "dark" albo "" (tak jak w systemie)."""
+    if theme in THEMES:
+        return DARK if theme == "dark" else LIGHT
+    dark = QGuiApplication.styleHints().colorScheme() is Qt.ColorScheme.Dark
+    return DARK if dark else LIGHT
+
+
+def apply(app: QApplication, theme: str = "light") -> None:
+    """Ustawia czcionkę, kolory i arkusz stylów całej aplikacji. Działa też w trakcie pracy."""
+    global _current
+    hints = app.styleHints()
+    # Od Qt 6.8 program może poprosić o ciemne ramki okien i okna wyboru plików.
+    if hasattr(hints, "setColorScheme"):
+        hints.setColorScheme({"light": Qt.ColorScheme.Light, "dark": Qt.ColorScheme.Dark}.get(
+            theme, Qt.ColorScheme.Unknown))
+    _current = palette_for(theme)
     font = QFont()
     font.setFamilies(FONT_FAMILIES)
     font.setPixelSize(METRICS.font_size)
     app.setFont(font)
-    app.setStyleSheet(stylesheet())
+    app.setPalette(_qt_palette(_current))
+    app.setStyleSheet(stylesheet(_current))
