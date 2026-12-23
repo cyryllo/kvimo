@@ -33,7 +33,7 @@ Python 3 z PyQt6 dla okienek i oficjalną biblioteką libvirt-python do sterowan
 | Interfejs | PyQt6 | Licencja GPL v3, więc program też na GPL v3. Alternatywa: PySide6 (LGPL) |
 | Sterowanie maszynami | libvirt-python | Pakiet `python3-libvirt` w Debianie |
 | Silnik | QEMU/KVM | Bez zmian, z repozytorium dystrybucji |
-| Konsola maszyny | remote-viewer (pakiet `virt-viewer`) | Na start osobne okno, wbudowany podgląd później |
+| Konsola maszyny | remote-viewer (pakiet `virt-viewer`) | Osobne okno; wbudowanego podglądu nie robimy |
 | Wspólne foldery | virtiofs | Pakiet `virtiofsd` |
 | Windows 11 w maszynie | OVMF (UEFI) + swtpm (TPM) | Bez nich instalator Windows 11 odmówi |
 | Ustawienia programu | plik TOML w `~/.config/vmapp/` | Maszyny trzyma libvirt, nie my |
@@ -257,19 +257,33 @@ Po tym etapie program instaluje się jednym plikiem na Debianie i Ubuntu, a pote
 
 **Gotowe, gdy:** świeża instalacja Debiana 13 po `sudo apt install ./vmapp.deb` ma działający program bez żadnych dodatkowych kroków.
 
+## Wersja 0.7.0
+
+Zatwierdzone 23.12.2026. Kolejność proponowana, każdy punkt osobno z testami.
+
+- [ ] **Import dysków z innych programów** (VDI, VMDK, VHDX, qcow2): nowa maszyna
+  z istniejącego dysku, zamiana na qcow2, plik źródłowy zostaje bez zmian.
+  Podstawa późniejszego importu z Proxmoxa. Archiwa OVA później.
+- [ ] **Eksport maszyny do plików**: dysk i ustawienia w jednym katalogu, do kopii
+  zapasowej albo przeniesienia na inny komputer.
+- [ ] **Pobieranie obrazów systemów w kreatorze** (Debian, Ubuntu, Fedora, Mint)
+  ze sprawdzeniem sumy kontrolnej.
+- [ ] **Ciemny motyw**: przełącznik w ustawieniach albo zgodnie z systemem.
+- [ ] **Automatyczna nazwa i klucze SSH w maszynie z szablonu**: dziś Kvimo podaje
+  polecenia do wpisania. Najpierw sprawdzić, czy da się to zrobić bez ręcznych
+  kroków; prawdopodobnie tylko dla Linuksa.
+
+Wbudowanego ekranu maszyny w oknie programu nie robimy (decyzja z 23.12.2026),
+zostaje osobne okno virt-viewer.
+
 ## Co warto dodać później
 
 Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi wygodę.
 
 | Funkcja | Co daje | Trudność |
 | --- | --- | --- |
-| Ciemny motyw | Drugi zestaw kolorów, przełączany w ustawieniach lub zgodny z systemem | Niska, jeśli kolory od początku są w jednym pliku motywu |
-| Pobieranie gotowych obrazów systemów | Nowa maszyna bez szukania ISO | Niska |
-| Automatyczna nazwa i klucze SSH w maszynie z szablonu | Dziś trzeba je zmienić ręcznie (Kvimo podaje polecenia) | Średnia |
 | Przywracanie maszyn po restarcie komputera | Maszyny, które działały przed wyłączeniem, wracają w tym samym stanie (`libvirt-guests`: ON_SHUTDOWN=suspend, ON_BOOT=start; zmiana pliku w /etc, więc przez polkit z podglądem i cofaniem) | Średnia |
-| Import z VirtualBoxa (VDI, OVA) | Łatwa przesiadka dla użytkowników | Średnia |
-| Wbudowana konsola w oknie programu | Jedno okno zamiast dwóch. Usuwa też wady virt-viewera: pasek w pełnym ekranie z motywem Breeze ma przy najechaniu za duże, ucinane przyciski (sprawdzone 18.12.2026, motyw Adwaita nie pomaga) | Średnia |
-| Import i eksport w formacie Proxmoxa | Przenoszenie maszyn laptop - serwer. **Najpierw import** (zaczynamy, gdy RX 570 trafi do desktopa; pierwsza maszyna: Windows 11 z oddaną kartą). Kreator „Importuj maszynę”: plik `qm config` (`.conf`) + dysk `.qcow2` przygotowany według [docs/help/proxmox_PL.md](help/proxmox_PL.md). Z `.conf`: procesory, pamięć, UEFI/BIOS, typ dysku (SCSI z virtio-scsi zostaje, bo Windows ma tylko ten sterownik), karta sieciowa z MAC, `smbios1` uuid jako UUID maszyny (aktywacja Windows). Pomijane z ostrzeżeniem: `hostpci`, `usb`, `efidisk0`, `tpmstate0` (nowe UEFI z kluczami MS i nowy TPM). Ten sam kreator bez `.conf` posłuży do samych dysków (VDI, VMDK, VHDX). Kopie `vzdump` (`.vma.zst`) i pobieranie przez SSH później | Średnia |
+| Import i eksport w formacie Proxmoxa | Przenoszenie maszyn laptop - serwer. **Najpierw import** (zaczynamy, gdy RX 570 trafi do desktopa; pierwsza maszyna: Windows 11 z oddaną kartą). Kreator „Importuj maszynę”: plik `qm config` (`.conf`) + dysk `.qcow2` przygotowany według [docs/help/proxmox_PL.md](help/proxmox_PL.md). Z `.conf`: procesory, pamięć, UEFI/BIOS, typ dysku (SCSI z virtio-scsi zostaje, bo Windows ma tylko ten sterownik), karta sieciowa z MAC, `smbios1` uuid jako UUID maszyny (aktywacja Windows). Pomijane z ostrzeżeniem: `hostpci`, `usb`, `efidisk0`, `tpmstate0` (nowe UEFI z kluczami MS i nowy TPM). Kreator korzysta z importu samych dysków z wersji 0.7.0. Kopie `vzdump` (`.vma.zst`) i pobieranie przez SSH później | Średnia |
 | Kontenery LXC obok maszyn | Lekkie środowiska bez pełnej wirtualizacji | Średnia |
 | Tryb bez uprawnień (`qemu:///session`) | Działa bez grupy `libvirt` | Średnia |
 | Looking Glass przy pass-through | Obraz z oddanej karty w oknie na hoście | Wysoka |
@@ -390,7 +404,7 @@ interfejsu, kodu jeszcze nie ma.
 ## Stos
 - Python 3, PyQt6 (licencja GPL v3), libvirt-python (pakiet python3-libvirt)
 - Połączenie: qemu:///system, użytkownik w grupie libvirt
-- Ekran maszyny: zewnętrzny remote-viewer, wbudowany podgląd później
+- Ekran maszyny: zewnętrzny remote-viewer
 - Wspólne foldery: virtiofs. Windows 11: OVMF (UEFI) + swtpm (TPM)
 - Ustawienia programu: TOML w ~/.config/vmapp/
 - Testy: pytest na sterowniku libvirt test:///default
@@ -414,7 +428,7 @@ interfejsu, kodu jeszcze nie ma.
 4. Kreator sprzętu i pass-through karty (VFIO, Intel SR-IOV)
 5. Paczki: .deb, potem RPM, AUR, Flatpak
 Na później: ciemny motyw, gotowe obrazy systemów,
-import z VirtualBoxa, wbudowany ekran, import/eksport Proxmox, LXC, tryb session.
+import z VirtualBoxa, import/eksport Proxmox, LXC, tryb session.
 
 ## Interfejs (uzgodniony projekt)
 Wygląd: jasny motyw, tło #EEF1F5, karty białe z ramką #D9DEE7, tekst #1B2230,
