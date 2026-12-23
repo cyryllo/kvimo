@@ -66,10 +66,13 @@ class ActionsMixin:
         info = self.machine_list.info(uuid)
         if conn is None or info is None:
             return
-        if action in ("start", "delete", "clone") and self._clone_blocks(uuid, action):
+        if action in ("start", "delete", "clone", "make_template") and self._clone_blocks(uuid, action):
             return
         if action == "clone":
             self._clone(conn, info)
+            return
+        if action in ("make_template", "unmake_template"):
+            self._change_template(conn, info, action == "make_template")
             return
         if action == "open_screen":
             self._open_screen(conn, uuid)

@@ -75,6 +75,15 @@ PROFILES: dict[str, OsProfile] = {
 }
 
 
+def profile_for(os_id: str | None) -> OsProfile:
+    """Profil (minimalne zasoby) dla systemu istniejącej maszyny."""
+    if os_id and "microsoft.com/win/10" in os_id:
+        return PROFILES["windows10"]
+    if os_id and "microsoft.com/win" in os_id:
+        return PROFILES["windows11"]
+    return PROFILES["linux"]
+
+
 # --- zasoby hosta i limity -------------------------------------------------
 
 @dataclass(frozen=True)

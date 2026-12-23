@@ -139,10 +139,11 @@ class InfoDialog(_Dialog):
 
     `steps`: dłuższa instrukcja (np. polecenia do wpisania) schowana pod przyciskiem
     `steps_button`; w polu tekstowym, żeby dało się ją zaznaczyć i skopiować.
+    `confirm`: zamiast "Zamknij" są "Anuluj" i ten przycisk (pytanie z instrukcją).
     """
 
     def __init__(self, parent: QWidget | None, title: str, body: str,
-                 steps: str = "", steps_button: str = "") -> None:
+                 steps: str = "", steps_button: str = "", confirm: str = "") -> None:
         super().__init__(parent, title, body)
         self._steps: QPlainTextEdit | None = None
         if steps:
@@ -157,7 +158,11 @@ class InfoDialog(_Dialog):
             toggle.clicked.connect(self._show_steps)
             self._toggle = toggle
             self._buttons.addWidget(toggle)
-        close = QPushButton(self.tr("Zamknij"))
+        if confirm:
+            cancel = QPushButton(icons.icon("close"), self.tr("Anuluj"))
+            cancel.clicked.connect(self.reject)
+            self._buttons.addWidget(cancel)
+        close = QPushButton(confirm or self.tr("Zamknij"))
         close.setProperty("primary", True)
         close.setDefault(True)
         close.clicked.connect(self.accept)

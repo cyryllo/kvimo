@@ -40,6 +40,7 @@ from kvimo.ui.window.graphics import GraphicsMixin
 from kvimo.ui.window.network import NetworkMixin
 from kvimo.ui.window.setup import SetupMixin
 from kvimo.ui.window.snapshots import SnapshotsMixin
+from kvimo.ui.window.templates import TemplatesMixin
 from kvimo.ui.window.tray import TrayMixin
 
 log = logging.getLogger(__name__)
@@ -96,7 +97,7 @@ class _EventBridge(QObject):
 
 
 class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsMixin, SnapshotsMixin,
-                 SetupMixin, TrayMixin, QMainWindow):
+                 SetupMixin, TemplatesMixin, TrayMixin, QMainWindow):
     """Okno główne. Nie woła libvirt bezpośrednio, tylko przez kvimo.core."""
 
     def __init__(self, uri: str = DEFAULT_URI, *, autoconnect: bool = True) -> None:

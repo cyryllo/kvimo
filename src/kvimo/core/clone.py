@@ -24,11 +24,13 @@ from enum import Enum, auto
 from typing import Any
 from xml.sax.saxutils import escape
 
-from kvimo.core import connection, storage
+from kvimo.core import connection, networks, storage
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import (
-    MachineError, MachineProblem, MachineState, call, lookup, register_namespaces, require_state,
+    KVIMO_NS, MachineError, MachineProblem, MachineState, call, lookup, register_namespaces,
+    require_state,
 )
+from kvimo.core.networks import NicTarget
 
 log = logging.getLogger(__name__)
 
@@ -57,10 +59,29 @@ class CloneInfo:
     needed_bytes: int   # ile miejsca zajmą kopie dysków
     free_bytes: int     # najmniej wolnego miejsca w używanych magazynach
     has_tpm: bool
+    disk_bytes: int = 0 # rozmiar pierwszego (systemowego) dysku, widziany przez maszynę
 
     @property
     def fits(self) -> bool:
         return self.needed_bytes < self.free_bytes
+
+
+@dataclass(frozen=True)
+class NicChoice:
+    """Karta sieciowa kopii: `origin` to numer karty oryginału (None: nowa karta)."""
+
+    origin: int | None
+    target: NicTarget
+
+
+@dataclass(frozen=True)
+class CloneOptions:
+    """Czym kopia ma się różnić od oryginału. None: tak samo jak w oryginale."""
+
+    vcpus: int | None = None
+    memory_mib: int | None = None
+    nics: tuple[NicChoice, ...] | None = None
+    disk_bytes: int | None = None   # nowy rozmiar pierwszego dysku; tylko większy
 
 
 def _inactive_xml(dom: Any) -> str:
@@ -124,7 +145,8 @@ def clone_info(conn: LibvirtConnection, uuid: str) -> CloneInfo:
     """Sprawdza (tylko odczyt), czy maszynę da się sklonować i ile miejsca to zajmie."""
     root, volumes = _prepare(conn, uuid)
     needed, free = _space(volumes)
-    return CloneInfo(needed, free, root.find("./devices/tpm") is not None)
+    size = int(call("Rozmiar dysku", volumes[0][1].info)[1]) if volumes else 0
+    return CloneInfo(needed, free, root.find("./devices/tpm") is not None, size)
 
 
 def _copy_volume(vol: Any, base: str) -> str:
@@ -152,6 +174,10 @@ def _new_identity(root: ET.Element, name: str) -> None:
     for parent, tag in ((root, "uuid"), (root, "title")):
         for el in parent.findall(tag):
             parent.remove(el)
+    metadata = root.find("metadata")   # kopia szablonu jest zwykłą maszyną
+    if metadata is not None:
+        for mark in metadata.findall(f"{{{KVIMO_NS}}}machine"):
+            metadata.remove(mark)
     genid = root.find("genid")   # "to jest kopia" dla Windows Server; pusty = nowy
     if genid is not None:
         genid.text = None
@@ -173,7 +199,56 @@ def _new_identity(root: ET.Element, name: str) -> None:
                 channel.remove(source)
 
 
-def clone_machine(conn: LibvirtConnection, uuid: str, new_name: str) -> str:
+def _set_text(root: ET.Element, tag: str, text: str) -> None:
+    el = root.find(tag)
+    if el is not None:
+        el.text = text
+
+
+def _apply_options(root: ET.Element, options: CloneOptions) -> None:
+    """Procesor, pamięć i karty sieciowe kopii, jeszcze przed jej zapisaniem."""
+    if options.vcpus is not None:
+        _set_text(root, "vcpu", str(options.vcpus))
+        root.find("vcpu").attrib.pop("current", None)
+        for old in root.findall("vcpus"):
+            root.remove(old)
+        topology = root.find("./cpu/topology")
+        if topology is not None:
+            # Iloczyn musi się zgadzać z liczbą procesorów, inaczej libvirt odmówi.
+            topology.attrib.clear()
+            topology.attrib.update(sockets="1", cores=str(options.vcpus), threads="1")
+    if options.memory_mib is not None:
+        for tag in ("memory", "currentMemory"):
+            _set_text(root, tag, str(options.memory_mib))
+            if (el := root.find(tag)) is not None:
+                el.set("unit", "MiB")
+    if options.nics is not None:
+        _apply_nics(root.find("devices"), options.nics)
+
+
+def _apply_nics(devices: ET.Element, choices: tuple[NicChoice, ...]) -> None:
+    originals = devices.findall("interface")
+    models = [m.get("type", "") for nic in originals if (m := nic.find("model")) is not None]
+    kept = {c.origin for c in choices}
+    for choice in choices:
+        if choice.origin is not None:
+            # Model i gniazdo PCI zostają: system widzi kartę pod tą samą nazwą.
+            networks.retarget(originals[choice.origin], choice.target)
+        else:
+            devices.append(ET.fromstring(networks.interface_xml(
+                choice.target, models[0] if models else "virtio")))
+    for i, nic in enumerate(originals):
+        if i not in kept:
+            devices.remove(nic)
+
+
+def _grow(conn: LibvirtConnection, path: str, new_bytes: int) -> None:
+    vol = call("Szukanie kopii dysku", lambda: conn.raw.storageVolLookupByPath(path))
+    call("Powiększenie dysku kopii", lambda: vol.resize(new_bytes, 0))
+
+
+def clone_machine(conn: LibvirtConnection, uuid: str, new_name: str,
+                  options: CloneOptions = CloneOptions()) -> str:
     """Robi kopię wyłączonej maszyny i zwraca UUID kopii. Trwa tyle, co kopiowanie dysków.
 
     Przy błędzie usuwa pliki, które sama zdążyła założyć. Oryginału nie zmienia.
@@ -187,6 +262,12 @@ def clone_machine(conn: LibvirtConnection, uuid: str, new_name: str) -> str:
     if name.casefold() in taken:
         raise MachineError(MachineProblem.ALREADY_EXISTS, f"Maszyna {name!r} już jest")
     needed, free = _space(volumes)
+    size = int(call("Rozmiar dysku", volumes[0][1].info)[1]) if volumes else 0
+    grow = options.disk_bytes if options.disk_bytes and options.disk_bytes != size else 0
+    if grow and grow < size:
+        raise MachineError(MachineProblem.NOT_SUPPORTED, "Dysk można tylko powiększyć")
+    if grow:
+        needed += grow - size   # nie obiecujemy miejsca, którego nie ma (jak przy nowym dysku)
     if needed >= free:
         raise MachineError(MachineProblem.NO_SPACE, f"Potrzebne {needed} B, wolne {free} B")
 
@@ -197,6 +278,8 @@ def clone_machine(conn: LibvirtConnection, uuid: str, new_name: str) -> str:
             path = _copy_volume(vol, base)
             created.append(path)
             source.set("file", path)
+        if grow:
+            _grow(conn, created[0], grow)
         # Kopia pliku jest samodzielna, więc nie ma już łańcucha plików pod spodem.
         for disk in _writable_disks(root):
             for chain in disk.findall("backingStore"):
@@ -211,6 +294,7 @@ def clone_machine(conn: LibvirtConnection, uuid: str, new_name: str) -> str:
                 # Plik UEFI poza magazynem (np. maszyna z virt-managera): libvirt
                 # założy nowy ze wzorca. System startuje wtedy z domyślnego miejsca.
                 nvram.text = None
+        _apply_options(root, options)
         _new_identity(root, name)
         xml = ET.tostring(root, encoding="unicode")
         dom = call("Zapis kopii maszyny", lambda: conn.raw.defineXML(xml))

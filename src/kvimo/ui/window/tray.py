@@ -73,7 +73,10 @@ class TrayMixin:
         if self._connection is None:
             return []
         infos = [self.machine_list.info(u) for u in self.machine_list.uuids()]
-        return sorted((i for i in infos if i is not None), key=lambda i: i.name.casefold())
+        # Wyłączonego szablonu się nie uruchamia, więc nie ma dla niego akcji.
+        shown = (i for i in infos if i is not None
+                 and not (i.template and i.state is MachineState.SHUTOFF))
+        return sorted(shown, key=lambda i: i.name.casefold())
 
     @staticmethod
     def _tray_actions(state: MachineState) -> list[tuple[str, str, str]]:

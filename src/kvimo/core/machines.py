@@ -71,6 +71,7 @@ class MachineInfo:
     state: MachineState
     vcpus: int
     memory_mib: int   # pamięć przydzielona w konfiguracji (maksymalna)
+    template: bool = False   # wzorzec do tworzenia maszyn; Kvimo go nie uruchamia
 
 
 # Stany libvirt -> nasze stany. NAZWY stałych, liczby czytamy z biblioteki
@@ -170,6 +171,27 @@ def require_state(dom: Any, allowed: set[MachineState], action: str) -> None:
         )
 
 
+# Własny wpis Kvimo w metadanych maszyny. Leży w jej konfiguracji w libvirt, więc
+# przetrwa reinstalację programu; inne programy go ignorują.
+KVIMO_NS = "https://cyryllo.github.io/kvimo/xmlns/1"
+
+
+def is_template(dom: Any) -> bool:
+    """Czy maszyna jest oznaczona jako szablon (core/templates.py)."""
+    libvirt = _libvirt()
+    try:
+        xml = dom.metadata(libvirt.VIR_DOMAIN_METADATA_ELEMENT, KVIMO_NS,
+                           libvirt.VIR_DOMAIN_AFFECT_CONFIG)
+    except libvirt.libvirtError:
+        return False   # zwykła maszyna: nie ma naszego wpisu
+    return ET.fromstring(xml).get("template") == "yes"
+
+
+def refuse_template(dom: Any, action: str) -> None:
+    if is_template(dom):
+        raise MachineError(MachineProblem.NOT_SUPPORTED, f"{action}: '{dom.name()}' to szablon")
+
+
 def _info(dom: Any) -> MachineInfo:
     # info() zwraca [stan, pamięć maks. KiB, pamięć bieżąca KiB, liczba vCPU, czas CPU].
     # Jedno wywołanie zamiast kilku: mniej rozmów z usługą przy długiej liście.
@@ -180,6 +202,7 @@ def _info(dom: Any) -> MachineInfo:
         state=state_from_code(_libvirt(), state),
         vcpus=vcpus,
         memory_mib=max_kib // 1024,
+        template=is_template(dom),
     )
 
 
@@ -470,6 +493,7 @@ def start(conn: LibvirtConnection, uuid: str) -> None:
     """Włącza wyłączoną maszynę."""
     dom = lookup(conn, uuid)
     require_state(dom, {MachineState.SHUTOFF}, "Start")
+    refuse_template(dom, "Start")
     call(f"Start maszyny {uuid}", dom.create)
 
 
@@ -595,6 +619,8 @@ def set_autostart(conn: LibvirtConnection, uuid: str, enabled: bool) -> None:
     startuje usługa libvirt przy starcie komputera, także gdy Kvimo jest zamknięte.
     """
     dom = lookup(conn, uuid)
+    if enabled:
+        refuse_template(dom, "Automatyczny start")
     call(f"Automatyczny start maszyny {uuid}", lambda: dom.setAutostart(1 if enabled else 0))
     log.info("Maszyna %s: automatyczny start %s", uuid, "włączony" if enabled else "wyłączony")
 

@@ -22,7 +22,7 @@ from kvimo.ui.vm_summary import (
     PAGE_DISPLAY, PAGE_GENERAL, PAGE_GUEST, PAGE_NETWORK, PAGE_SHARES, PAGE_STORAGE, PAGE_SYSTEM,
     PAGE_USB,
 )
-from kvimo.ui.machine_list import repolish, state_key, state_text
+from kvimo.ui.machine_list import machine_state_text, repolish, state_key
 
 GB = 1024 ** 3
 
@@ -213,7 +213,8 @@ class VmDetails(QWidget):
     główne obsługuje je tak jak wcześniej.
 
     Sygnały: `action_requested(nazwa)`: open_screen, start, pause, resume, reboot,
-    reset, shutdown, force_off, clone, delete, screen_help. `snapshot_requested(akcja, nazwa)`: create,
+    reset, shutdown, force_off, clone, make_template, unmake_template,
+    delete, screen_help. `snapshot_requested(akcja, nazwa)`: create,
     revert, delete.
     """
 
@@ -275,6 +276,8 @@ class VmDetails(QWidget):
                                    "{full} przełącza pełny ekran.").format(
             keys=keys_text(console.RELEASE_KEYS), full=keys_text(console.FULLSCREEN_KEYS)))
         self.b_start = button(_tr("Uruchom"), "play", "start", primary=True)
+        self.b_create = button(_tr("Utwórz maszynę"), "plus", "clone", primary=True)
+        self.b_create.setToolTip(_tr("Nowa maszyna na podstawie tego szablonu."))
         self.b_resume = button(_tr("Wznów"), "play", "resume")
         self.b_pause = button(_tr("Wstrzymaj"), "pause", "pause")
         self.b_reboot = button(_tr("Restart"), "refresh", "reboot")
@@ -290,7 +293,7 @@ class VmDetails(QWidget):
         self.b_clone.setToolTip(_tr("Tworzy niezależną kopię maszyny razem z dyskami."))
         self.b_delete = button(_tr("Usuń"), "trash", "delete")
 
-        # Menu "Więcej" przy działającej maszynie: rzadkie i groźne akcje schowane.
+        # Menu "Więcej": rzadkie i groźne akcje schowane.
         self.b_more = tool(_tr("Więcej"), "more")
         self.b_more.setToolTip(_tr("Więcej akcji"))
         self.b_more.setAccessibleName(_tr("Więcej akcji"))
@@ -300,6 +303,11 @@ class VmDetails(QWidget):
                                       lambda: self.action_requested.emit("reset"))
         self.a_force = menu.addAction(icons.icon("stop"), _tr("Wymuś wyłączenie"),
                                       lambda: self.action_requested.emit("force_off"))
+        self.a_template = menu.addAction(icons.icon("copy"), _tr("Zmień w szablon…"),
+                                         lambda: self.action_requested.emit("make_template"))
+        self.a_untemplate = menu.addAction(
+            icons.icon("restore"), _tr("Zmień z powrotem w zwykłą maszynę"),
+            lambda: self.action_requested.emit("unmake_template"))
         menu.addAction(icons.icon("monitor"), _tr("Pomoc: okno ekranu"),
                        lambda: self.action_requested.emit("screen_help"))
         self.b_more.setMenu(menu)
@@ -417,10 +425,10 @@ class VmDetails(QWidget):
         changed_machine = self.info is None or self.info.uuid != info.uuid
         self.info = info
         self.title.setText(info.name)
-        self.state.setText(state_text(info.state))
+        self.state.setText(machine_state_text(info))
         self.state.setProperty("state", state_key(info.state))
         repolish(self.state)
-        self.summary.set_info(info, state_text(info.state))
+        self.summary.set_info(info, machine_state_text(info))
         if self.settings_dialog.isVisible():
             self.settings_dialog.set_machine(info.name)
 
@@ -428,17 +436,20 @@ class VmDetails(QWidget):
         running, paused, off = (s is MachineState.RUNNING, s is MachineState.PAUSED,
                                 s is MachineState.SHUTOFF)
         self.b_open.setVisible(running or paused)
-        self.b_start.setVisible(off)
+        self.b_start.setVisible(off and not info.template)
+        self.b_create.setVisible(off and info.template)
         self.b_resume.setVisible(paused)
         self.b_pause.setVisible(running)
         self.b_reboot.setVisible(running)
         self.b_shutdown.setVisible(running)
         # Wstrzymana maszyna nie odbierze prośby o wyłączenie, więc tylko wymuszenie.
         self.b_force.setVisible(paused or s is MachineState.OTHER)
-        self.b_more.setVisible(running or paused)
+        self.b_more.setVisible(running or paused or off)
+        self.a_template.setVisible(off and not info.template)
+        self.a_untemplate.setVisible(off and info.template)
         self.a_force.setVisible(running)   # przy wstrzymanej jest osobny przycisk
         self.a_reset.setVisible(running or paused)
-        self.b_clone.setVisible(off)
+        self.b_clone.setVisible(off and not info.template)
         self.b_delete.setVisible(off)
         if changed_machine or not running:
             self.banner.hide()
@@ -446,7 +457,10 @@ class VmDetails(QWidget):
             self.info_banner.setVisible(info.uuid == self._info_uuid and bool(self.info_banner.text()))
 
         screen, hint = self.summary.screen, self.summary.screen_hint
-        if not (running or paused):
+        if off and info.template:
+            screen.show_message(_tr("To jest szablon."))
+            hint.setText(_tr("Kliknij „Utwórz maszynę”, żeby zrobić z niego nową maszynę."))
+        elif not (running or paused):
             screen.show_message(_tr("Maszyna jest wyłączona."))
             hint.setText(_tr('Kliknij "Uruchom", żeby ją włączyć.'))
         else:
@@ -460,7 +474,7 @@ class VmDetails(QWidget):
         if self.info is None or details.info.uuid != self.info.uuid:
             return
         self.set_info(details.info)
-        self.summary.set_details(details, state_text(details.info.state))
+        self.summary.set_details(details, machine_state_text(details.info))
         self.guest_card.set_details(details)
         self.shares_tab.set_windows(details.is_windows)
         self.general_page.set_details(details)

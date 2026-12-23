@@ -27,6 +27,13 @@ def state_text(state: MachineState) -> str:
     }[state]
 
 
+def machine_state_text(info: MachineInfo) -> str:
+    """Stan maszyny; wyłączony szablon to "Szablon", bo i tak się go nie uruchamia."""
+    if info.template and info.state is MachineState.SHUTOFF:
+        return QCoreApplication.translate("machine", "Szablon")
+    return state_text(info.state)
+
+
 def state_key(state: MachineState) -> str:
     """Wartość właściwości "state" dla arkusza stylów (kolor tekstu stanu)."""
     return state.name.lower()
@@ -93,10 +100,10 @@ class MachineItem(QPushButton):
     def update_info(self, info: MachineInfo) -> None:
         self.info = info
         self._name.setText(info.name)
-        self._state.setText(state_text(info.state))
+        self._state.setText(machine_state_text(info))
         self._state.setProperty("state", state_key(info.state))
         repolish(self._state)
-        self.setAccessibleName(f"{info.name}, {state_text(info.state)}")
+        self.setAccessibleName(f"{info.name}, {machine_state_text(info)}")
         if info.state not in (MachineState.RUNNING, MachineState.PAUSED):
             self.show_badge()
 
@@ -147,6 +154,14 @@ class MachineList(QWidget):
         self._column = QVBoxLayout(body)
         self._column.setContentsMargins(0, 0, 0, 0)
         self._column.setSpacing(8)
+        # Szablony mają osobną część pod maszynami; jej nagłówek znika, gdy ich nie ma.
+        self._templates_label = QLabel(self.tr("SZABLONY"), objectName="sectionLabel")
+        self._templates_label.setContentsMargins(0, 8, 0, 0)
+        self._templates_label.hide()
+        self._templates = QVBoxLayout()
+        self._templates.setSpacing(8)
+        self._column.addWidget(self._templates_label)
+        self._column.addLayout(self._templates)
         self._column.addStretch(1)
         scroll.setWidget(body)
         outer.addWidget(scroll, 1)
@@ -173,21 +188,28 @@ class MachineList(QWidget):
         """Dodaje maszynę albo odświeża jej stan. Kolejność: alfabetycznie po nazwie."""
         item = self._items.get(info.uuid)
         if item is not None:
-            renamed = item.info.name != info.name
+            moved = item.info.name != info.name or item.info.template != info.template
+            column = self._templates if item.info.template else self._column
             item.update_info(info)
-            if not renamed:
+            if not moved:
                 return
-            self._column.removeWidget(item)
+            column.removeWidget(item)
         else:
             item = MachineItem(info)
             item.clicked.connect(lambda _=False, u=info.uuid: self.selected.emit(u))
             self._group.addButton(item)
             self._items[info.uuid] = item
-        self._column.insertWidget(self._position_for(info.name, info.uuid), item)
+        column = self._templates if info.template else self._column
+        column.insertWidget(self._position_for(info), item)
+        self._show_templates_label()
 
-    def _position_for(self, name: str, uuid: str) -> int:
-        others = sorted((i.info.name.casefold(), u) for u, i in self._items.items() if u != uuid)
-        return sum(1 for other in others if other < (name.casefold(), uuid))
+    def _show_templates_label(self) -> None:
+        self._templates_label.setVisible(any(i.info.template for i in self._items.values()))
+
+    def _position_for(self, info: MachineInfo) -> int:
+        return sum(1 for u, i in self._items.items()
+                   if u != info.uuid and i.info.template == info.template
+                   and (i.info.name.casefold(), u) < (info.name.casefold(), info.uuid))
 
     def remove(self, uuid: str) -> None:
         item = self._items.pop(uuid, None)
@@ -195,7 +217,8 @@ class MachineList(QWidget):
             return
         was_selected = item.isChecked()
         self._group.removeButton(item)
-        self._column.removeWidget(item)
+        (self._templates if item.info.template else self._column).removeWidget(item)
+        self._show_templates_label()
         item.deleteLater()
         if was_selected:
             first = self.first_uuid()
@@ -222,10 +245,11 @@ class MachineList(QWidget):
         return item.uuid if isinstance(item, MachineItem) else ""
 
     def first_uuid(self) -> str:
-        for i in range(self._column.count()):
-            widget = self._column.itemAt(i).widget()
-            if isinstance(widget, MachineItem):
-                return widget.uuid
+        for column in (self._column, self._templates):
+            for i in range(column.count()):
+                widget = column.itemAt(i).widget()
+                if isinstance(widget, MachineItem):
+                    return widget.uuid
         return ""
 
     def info(self, uuid: str) -> MachineInfo | None:

@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import (
     QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from kvimo.core.builder import MAX_NAME, PROFILES, HostResources, name_problem, resource_limits
+from kvimo.core.builder import MAX_NAME, HostResources, name_problem, profile_for, resource_limits
 from kvimo.core.machines import MachineDetails, MachineState
 from kvimo.ui import icons, theme
 from kvimo.ui.disks_card import DisksCard
@@ -93,11 +93,9 @@ class GeneralPage(QWidget):
         # clicked, a nie toggled: tylko kliknięcie użytkownika, nie odświeżenie danych.
         self.autostart.clicked.connect(self.autostart_requested)
         col.addWidget(self.autostart)
-        autostart_note = QLabel(_tr("Maszyna włączy się sama po starcie komputera, także gdy "
-                                    "Kvimo jest zamknięte. Możesz to zmienić w każdej chwili."),
-                                objectName="cardNote")
-        autostart_note.setWordWrap(True)
-        col.addWidget(autostart_note)
+        self.autostart_note = QLabel(objectName="cardNote")
+        self.autostart_note.setWordWrap(True)
+        col.addWidget(self.autostart_note)
         col.addStretch(1)
         self._details: MachineDetails | None = None
 
@@ -110,6 +108,12 @@ class GeneralPage(QWidget):
         self.values["os"].setText(os_name(details.os_id))
         self.values["uuid"].setText(details.info.uuid)
         self.autostart.setChecked(details.autostart)
+        self.autostart.setEnabled(not details.info.template)
+        self.autostart_note.setText(
+            _tr("To szablon: służy tylko do tworzenia maszyn i się nie uruchamia.")
+            if details.info.template else
+            _tr("Maszyna włączy się sama po starcie komputera, także gdy "
+                "Kvimo jest zamknięte. Możesz to zmienić w każdej chwili."))
         self._update()
 
     def _problem(self) -> str:
@@ -201,12 +205,7 @@ class SystemPage(QWidget):
             self.save.setEnabled(False)
             self.state_note.setText(_tr("Wczytuję dane komputera…") if d else "")
             return
-        key = "linux"
-        if d.os_id and "microsoft.com/win/10" in d.os_id:
-            key = "windows10"
-        elif d.is_windows:
-            key = "windows11"
-        limits = resource_limits(host, PROFILES[key])
+        limits = resource_limits(host, profile_for(d.os_id))
         self.cpu.set_limits(limits.cpu, d.info.vcpus)
         self.ram.set_limits(limits.ram, round(d.info.memory_mib / GIB_MIB))
         self._loaded = (self.cpu.value(), self.ram.value())

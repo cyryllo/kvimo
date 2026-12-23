@@ -325,14 +325,19 @@ def interface_xml(target: NicTarget, model: str, mac: str = "") -> str:
             f"<model type='{escape(model or 'virtio')}'/></interface>")
 
 
-def _with_target(nic_el: ET.Element, target: NicTarget) -> str:
-    """Element karty z nowym podłączeniem; MAC, model i adres PCI zostają."""
+def retarget(nic_el: ET.Element, target: NicTarget) -> None:
+    """Zmienia w elemencie karty tylko podłączenie; MAC, model i adres PCI zostają."""
     nic_el.set("type", target.type)
     for tag in ("source", "target", "alias", "link", "virtualport"):
         for old in nic_el.findall(tag):
             nic_el.remove(old)
     fresh = ET.fromstring(interface_xml(target, "")).find("source")
     nic_el.insert(1 if nic_el.find("mac") is not None else 0, fresh)
+
+
+def _with_target(nic_el: ET.Element, target: NicTarget) -> str:
+    """Element karty z nowym podłączeniem jako XML."""
+    retarget(nic_el, target)
     return ET.tostring(nic_el, encoding="unicode")
 
 

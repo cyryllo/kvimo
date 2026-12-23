@@ -15,12 +15,17 @@ from PyQt6.QtWidgets import QApplication
 
 pytest.importorskip("libvirt", reason="brak libvirt-python (python3-libvirt)")
 
-from kvimo.core import clone, machines, storage  # noqa: E402
-from kvimo.core.clone import CloneBlocked, CloneInfo, CloneProblem  # noqa: E402
+from kvimo.core import clone, machines, networks, storage  # noqa: E402
+from kvimo.core.clone import (  # noqa: E402
+    CloneBlocked, CloneInfo, CloneOptions, CloneProblem, NicChoice,
+)
 from kvimo.core.connection import LibvirtConnection  # noqa: E402
 from kvimo.core.machines import (  # noqa: E402
     MachineDetails, MachineError, MachineInfo, MachineProblem, MachineState,
 )
+from kvimo.core.networks import NicTarget  # noqa: E402
+from kvimo.core import templates  # noqa: E402
+from kvimo.ui.clone_dialog import CloneDialog, CloneView, nic_targets  # noqa: E402
 
 POOL = "kvimo-test-klony"
 NAME = "kvimo-test-oryginał"
@@ -158,21 +163,149 @@ def test_new_identity_removes_leftovers() -> None:
     assert [s.get("path") for s in root.iter("source")] == ["/moje/gniazdo"]
 
 
+def test_options_change_only_the_copy(conn: LibvirtConnection,
+                                      monkeypatch: pytest.MonkeyPatch) -> None:
+    grown: list[tuple[str, int]] = []     # sterownik testowy nie umie powiększać dysków
+    monkeypatch.setattr(clone, "_grow", lambda _c, path, size: grown.append((path, size)))
+    lab = NicTarget("network", "lab")
+    options = CloneOptions(3, 2048, (NicChoice(0, lab), NicChoice(None, lab)), 2 * GIB)
+    copy = clone.clone_machine(conn, _uuid(conn), "kvimo-test-k", options)
+    info = machines.get_machine(conn, copy)
+    assert (info.vcpus, info.memory_mib) == (3, 2048)
+    assert [n.source for n in networks.list_nics(conn, copy)] == ["lab", "lab"]
+    assert grown == [(f"/{POOL}/kvimo-test-k.qcow2", 2 * GIB)]
+    assert [n.source for n in networks.list_nics(conn, _uuid(conn))] == ["default"]
+    none = clone.clone_machine(conn, _uuid(conn), "kvimo-test-k2", CloneOptions(nics=()))
+    assert networks.list_nics(conn, none) == []
+
+
+def test_disk_never_shrinks(conn: LibvirtConnection) -> None:
+    before = _volumes(conn)
+    with pytest.raises(MachineError) as err:
+        clone.clone_machine(conn, _uuid(conn), "kvimo-test-k", CloneOptions(disk_bytes=GIB // 2))
+    assert err.value.problem is MachineProblem.NOT_SUPPORTED and _volumes(conn) == before
+
+
+def test_vcpus_fix_topology() -> None:
+    root = ET.fromstring("<domain><vcpu current='2'>4</vcpu><vcpus/><cpu><topology sockets='1' "
+                         "dies='1' cores='2' threads='2'/></cpu><devices/></domain>")
+    clone._apply_options(root, CloneOptions(vcpus=6))
+    assert root.findtext("vcpu") == "6" and not root.find("vcpu").attrib
+    assert root.find("./cpu/topology").attrib == {"sockets": "1", "cores": "6", "threads": "1"}
+
+
+# --- szablony ---------------------------------------------------------------------
+
+def test_template_mark_and_unmark(conn: LibvirtConnection) -> None:
+    uuid = _uuid(conn)
+    machines.set_autostart(conn, uuid, True)
+    templates.set_template(conn, uuid, True)
+    details = machines.get_details(conn, uuid)
+    assert details.info.template and not details.autostart
+    for action in (lambda: machines.start(conn, uuid),
+                   lambda: machines.set_autostart(conn, uuid, True)):
+        with pytest.raises(MachineError) as err:
+            action()
+        assert err.value.problem is MachineProblem.NOT_SUPPORTED
+    copy = clone.clone_machine(conn, uuid, "kvimo-test-k")    # kopia to zwykła maszyna
+    assert not machines.get_machine(conn, copy).template
+    templates.set_template(conn, uuid, False)
+    assert not machines.get_machine(conn, uuid).template
+    machines.start(conn, uuid)
+    with pytest.raises(MachineError) as err:                  # działającej nie oznaczamy
+        templates.set_template(conn, uuid, True)
+    assert err.value.problem is MachineProblem.WRONG_STATE
+    machines.force_off(conn, uuid)
+
+
+def test_template_in_window(window: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvimo.ui.dialogs import InfoDialog
+
+    d = window.details
+    window.machine_list.select("u1")
+    assert not d.b_start.isHidden() and not d.b_clone.isHidden() and d.b_create.isHidden()
+    window.pending.clear()
+    monkeypatch.setattr(InfoDialog, "exec", lambda self: 0)   # rezygnacja: nic się nie dzieje
+    window.run_action("u1", "make_template")
+    assert not window.pending
+    monkeypatch.setattr(InfoDialog, "exec", lambda self: 1)
+    window.run_action("u1", "make_template")
+    done, _ = window.pending.pop()
+    done(MachineInfo("u1", "Debian", MachineState.SHUTOFF, 2, 2048, True))
+    assert d.b_start.isHidden() and d.b_clone.isHidden() and not d.b_create.isHidden()
+    assert d.state.text() == "Szablon" and window._tray_submenus == []
+    ml = window.machine_list
+    assert ml._templates.count() == 1 and not ml._templates_label.isHidden()
+    ml.upsert(MachineInfo("a", "Zwykła", MachineState.SHUTOFF, 1, 1024))
+    assert ml.first_uuid() == "a"
+    window.run_action("u1", "unmake_template")                # cofnięcie bez pytania
+    done, _ = window.pending.pop()
+    done(MachineInfo("u1", "Debian", MachineState.SHUTOFF, 2, 2048))
+    assert ml._templates.count() == 0 and ml._templates_label.isHidden()
+    assert not d.b_start.isHidden()
+
+
 # --- okno -----------------------------------------------------------------------
 
-def test_dialog_name_and_notes(app: QApplication) -> None:
-    from kvimo.ui.clone_dialog import CloneDialog
+def _view(name: str = "Win", *, info: CloneInfo = CloneInfo(GIB, 9 * GIB, False, 40 * GIB),
+          template: bool = False, os_id: str | None = None, source: str = "default") -> CloneView:
+    from kvimo.core.builder import HostResources
+    from kvimo.core.machines import NetworkKind
+    from kvimo.core.networks import NetworkSummary, Nic
+    from kvimo.hw.hostnet import HostInterface, IfaceKind
 
-    d = CloneDialog(None, "Win", CloneInfo(GIB, 9 * GIB, True), True, {"Win", "Win – kopia"})
+    machine = MachineInfo("u1", name, MachineState.SHUTOFF, 2, 4096, template)
+    nets = [NetworkSummary("default", NetworkKind.NAT, True, True, "", True, ()),
+            NetworkSummary("lab", NetworkKind.INTERNAL, True, True, "", True, ()),
+            NetworkSummary("wyłączona", NetworkKind.NAT, False, False, "", True, ())]
+    return CloneView(info, MachineDetails(machine, (), (), True, False, os_id),
+                     HostResources(8, 32000, 9 * GIB), [Nic("m", "network", source, "virtio")],
+                     nets, HostInterface("enp5s0", IfaceKind.ETHERNET, ()), "kvimobr0")
+
+
+def test_dialog_name_and_notes(app: QApplication) -> None:
+    tpm = CloneInfo(GIB, 9 * GIB, True)
+    d = CloneDialog(None, _view(info=tpm, os_id="http://microsoft.com/win/11"),
+                    {"Win", "Win – kopia"})
     assert d.new_name() == "Win – kopia (2)" and d.confirm.isEnabled()
-    assert any("BitLocker" in n for n in d.notes)
+    assert any("BitLocker" in n for n in d.notes) and not d.start_box.isChecked()
     d.name.setText("win")
     assert not d.confirm.isEnabled() and d.problem.text()
     d.name.setText("Inna")
     assert d.confirm.isEnabled() and not d.problem.text()
-    full = CloneDialog(None, "x" * 50, CloneInfo(9 * GIB, GIB, False), False, set())
+    full = CloneDialog(None, _view("x" * 50, info=CloneInfo(9 * GIB, GIB, False)), set())
     assert not full.confirm.isEnabled() and len(full.new_name()) <= 50
     assert len(full.notes) == 1
+
+
+def test_dialog_options(app: QApplication) -> None:
+    d = CloneDialog(None, _view(template=True), {"Win"})
+    assert d.new_name() == "Win (2)" and d.start_box.isChecked()
+    assert d.options() == CloneOptions()                  # nic nie ruszono: jak w szablonie
+    assert d.disk.minimum() == 40 and d.disk.maximum() == 40 + 7
+    d.cpu.set_value(4)
+    d.ram.set_value(8)
+    d.disk.setValue(45)
+    d.nics.add_row(None, None)
+    d.nics.rows[1][1].setCurrentIndex(1)
+    lan = NicTarget("network", "lab")
+    assert d.options() == CloneOptions(4, 8192, (NicChoice(0, NicTarget("network", "default")),
+                                                 NicChoice(None, lan)), 45 * GIB)
+    d.nics._remove(d.nics.rows[0])
+    assert d.options().nics == (NicChoice(None, lan),)
+    for _ in range(3):
+        d.nics.add_row(None, None)
+    assert not d.nics.add.isEnabled()                      # najwyżej 4 karty
+
+
+def test_dialog_networks(app: QApplication) -> None:
+    targets = [t for _text, t in nic_targets(_view())]
+    # Bez wyłączonej sieci; most i karta fizyczna dostępne.
+    assert targets == [NicTarget("network", "default"), NicTarget("network", "lab"),
+                       NicTarget("bridge", "kvimobr0"), NicTarget("direct", "enp5s0")]
+    d = CloneDialog(None, _view(source="wyłączona"), set())   # zostaje, jeśli tak miał oryginał
+    assert d.nics.rows[0][1].currentData() == NicTarget("network", "wyłączona")
+    assert d.options().nics is None
 
 
 @pytest.fixture
@@ -205,8 +338,7 @@ def _start_clone(w: Any, monkeypatch: pytest.MonkeyPatch) -> tuple[Any, Any]:
     w.pending.clear()
     w.run_action("u1", "clone")
     ask, _ = w.pending.pop()
-    details = MachineDetails(w.machine_list.info("u1"), (), (), True, False, None)
-    ask((CloneInfo(1, 2, False), details))
+    ask(_view())
     assert w._cloning == "u1"
     return w.pending.pop()
 
@@ -221,7 +353,7 @@ def test_window_selects_copy(window: Any, monkeypatch: pytest.MonkeyPatch) -> No
     assert window.infos == ["Trwa klonowanie"] * 3 and not window.pending
     done(COPY)
     assert window._cloning == "" and window.machine_list.current_uuid() == "u2"
-    assert window.infos[-1] == "Kopia „Debian – kopia” jest gotowa"
+    assert window.infos[-1] == "Maszyna „Win – kopia” jest gotowa"
 
 
 def test_quit_waits_for_clone(window: Any, monkeypatch: pytest.MonkeyPatch) -> None:
