@@ -254,6 +254,7 @@ class MachineDetails:
     spice_gl: bool = False           # starsze ustawienie 3D: OpenGL wprost w SPICE (0.4.1)
     video_model: str = ""            # karta graficzna maszyny, np. "virtio", "qxl"
     vgamem_kib: int | None = None    # pamięć obrazu karty QXL (decyduje o maks. rozdzielczości)
+    autostart: bool = False          # maszyna startuje sama po włączeniu komputera
 
     @property
     def is_windows(self) -> bool:
@@ -401,6 +402,13 @@ def _block_info(dom: Any, target: str) -> tuple[int | None, int | None]:
         return None, None
 
 
+def _autostart(dom: Any) -> bool:
+    try:
+        return bool(dom.autostart())
+    except _libvirt().libvirtError:
+        return False   # maszyna tymczasowa (bez zapisanej konfiguracji) go nie ma
+
+
 def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
     """Pełne dane do panelu szczegółów: zasoby, dyski, sieć, firmware, system."""
     dom = lookup(conn, uuid)
@@ -417,7 +425,7 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
                           channels=parsed.channels, graphics=parsed.graphics,
                           serial=parsed.serial, accel3d=parsed.accel3d,
                           spice_gl=parsed.spice_gl, video_model=parsed.video_model,
-                          vgamem_kib=parsed.vgamem_kib)
+                          vgamem_kib=parsed.vgamem_kib, autostart=_autostart(dom))
 
 
 # --- pierwsze uruchomienie instalatora Windows ---------------------------------
@@ -578,6 +586,17 @@ def set_resources(conn: LibvirtConnection, uuid: str, vcpus: int, memory_mib: in
     for size, flags in mem_steps:
         call("Zmiana pamięci", lambda s=size, f=flags: dom.setMemoryFlags(s, f))
     log.info("Zasoby maszyny %s: %d rdzeni, %d MiB", uuid, vcpus, memory_mib)
+
+
+def set_autostart(conn: LibvirtConnection, uuid: str, enabled: bool) -> None:
+    """Włącza albo wyłącza uruchamianie maszyny razem z komputerem. W każdym stanie maszyny.
+
+    DLACZEGO bez polkit: to ustawienie maszyny w libvirt, a nie systemu. Maszyny
+    startuje usługa libvirt przy starcie komputera, także gdy Kvimo jest zamknięte.
+    """
+    dom = lookup(conn, uuid)
+    call(f"Automatyczny start maszyny {uuid}", lambda: dom.setAutostart(1 if enabled else 0))
+    log.info("Maszyna %s: automatyczny start %s", uuid, "włączony" if enabled else "wyłączony")
 
 
 def rename(conn: LibvirtConnection, uuid: str, new_name: str) -> None:

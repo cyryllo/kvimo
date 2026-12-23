@@ -213,7 +213,7 @@ class VmDetails(QWidget):
     główne obsługuje je tak jak wcześniej.
 
     Sygnały: `action_requested(nazwa)`: open_screen, start, pause, resume, reboot,
-    reset, shutdown, force_off, delete, screen_help. `snapshot_requested(akcja, nazwa)`: create,
+    reset, shutdown, force_off, clone, delete, screen_help. `snapshot_requested(akcja, nazwa)`: create,
     revert, delete.
     """
 
@@ -226,6 +226,7 @@ class VmDetails(QWidget):
     share_remove_requested = pyqtSignal(str)      # tag folderu
     resources_change_requested = pyqtSignal(int, int)   # (rdzenie, pamięć MiB)
     rename_requested = pyqtSignal(str)            # nowa nazwa maszyny
+    autostart_requested = pyqtSignal(bool)        # start razem z komputerem
     host_resources_needed = pyqtSignal()          # strona System potrzebuje danych komputera
     network_shown = pyqtSignal()                  # otwarto stronę Sieć: trzeba ją wczytać
 
@@ -285,6 +286,8 @@ class VmDetails(QWidget):
         self.b_settings.setToolTip(_tr("Procesor, pamięć, ekran, dyski i napędy, sieć, USB, "
                                        "foldery wspólne"))
         self.b_settings.clicked.connect(lambda: self.open_settings(PAGE_GENERAL))
+        self.b_clone = button(_tr("Klonuj"), "copy", "clone")
+        self.b_clone.setToolTip(_tr("Tworzy niezależną kopię maszyny razem z dyskami."))
         self.b_delete = button(_tr("Usuń"), "trash", "delete")
 
         # Menu "Więcej" przy działającej maszynie: rzadkie i groźne akcje schowane.
@@ -355,6 +358,7 @@ class VmDetails(QWidget):
         )
         self.general_page = GeneralPage()
         self.general_page.rename_requested.connect(self.rename_requested)
+        self.general_page.autostart_requested.connect(self.autostart_requested)
         self.system_page = SystemPage()
         self.system_page.save_requested.connect(self.resources_change_requested)
         self.graphics_card = GraphicsCard()
@@ -434,6 +438,7 @@ class VmDetails(QWidget):
         self.b_more.setVisible(running or paused)
         self.a_force.setVisible(running)   # przy wstrzymanej jest osobny przycisk
         self.a_reset.setVisible(running or paused)
+        self.b_clone.setVisible(off)
         self.b_delete.setVisible(off)
         if changed_machine or not running:
             self.banner.hide()

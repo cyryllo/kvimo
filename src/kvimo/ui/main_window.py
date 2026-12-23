@@ -17,7 +17,7 @@ from typing import Any
 from PyQt6.QtCore import QObject, QSize, Qt, QThread, QTimer, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QAction, QCloseEvent, QImage, QKeySequence
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow, QPlainTextEdit, QPushButton, QStackedWidget, QToolButton, QVBoxLayout,
+    QApplication, QFrame, QHBoxLayout, QLabel, QMainWindow, QMenu, QPlainTextEdit, QPushButton, QStackedWidget, QToolButton, QVBoxLayout,
     QWidget,
 )
 
@@ -34,6 +34,7 @@ from kvimo.ui.tasks import TaskRunner
 from kvimo.ui.vm_details import VmDetails
 from kvimo.ui.icons import app_icon
 from kvimo.ui.window.actions import ActionsMixin
+from kvimo.ui.window.clone import CloneMixin
 from kvimo.ui.window.devices import DevicesMixin
 from kvimo.ui.window.graphics import GraphicsMixin
 from kvimo.ui.window.network import NetworkMixin
@@ -94,7 +95,7 @@ class _EventBridge(QObject):
     device = pyqtSignal(object)    # DeviceEvent (urządzenie hosta podłączone/odłączone)
 
 
-class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, SnapshotsMixin,
+class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsMixin, SnapshotsMixin,
                  SetupMixin, TrayMixin, QMainWindow):
     """Okno główne. Nie woła libvirt bezpośrednio, tylko przez kvimo.core."""
 
@@ -162,6 +163,11 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self.addAction(quit_action)
         self._quitting = False
         self._tray_hint_shown = False
+        self._cloning = ""                # UUID maszyny, której kopia właśnie powstaje
+        self._quit_after_clone = False
+        self.tray_menu = QMenu(self)
+        self._tray_submenus: list[QMenu] = []
+        self.refresh_tray_menu()
         self.tray = self._build_tray()
 
         self._screen_timer = QTimer(self)
@@ -337,6 +343,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
         self.details.network_shown.connect(self._on_network_shown)
         self.details.resources_change_requested.connect(self._set_resources)
         self.details.rename_requested.connect(self._rename_machine)
+        self.details.autostart_requested.connect(self._set_autostart)
         self.details.general_page.names = lambda: {
             i.name for u in self.machine_list.uuids() if (i := self.machine_list.info(u))}
         self.details.host_resources_needed.connect(self._load_host_resources)
@@ -524,6 +531,9 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
             hint=self.tr("Kliknij \"Spróbuj ponownie\", gdy usługa znów działa."),
             details=reason,
         )
+        self.refresh_tray_menu()
+        if self._quit_after_clone:
+            self.quit_app()
 
     def _drop_connection(self) -> None:
         self._screen_timer.stop()
@@ -538,6 +548,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
             self._connection = None
         self._details_cache.clear()
         self._shots_pending.clear()
+        self._cloning = ""
 
     def run_task(self, fn: Any, on_done: Any = None, on_error: Any = None) -> None:
         """Zadanie w tle powiązane z bieżącym połączeniem (wyniki starych połączeń giną)."""
@@ -573,6 +584,7 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
 
     def _update_right(self) -> None:
         self._right.setCurrentIndex(1 if self.machine_list.count() else 0)
+        self.refresh_tray_menu()   # wołane po każdej zmianie listy
 
     @pyqtSlot(str)
     def _on_selected(self, uuid: str) -> None:
@@ -714,6 +726,9 @@ class MainWindow(ActionsMixin, NetworkMixin, DevicesMixin, GraphicsMixin, Snapsh
                     "Kvimo", self.tr("Kvimo działa dalej w zasobniku systemowym. Kliknij ikonę, "
                                      "żeby wrócić, albo wybierz z jej menu „Zakończ”."),
                     app_icon(), 6000)
+            return
+        if self._finish_clone_first():
+            event.ignore()
             return
         if self.tray is not None:
             self.tray.hide()

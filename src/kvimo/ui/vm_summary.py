@@ -230,7 +230,13 @@ class SummaryView(QScrollArea):
             (_tr("Nazwa"), info.name),
             (_tr("System"), os_name(self._details.os_id) if self._is(info) else "—"),
             (_tr("Stan"), state_text),
+            (_tr("Start z komputerem"), self._autostart_text(info)),
         ])
+
+    def _autostart_text(self, info: MachineInfo) -> str:
+        if not self._is(info):
+            return "—"
+        return _tr("Tak") if self._details.autostart else _tr("Nie")
 
     def _is(self, info: MachineInfo) -> bool:
         return self._details is not None and self._details.info.uuid == info.uuid

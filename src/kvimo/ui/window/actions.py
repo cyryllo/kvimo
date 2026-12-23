@@ -57,11 +57,20 @@ class ActionsMixin:
 
     @pyqtSlot(str)
     def _on_action(self, action: str) -> None:
+        if self.details.info is not None:
+            self.run_action(self.details.info.uuid, action)
+
+    def run_action(self, uuid: str, action: str) -> None:
+        """Akcja na maszynie `uuid`: z przycisków panelu albo z menu w zasobniku."""
         conn = self._connection
-        info = self.details.info
+        info = self.machine_list.info(uuid)
         if conn is None or info is None:
             return
-        uuid = info.uuid
+        if action in ("start", "delete", "clone") and self._clone_blocks(uuid, action):
+            return
+        if action == "clone":
+            self._clone(conn, info)
+            return
         if action == "open_screen":
             self._open_screen(conn, uuid)
             return
@@ -89,8 +98,14 @@ class ActionsMixin:
         fn, failure = simple[action]
 
         def done(_result: object) -> None:
-            if action == "shutdown":
+            if action != "shutdown":
+                return
+            if self.details.info is not None and self.details.info.uuid == uuid:
                 self.details.show_shutdown_banner()
+            if not self.isVisible():
+                # Z zasobnika nie widać panelu, a system w maszynie może prośbę zignorować.
+                self.notify(_tr("Wysłano prośbę o wyłączenie maszyny „{name}”.").format(
+                    name=info.name))
 
         # Nowy stan przyjdzie zdarzeniem libvirt, więc tutaj tylko błędy.
         self.run_task(lambda: fn(conn, uuid), done, lambda exc: show_error(self, exc, failure))
@@ -223,6 +238,16 @@ class ActionsMixin:
             self._load_details(uuid)
 
         self.run_task(lambda: machines.rename(conn, uuid, name), done, failed)
+
+    def _set_autostart(self, enabled: bool) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: machines.set_autostart(conn, uuid, enabled),
+                      lambda _r: self._load_details(uuid),
+                      lambda exc: (show_error(self, exc, _tr("Nie udało się zmienić ustawienia")),
+                                   self._load_details(uuid)))
 
     def _delete(self, conn: LibvirtConnection, info: MachineInfo) -> None:
         details = self._details_cache.get(info.uuid)

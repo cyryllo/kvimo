@@ -37,6 +37,8 @@ _SHAPES: dict[str, str] = {
     "disc": '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/>',
     "drive": '<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 14h.01M11 14h6"/>',
     "grow": '<path d="M14 4h6v6M10 20H4v-6M20 4l-7 7M4 20l7-7"/>',
+    "copy": ('<rect x="8" y="8" width="12" height="12" rx="2"/>'
+             '<path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>'),
     "folder": '<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',
     "network": ('<rect x="9" y="3" width="6" height="5" rx="1"/><rect x="3" y="16" width="6" '
                 'height="5" rx="1"/><rect x="15" y="16" width="6" height="5" rx="1"/>'

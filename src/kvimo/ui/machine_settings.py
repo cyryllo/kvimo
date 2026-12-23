@@ -13,7 +13,7 @@ from collections.abc import Callable
 
 from PyQt6.QtCore import QCoreApplication, QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QCheckBox, QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -48,9 +48,10 @@ def _page(note: str = "") -> tuple[QWidget, QVBoxLayout]:
 
 
 class GeneralPage(QWidget):
-    """Nazwa (do zmiany przy wyłączonej maszynie), system i identyfikator maszyny."""
+    """Nazwa (do zmiany przy wyłączonej maszynie), system, identyfikator i autostart."""
 
     rename_requested = pyqtSignal(str)
+    autostart_requested = pyqtSignal(bool)
 
     def __init__(self) -> None:
         super().__init__()
@@ -87,6 +88,16 @@ class GeneralPage(QWidget):
             self.values[key] = value
         grid.setColumnStretch(1, 1)
         col.addLayout(grid)
+        col.addSpacing(8)
+        self.autostart = QCheckBox(_tr("Uruchamiaj maszynę razem z komputerem"))
+        # clicked, a nie toggled: tylko kliknięcie użytkownika, nie odświeżenie danych.
+        self.autostart.clicked.connect(self.autostart_requested)
+        col.addWidget(self.autostart)
+        autostart_note = QLabel(_tr("Maszyna włączy się sama po starcie komputera, także gdy "
+                                    "Kvimo jest zamknięte. Możesz to zmienić w każdej chwili."),
+                                objectName="cardNote")
+        autostart_note.setWordWrap(True)
+        col.addWidget(autostart_note)
         col.addStretch(1)
         self._details: MachineDetails | None = None
 
@@ -98,6 +109,7 @@ class GeneralPage(QWidget):
             self.name.setText(details.info.name)
         self.values["os"].setText(os_name(details.os_id))
         self.values["uuid"].setText(details.info.uuid)
+        self.autostart.setChecked(details.autostart)
         self._update()
 
     def _problem(self) -> str:
