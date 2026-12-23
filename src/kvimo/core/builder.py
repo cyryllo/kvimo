@@ -28,7 +28,7 @@ from xml.sax.saxutils import escape
 
 from kvimo.core import storage
 from kvimo.core.connection import LibvirtConnection
-from kvimo.core.machines import MachineError, MachineProblem, call
+from kvimo.core.machines import TPM_XML, MachineError, MachineProblem, call
 from kvimo.hw.firmware import UefiFirmware, find_uefi
 
 log = logging.getLogger(__name__)
@@ -278,6 +278,9 @@ class MachineSpec:
     disk_gib: int
     lock_memory: bool
     drivers_iso: str = ""  # płyta virtio-win (tylko Windows); pusta: bez płyty
+    # Tylko dla Linuksa, do wyboru. Windows ma jedno i drugie zawsze (wymaga ich instalator).
+    tpm: bool = False
+    secure_boot: bool = False
 
 
 # Płyta ze sterownikami i narzędziami virtio dla Windows. Debian jej nie dostarcza;
@@ -352,6 +355,7 @@ def render_xml(spec: MachineSpec, *, disk: str, iso: str, nvram: str,
         network=_attr(network),
         pcie_ports="\n    ".join(["<controller type='pci' model='pcie-root-port'/>"] * PCIE_PORTS),
         drivers_cdrom=drivers,
+        tpm=TPM_XML if spec.tpm else "",
     )
 
 
@@ -387,7 +391,7 @@ def create_machine(conn: LibvirtConnection, spec: MachineSpec,
             progress(stage, done, total)
 
     profile = PROFILES[spec.profile]
-    firmware = find_uefi(profile.secure_boot)
+    firmware = find_uefi(profile.secure_boot or spec.secure_boot)
     if firmware is None:
         raise MachineError(MachineProblem.NOT_SUPPORTED,
                            "Brak firmware UEFI (OVMF). Zainstaluj pakiet ovmf.")

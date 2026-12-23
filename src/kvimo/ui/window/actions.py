@@ -317,6 +317,26 @@ class ActionsMixin:
                       lambda exc: (show_error(self, exc, _tr("Nie udało się zmienić ustawienia")),
                                    self._load_details(uuid)))
 
+    def _set_tpm(self, enabled: bool) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        if not enabled:
+            dialog = ConfirmDialog(
+                self, _tr("Usunąć moduł TPM z „{name}”?").format(name=info.name),
+                _tr("System w maszynie straci dostęp do zapisanych w nim kluczy. Jeśli dysk "
+                    "odblokowuje się przez TPM, przygotuj zwykłe hasło. Po ponownym dodaniu "
+                    "modułu klucze wracają."),
+                _tr("Usuń moduł TPM"), danger=True)
+            if dialog.exec() != dialog.DialogCode.Accepted:
+                self._load_details(uuid)   # pole wyboru wraca do prawdziwego stanu
+                return
+        self.run_task(lambda: machines.set_tpm(conn, uuid, enabled),
+                      lambda _r: self._load_details(uuid),
+                      lambda exc: (show_error(self, exc, _tr("Nie udało się zmienić modułu TPM")),
+                                   self._load_details(uuid)))
+
     def _set_note(self, text: str) -> None:
         conn, info = self._connection, self.details.info
         if conn is None or info is None:

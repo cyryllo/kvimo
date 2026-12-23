@@ -170,3 +170,38 @@ def test_iso_step_uses_library(app: QApplication, window: MainWindow,
     assert not wizard.drivers_link.isVisibleTo(wizard)
     assert wizard.b_next.isEnabled()
     wizard.reject()
+
+
+def test_security_options_only_for_linux(app: QApplication, window: MainWindow,
+                                         monkeypatch: pytest.MonkeyPatch) -> None:
+    host = HostResources(cpus=12, memory_mib=32 * 1024, free_disk_bytes=410 * GIB)
+    wizard = _wizard(app, window, host, monkeypatch)
+    assert wizard.security.isVisible()
+    assert not wizard.spec().tpm and not wizard.spec().secure_boot   # domyślnie wyłączone
+    wizard.tpm.setChecked(True)
+    wizard.secure_boot.setChecked(True)
+    assert wizard.spec().tpm and wizard.spec().secure_boot
+    assert len(wizard._chosen_security()) == 2
+    # Windows ma TPM i Secure Boot z szablonu: opcje znikają i nie dublują modułu.
+    [b for b in wizard._profiles.buttons() if b.property("profile") == "windows11"][0].click()
+    assert not wizard.security.isVisible()
+    assert not wizard.spec().tpm and not wizard.spec().secure_boot
+    wizard.reject()
+
+
+def test_removing_tpm_asks_first(app: QApplication, window: MainWindow,
+                                 monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvimo.core import machines
+    calls: list[bool] = []
+    monkeypatch.setattr(machines, "set_tpm", lambda c, u, on: calls.append(on))
+    window.machine_list.select(window.machine_list.uuids()[0])
+    assert wait_until(app, lambda: window.details.info is not None)
+    answer = {"code": 0}
+    monkeypatch.setattr("kvimo.ui.window.actions.ConfirmDialog.exec",
+                        lambda dialog: dialog.DialogCode(answer["code"]))
+    window.details.tpm_requested.emit(False)
+    app.processEvents()
+    assert calls == []
+    answer["code"] = 1
+    window.details.tpm_requested.emit(False)
+    assert wait_until(app, lambda: calls == [False])

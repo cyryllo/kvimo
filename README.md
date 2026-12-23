@@ -65,6 +65,8 @@ do that.
   deleting with a question whether to remove the disk. The same actions are in
   the right-click menu on the machine list. Forced actions ask first, because
   unsaved work in the machine would be lost.
+- **TPM 2.0 and Secure Boot** for Linux machines too, if you want them (Windows
+  always gets both). A TPM can also be added to an existing machine.
 - Search above the machine list (Ctrl+F) and a **note** on each machine, for
   example what it is for (Settings → General).
 - The machine's screen in its own window (virt-viewer), with a hint on how to

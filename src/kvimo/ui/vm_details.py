@@ -240,6 +240,7 @@ class VmDetails(QWidget):
     rename_requested = pyqtSignal(str)            # nowa nazwa maszyny
     autostart_requested = pyqtSignal(bool)        # start razem z komputerem
     note_requested = pyqtSignal(str)              # nowa treść notatki
+    tpm_requested = pyqtSignal(bool)              # dodanie albo usunięcie modułu TPM
     host_resources_needed = pyqtSignal()          # strona System potrzebuje danych komputera
     network_shown = pyqtSignal()                  # otwarto stronę Sieć: trzeba ją wczytać
 
@@ -383,6 +384,7 @@ class VmDetails(QWidget):
         self.general_page.note_requested.connect(self.note_requested)
         self.system_page = SystemPage()
         self.system_page.save_requested.connect(self.resources_change_requested)
+        self.system_page.tpm_requested.connect(self.tpm_requested)
         self.graphics_card = GraphicsCard()
         self.cd_card = CdDrivesCard()
         self.disks_card = DisksCard()

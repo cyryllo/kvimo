@@ -178,10 +178,18 @@ class GeneralPage(QWidget):
             self.rename_requested.emit(self.name.text().strip())
 
 
+def firmware_text(details: MachineDetails) -> str:
+    """Sposób uruchamiania maszyny, np. "UEFI z Secure Boot"."""
+    if not details.uefi:
+        return "BIOS"
+    return _tr("UEFI z Secure Boot") if details.secure_boot else "UEFI"
+
+
 class SystemPage(QWidget):
     """Procesor i pamięć: suwaki jak w kreatorze, zapis tylko przy wyłączonej maszynie."""
 
     save_requested = pyqtSignal(int, int)   # (rdzenie, pamięć w MiB)
+    tpm_requested = pyqtSignal(bool)
 
     def __init__(self) -> None:
         super().__init__()
@@ -211,6 +219,14 @@ class SystemPage(QWidget):
         self.save.clicked.connect(self._save)
         row.addWidget(self.save)
         col.addLayout(row)
+        col.addSpacing(8)
+        self.tpm = QCheckBox(_tr("Moduł TPM 2.0"))
+        # clicked, a nie toggled: tylko kliknięcie użytkownika, nie odświeżenie danych.
+        self.tpm.clicked.connect(self.tpm_requested)
+        col.addWidget(self.tpm)
+        self.tpm_note = QLabel(objectName="cardNote")
+        self.tpm_note.setWordWrap(True)
+        col.addWidget(self.tpm_note)
         col.addStretch(1)
         self._host: HostResources | None = None
         self._details: MachineDetails | None = None
@@ -228,6 +244,7 @@ class SystemPage(QWidget):
     def set_details(self, details: MachineDetails) -> None:
         changed = self._details is None or self._details.info.uuid != details.info.uuid
         self._details = details
+        self._update_tpm()
         if changed or not self.save.isEnabled():
             self._refresh()
         else:
@@ -245,8 +262,25 @@ class SystemPage(QWidget):
         self.cpu.set_limits(limits.cpu, d.info.vcpus)
         self.ram.set_limits(limits.ram, round(d.info.memory_mib / GIB_MIB))
         self._loaded = (self.cpu.value(), self.ram.value())
-        self.firmware.setText(_tr("Uruchamianie: {fw}").format(fw="UEFI" if d.uefi else "BIOS"))
+        self.firmware.setText(_tr("Uruchamianie: {fw}").format(fw=firmware_text(d)))
         self._update_state()
+
+    def _update_tpm(self) -> None:
+        d = self._details
+        if d is None:
+            return
+        # Windows 11 wymaga TPM, a BitLocker trzyma w nim klucz: nie dajemy go tam usunąć.
+        needed = d.is_windows and d.tpm
+        self.tpm.setChecked(d.tpm)
+        self.tpm.setEnabled(self._off() and not needed)
+        if needed:
+            note = _tr("Windows używa tego modułu, więc nie można go usunąć.")
+        elif not self._off():
+            note = _tr("Wyłącz maszynę, żeby dodać albo usunąć moduł TPM.")
+        else:
+            note = _tr("Przechowuje klucze, np. do automatycznego odblokowania "
+                       "zaszyfrowanego dysku.")
+        self.tpm_note.setText(note)
 
     def _off(self) -> bool:
         return self._details is not None and self._details.info.state is MachineState.SHUTOFF

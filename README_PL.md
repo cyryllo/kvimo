@@ -64,6 +64,8 @@ Do tego są inne narzędzia.
   usuwanie z pytaniem, czy skasować dysk. Te same akcje są w menu pod prawym
   przyciskiem myszy na liście maszyn. Przed wymuszeniem Kvimo pyta, bo
   niezapisana praca w maszynie przepada.
+- **TPM 2.0 i Secure Boot** do wyboru także dla maszyn z Linuksem (Windows ma
+  oba zawsze). TPM można też dodać do istniejącej maszyny.
 - Szukanie nad listą maszyn (Ctrl+F) i **notatka** przy każdej maszynie, na
   przykład do czego służy (Ustawienia → Ogólne).
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą

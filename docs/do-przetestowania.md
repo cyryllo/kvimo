@@ -24,6 +24,11 @@ punkty usuwamy z listy (historia jest w gicie).
       „Dodaj mnie do grupy libvirt…” (okno hasła polkit), potem „Uruchom Kvimo
       ponownie” łączy się bez wylogowania.
 
+- [ ] Instalacja Linuksa z włączonym TPM i Secure Boot (kreator, krok 1): instalator
+      startuje, a `mokutil --sb-state` pokazuje „SecureBoot enabled”. Gotowy Debian
+      na takiej maszynie sprawdzony.
+- [ ] Zaszyfrowany dysk (LUKS) odblokowywany przez TPM w maszynie z Linuksem.
+
 ## Ekran
 
 - [ ] Windows 11: Ustawienia → Ekran → „Zwiększ pamięć obrazu do 64 MB”; potem

@@ -86,6 +86,7 @@
     <video>
       <model type='virtio' heads='1' primary='yes'/>
     </video>
+    ${tpm}
     ${balloon}
     <rng model='virtio'>
       <backend model='random'>/dev/urandom</backend>

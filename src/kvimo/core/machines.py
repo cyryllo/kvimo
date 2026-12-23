@@ -16,6 +16,7 @@ DLACZEGO tak:
 from __future__ import annotations
 
 import logging
+import os
 import re
 import xml.etree.ElementTree as ET
 from collections.abc import Callable
@@ -279,6 +280,8 @@ class MachineDetails:
     vgamem_kib: int | None = None    # pamięć obrazu karty QXL (decyduje o maks. rozdzielczości)
     autostart: bool = False          # maszyna startuje sama po włączeniu komputera
     note: str = ""                   # notatka użytkownika (<description> w libvirt)
+    tpm: bool = False                # wirtualny moduł TPM
+    secure_boot: bool = False        # UEFI z Secure Boot
 
     @property
     def is_windows(self) -> bool:
@@ -302,6 +305,8 @@ class _ParsedXml:
     video_model: str = ""
     vgamem_kib: int | None = None
     note: str = ""
+    tpm: bool = False
+    secure_boot: bool = False
 
 
 def register_namespaces(xml: str) -> None:
@@ -363,11 +368,16 @@ def parse_domain_xml(xml: str) -> _ParsedXml:
             src = source.get("network") or source.get("bridge") or source.get("dev") or ""
         nics.append((nic.get("type", ""), src, mac.get("address", "") if mac is not None else ""))
     os_el = root.find("os")
-    uefi = False
+    uefi = secure_boot = False
     if os_el is not None:
         loader = os_el.find("loader")
         uefi = os_el.get("firmware") == "efi" or (
             loader is not None and loader.get("type") == "pflash")
+        # secure="yes" to samo firmware z obsługą Secure Boot; wzorzec NVRAM z kluczami
+        # dobiera builder. Maszyny z innych programów mogą mieć to tylko w <firmware>.
+        feature = os_el.find("./firmware/feature[@name='secure-boot']")
+        secure_boot = (loader is not None and loader.get("secure") == "yes") or (
+            feature is not None and feature.get("enabled") == "yes")
     os_id = None
     osinfo = root.find(f"./metadata/{{{LIBOSINFO_NS}}}libosinfo/{{{LIBOSINFO_NS}}}os")
     if osinfo is not None:
@@ -391,6 +401,8 @@ def parse_domain_xml(xml: str) -> _ParsedXml:
         spice_gl=any(g.get("enable") == "yes"
                      for g in root.findall("./devices/graphics[@type='spice']/gl")),
         note=(root.findtext("description") or "").strip(),
+        tpm=root.find("./devices/tpm") is not None,
+        secure_boot=secure_boot,
         **_video_info(root),
     )
 
@@ -452,7 +464,8 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
                           serial=parsed.serial, accel3d=parsed.accel3d,
                           spice_gl=parsed.spice_gl, video_model=parsed.video_model,
                           vgamem_kib=parsed.vgamem_kib, autostart=_autostart(dom),
-                          note=parsed.note)
+                          note=parsed.note, tpm=parsed.tpm,
+                          secure_boot=parsed.secure_boot)
 
 
 # --- pierwsze uruchomienie instalatora Windows ---------------------------------
@@ -571,6 +584,25 @@ def undefine_flags(libvirt: ModuleType, hypervisor: str) -> int:
     return flags
 
 
+# Tu libvirt trzyma stan TPM, w podkatalogu o nazwie z UUID maszyny. Zawartości nie
+# odczytamy (należy do roota), ale samo istnienie podkatalogu sprawdzić można.
+TPM_STATE_DIR = "/var/lib/libvirt/swtpm"
+
+
+def _claim_tpm_state(conn: LibvirtConnection, dom: Any, uuid: str) -> None:
+    """Przed usunięciem maszyny: żeby klucze z odłączonego modułu TPM nie zostały na dysku.
+
+    DLACZEGO tak: libvirt kasuje stan TPM razem z maszyną tylko wtedy, gdy ma ona TPM
+    w konfiguracji (sprawdzone na 11.3). Dodajemy go więc na chwilę z powrotem.
+    """
+    if not os.path.isdir(os.path.join(TPM_STATE_DIR, uuid)):
+        return
+    try:
+        set_tpm(conn, uuid, True)
+    except MachineError:
+        log.warning("Stan TPM maszyny %s może zostać na dysku", uuid, exc_info=True)
+
+
 def delete(conn: LibvirtConnection, uuid: str) -> None:
     """Usuwa wyłączoną maszynę z libvirt. PLIKÓW DYSKÓW NIE RUSZA.
 
@@ -581,6 +613,7 @@ def delete(conn: LibvirtConnection, uuid: str) -> None:
     dom = lookup(conn, uuid)
     require_state(dom, {MachineState.SHUTOFF}, "Usunięcie")
     flags = undefine_flags(_libvirt(), conn.info.hypervisor)
+    _claim_tpm_state(conn, dom, uuid)
     call(f"Usunięcie maszyny {uuid}", lambda: dom.undefineFlags(flags))
     log.info("Usunięto maszynę %s (%s), dyski zostały na miejscu", dom.name(), uuid)
 
@@ -614,6 +647,45 @@ def set_resources(conn: LibvirtConnection, uuid: str, vcpus: int, memory_mib: in
     for size, flags in mem_steps:
         call("Zmiana pamięci", lambda s=size, f=flags: dom.setMemoryFlags(s, f))
     log.info("Zasoby maszyny %s: %d rdzeni, %d MiB", uuid, vcpus, memory_mib)
+
+
+# Wirtualny TPM 2.0 (program swtpm). Każda maszyna ma własny, przypisany do jej UUID.
+TPM_XML = "<tpm model='tpm-crb'><backend type='emulator' version='2.0'/></tpm>"
+
+
+def with_tpm(xml: str, enabled: bool) -> str:
+    """XML maszyny z modułem TPM albo bez niego. Istniejącego modułu nie zmienia."""
+    register_namespaces(xml)
+    root = ET.fromstring(xml)
+    devices = root.find("devices")
+    if devices is None:
+        raise MachineError(MachineProblem.NOT_SUPPORTED, "XML maszyny nie ma urządzeń")
+    present = devices.findall("tpm")
+    if enabled and not present:
+        devices.append(ET.fromstring(TPM_XML))
+    elif not enabled:
+        for tpm in present:
+            devices.remove(tpm)
+    return ET.tostring(root, encoding="unicode")
+
+
+def set_tpm(conn: LibvirtConnection, uuid: str, enabled: bool) -> None:
+    """Dodaje albo usuwa moduł TPM. Tylko przy wyłączonej maszynie (zmiana sprzętu).
+
+    Secure Boot nie ma takiego przełącznika: wymagałby podmiany plików UEFI
+    zainstalowanego systemu, po czym mógłby on przestać startować.
+    """
+    libvirt = _libvirt()
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.SHUTOFF}, "Zmiana modułu TPM")
+    # SECURE: bez tej flagi libvirt pomija hasła (np. do ekranu) i zapis by je skasował.
+    flags = libvirt.VIR_DOMAIN_XML_INACTIVE | libvirt.VIR_DOMAIN_XML_SECURE
+    xml = call("Konfiguracja maszyny", lambda: dom.XMLDesc(flags))
+    if (ET.fromstring(xml).find("./devices/tpm") is not None) == enabled:
+        return
+    new_xml = with_tpm(xml, enabled)
+    call("Zapis konfiguracji maszyny", lambda: conn.raw.defineXML(new_xml))
+    log.info("Moduł TPM w %s: %s", uuid, "dodany" if enabled else "usunięty")
 
 
 def set_autostart(conn: LibvirtConnection, uuid: str, enabled: bool) -> None:

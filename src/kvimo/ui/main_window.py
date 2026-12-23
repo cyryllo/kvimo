@@ -352,6 +352,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self.details.rename_requested.connect(self._rename_machine)
         self.details.autostart_requested.connect(self._set_autostart)
         self.details.note_requested.connect(self._set_note)
+        self.details.tpm_requested.connect(self._set_tpm)
         self.details.general_page.names = lambda: {
             i.name for u in self.machine_list.uuids() if (i := self.machine_list.info(u))}
         self.details.host_resources_needed.connect(self._load_host_resources)

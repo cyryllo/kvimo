@@ -240,8 +240,46 @@ class NewMachineWizard(QDialog):
         self.name_error.setProperty("state", "error")
         name_box.addWidget(self.name_error)
         col.addLayout(name_box)
+        col.addWidget(self._build_security())
         self.loading = QLabel(_tr("Sprawdzam ten komputer…"), objectName="muted")
         col.addWidget(self.loading)
+
+    def _build_security(self) -> QFrame:
+        """TPM i Secure Boot do wyboru. Tylko dla Linuksa; Windows ma je zawsze."""
+        self.security = QFrame(objectName="infoBox")
+        col = QVBoxLayout(self.security)
+        col.setContentsMargins(16, 12, 16, 12)
+        col.setSpacing(12)
+        self.tpm = ToggleSwitch()
+        self.secure_boot = ToggleSwitch()
+        for switch, title, hint in (
+                (self.tpm, _tr("Moduł TPM 2.0 (opcjonalnie)"),
+                 _tr("Przechowuje klucze, np. do automatycznego odblokowania zaszyfrowanego "
+                     "dysku. Możesz go dodać także później.")),
+                (self.secure_boot, _tr("Secure Boot (opcjonalnie)"),
+                 _tr("Uruchamia tylko podpisany system. Debian, Ubuntu i Fedora to obsługują; "
+                     "Arch i część mniejszych dystrybucji nie wystartuje. Wybór jest "
+                     "tylko teraz, przy tworzeniu maszyny."))):
+            row = QHBoxLayout()
+            text = QVBoxLayout()
+            text.setSpacing(4)
+            text.addWidget(QLabel(title, objectName="rowValue"))
+            note = QLabel(hint, objectName="cardNote")
+            note.setWordWrap(True)
+            text.addWidget(note)
+            row.addLayout(text, 1)
+            switch.setAccessibleName(title)
+            row.addWidget(switch)
+            col.addLayout(row)
+        return self.security
+
+    def _chosen_security(self) -> list[str]:
+        """Włączone opcje do podsumowania. Puste dla Windows (tam są w „Ustawione automatycznie”)."""
+        if self.profile() != "linux":
+            return []
+        return [name for switch, name in ((self.tpm, _tr("Moduł TPM 2.0")),
+                                          (self.secure_boot, _tr("Secure Boot")))
+                if switch.isChecked()]
 
     def profile(self) -> str:
         button = self._profiles.checkedButton()
@@ -250,6 +288,7 @@ class NewMachineWizard(QDialog):
     def _on_profile(self) -> None:
         if not self._name_edited:
             self._suggest_name(profile_label(self.profile()))
+        self.security.setVisible(self.profile() == "linux")
         self._update()
 
     def _on_name_edited(self, _text: str) -> None:
@@ -651,6 +690,8 @@ class NewMachineWizard(QDialog):
             (_tr("Dysk"), _tr("{n} GB (plik rośnie w miarę zapełniania)").format(n=self.disk.value())),
             (_tr("Ustawione automatycznie"), ", ".join(auto_settings(key))),
         ]
+        if security := self._chosen_security():
+            rows.insert(-1, (_tr("Zabezpieczenia"), ", ".join(security)))
         if PROFILES[key].template == "windows.xml":
             rows.insert(3, (_tr("Płyta virtio-win"),
                             os.path.basename(self.drivers_iso) if self.drivers_iso
@@ -694,6 +735,7 @@ class NewMachineWizard(QDialog):
         col.addWidget(self.progress_bar)
 
     def spec(self) -> MachineSpec:
+        linux = self.profile() == "linux"
         return MachineSpec(
             name=self.name_edit.text().strip(),
             profile=self.profile(),
@@ -703,6 +745,8 @@ class NewMachineWizard(QDialog):
             disk_gib=self.disk.value(),
             lock_memory=self.lock.isChecked(),
             drivers_iso=self.drivers_iso if PROFILES[self.profile()].template == "windows.xml" else "",
+            tpm=linux and self.tpm.isChecked(),
+            secure_boot=linux and self.secure_boot.isChecked(),
         )
 
     def _create(self) -> None:

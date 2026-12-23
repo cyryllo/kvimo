@@ -267,7 +267,11 @@ class CloneDialog(_Dialog):
         self.notes = [space]
         if view.details.is_windows:
             self.notes.append(_tr("Windows w kopii może poprosić o ponowną aktywację."))
-        if info.has_tpm:
+        if info.has_tpm and not view.details.is_windows:
+            self.notes.append(_tr(
+                "Kopia dostaje nowy, pusty TPM. Jeśli dysk odblokowuje się przez TPM, kopia "
+                "poprosi o zwykłe hasło do dysku."))
+        elif info.has_tpm:
             self.notes.append(_tr(
                 "Kopia dostaje nowy, pusty TPM. Jeśli dysk jest zaszyfrowany BitLockerem, "
                 "przygotuj klucz odzyskiwania: kopia poprosi o niego przy starcie. Logowanie "

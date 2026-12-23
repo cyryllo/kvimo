@@ -250,3 +250,33 @@ def test_rename(conn: LibvirtConnection, vm: str) -> None:
     with pytest.raises(machines.MachineError) as err:
         machines.rename(conn, vm, "kvimo-test-inna")
     assert err.value.problem is machines.MachineProblem.WRONG_STATE
+
+
+# --- moduł TPM ------------------------------------------------------------------
+
+def test_with_tpm_adds_once_and_removes() -> None:
+    xml = "<domain type='kvm'><name>x</name><devices/></domain>"
+    added = machines.with_tpm(machines.with_tpm(xml, True), True)
+    assert added.count("<tpm ") == 1
+    assert "<tpm" not in machines.with_tpm(added, False)
+
+
+def test_set_tpm_only_when_off(conn: LibvirtConnection, vm: str) -> None:
+    machines.set_tpm(conn, vm, True)
+    assert machines.get_details(conn, vm).tpm
+    machines.start(conn, vm)
+    with pytest.raises(MachineError) as info:
+        machines.set_tpm(conn, vm, False)
+    assert info.value.problem is MachineProblem.WRONG_STATE
+    assert machines.get_details(conn, vm).tpm
+
+
+def test_delete_takes_over_left_tpm_state(conn: LibvirtConnection, vm: str, tmp_path,  # noqa: ANN001
+                                          monkeypatch: pytest.MonkeyPatch) -> None:
+    # Moduł odłączony, ale jego stan został na dysku: przed usunięciem wraca do konfiguracji.
+    calls: list[bool] = []
+    monkeypatch.setattr(machines, "TPM_STATE_DIR", str(tmp_path))
+    monkeypatch.setattr(machines, "set_tpm", lambda c, u, on: calls.append(on))
+    (tmp_path / vm).mkdir()
+    machines.delete(conn, vm)
+    assert calls == [True]

@@ -117,6 +117,33 @@ def test_rendered_xml_content() -> None:
     assert names == {"com.redhat.spice.0", "org.qemu.guest_agent.0"}
 
 
+def test_linux_with_tpm_and_secure_boot(tmp_path: Path) -> None:
+    spec = MachineSpec("L", "linux", "/iso/x.iso", 2, 4, 20, False, tpm=True, secure_boot=True)
+    xml = builder.render_xml(spec, disk="/p/d.qcow2", iso="/iso/x.iso", nvram="/p/v.qcow2",
+                             firmware=FW_SB)
+    parsed = machines.parse_domain_xml(xml)
+    assert parsed.tpm and parsed.secure_boot
+    assert "<smm state='on'/>" in xml   # OVMF z Secure Boot bez SMM nie wystartuje
+    plain = machines.parse_domain_xml(_render("linux", False))
+    assert not plain.tpm and not plain.secure_boot
+    validator = shutil.which("virt-xml-validate")
+    if validator is not None:
+        f = tmp_path / "domain.xml"
+        f.write_text(xml, encoding="utf-8")
+        result = subprocess.run([validator, str(f), "domain"], capture_output=True, text=True)
+        assert result.returncode == 0, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("chosen", [False, True])
+def test_secure_boot_choice_picks_firmware(monkeypatch: pytest.MonkeyPatch, chosen: bool) -> None:
+    asked: list[bool] = []
+    monkeypatch.setattr(builder, "find_uefi", lambda sb: asked.append(sb))
+    spec = MachineSpec("L", "linux", "/iso/x.iso", 2, 4, 20, False, secure_boot=chosen)
+    with pytest.raises(machines.MachineError):   # None: brak firmware, dalej nie idziemy
+        builder.create_machine(None, spec)
+    assert asked == [chosen]
+
+
 # --- sterownik testowy: sprzątanie po nieudanym zapisie -----------------------
 
 libvirt = pytest.importorskip("libvirt", reason="brak libvirt-python (python3-libvirt)")
