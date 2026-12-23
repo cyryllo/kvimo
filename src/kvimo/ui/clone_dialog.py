@@ -24,7 +24,7 @@ from kvimo.core.networks import NetworkSummary, Nic, NicTarget
 from kvimo.hw.hostnet import HostInterface, IfaceKind
 from kvimo.ui import icons, theme
 from kvimo.ui.dialogs import _Dialog
-from kvimo.ui.widgets import ZoneSlider
+from kvimo.ui.widgets import ZoneSlider, ignore_wheel
 
 GIB = 1024 ** 3
 MAX_NICS = 4
@@ -147,6 +147,7 @@ class NicList(QWidget):
         row = QHBoxLayout(box)
         row.setContentsMargins(0, 0, 0, 0)
         combo = QComboBox()
+        ignore_wheel(combo)
         for text, target in self._targets:
             combo.addItem(text, target)
         if current is not None:
@@ -239,6 +240,7 @@ class CloneDialog(_Dialog):
         self._disk_gib = -(-info.disk_bytes // GIB)
         room = max(0, info.free_bytes - info.needed_bytes - 1) // GIB
         self.disk = QSpinBox()
+        ignore_wheel(self.disk)
         self.disk.setSuffix(" GB")
         self.disk.setRange(self._disk_gib, self._disk_gib + room)
         self.disk.setEnabled(bool(info.disk_bytes) and room > 0)

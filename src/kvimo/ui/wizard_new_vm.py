@@ -31,7 +31,7 @@ from kvimo.ui import icons, theme
 from kvimo.ui.dialogs import show_error
 from kvimo.ui.machine_list import repolish
 from kvimo.ui.vm_details import cores_text, size_text
-from kvimo.ui.widgets import ChoiceButton, ToggleSwitch, ZoneSlider
+from kvimo.ui.widgets import ChoiceButton, ToggleSwitch, ZoneSlider, ignore_wheel
 
 log = logging.getLogger(__name__)
 GIB = 1024 ** 3
@@ -312,6 +312,7 @@ class NewMachineWizard(QDialog):
         info.setWordWrap(True)
         dcol.addWidget(info)
         self.drivers_combo = QComboBox()
+        ignore_wheel(self.drivers_combo)
         self.drivers_combo.currentIndexChanged.connect(self._on_drivers_changed)
         dcol.addWidget(self.drivers_combo)
         self.drivers_link = QLabel(objectName="cardNote")

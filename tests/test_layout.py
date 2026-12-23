@@ -150,3 +150,33 @@ def test_wheel_does_not_switch_tabs(app: QApplication) -> None:
     assert wheel(details.tabs, details.summary.viewport()) == 0   # także na końcu przewijania
     details.tabs.setCurrentIndex(1)                               # kliknięcie działa dalej
     assert details.tabs.currentIndex() == 1
+
+
+def test_wheel_does_not_change_values(app: QApplication) -> None:
+    """Nieprzyjęte zdarzenie Qt oddaje rodzicowi, więc przewija się strona.
+
+    Samego przewijania test nie sprawdza: Qt przekazuje dalej tylko zdarzenia z prawdziwej
+    myszy (sprawdzone ręcznie na Xvfb z XTEST).
+    """
+    from PyQt6.QtCore import QPoint, QPointF, Qt
+    from PyQt6.QtGui import QWheelEvent
+    from PyQt6.QtWidgets import QComboBox, QSpinBox
+
+    from kvimo.core.builder import SliderLimits
+    from kvimo.ui.widgets import ZoneSlider, ignore_wheel
+
+    slider = ZoneSlider("Pamięć", str)
+    slider.set_limits(SliderLimits((4, 8, 12), 4, 12, 8, 8))
+    combo, spin = QComboBox(), QSpinBox()
+    combo.addItems(["a", "b", "c"])
+    combo.setCurrentIndex(1)
+    spin.setValue(5)
+    ignore_wheel(combo)
+    ignore_wheel(spin)
+    for w in (slider.slider, combo, spin):
+        event = QWheelEvent(QPointF(5, 5), QPointF(5, 5), QPoint(), QPoint(0, -120),
+                            Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
+                            Qt.ScrollPhase.NoScrollPhase, False)
+        app.sendEvent(w, event)
+        assert not event.isAccepted(), type(w).__name__
+    assert (slider.value(), combo.currentIndex(), spin.value()) == (8, 1, 5)

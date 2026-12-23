@@ -7,6 +7,7 @@ from PyQt6.QtWidgets import QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, 
 
 from kvimo.core.settings import LANGUAGES, Settings
 from kvimo.ui import icons, theme
+from kvimo.ui.widgets import ignore_wheel
 
 
 def _tr(text: str) -> str:
@@ -46,6 +47,7 @@ class SettingsDialog(QDialog):
         lang_row = QHBoxLayout()
         lang_row.addWidget(QLabel(_tr("Język programu")))
         self.language = QComboBox()
+        ignore_wheel(self.language)
         self.language.addItem(_tr("Jak w systemie"), "")
         for code, name in zip(LANGUAGES, ("Polski", "English")):
             self.language.addItem(name, code)

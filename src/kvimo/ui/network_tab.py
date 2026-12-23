@@ -22,7 +22,7 @@ from kvimo.core.networks import NetworkSummary, Nic, NicTarget
 from kvimo.hw.hostnet import HostInterface, IfaceKind
 from kvimo.ui import icons, theme
 from kvimo.ui.vm_details import card
-from kvimo.ui.widgets import ChoiceButton
+from kvimo.ui.widgets import ChoiceButton, ignore_wheel
 
 
 def _tr(text: str) -> str:
@@ -112,6 +112,8 @@ class NicCard(QWidget):
         # Warianty: która sieć NAT, który most, która sieć wewnętrzna.
         self.nat_combo = QComboBox()
         self.internal_combo = QComboBox()
+        ignore_wheel(self.nat_combo)
+        ignore_wheel(self.internal_combo)
         for net in view.networks:
             if net.kind is NetworkKind.NAT:
                 self.nat_combo.addItem(f"{net.name} ({net.subnet})", net.name)

@@ -12,7 +12,7 @@ from __future__ import annotations
 import math
 from collections.abc import Callable
 
-from PyQt6.QtCore import QRectF, QSize, Qt, pyqtSignal
+from PyQt6.QtCore import QEvent, QObject, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPaintEvent
 from PyQt6.QtWidgets import (
     QAbstractButton, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QSlider, QVBoxLayout, QWidget,
@@ -25,6 +25,23 @@ from kvimo.ui import theme
 # zaczynają się i kończą w środku uchwytu w skrajnych położeniach.
 HANDLE_HALF = 10
 MIN_LABEL_SPACING = 26   # px; przy gęstszej podziałce pokazujemy co n-tą liczbę
+
+
+class _WheelFilter(QObject):
+    def eventFilter(self, _obj: QObject | None, event: QEvent | None) -> bool:  # noqa: N802
+        if event is not None and event.type() == QEvent.Type.Wheel:
+            event.ignore()   # nieprzyjęte zdarzenie dostaje rodzic, więc strona się przewija
+            return True
+        return False
+
+
+def ignore_wheel(widget: QWidget) -> None:
+    """Kółko myszy nad `widget` przewija stronę, a nie zmienia wartości.
+
+    DLACZEGO: Qt zmienia kółkiem suwaki, listy i pola liczbowe pod kursorem, więc przy
+    przewijaniu ustawień łatwo było niechcący zmienić np. pamięć maszyny.
+    """
+    widget.installEventFilter(_WheelFilter(widget))
 
 
 def zone_color(zone: Zone) -> QColor:
@@ -119,6 +136,7 @@ class ZoneSlider(QWidget):
         self.slider = QSlider(Qt.Orientation.Horizontal)
         self.slider.setAccessibleName(title)
         self.slider.setPageStep(1)
+        ignore_wheel(self.slider)
         self.slider.valueChanged.connect(self._on_moved)
         col.addWidget(self.slider)
         self.scale = ZoneScale()

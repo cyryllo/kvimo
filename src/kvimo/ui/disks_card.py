@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import (
 from kvimo.core.machines import MachineDetails, MachineState
 from kvimo.ui import icons, theme
 from kvimo.ui.dialogs import _Dialog
+from kvimo.ui.widgets import ignore_wheel
 
 GIB = 1024 ** 3
 
@@ -188,6 +189,7 @@ class DiskSizeDialog(_Dialog):
         row.setSpacing(12)
         row.addWidget(QLabel(_tr("Rozmiar")))
         self.spin = QSpinBox()
+        ignore_wheel(self.spin)
         self.spin.setRange(minimum, maximum)
         self.spin.setValue(max(minimum, min(value, maximum)))
         self.spin.setSuffix(" GB")
