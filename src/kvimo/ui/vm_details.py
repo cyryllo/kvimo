@@ -317,6 +317,8 @@ class VmDetails(QWidget):
                                       lambda: self.action_requested.emit("reset"))
         self.a_force = menu.addAction(icons.icon("stop"), _tr("Wymuś wyłączenie"),
                                       lambda: self.action_requested.emit("force_off"))
+        self.a_export = menu.addAction(icons.icon("folder"), _tr("Eksportuj do plików…"),
+                                       lambda: self.action_requested.emit("export"))
         self.a_template = menu.addAction(icons.icon("copy"), _tr("Zmień w szablon…"),
                                          lambda: self.action_requested.emit("make_template"))
         self.a_untemplate = menu.addAction(
@@ -463,6 +465,7 @@ class VmDetails(QWidget):
         # Wstrzymana maszyna nie odbierze prośby o wyłączenie, więc tylko wymuszenie.
         self.b_force.setVisible(paused or s is MachineState.OTHER)
         self.b_more.setVisible(running or paused or off)
+        self.a_export.setVisible(off)
         self.a_template.setVisible(off and not info.template)
         self.a_untemplate.setVisible(off and info.template)
         self.a_force.setVisible(running)   # przy wstrzymanej jest osobny przycisk

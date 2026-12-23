@@ -69,10 +69,13 @@ class ActionsMixin:
         info = self.machine_list.info(uuid)
         if conn is None or info is None:
             return
-        if action in ("start", "delete", "clone", "make_template") and self._clone_blocks(uuid, action):
+        if action in ("start", "delete", "clone", "export", "make_template") and self._clone_blocks(uuid, action):
             return
         if action == "clone":
             self._clone(conn, info)
+            return
+        if action == "export":
+            self._export(conn, info)
             return
         if action in ("make_template", "unmake_template"):
             self._change_template(conn, info, action == "make_template")
@@ -159,12 +162,14 @@ class ActionsMixin:
             MachineState.SHUTOFF: [
                 [(_tr("Uruchom"), "play", "start")],
                 [(_tr("Klonuj…"), "copy", "clone"),
+                 (_tr("Eksportuj do plików…"), "folder", "export"),
                  (_tr("Zmień w szablon…"), "copy", "make_template")], [delete]],
             MachineState.OTHER: [[force]],
         }[info.state]
         if info.template and info.state is MachineState.SHUTOFF:
             groups = [[(_tr("Utwórz maszynę…"), "plus", "clone")],
-                      [(_tr("Zmień z powrotem w zwykłą maszynę"), "restore", "unmake_template")],
+                      [(_tr("Eksportuj do plików…"), "folder", "export"),
+                       (_tr("Zmień z powrotem w zwykłą maszynę"), "restore", "unmake_template")],
                       [delete]]
         menu = QMenu(self)
         for i, group in enumerate(groups):

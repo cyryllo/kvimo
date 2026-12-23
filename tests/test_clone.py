@@ -350,7 +350,7 @@ def test_window_selects_copy(window: Any, monkeypatch: pytest.MonkeyPatch) -> No
     done, _ = _start_clone(window, monkeypatch)
     for action in ("start", "delete", "clone"):     # oryginał czeka na koniec kopiowania
         window.run_action("u1", action)
-    assert window.infos == ["Trwa klonowanie"] * 3 and not window.pending
+    assert window.infos == ["Trwa kopiowanie dysków"] * 3 and not window.pending
     done(COPY)
     assert window._cloning == "" and window.machine_list.current_uuid() == "u2"
     assert window.infos[-1] == "Maszyna „Win – kopia” jest gotowa"
@@ -458,9 +458,10 @@ def test_right_click_menu(window: Any, monkeypatch: pytest.MonkeyPatch) -> None:
         window._machine_menu.close()
         return [a.text() for a in window._machine_menu.actions() if a.text()]
 
-    assert click("u1") == ["Uruchom", "Ustawienia…", "Klonuj…", "Zmień w szablon…", "Usuń…"]
-    assert click("t") == ["Utwórz maszynę…", "Ustawienia…", "Zmień z powrotem w zwykłą maszynę",
-                          "Usuń…"]
+    assert click("u1") == ["Uruchom", "Ustawienia…", "Klonuj…", "Eksportuj do plików…",
+                           "Zmień w szablon…", "Usuń…"]
+    assert click("t") == ["Utwórz maszynę…", "Ustawienia…", "Eksportuj do plików…",
+                          "Zmień z powrotem w zwykłą maszynę", "Usuń…"]
     running = click("r")
     assert running[:5] == ["Otwórz ekran", "Wstrzymaj", "Restart", "Wyłącz", "Ustawienia…"]
     assert "Usuń…" not in running and "Uruchom" not in running

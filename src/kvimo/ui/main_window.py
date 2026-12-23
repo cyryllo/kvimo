@@ -41,6 +41,7 @@ from kvimo.ui.window.network import NetworkMixin
 from kvimo.ui.window.setup import SetupMixin
 from kvimo.ui.window.snapshots import SnapshotsMixin
 from kvimo.ui.window.templates import TemplatesMixin
+from kvimo.ui.window.transfer import TransferMixin
 from kvimo.ui.window.tray import TrayMixin
 
 log = logging.getLogger(__name__)
@@ -97,7 +98,7 @@ class _EventBridge(QObject):
 
 
 class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsMixin, SnapshotsMixin,
-                 SetupMixin, TemplatesMixin, TrayMixin, QMainWindow):
+                 SetupMixin, TemplatesMixin, TransferMixin, TrayMixin, QMainWindow):
     """Okno główne. Nie woła libvirt bezpośrednio, tylko przez kvimo.core."""
 
     def __init__(self, uri: str = DEFAULT_URI, *, autoconnect: bool = True) -> None:
@@ -142,6 +143,10 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
 
         self.b_new = self.add_header_button(self.tr("Nowa maszyna"), "plus", primary=True)
         self.b_new.clicked.connect(self.new_machine)
+        self.b_import = self.add_header_button(self.tr("Importuj"), "download")
+        self.b_import.setToolTip(self.tr("Maszyna z pliku dysku innego programu (VDI, VMDK, VHDX, "
+                                         "qcow2) albo z katalogu po eksporcie z Kvimo."))
+        self.b_import.clicked.connect(self.import_machine)
         self.b_isos = self.add_header_button(self.tr("Obrazy płyt"), "disc")
         self.b_isos.clicked.connect(self.open_iso_library)
         self.b_disks = self.add_header_button(self.tr("Dyski"), "drive")
@@ -170,7 +175,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self._quitting = False
         self._tray_hint_shown = False
         self._machine_menu: QMenu | None = None
-        self._cloning = ""                # UUID maszyny, której kopia właśnie powstaje
+        self._cloning = ""                # UUID maszyny, której dyski są kopiowane
         self._quit_after_clone = False
         self.tray_menu = QMenu(self)
         self._tray_submenus: list[QMenu] = []
@@ -560,6 +565,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         if self._subscription is not None:
             self._subscription.close()
             self._subscription = None
+        self._abort_transfer()
         if self._connection is not None:
             # Zadania w tle mogą jeszcze używać połączenia; zamykamy je po ich końcu.
             self._tasks.wait(5000)

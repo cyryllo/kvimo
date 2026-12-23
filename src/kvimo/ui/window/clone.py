@@ -32,14 +32,15 @@ class CloneMixin:
     """Kopia wybranej maszyny albo maszyna z szablonu. Naraz powstaje tylko jedna (kopiowanie zajmuje dysk)."""
 
     def _clone_blocks(self, uuid: str, action: str) -> bool:
-        """Czy trwające klonowanie nie pozwala na akcję. Pokazuje wtedy wyjaśnienie.
+        """Czy trwające kopiowanie dysków (klon, import, eksport) nie pozwala na akcję. Pokazuje wtedy wyjaśnienie.
 
         DLACZEGO: start albo usunięcie oryginału w trakcie kopiowania i tak odrzuci
         QEMU (blokada pliku), ale niezrozumiałym komunikatem.
         """
-        if not self._cloning or (action != "clone" and uuid != self._cloning):
+        if not self._cloning or (action not in ("clone", "export", "import")
+                                 and uuid != self._cloning):
             return False
-        InfoDialog(self, _tr("Trwa klonowanie"),
+        InfoDialog(self, _tr("Trwa kopiowanie dysków"),
                    _tr("Poczekaj, aż Kvimo skończy kopiować dyski maszyny.")).exec()
         return True
 
@@ -137,7 +138,7 @@ class CloneMixin:
         ErrorDialog(self, failure, reason, str(exc)).exec()
 
     def _finish_clone_first(self) -> bool:
-        """Przy zamykaniu programu: True, gdy trzeba najpierw dokończyć klonowanie.
+        """Przy zamykaniu programu: True, gdy trzeba najpierw dokończyć kopiowanie dysków.
 
         DLACZEGO: kopię dysku robi usługa libvirt, ale maszynę zapisuje dopiero Kvimo.
         Zamknięcie w połowie zostawiłoby plik dysku bez maszyny.
@@ -146,10 +147,10 @@ class CloneMixin:
             return False
         if not self._quit_after_clone:
             self._quit_after_clone = True
-            text = _tr("Trwa klonowanie maszyny. Kvimo zakończy się samo, gdy skończy.")
+            text = _tr("Trwa kopiowanie dysków. Kvimo zakończy się samo, gdy skończy.")
             if self.tray_active():
                 self.notify(text)
             else:
-                InfoDialog(self, _tr("Trwa klonowanie"), text).exec()
+                InfoDialog(self, _tr("Trwa kopiowanie dysków"), text).exec()
         self.hide()
         return True

@@ -270,11 +270,12 @@ Zatwierdzone 23.12.2026. Kolejność proponowana, każdy punkt osobno z testami.
 - [x] **System maszyny**: wybór w Ustawienia → Ogólne; dystrybucję z numerem wersji Kvimo
   rozpoznaje po płycie i od `qemu-guest-agent`. Ikona: kolor dystrybucji i pingwin, dla
   Debiana jego znak (GPL-3+), inne logo tylko z motywu ikon w systemie (są zastrzeżone).
-- [ ] **Import dysków z innych programów** (VDI, VMDK, VHDX, qcow2): nowa maszyna
+- [x] **Import dysków z innych programów** (VDI, VMDK, VHDX, qcow2): nowa maszyna
   z istniejącego dysku, zamiana na qcow2, plik źródłowy zostaje bez zmian.
   Podstawa późniejszego importu z Proxmoxa. Archiwa OVA później.
-- [ ] **Eksport maszyny do plików**: dysk i ustawienia w jednym katalogu, do kopii
-  zapasowej albo przeniesienia na inny komputer.
+- [x] **Eksport maszyny do plików**: dysk i ustawienia w jednym katalogu, do kopii
+  zapasowej albo przeniesienia na inny komputer. Import czyta taki katalog; z opisu
+  bierze tylko znane, bezpieczne części (bez urządzeń i plików tego komputera).
 - [x] **Pobieranie obrazów systemów w kreatorze** i w oknie „Obrazy płyt” (Debian, Ubuntu, Fedora, Mint)
   ze sprawdzeniem sumy kontrolnej.
 - [x] **Ciemny motyw**: jasny, ciemny albo zgodnie z systemem; zmiana działa od razu.
