@@ -11,10 +11,10 @@ from typing import TYPE_CHECKING
 
 from PyQt6.QtCore import QCoreApplication
 
-from kvimo.core import builder, clone, hostbridge, machines, networks
+from kvimo.core import builder, clone, guest, hostbridge, identity, machines, networks
 from kvimo.core.clone import CloneBlocked, CloneProblem
 from kvimo.core.connection import LibvirtConnection
-from kvimo.core.machines import MachineInfo
+from kvimo.core.machines import MachineDetails, MachineError, MachineInfo, MachineState
 from kvimo.hw import hostnet
 from kvimo.ui.dialogs import ErrorDialog, InfoDialog, show_error
 
@@ -22,6 +22,8 @@ if TYPE_CHECKING:
     from kvimo.ui.clone_dialog import CloneView
 
 log = logging.getLogger(__name__)
+
+IDENTITY_WAIT_CHECKS = 24   # odczyty szczegółów co 5 s, czyli dwie minuty
 
 
 def _tr(text: str) -> str:
@@ -68,7 +70,7 @@ class CloneMixin:
             return
         if self._clone_blocks(info.uuid, "clone"):
             return
-        name, options = dialog.new_name(), dialog.options()
+        name, options, hostname = dialog.new_name(), dialog.options(), dialog.hostname()
         start = dialog.start_box.isChecked()
         self._cloning = info.uuid
         self.details.show_info(info.uuid, _tr(
@@ -76,8 +78,13 @@ class CloneMixin:
             "czasie korzystać z innych maszyn.").format(name=name))
 
         def work() -> MachineInfo:
-            return machines.get_machine(conn, clone.clone_machine(conn, info.uuid, name,
-                                                                 options))
+            uuid = clone.clone_machine(conn, info.uuid, name, options)
+            if hostname:
+                try:
+                    identity.request(conn, uuid, hostname)
+                except MachineError:
+                    log.exception("Maszyna powstała, ale bez zapisu nazwy komputera")
+            return machines.get_machine(conn, uuid)
 
         def done(copy: MachineInfo) -> None:
             self._cloning = ""
@@ -95,7 +102,7 @@ class CloneMixin:
                 return
             self.machine_list.select(copy.uuid)
             # Windows z szablonu po sysprep sam nadaje sobie nową nazwę.
-            if not (info.template and view.details.is_windows):
+            if not (info.template and view.details.is_windows) and not hostname:
                 self._clone_ready(name, view.details.is_windows)
             if start:
                 self.start_machine(copy.uuid, open_screen=True)
@@ -123,6 +130,59 @@ class CloneMixin:
                 "System w kopii ma tę samą nazwę komputera i te same klucze co oryginał. "
                 "Jeśli obie maszyny będą działać razem, warto to zmienić."),
                 steps=identity_steps(), steps_button=_tr("Pokaż, jak to zrobić")).exec()
+
+    # --- nazwa komputera i klucze SSH przy pierwszym starcie ----------------------
+
+    def _apply_identity(self, details: MachineDetails) -> None:
+        """Wołane po każdym odczycie szczegółów wybranej maszyny (co 5 s, gdy działa)."""
+        conn, uuid = self._connection, details.info.uuid
+        if details.info.state is not MachineState.RUNNING:
+            self._identity_tried.pop(uuid, None)
+            return
+        if conn is None or not details.new_hostname:
+            return
+        if details.channels.get(guest.AGENT_CHANNEL) != "connected":
+            # Agent odzywa się dopiero, gdy system wstanie. Po dwóch minutach mówimy,
+            # czego brakuje; gdy się jednak pojawi, dokończymy bez pytania.
+            count = self._identity_tried.get(uuid, 0) + 1
+            if count > 0:
+                self._identity_tried[uuid] = count
+            if count == IDENTITY_WAIT_CHECKS:
+                self.details.show_info(uuid, _tr(
+                    "Czekam z nadaniem nazwy komputera i kluczy SSH: w maszynie nie działa "
+                    "qemu-guest-agent. W Debianie i Ubuntu zainstaluj go poleceniem: "
+                    "sudo apt install qemu-guest-agent"))
+            return
+        if self._identity_tried.get(uuid, 0) < 0:
+            return   # już próbowaliśmy przy tym uruchomieniu maszyny
+        self._identity_tried[uuid] = -1
+        name = details.new_hostname
+
+        def done(outcome: identity.Outcome | None) -> None:
+            if outcome is None:
+                return
+            text = _tr("System dostał nazwę „{name}”, własny identyfikator i nowe klucze SSH."
+                       ).format(name=name)
+            if outcome is identity.Outcome.DONE_RESTART:
+                text += " " + _tr("Uruchom maszynę ponownie, żeby zaczął ich używać.")
+            self.details.show_info(uuid, text)
+            self._load_details(uuid)
+
+        def failed(exc: Exception) -> None:
+            if not isinstance(exc, identity.IdentityError):
+                log.warning("Nazwa komputera maszyny %s: %r", uuid, exc)
+                return   # np. maszyna właśnie się wyłączyła; spróbujemy przy następnym starcie
+            from kvimo.ui.clone_dialog import identity_steps
+
+            log.warning("Nazwa komputera maszyny %s: %s", uuid, exc.details)
+            text = (_tr("Ten system nie pozwala Kvimo zmieniać ustawień z zewnątrz (tak jest "
+                        "np. w Fedorze). Możesz zrobić to samemu.")
+                    if exc.problem is identity.IdentityProblem.NOT_ALLOWED else
+                    _tr("System w maszynie zgłosił błąd. Możesz zrobić to samemu."))
+            InfoDialog(self, _tr("Nie udało się nadać nazwy i kluczy"), text,
+                       steps=identity_steps(), steps_button=_tr("Pokaż, jak to zrobić")).exec()
+
+        self.run_task(lambda: identity.apply(conn, uuid), done, failed)
 
     def _clone_failed(self, exc: Exception) -> None:
         failure = _tr("Nie udało się utworzyć kopii maszyny")

@@ -19,6 +19,8 @@ from kvimo.core.builder import (
     MAX_NAME, HostResources, name_problem, profile_for, resource_limits, unique_name,
 )
 from kvimo.core.clone import CloneInfo, CloneOptions, NicChoice
+from kvimo.core.guest import AGENT_CHANNEL
+from kvimo.core.identity import hostname_for
 from kvimo.core.machines import MachineDetails, NetworkKind
 from kvimo.core.networks import NetworkSummary, Nic, NicTarget
 from kvimo.hw.hostnet import HostInterface, IfaceKind
@@ -75,11 +77,13 @@ def template_steps(windows: bool) -> str:
             "   tylko zmień maszynę w szablon.")
     return _tr(
         "W terminalu maszyny (Debian, Ubuntu i podobne), tuż przed wyłączeniem:\n\n"
-        "1. Wyczyść identyfikator systemu. Każda nowa maszyna utworzy sobie własny:\n"
+        "1. Zainstaluj agenta. Dzięki niemu Kvimo samo nada nowym maszynom nazwę i klucze SSH:\n"
+        "   sudo apt install qemu-guest-agent\n\n"
+        "2. Wyczyść identyfikator systemu. Każda nowa maszyna utworzy sobie własny:\n"
         "   sudo truncate -s 0 /etc/machine-id\n\n"
-        "2. Wyłącz maszynę i nie uruchamiaj jej już, tylko zmień w szablon:\n"
+        "3. Wyłącz maszynę i nie uruchamiaj jej już, tylko zmień w szablon:\n"
         "   sudo poweroff\n\n"
-        "Potem w każdej nowej maszynie zmień nazwę i klucze serwera SSH:\n"
+        "Bez agenta w każdej nowej maszynie zmień nazwę i klucze serwera SSH ręcznie:\n"
         "   sudo hostnamectl set-hostname nowa-nazwa\n"
         "   sudo rm /etc/ssh/ssh_host_*\n"
         "   sudo ssh-keygen -A\n"
@@ -257,6 +261,18 @@ class CloneDialog(_Dialog):
         self.start_box.setChecked(self.from_template)
         self._layout.addWidget(self.start_box)
 
+        # Własna nazwa i klucze: tylko Linux i tylko z kanałem agenta (core/identity.py).
+        self.identity_box = QCheckBox(_tr("Nadaj własną nazwę komputera i klucze SSH przy "
+                                          "pierwszym starcie"))
+        possible = (not view.details.is_windows and AGENT_CHANNEL in view.details.channels)
+        self.identity_box.setVisible(possible)
+        self.identity_box.setChecked(possible and self.from_template)
+        self._layout.addWidget(self.identity_box)
+        self.identity_note = QLabel(objectName="cardNote")
+        self.identity_note.setWordWrap(True)
+        self.identity_note.setVisible(possible)
+        self._layout.addWidget(self.identity_note)
+
         needed, free = size_text(info.needed_bytes), size_text(info.free_bytes)
         if info.fits:
             space = _tr("Kopia zajmie około {needed} (wolne: {free}).").format(
@@ -295,6 +311,7 @@ class CloneDialog(_Dialog):
         self._finish_layout()
         self.name.textChanged.connect(self._update)
         self.disk.valueChanged.connect(self._update)
+        self.identity_box.toggled.connect(self._update)
         self._update()
 
     def _label(self, text: str) -> None:
@@ -316,12 +333,20 @@ class CloneDialog(_Dialog):
         problem = name_problem_text(name_problem(self.name.text(), self._existing))
         self.problem.setText(problem)
         self.problem.setVisible(bool(problem))
+        self.identity_note.setText(_tr(
+            "Nazwa komputera: {name}. W maszynie musi być pakiet qemu-guest-agent; działa "
+            "w Debianie, Ubuntu i podobnych.").format(name=hostname_for(self.name.text())))
+        self.identity_note.setVisible(self.identity_box.isChecked())
         self.disk_note.setVisible(self.disk.value() > self._disk_gib)
         self.confirm.setEnabled(self._view.info.fits and not problem)
         self._refit()
 
     def new_name(self) -> str:
         return self.name.text().strip()
+
+    def hostname(self) -> str:
+        """Nazwa komputera do nadania przy pierwszym starcie. Pusta: bez zmian w systemie."""
+        return hostname_for(self.new_name()) if self.identity_box.isChecked() else ""
 
     def options(self) -> CloneOptions:
         """Tylko to, co zmieniono: np. pamięć spoza podziałki (3 GB) zostaje bez zmian."""

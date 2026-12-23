@@ -114,6 +114,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self._details_cache: dict[str, MachineDetails] = {}
         self.settings = settings.load()
         self._shots_pending: set[str] = set()
+        self._identity_tried: dict[str, int] = {}   # ile razy agent milczał; -1: próba była
         self._os_asked: set[str] = set()   # maszyny już zapytane o system
         self._reselect_uuid = ""   # maszyna do ponownego wybrania (np. po zmianie nazwy)
 
@@ -640,6 +641,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
                 self._update_terminal(details)
                 self._show_graphics(details)
                 self._learn_os(details)
+                self._apply_identity(details)
 
         # Błąd szczegółów nie jest wart okna: lista i tak pokazuje stan.
         self.run_task(lambda: machines.get_details(conn, uuid), done,

@@ -178,15 +178,24 @@ def require_state(dom: Any, allowed: set[MachineState], action: str) -> None:
 KVIMO_NS = "https://cyryllo.github.io/kvimo/xmlns/1"
 
 
-def is_template(dom: Any) -> bool:
-    """Czy maszyna jest oznaczona jako szablon (core/templates.py)."""
+def _kvimo_mark(dom: Any, key: str) -> str:
     libvirt = _libvirt()
     try:
         xml = dom.metadata(libvirt.VIR_DOMAIN_METADATA_ELEMENT, KVIMO_NS,
                            libvirt.VIR_DOMAIN_AFFECT_CONFIG)
     except libvirt.libvirtError:
-        return False   # zwykła maszyna: nie ma naszego wpisu
-    return ET.fromstring(xml).get("template") == "yes"
+        return ""   # zwykła maszyna: nie ma naszego wpisu
+    return ET.fromstring(xml).get(key, "")
+
+
+def is_template(dom: Any) -> bool:
+    """Czy maszyna jest oznaczona jako szablon (core/templates.py)."""
+    return _kvimo_mark(dom, "template") == "yes"
+
+
+def pending_hostname(dom: Any) -> str:
+    """Nazwa komputera, którą system ma dostać przy pierwszym starcie (core/identity.py)."""
+    return _kvimo_mark(dom, "hostname")
 
 
 def refuse_template(dom: Any, action: str) -> None:
@@ -298,6 +307,7 @@ class MachineDetails:
     note: str = ""                   # notatka użytkownika (<description> w libvirt)
     tpm: bool = False                # wirtualny moduł TPM
     secure_boot: bool = False        # UEFI z Secure Boot
+    new_hostname: str = ""           # nazwa komputera do nadania przy pierwszym starcie
 
     @property
     def is_windows(self) -> bool:
@@ -481,7 +491,8 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
                           spice_gl=parsed.spice_gl, video_model=parsed.video_model,
                           vgamem_kib=parsed.vgamem_kib, autostart=_autostart(dom),
                           note=parsed.note, tpm=parsed.tpm,
-                          secure_boot=parsed.secure_boot)
+                          secure_boot=parsed.secure_boot,
+                          new_hostname=pending_hostname(dom))
 
 
 # --- pierwsze uruchomienie instalatora Windows ---------------------------------
