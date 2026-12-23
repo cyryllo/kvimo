@@ -10,13 +10,16 @@ from __future__ import annotations
 
 import logging
 
-from PyQt6.QtCore import pyqtSlot, QCoreApplication
+from PyQt6.QtCore import QCoreApplication, QPoint, pyqtSlot
+from PyQt6.QtWidgets import QMenu
 
 from kvimo.core import console, machines, settings, storage
 from kvimo.core.connection import LibvirtConnection
-from kvimo.core.machines import MachineDetails, MachineInfo
+from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
 from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
+from kvimo.ui.icons import icon
 from kvimo.ui.vm_details import size_text
+from kvimo.ui.vm_summary import PAGE_GENERAL
 
 log = logging.getLogger(__name__)
 
@@ -112,6 +115,52 @@ class ActionsMixin:
 
         # Nowy stan przyjdzie zdarzeniem libvirt, więc tutaj tylko błędy.
         self.run_task(lambda: fn(conn, uuid), done, lambda exc: show_error(self, exc, failure))
+
+    # --- menu pod prawym przyciskiem na liście ------------------------------------
+
+    def _show_machine_menu(self, uuid: str, pos: QPoint) -> None:
+        """Menu maszyny z listy. Najpierw ją wybiera, żeby było widać, czego dotyczy."""
+        self.machine_list.select(uuid)
+        info = self.machine_list.info(uuid)
+        if self._connection is None or info is None:
+            return
+        if self._machine_menu is not None:
+            self._machine_menu.deleteLater()
+        self._machine_menu = self._build_machine_menu(info)
+        self._machine_menu.popup(pos)
+
+    def _build_machine_menu(self, info: MachineInfo) -> QMenu:
+        """Te same akcje co przyciski nad maszyną i menu „Więcej”, w tej samej kolejności."""
+        screen = (_tr("Otwórz ekran"), "monitor", "open_screen")
+        reset = (_tr("Wymuś ponowne uruchomienie"), "refresh", "reset")
+        force = (_tr("Wymuś wyłączenie"), "stop", "force_off")
+        delete = (_tr("Usuń…"), "trash", "delete")
+        groups = {
+            MachineState.RUNNING: [
+                [screen, (_tr("Wstrzymaj"), "pause", "pause"), (_tr("Restart"), "refresh", "reboot"),
+                 (_tr("Wyłącz"), "power", "shutdown")], [reset, force]],
+            MachineState.PAUSED: [[(_tr("Wznów"), "play", "resume"), screen], [reset, force]],
+            MachineState.SHUTOFF: [
+                [(_tr("Uruchom"), "play", "start")],
+                [(_tr("Klonuj…"), "copy", "clone"),
+                 (_tr("Zmień w szablon…"), "copy", "make_template")], [delete]],
+            MachineState.OTHER: [[force]],
+        }[info.state]
+        if info.template and info.state is MachineState.SHUTOFF:
+            groups = [[(_tr("Utwórz maszynę…"), "plus", "clone")],
+                      [(_tr("Zmień z powrotem w zwykłą maszynę"), "restore", "unmake_template")],
+                      [delete]]
+        menu = QMenu(self)
+        for i, group in enumerate(groups):
+            if i:
+                menu.addSeparator()
+            for text, shape, action in group:
+                menu.addAction(icon(shape), text,
+                               lambda u=info.uuid, a=action: self.run_action(u, a))
+            if i == 0:
+                menu.addAction(icon("settings"), _tr("Ustawienia…"),
+                               lambda: self.details.open_settings(PAGE_GENERAL))
+        return menu
 
     def start_machine(self, uuid: str, open_screen: bool) -> None:
         """Uruchamia maszynę; na życzenie otwiera ekran, a przed instalacją Windows

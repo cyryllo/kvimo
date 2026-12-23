@@ -164,6 +164,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self.addAction(quit_action)
         self._quitting = False
         self._tray_hint_shown = False
+        self._machine_menu: QMenu | None = None
         self._cloning = ""                # UUID maszyny, której kopia właśnie powstaje
         self._quit_after_clone = False
         self.tray_menu = QMenu(self)
@@ -310,6 +311,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         row.setSpacing(0)
         self.machine_list = MachineList()
         self.machine_list.selected.connect(self._on_selected)
+        self.machine_list.menu_requested.connect(self._show_machine_menu)
         row.addWidget(self.machine_list)
 
         self._right = QStackedWidget()

@@ -6,8 +6,8 @@ ma plakietkę z inicjałami, działająca pokazuje miniaturę ekranu (plan, etap
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QCoreApplication, Qt, pyqtSignal
-from PyQt6.QtGui import QImage, QPixmap
+from PyQt6.QtCore import QCoreApplication, QPoint, Qt, pyqtSignal
+from PyQt6.QtGui import QContextMenuEvent, QImage, QPixmap
 from PyQt6.QtWidgets import (
     QButtonGroup, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
@@ -64,6 +64,8 @@ def repolish(widget: QWidget) -> None:
 class MachineItem(QPushButton):
     """Jedna maszyna na liście."""
 
+    menu_requested = pyqtSignal(QPoint)   # prawy przycisk albo klawisz Menu; punkt na ekranie
+
     def __init__(self, info: MachineInfo) -> None:
         super().__init__(objectName="machineItem")
         self.setCheckable(True)
@@ -96,6 +98,10 @@ class MachineItem(QPushButton):
         # przyjść wcale (np. przy akceleracji 3D), a puste pole wyglądałoby na błąd.
         self.show_badge()
         self.update_info(info)
+
+    def contextMenuEvent(self, event: QContextMenuEvent) -> None:  # noqa: N802 (nazwa z Qt)
+        event.accept()
+        self.menu_requested.emit(event.globalPos())
 
     def update_info(self, info: MachineInfo) -> None:
         self.info = info
@@ -137,6 +143,7 @@ class MachineList(QWidget):
     """Lista maszyn. Wysyła `selected(uuid)` po wyborze maszyny."""
 
     selected = pyqtSignal(str)
+    menu_requested = pyqtSignal(str, QPoint)   # (uuid, punkt na ekranie)
 
     def __init__(self) -> None:
         super().__init__(objectName="sidebar")
@@ -197,6 +204,8 @@ class MachineList(QWidget):
         else:
             item = MachineItem(info)
             item.clicked.connect(lambda _=False, u=info.uuid: self.selected.emit(u))
+            item.menu_requested.connect(
+                lambda pos, u=info.uuid: self.menu_requested.emit(u, pos))
             self._group.addButton(item)
             self._items[info.uuid] = item
         column = self._templates if info.template else self._column

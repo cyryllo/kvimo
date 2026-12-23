@@ -439,3 +439,34 @@ def test_autostart_checkbox(window: Any) -> None:
     assert "Tak" in window.details.summary.sections["general"].values()
     box.click()
     assert asked == [False]
+
+
+# --- menu pod prawym przyciskiem ------------------------------------------------------
+
+def test_right_click_menu(window: Any, monkeypatch: pytest.MonkeyPatch) -> None:
+    from PyQt6.QtCore import QPoint
+    from PyQt6.QtGui import QContextMenuEvent
+
+    ml = window.machine_list
+    ml.upsert(MachineInfo("r", "Działająca", MachineState.RUNNING, 1, 1024))
+    ml.upsert(MachineInfo("t", "Wzorzec", MachineState.SHUTOFF, 1, 1024, True))
+
+    def click(uuid: str) -> list[str]:
+        QApplication.sendEvent(ml._items[uuid], QContextMenuEvent(
+            QContextMenuEvent.Reason.Mouse, QPoint(5, 5), QPoint(5, 5)))
+        assert ml.current_uuid() == uuid            # menu dotyczy maszyny wybranej na liście
+        window._machine_menu.close()
+        return [a.text() for a in window._machine_menu.actions() if a.text()]
+
+    assert click("u1") == ["Uruchom", "Ustawienia…", "Klonuj…", "Zmień w szablon…", "Usuń…"]
+    assert click("t") == ["Utwórz maszynę…", "Ustawienia…", "Zmień z powrotem w zwykłą maszynę",
+                          "Usuń…"]
+    running = click("r")
+    assert running[:5] == ["Otwórz ekran", "Wstrzymaj", "Restart", "Wyłącz", "Ustawienia…"]
+    assert "Usuń…" not in running and "Uruchom" not in running
+    calls: list[tuple[str, str]] = []
+    monkeypatch.setattr(window, "run_action", lambda u, a: calls.append((u, a)))
+    window._machine_menu.actions()[1].trigger()
+    assert calls == [("r", "pause")]
+    for state in MachineState:                      # każdy stan ma swoje menu
+        window._build_machine_menu(MachineInfo("x", "X", state, 1, 1))

@@ -62,7 +62,8 @@ do that.
 - **Start with the computer:** a chosen machine starts on its own, even when
   Kvimo is closed (Settings → General).
 - Start, pause, restart and shut down (also forced) from a button bar,
-  deleting with a question whether to remove the disk.
+  deleting with a question whether to remove the disk. The same actions are in
+  the right-click menu on the machine list.
 - The machine's screen in its own window (virt-viewer), with a hint on how to
   get your mouse and keyboard back to your computer and what the buttons on
   that window's bar do (always at hand in the "⋯" menu → "Help: screen window").

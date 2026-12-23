@@ -61,7 +61,8 @@ Do tego są inne narzędzia.
 - **Start razem z komputerem:** wybrana maszyna włącza się sama, także gdy Kvimo
   jest zamknięte (Ustawienia → Ogólne).
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
-  usuwanie z pytaniem, czy skasować dysk.
+  usuwanie z pytaniem, czy skasować dysk. Te same akcje są w menu pod prawym
+  przyciskiem myszy na liście maszyn.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
   i klawiaturą do swojego komputera, i opisem przycisków na pasku tego okna
   (zawsze pod ręką w menu „⋯” → „Pomoc: okno ekranu”).
