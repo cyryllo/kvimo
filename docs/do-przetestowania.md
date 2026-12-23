@@ -12,6 +12,12 @@ punkty usuwamy z listy (historia jest w gicie).
       po starcie system w maszynie widzi nowe wartości.
 - [ ] „Restart” (prośba do systemu w maszynie) i „Więcej → Wymuś ponowne
       uruchomienie” na działającej maszynie z Linuksem i z Windows.
+- [ ] „Klonuj” na wyłączonym Windows 11: kopia startuje (nowy TPM, więc przy
+      BitLockerze poprosi o klucz odzyskiwania). Linux sprawdzony.
+- [ ] Ustawienia → Ogólne → „Uruchamiaj maszynę razem z komputerem”: po restarcie
+      komputera maszyna działa bez otwierania Kvimo.
+- [ ] Menu ikony w zasobniku: start, wyłączenie i ekran maszyny; stany maszyn
+      w menu zmieniają się na bieżąco.
 - [ ] Pierwsze uruchomienie po instalacji paczki na koncie spoza grupy `libvirt`:
       „Dodaj mnie do grupy libvirt…” (okno hasła polkit), potem „Uruchom Kvimo
       ponownie” łączy się bez wylogowania.

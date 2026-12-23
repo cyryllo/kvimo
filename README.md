@@ -53,6 +53,11 @@ do that.
   tick that. The **Disks** window in the top bar lists every disk file with
   the machine that uses it, and deletes unused ones or attaches them to
   another machine, so leftover files do not pile up.
+- **Cloning:** an independent copy of a shut-off machine with its own disks,
+  a new identifier and a new network address (MAC). Kvimo says what is worth
+  changing in the system of the copy.
+- **Start with the computer:** a chosen machine starts on its own, even when
+  Kvimo is closed (Settings → General).
 - Start, pause, restart and shut down (also forced) from a button bar,
   deleting with a question whether to remove the disk.
 - The machine's screen in its own window (virt-viewer), with a hint on how to
@@ -134,7 +139,8 @@ Plus creating and removing your own virtual networks.
 ### Comfort
 
 - **System tray:** closing the window hides Kvimo in the tray, and the machines
-  keep running. The icon shows the window, its menu has "Quit" (also Ctrl+Q).
+  keep running. The icon shows the window; its menu starts and shuts down
+  machines, opens their screen and has "Quit" (also Ctrl+Q).
 - **Settings:** hiding in the tray and the hint before opening a machine's
   screen can be turned off in the "Settings" window.
 - **Language:** English and Polish. By default the system's language; another
@@ -151,9 +157,8 @@ Plus creating and removing your own virtual networks.
 | 4 | Hardware check and giving a graphics card to a machine (VFIO, Intel SR-IOV) | hardware check done, giving a card planned |
 | 5 | `.deb` package, then RPM, AUR and Flatpak | `.deb` for Debian 13 done, the rest planned |
 
-Later, among others: starting chosen machines together with the computer,
-a dark theme, downloading ready system images, cloning machines, starting and
-stopping machines from the tray icon, importing machines from other programs.
+Later, among others: a dark theme, downloading ready system images, importing
+machines from other programs.
 
 ## Principles
 
@@ -190,7 +195,7 @@ Updates arrive with regular system updates. Other programs: https://deb.cyryllo.
 The package is also in the [releases on GitHub](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.5.5_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.6.0_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo shows up in the applications menu (System category). On the first start
@@ -259,7 +264,7 @@ has these parts:
 - `src/kvimo/ui/`: windows. They never call libvirt directly, only functions
   from `core`, always in a background thread (`ui/tasks.py`). The main window
   (`ui/main_window.py`) is made of parts in `ui/window/`: machine actions,
-  network, devices (USB, drives, folders, terminal, clipboard), 3D graphics,
+  cloning, network, devices (USB, drives, folders, terminal, clipboard), 3D graphics,
   snapshots, tray and settings.
 - `src/kvimo/templates/`: XML templates of machines (Linux, Windows).
 - `tools/`: developer tools (translations, building the `.deb`, the website and the

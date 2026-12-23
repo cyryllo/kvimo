@@ -265,9 +265,7 @@ Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi
 | --- | --- | --- |
 | Ciemny motyw | Drugi zestaw kolorów, przełączany w ustawieniach lub zgodny z systemem | Niska, jeśli kolory od początku są w jednym pliku motywu |
 | Pobieranie gotowych obrazów systemów | Nowa maszyna bez szukania ISO | Niska |
-| Klonowanie maszyn i szablony | Szybkie kopie do testów | Niska |
-| Ikona w zasobniku | Start i stop maszyn bez otwierania okna (samo chowanie do zasobnika już jest) | Niska |
-| Uruchamianie razem z komputerem | Przełącznik przy wybranych maszynach: maszyna startuje sama po włączeniu komputera (automatyczny start w libvirt, bez zmian w systemie i bez hasła) | Niska |
+| Szablony maszyn | Nowa maszyna z przygotowanego wzorca (samo klonowanie już jest) | Niska |
 | Przywracanie maszyn po restarcie komputera | Maszyny, które działały przed wyłączeniem, wracają w tym samym stanie (`libvirt-guests`: ON_SHUTDOWN=suspend, ON_BOOT=start; zmiana pliku w /etc, więc przez polkit z podglądem i cofaniem) | Średnia |
 | Import z VirtualBoxa (VDI, OVA) | Łatwa przesiadka dla użytkowników | Średnia |
 | Wbudowana konsola w oknie programu | Jedno okno zamiast dwóch. Usuwa też wady virt-viewera: pasek w pełnym ekranie z motywem Breeze ma przy najechaniu za duże, ucinane przyciski (sprawdzone 18.12.2026, motyw Adwaita nie pomaga) | Średnia |
@@ -415,7 +413,7 @@ interfejsu, kodu jeszcze nie ma.
 3. Akceleracja grafiki dla gości Linux (virtio-gpu: VirGL, Venus, native context)
 4. Kreator sprzętu i pass-through karty (VFIO, Intel SR-IOV)
 5. Paczki: .deb, potem RPM, AUR, Flatpak
-Na później: ciemny motyw, gotowe obrazy systemów, klonowanie, ikona w zasobniku,
+Na później: ciemny motyw, gotowe obrazy systemów,
 import z VirtualBoxa, wbudowany ekran, import/eksport Proxmox, LXC, tryb session.
 
 ## Interfejs (uzgodniony projekt)

@@ -52,6 +52,11 @@ Do tego są inne narzędzia.
   pokazuje wszystkie pliki dysków i maszynę, która ich używa; nieużywane
   można usunąć albo podłączyć do innej maszyny, więc zbędne pliki się nie
   zbierają.
+- **Klonowanie:** niezależna kopia wyłączonej maszyny z własnymi dyskami, nowym
+  identyfikatorem i nowym adresem karty sieciowej (MAC). Program podpowiada, co
+  warto zmienić w systemie kopii.
+- **Start razem z komputerem:** wybrana maszyna włącza się sama, także gdy Kvimo
+  jest zamknięte (Ustawienia → Ogólne).
 - Start, wstrzymanie, restart i wyłączenie (także wymuszone) z paska przycisków,
   usuwanie z pytaniem, czy skasować dysk.
 - Ekran maszyny w osobnym oknie (virt-viewer) z podpowiedzią, jak wrócić myszą
@@ -129,7 +134,8 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 ### Wygoda
 
 - **Zasobnik systemowy:** zamknięcie okna chowa Kvimo do zasobnika, a maszyny
-  działają dalej. Ikona pokazuje okno, jej menu ma „Zakończ” (także Ctrl+Q).
+  działają dalej. Ikona pokazuje okno, a jej menu uruchamia i wyłącza maszyny,
+  otwiera ich ekran i ma „Zakończ” (także Ctrl+Q).
 - **Ustawienia:** chowanie do zasobnika i podpowiedź przed otwarciem ekranu
   można wyłączyć w oknie „Ustawienia”.
 - **Język:** polski i angielski. Domyślnie jak w systemie; inny można wybrać
@@ -146,9 +152,8 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 | 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | sprawdzanie sprzętu gotowe, oddanie karty w planach |
 | 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | `.deb` dla Debiana 13 gotowa, reszta w planach |
 
-Później, między innymi: uruchamianie wybranych maszyn razem z komputerem,
-ciemny motyw, pobieranie gotowych obrazów systemów,
-klonowanie maszyn, start i stop maszyn z ikony w zasobniku, import maszyn z innych programów.
+Później, między innymi: ciemny motyw, pobieranie gotowych obrazów systemów,
+import maszyn z innych programów.
 
 ## Zasady
 
@@ -182,7 +187,7 @@ Kolejne wersje przychodzą ze zwykłą aktualizacją systemu. Pozostałe program
 Gotowa paczka jest też w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.5.5_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.6.0_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu
