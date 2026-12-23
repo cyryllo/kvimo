@@ -125,8 +125,21 @@ _SYSTEMS: dict[str, str] = {
 
 @lru_cache(maxsize=None)
 def system_pixmap(system: str, size: int) -> QPixmap:
-    """Znak systemu ("linux", "windows") na kolorową plakietkę maszyny."""
+    """Znak systemu na kolorową plakietkę maszyny.
+
+    DLACZEGO logo dystrybucji tylko z motywu ikon: większość z nich jest zastrzeżona,
+    więc Kvimo ich nie dołącza, ale wiele motywów (np. Papirus) już je ma. Wyjątkiem
+    jest Debian, który pozwala na to licencją. Reszta dostaje pingwina.
+    """
     p = theme.LIGHT
+    if system not in _SYSTEMS:
+        for name in (f"distributor-logo-{system}", f"distributor-logo-{system}-linux"):
+            if QIcon.hasThemeIcon(name):
+                return QIcon.fromTheme(name).pixmap(size, size)
+        if system == "debian":
+            svg = resources.files("kvimo.resources").joinpath("debian.svg").read_bytes()
+            return _render(svg, size)
+        system = "linux"
     body = _SYSTEMS[system].format(light=p.on_accent, dark=p.text, beak=p.zone_warn)
     return _render(f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">{body}</svg>'
                    .encode(), size)

@@ -267,8 +267,9 @@ Zatwierdzone 23.12.2026. Kolejność proponowana, każdy punkt osobno z testami.
 - [x] **Ikona systemu na kaflu maszyny**: Linux i Windows zamiast inicjałów, przy
   działającej maszynie mała ikona w rogu miniatury. Nieznany system: inicjały.
   Znaki narysowane dla Kvimo (bez logo Windows i Tuksa).
-- [ ] **Ikony dystrybucji**, razem z pobieraniem obrazów i z `qemu-guest-agent` (system
-  maszyn, które nie mają go zapisanego), po sprawdzeniu zasad użycia każdego logo.
+- [x] **System maszyny**: wybór w Ustawienia → Ogólne; dystrybucję z numerem wersji Kvimo
+  rozpoznaje po płycie i od `qemu-guest-agent`. Ikona: kolor dystrybucji i pingwin, dla
+  Debiana jego znak (GPL-3+), inne logo tylko z motywu ikon w systemie (są zastrzeżone).
 - [ ] **Import dysków z innych programów** (VDI, VMDK, VHDX, qcow2): nowa maszyna
   z istniejącego dysku, zamiana na qcow2, plik źródłowy zostaje bez zmian.
   Podstawa późniejszego importu z Proxmoxa. Archiwa OVA później.

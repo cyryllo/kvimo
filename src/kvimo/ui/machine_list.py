@@ -13,7 +13,9 @@ from PyQt6.QtWidgets import (
     QButtonGroup, QHBoxLayout, QLabel, QLineEdit, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from kvimo.core.machines import MachineInfo, MachineState, OsFamily, os_family
+from kvimo.core import systems
+from kvimo.core.machines import MachineInfo, MachineState
+from kvimo.core.systems import OsFamily
 from kvimo.ui import icons, theme
 
 
@@ -50,7 +52,15 @@ def initials(name: str) -> str:
 
 def system_key(info: MachineInfo) -> str:
     """Nazwa znaku systemu w icons.system_pixmap albo "", gdy systemu nie znamy."""
-    return {OsFamily.LINUX: "linux", OsFamily.WINDOWS: "windows"}.get(os_family(info.os_id), "")
+    if (system := systems.find(info.os_id)) is not None:
+        return system.key
+    return {OsFamily.LINUX: "linux", OsFamily.WINDOWS: "windows"}.get(
+        systems.family(info.os_id), "")
+
+
+def tile_color(info: MachineInfo) -> str:
+    """Tło plakietki: kolor dystrybucji, a gdy jej nie znamy, stały kolor z nazwy maszyny."""
+    return theme.system_color(system_key(info)) or theme.badge_color(info.name)
 
 
 def repolish(widget: QWidget) -> None:
@@ -116,7 +126,9 @@ class MachineItem(QPushButton):
         self._state.setProperty("state", state_key(info.state))
         repolish(self._state)
         self.setAccessibleName(f"{info.name}, {machine_state_text(info)}")
-        if info.state not in (MachineState.RUNNING, MachineState.PAUSED):
+        # Bez miniatury (np. przy akceleracji 3D) plakietka zostaje także działającej maszynie.
+        if (info.state not in (MachineState.RUNNING, MachineState.PAUSED)
+                or self._badge.objectName() == "badge"):
             self.show_badge()
 
     def show_badge(self) -> None:
@@ -128,8 +140,8 @@ class MachineItem(QPushButton):
         else:
             self._badge.setPixmap(QPixmap())
             self._badge.setText(initials(self.info.name))
-        # Kolor plakietki z palety motywu (theme.badge_color), nie wpisany tutaj.
-        self._badge.setStyleSheet(f"background: {theme.badge_color(self.info.name)};")
+        # Kolor plakietki z palety motywu (tile_color), nie wpisany tutaj.
+        self._badge.setStyleSheet(f"background: {tile_color(self.info)};")
         repolish(self._badge)
 
     def _draw_system(self, thumb: QPixmap) -> None:
@@ -147,7 +159,7 @@ class MachineItem(QPushButton):
         painter.setRenderHints(QPainter.RenderHint.Antialiasing
                                | QPainter.RenderHint.SmoothPixmapTransform)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(theme.badge_color(self.info.name)))
+        painter.setBrush(QColor(tile_color(self.info)))
         box = QRectF(right - side, bottom - side, side, side)
         painter.drawRoundedRect(box, 4, 4)
         mark = icons.system_pixmap(system, m.system_icon_small)

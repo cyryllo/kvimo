@@ -13,7 +13,7 @@ import logging
 from PyQt6.QtCore import QCoreApplication, QPoint, pyqtSlot
 from PyQt6.QtWidgets import QMenu
 
-from kvimo.core import console, machines, settings, storage
+from kvimo.core import console, guest, machines, settings, storage, systems
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
 from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
@@ -336,6 +336,37 @@ class ActionsMixin:
                       lambda _r: self._load_details(uuid),
                       lambda exc: (show_error(self, exc, _tr("Nie udało się zmienić modułu TPM")),
                                    self._load_details(uuid)))
+
+    def _refresh_info(self, uuid: str) -> None:
+        """Lista i szczegóły po zmianie samego opisu maszyny: libvirt nie wysyła wtedy zdarzenia."""
+        conn = self._connection
+        if conn is None:
+            return
+        self.run_task(lambda: machines.get_machine(conn, uuid), self.machine_list.upsert,
+                      lambda exc: log.debug("Odświeżenie maszyny %s: %r", uuid, exc))
+        self._load_details(uuid)
+
+    def _set_os(self, os_id: str) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        self._os_asked.add(uuid)   # wybór użytkownika jest ważniejszy niż odpowiedź maszyny
+        self.run_task(lambda: systems.set_os(conn, uuid, os_id),
+                      lambda _r: self._refresh_info(uuid),
+                      lambda exc: (show_error(self, exc, _tr("Nie udało się zmienić ustawienia")),
+                                   self._load_details(uuid)))
+
+    def _learn_os(self, details: MachineDetails) -> None:
+        """Raz pyta agenta w maszynie o system, gdy przy maszynie jest zapisane mało albo nic."""
+        conn, uuid = self._connection, details.info.uuid
+        if (conn is None or uuid in self._os_asked or not systems.is_vague(details.os_id)
+                or details.channels.get(guest.AGENT_CHANNEL) != "connected"):
+            return
+        self._os_asked.add(uuid)
+        self.run_task(lambda: systems.learn_os(conn, uuid),
+                      lambda os_id: self._refresh_info(uuid) if os_id else None,
+                      lambda exc: log.debug("System maszyny %s: %r", uuid, exc))
 
     def _set_note(self, text: str) -> None:
         conn, info = self._connection, self.details.info

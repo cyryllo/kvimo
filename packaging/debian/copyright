@@ -6,6 +6,12 @@ Files: *
 Copyright: 2026 Cyryl Sochacki
 License: GPL-3.0-or-later
 
+Files: src/kvimo/resources/debian.svg
+Copyright: 1999 Software in the Public Interest, Inc.
+License: GPL-3.0-or-later
+Comment: Debian Open Use Logo, https://www.debian.org/logos/
+ Available under GPL-3+ or CC-BY-SA-3.0. Recoloured to white.
+
 License: GPL-3.0-or-later
  This program is free software: you can redistribute it and/or modify
  it under the terms of the GNU General Public License as published by

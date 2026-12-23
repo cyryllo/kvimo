@@ -213,31 +213,6 @@ def _os_id(dom: Any) -> str | None:
     return os_el.get("id") if os_el is not None else None
 
 
-class OsFamily(Enum):
-    LINUX = auto()
-    WINDOWS = auto()
-    UNKNOWN = auto()   # brak informacji albo inny system (np. FreeBSD)
-
-
-# Adresy, od których zaczynają się identyfikatory dystrybucji Linuksa w bazie libosinfo.
-# DLACZEGO lista, a nie "wszystko poza Windows": są tam też BSD, macOS i Solaris.
-_LINUX_IDS = ("libosinfo.org/linux", "debian.org", "ubuntu.com", "fedoraproject.org",
-              "linuxmint.com", "redhat.com", "centos.org", "rockylinux.org", "almalinux.org",
-              "opensuse.org", "suse.com", "archlinux.org", "manjaro.org", "alpinelinux.org",
-              "nixos.org", "gentoo.org", "oracle.com/ol", "system76.com", "elementary.io",
-              "voidlinux.org", "kali.org", "endlessos.com", "mageia.org", "altlinux.org")
-
-
-def os_family(os_id: str | None) -> OsFamily:
-    """Rodzaj systemu z identyfikatora libosinfo, np. "http://debian.org/debian/13"."""
-    if not os_id:
-        return OsFamily.UNKNOWN
-    address = os_id.split("://", 1)[-1].removeprefix("www.")
-    if address.startswith("microsoft.com/"):
-        return OsFamily.WINDOWS
-    return OsFamily.LINUX if address.startswith(_LINUX_IDS) else OsFamily.UNKNOWN
-
-
 def _info(dom: Any) -> MachineInfo:
     # info() zwraca [stan, pamięć maks. KiB, pamięć bieżąca KiB, liczba vCPU, czas CPU].
     # Jedno wywołanie zamiast kilku: mniej rozmów z usługą przy długiej liście.

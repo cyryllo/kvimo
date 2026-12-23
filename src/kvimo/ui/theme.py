@@ -66,6 +66,21 @@ class Palette:
     ))
 
 
+# Tło plakietki dla znanych dystrybucji (klucze z core/systems.py), dobrane tak, żeby
+# biały znak był na nim czytelny. W ciemnym motywie te same.
+SYSTEM_COLORS: dict[str, str] = {
+    "debian": "#A80030", "ubuntu": "#C34113", "fedora": "#2A5B9C", "linuxmint": "#3E7D22",
+    "arch": "#1173A8", "manjaro": "#1E8267", "endeavouros": "#6A3FA8", "opensuse": "#4C8014",
+    "rocky": "#0B7A55", "almalinux": "#0B4F8A", "centos": "#7A2A7E", "rhel": "#B3000C",
+    "kali": "#2B5FC2", "nixos": "#4465A8", "alpine": "#0D597F", "gentoo": "#54487A",
+    "pop": "#2E7C83", "zorin": "#0E73B9", "elementary": "#3A6FB0",
+}
+
+
+def system_color(key: str) -> str:
+    return SYSTEM_COLORS.get(key, "")
+
+
 @dataclass(frozen=True)
 class Metrics:
     radius_button: int = 8

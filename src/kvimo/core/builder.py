@@ -281,6 +281,7 @@ class MachineSpec:
     # Tylko dla Linuksa, do wyboru. Windows ma jedno i drugie zawsze (wymaga ich instalator).
     tpm: bool = False
     secure_boot: bool = False
+    os_id: str = ""        # dokładniejszy system niż w profilu, np. rozpoznany po płycie
 
 
 # Płyta ze sterownikami i narzędziami virtio dla Windows. Debian jej nie dostarcza;
@@ -341,7 +342,7 @@ def render_xml(spec: MachineSpec, *, disk: str, iso: str, nvram: str,
                    "<readonly/></disk>")
     return Template(text).substitute(
         name=_attr(spec.name.strip()),
-        os_id=_attr(profile.os_id),
+        os_id=_attr(spec.os_id or profile.os_id),
         memory_mib=spec.memory_gib * 1024,
         vcpus=spec.vcpus,
         memory_backing=memory_backing,

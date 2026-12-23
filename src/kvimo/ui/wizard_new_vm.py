@@ -23,7 +23,7 @@ from PyQt6.QtWidgets import (
     QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from kvimo.core import builder, isos, machines, networks, storage
+from kvimo.core import builder, isos, machines, networks, storage, systems
 from kvimo.core.builder import (
     PROFILES, HostResources, MachineSpec, NameProblem, ResourceLimits, Stage,
 )
@@ -747,7 +747,13 @@ class NewMachineWizard(QDialog):
             drivers_iso=self.drivers_iso if PROFILES[self.profile()].template == "windows.xml" else "",
             tpm=linux and self.tpm.isChecked(),
             secure_boot=linux and self.secure_boot.isChecked(),
+            os_id=self._os_id() if linux else "",
         )
+
+    def _os_id(self) -> str:
+        """Dystrybucja rozpoznana po nazwie płyty; pusty napis, gdy to po prostu Linux."""
+        guess = builder.guess_from_iso(self.iso_path)
+        return systems.from_name(guess[0]) if guess is not None else ""
 
     def _create(self) -> None:
         conn = self._window.connection

@@ -9,13 +9,13 @@ Widok tylko pokazuje dane; nie woła core.
 from __future__ import annotations
 
 import os
-import re
 
 from PyQt6.QtCore import QCoreApplication, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
+from kvimo.core import systems
 from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
 from kvimo.ui import icons, theme
 
@@ -38,17 +38,7 @@ def _tr(text: str) -> str:
 
 def os_name(os_id: str | None) -> str:
     """Nazwa systemu z identyfikatora libosinfo, np. "http://debian.org/debian/13" -> "Debian 13"."""
-    if not os_id:
-        return _tr("nieznany")
-    win = re.search(r"microsoft\.com/win/([^/]+)", os_id)
-    if win:
-        return f"Windows {win.group(1)}"
-    if "libosinfo.org/linux" in os_id:
-        return "Linux"
-    parts = [p for p in re.sub(r"^\w+://[^/]+/?", "", os_id).split("/") if p]
-    if not parts:
-        return os_id
-    return " ".join([parts[0].capitalize(), *parts[1:]])
+    return systems.label(os_id) or _tr("nieznany")
 
 
 class _Section(QFrame):

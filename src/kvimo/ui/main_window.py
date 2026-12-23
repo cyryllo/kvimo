@@ -113,6 +113,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self._details_cache: dict[str, MachineDetails] = {}
         self.settings = settings.load()
         self._shots_pending: set[str] = set()
+        self._os_asked: set[str] = set()   # maszyny już zapytane o system
         self._reselect_uuid = ""   # maszyna do ponownego wybrania (np. po zmianie nazwy)
 
         self._tasks = TaskRunner(self)
@@ -353,6 +354,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self.details.autostart_requested.connect(self._set_autostart)
         self.details.note_requested.connect(self._set_note)
         self.details.tpm_requested.connect(self._set_tpm)
+        self.details.os_requested.connect(self._set_os)
         self.details.general_page.names = lambda: {
             i.name for u in self.machine_list.uuids() if (i := self.machine_list.info(u))}
         self.details.host_resources_needed.connect(self._load_host_resources)
@@ -623,6 +625,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
             if self.details.info is not None and self.details.info.uuid == uuid:
                 self._update_terminal(details)
                 self._show_graphics(details)
+                self._learn_os(details)
 
         # Błąd szczegółów nie jest wart okna: lista i tak pokazuje stan.
         self.run_task(lambda: machines.get_details(conn, uuid), done,

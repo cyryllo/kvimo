@@ -16,7 +16,7 @@ from collections.abc import Iterator
 
 import pytest
 
-from kvimo.core import machines
+from kvimo.core import machines, systems
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import MachineError, MachineProblem, MachineState
 
@@ -285,15 +285,15 @@ def test_delete_takes_over_left_tpm_state(conn: LibvirtConnection, vm: str, tmp_
 # --- rodzaj systemu (ikona na liście) ---------------------------------------------
 
 @pytest.mark.parametrize("os_id,expected", [
-    ("http://libosinfo.org/linux/2022", machines.OsFamily.LINUX),
-    ("http://debian.org/debian/13", machines.OsFamily.LINUX),
-    ("http://microsoft.com/win/11", machines.OsFamily.WINDOWS),
-    ("http://freebsd.org/freebsd/14.0", machines.OsFamily.UNKNOWN),
-    ("bez adresu", machines.OsFamily.UNKNOWN),
-    (None, machines.OsFamily.UNKNOWN),
+    ("http://libosinfo.org/linux/2022", systems.OsFamily.LINUX),
+    ("http://debian.org/debian/13", systems.OsFamily.LINUX),
+    ("http://microsoft.com/win/11", systems.OsFamily.WINDOWS),
+    ("http://freebsd.org/freebsd/14.0", systems.OsFamily.UNKNOWN),
+    ("bez adresu", systems.OsFamily.UNKNOWN),
+    (None, systems.OsFamily.UNKNOWN),
 ])
-def test_os_family(os_id: str | None, expected: machines.OsFamily) -> None:
-    assert machines.os_family(os_id) is expected
+def test_os_family(os_id: str | None, expected: systems.OsFamily) -> None:
+    assert systems.family(os_id) is expected
 
 
 def test_list_reads_system_from_metadata(conn: LibvirtConnection, vm: str) -> None:
@@ -324,3 +324,56 @@ def test_tile_shows_system_or_initials(app) -> None:  # noqa: ANN001
         item.show_thumbnail(image)
     a, b = marked._badge.pixmap().toImage(), plain._badge.pixmap().toImage()
     assert a != b and a.pixel(2, 2) == b.pixel(2, 2)
+
+
+@pytest.mark.parametrize("info,expected", [
+    ({"os.id": "debian", "os.version-id": "13"}, "http://debian.org/debian/13"),
+    ({"os.id": "linuxmint", "os.version-id": "22.3"}, "http://linuxmint.com/linuxmint/22.3"),
+    ({"os.id": "arch"}, "http://archlinux.org/archlinux"),
+    ({"os.id": "mswindows", "os.version-id": "11"}, "http://microsoft.com/win/11"),
+    ({"os.id": "debian", "os.version-id": "13'/><x>"}, "http://debian.org/debian/13x"),
+    ({"os.id": "nieznany"}, ""),
+    ({}, ""),
+])
+def test_system_from_agent(info: dict, expected: str) -> None:
+    assert systems.from_agent(info) == expected
+
+
+def test_system_names_round_trip() -> None:
+    assert systems.label(systems.from_name("Linux Mint 22")) == "Linux Mint 22"
+    assert systems.label(systems.from_name("Arch Linux")) == "Arch Linux"
+    assert systems.from_name("Moja maszyna") == ""
+    assert systems.is_vague(None) and systems.is_vague(systems.GENERIC_LINUX)
+    assert not systems.is_vague("http://debian.org/debian/13")
+
+
+@pytest.mark.parametrize("running", [False, True])
+def test_set_os_and_clear(conn: LibvirtConnection, vm: str, running: bool) -> None:
+    if running:
+        machines.start(conn, vm)
+    systems.set_os(conn, vm, "http://fedoraproject.org/fedora/45")
+    assert machines.get_machine(conn, vm).os_id == "http://fedoraproject.org/fedora/45"
+    assert machines.get_details(conn, vm).os_id == "http://fedoraproject.org/fedora/45"
+    systems.set_os(conn, vm, "")
+    assert machines.get_machine(conn, vm).os_id is None
+
+
+def test_learn_os_saves_answer(conn: LibvirtConnection, vm: str,
+                               monkeypatch: pytest.MonkeyPatch) -> None:
+    # Sterownik testowy nie ma agenta: brak odpowiedzi niczego nie zapisuje.
+    assert systems.learn_os(conn, vm) == ""
+    real = systems.lookup
+
+    class WithAgent:
+        def __init__(self, dom) -> None:  # noqa: ANN001
+            self._dom = dom
+
+        def guestInfo(self, _types: int, _flags: int) -> dict:  # noqa: N802
+            return {"os.id": "ubuntu", "os.version-id": "26.04"}
+
+        def __getattr__(self, name: str):  # noqa: ANN204
+            return getattr(self._dom, name)
+
+    monkeypatch.setattr(systems, "lookup", lambda c, u: WithAgent(real(c, u)))
+    assert systems.learn_os(conn, vm) == "http://ubuntu.com/ubuntu/26.04"
+    assert machines.get_machine(conn, vm).os_id == "http://ubuntu.com/ubuntu/26.04"

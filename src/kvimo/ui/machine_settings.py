@@ -13,10 +13,11 @@ from collections.abc import Callable
 
 from PyQt6.QtCore import QCoreApplication, QSize, Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QCheckBox, QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QCheckBox, QComboBox, QDialog, QGridLayout, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QPlainTextEdit, QPushButton, QScrollArea, QStackedWidget, QVBoxLayout, QWidget,
 )
 
+from kvimo.core import systems
 from kvimo.core.builder import MAX_NAME, HostResources, name_problem, profile_for, resource_limits
 from kvimo.core.machines import MachineDetails, MachineState
 from kvimo.ui import icons, theme
@@ -25,7 +26,7 @@ from kvimo.ui.vm_summary import (
     PAGE_DISPLAY, PAGE_GENERAL, PAGE_GUEST, PAGE_NETWORK, PAGE_SHARES, PAGE_STORAGE, PAGE_SYSTEM,
     PAGE_USB, os_name,
 )
-from kvimo.ui.widgets import ZoneSlider
+from kvimo.ui.widgets import ZoneSlider, ignore_wheel
 
 GIB_MIB = 1024
 
@@ -53,6 +54,7 @@ class GeneralPage(QWidget):
     rename_requested = pyqtSignal(str)
     autostart_requested = pyqtSignal(bool)
     note_requested = pyqtSignal(str)
+    os_requested = pyqtSignal(str)       # identyfikator systemu; pusty: nieznany
 
     def __init__(self) -> None:
         super().__init__()
@@ -79,9 +81,16 @@ class GeneralPage(QWidget):
         self.name_note = QLabel(objectName="cardNote")
         self.name_note.setWordWrap(True)
         grid.addWidget(self.name_note, 1, 1)
+        grid.addWidget(QLabel(_tr("System"), objectName="rowLabel"), 2, 0)
+        self.os_box = QComboBox()
+        ignore_wheel(self.os_box)
+        self.os_box.setToolTip(_tr("Od tego zależy ikona maszyny i podpowiedzi. Nie zmienia "
+                                   "niczego w samym systemie."))
+        # activated, a nie currentIndexChanged: tylko wybór użytkownika.
+        self.os_box.activated.connect(lambda _i: self.os_requested.emit(self.os_box.currentData()))
+        grid.addWidget(self.os_box, 2, 1)
         self.values: dict[str, QLabel] = {}
-        for i, (key, label) in enumerate((("os", _tr("System")),
-                                          ("uuid", _tr("Identyfikator (UUID)"))), start=2):
+        for i, (key, label) in enumerate((("uuid", _tr("Identyfikator (UUID)")),), start=3):
             grid.addWidget(QLabel(label, objectName="rowLabel"), i, 0)
             value = QLabel(objectName="rowValue")
             value.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
@@ -133,7 +142,7 @@ class GeneralPage(QWidget):
         elif self.note.toPlainText().strip() == details.note:
             self._saved_note = details.note   # właśnie zapisana
         self._update_note()
-        self.values["os"].setText(os_name(details.os_id))
+        self._show_os(details.os_id or "")
         self.values["uuid"].setText(details.info.uuid)
         self.autostart.setChecked(details.autostart)
         self.autostart.setEnabled(not details.info.template)
@@ -143,6 +152,17 @@ class GeneralPage(QWidget):
             _tr("Maszyna włączy się sama po starcie komputera, także gdy "
                 "Kvimo jest zamknięte. Możesz to zmienić w każdej chwili."))
         self._update()
+
+    def _show_os(self, os_id: str) -> None:
+        if self.os_box.count() and self.os_box.currentData() == os_id:
+            return   # bez zmian: nie zamykamy listy, którą użytkownik właśnie rozwinął
+        self.os_box.clear()
+        self.os_box.addItem(os_name(None), "")
+        for choice, name in systems.CHOICES:
+            self.os_box.addItem(name, choice)
+        if self.os_box.findData(os_id) < 0:
+            self.os_box.addItem(os_name(os_id), os_id)   # np. "Debian 13" z numerem wersji
+        self.os_box.setCurrentIndex(self.os_box.findData(os_id))
 
     def _update_note(self) -> None:
         self.b_note.setEnabled(self._details is not None
