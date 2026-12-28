@@ -7,11 +7,9 @@ ISO, uruchamiasz ją i pracujesz w niej.
 Pod spodem działa sprawdzony silnik wirtualizacji z jądra Linuksa: KVM, QEMU
 i libvirt.
 
-> [!WARNING]
-> **Program jest w budowie.** Działa i da się go używać, a dla Debiana 13 jest
-> gotowa paczka `.deb` ([wydania](https://github.com/cyryllo/kvimo/releases/latest)).
-> Nie ma jeszcze wszystkich zaplanowanych funkcji, a rzeczy mogą się zmieniać
-> między wersjami. Zgłoszenia błędów i uwagi są mile widziane.
+Gotowa paczka `.deb` dla Debiana 13 jest w
+[wydaniach](https://github.com/cyryllo/kvimo/releases/latest).
+[Zgłoszenia błędów i uwagi](https://github.com/cyryllo/kvimo/issues) są mile widziane.
 
 ![Okno główne Kvimo](docs/screenshots/glowne-okno.png)
 
@@ -35,7 +33,7 @@ programy do maszyn wirtualnych, ale korzysta z tego, co Linux ma wbudowane.
 Kvimo nie służy do zarządzania serwerami, klastrami ani zdalnymi hostami.
 Do tego są inne narzędzia.
 
-## Co już działa
+## Możliwości
 
 ### Maszyny
 

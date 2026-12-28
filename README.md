@@ -6,12 +6,9 @@
 file, start it and work in it. Underneath runs the proven virtualization engine
 built into the Linux kernel: KVM, QEMU and libvirt.
 
-> [!WARNING]
-> **Kvimo is a work in progress.** It works and you can use it, and there is
-> a ready `.deb` package for Debian 13
-> ([releases](https://github.com/cyryllo/kvimo/releases/latest)).
-> Not all planned features are there yet, and things may change between
-> versions. Bug reports and feedback are welcome.
+A ready `.deb` package for Debian 13 is in the
+[releases](https://github.com/cyryllo/kvimo/releases/latest).
+[Bug reports and feedback](https://github.com/cyryllo/kvimo/issues) are welcome.
 
 ![Kvimo main window](docs/screenshots/en/main-window.png)
 
@@ -34,7 +31,7 @@ machine programs, but it uses what Linux already has built in.
 Kvimo is not meant for managing servers, clusters or remote hosts. Other tools
 do that.
 
-## What works already
+## Features
 
 ### Machines
 
