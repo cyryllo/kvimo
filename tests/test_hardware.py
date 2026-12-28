@@ -9,6 +9,8 @@ from __future__ import annotations
 import os
 from pathlib import Path
 
+import pytest
+
 from kvimo.hw import probe
 from kvimo.hw.report import Status, Verdict, build_report
 
@@ -59,7 +61,7 @@ def add_device(root: Path, address: str, pci_class: int, *, vendor: int = AMD,
 
 
 def report_for(root: Path, opengl_problem: str | None = None):  # noqa: ANN201
-    return build_report(probe.cpu_info(root), probe.kvm_usable(root), probe.iommu_info(root),
+    return build_report(probe.cpu_info(root), probe.kvm_state(root), probe.iommu_info(root),
                         probe.list_gpu_devices(root), opengl_problem)
 
 
@@ -173,7 +175,7 @@ def test_hardware_dialog_shows_report(app, tmp_path: Path) -> None:  # noqa: ANN
     add_device(root, "0000:01:00.0", 0x030000, vendor=NVIDIA, group=12)
     rep = report_for(root)
     names = {"0000:01:00.0": "NVIDIA RTX"}
-    state = HardwareState(probe.cpu_info(root), True, probe.iommu_info(root),
+    state = HardwareState(probe.cpu_info(root), probe.KvmState.OK, probe.iommu_info(root),
                           tuple(probe.list_gpu_devices(root)), names, rep)
     dialog = HardwareDialog(None)
     assert not dialog.b_refresh.isEnabled()          # trwa sprawdzanie
@@ -188,3 +190,76 @@ def test_hardware_dialog_shows_report(app, tmp_path: Path) -> None:  # noqa: ANN
         assert title and text, item
     dialog.set_state(state)                                    # ponowne sprawdzenie
     assert len(dialog.rows) == len(rep.capabilities) + len(rep.checks)
+
+
+# --- /dev/kvm dostępne dla użytkownika, ale nie dla maszyn (28.12.2026) ---------------------
+
+USER, QEMU = 1000, probe.Account(64055, frozenset({64055, 993}))
+# Lista z prawdziwego /dev/kvm: właściciel, użytkownik z ACL, grupa pliku, maska, reszta.
+KVM_ACL = [(0x01, 6, 0xFFFFFFFF), (0x02, 6, USER), (0x04, 6, 0xFFFFFFFF), (0x10, 6, 0xFFFFFFFF),
+           (0x20, 0, 0xFFFFFFFF)]
+
+
+def test_kvm_access_follows_machine_account() -> None:
+    def can(group: int, account: probe.Account = QEMU, acl: list = KVM_ACL, mode: int = 0o660) -> bool:
+        return probe.account_can_use(mode, 0, group, acl, account)
+
+    user = probe.Account(USER, frozenset({USER}))
+    assert can(993) and can(993, acl=[])
+    assert not can(994) and not can(994, acl=[])                   # grupa "clock" zamiast "kvm"
+    assert can(994, user)                                          # użytkownik nadal ma dostęp z ACL
+    assert not can(993, acl=[], mode=0o640) and can(994, acl=[], mode=0o666)
+    assert can(994, acl=[*KVM_ACL, (0x02, 6, 64055)])              # dostęp dany wprost kontu maszyn
+    assert can(994, acl=[*KVM_ACL, (0x08, 6, 993)])
+    read_only_mask = [(t, 4 if t == 0x10 else p, i) for t, p, i in KVM_ACL]
+    assert not can(993, acl=read_only_mask)
+    assert can(994, probe.Account(0, frozenset()))
+
+
+def test_kvm_denied_in_report_and_window(tmp_path: Path, app) -> None:  # noqa: ANN001
+    from kvimo.core.hardware import HardwareState
+    from kvimo.ui.hardware_dialog import HardwareDialog, describe
+
+    root = make_root(tmp_path)
+    (root / "dev/kvm").chmod(0o660)
+    stranger = probe.Account(os.getuid() + 1, frozenset({os.getgid() + 1}))
+    assert probe.kvm_state(root) is probe.KvmState.OK              # sam użytkownik ma dostęp
+    state = probe.kvm_state(root, stranger)
+    assert state is probe.KvmState.DENIED
+    assert probe.kvm_state(tmp_path / "brak", stranger) is probe.KvmState.MISSING
+    rep = build_report(probe.cpu_info(root), state, probe.iommu_info(root), [], None)
+    item = chk(rep, "virt")[0]
+    assert (item.state, item.reason) == (Status.TO_ENABLE, "denied")
+    assert "/dev/kvm" in describe(item, {})[1]
+    for key in ("linux3d", "passthrough"):
+        assert (cap(rep, key).state, cap(rep, key).reason) == (Verdict.NEEDS_CHANGE, "kvm_access")
+        assert "KVM" in describe(cap(rep, key), {})[1]
+    dialog = HardwareDialog(None)
+    asked: list[int] = []
+    dialog.repair_requested.connect(lambda: asked.append(1))
+    for kvm, shown in ((state, True), (probe.KvmState.OK, False)):
+        dialog.set_state(HardwareState(probe.cpu_info(root), kvm, probe.iommu_info(root), (), {}, rep))
+        assert dialog.b_repair.isVisibleTo(dialog) is shown
+    dialog.b_repair.click()
+    assert asked == [1]
+
+
+def test_machine_account_from_libvirt(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from kvimo.core import hardware
+    from kvimo.core.hardware import machine_account
+
+    def account(label: str) -> probe.Account | None:
+        xml = (f"<capabilities><host><secmodel><model>apparmor</model></secmodel><secmodel><model>dac"
+               f"</model>{label}</secmodel></host></capabilities>")
+        return machine_account(SimpleNamespace(raw=SimpleNamespace(getCapabilities=lambda: xml)))
+
+    found = account("<baselabel type='kvm'>+4000001:+4000002</baselabel>")
+    assert found == probe.Account(4000001, frozenset({4000002}))    # konto spoza /etc/passwd
+    # Debian: libvirt podaje grupę 64055, a "kvm" (993) to grupa główna konta.
+    monkeypatch.setattr(hardware.pwd, "getpwuid",
+                        lambda _u: SimpleNamespace(pw_name="libvirt-qemu", pw_gid=993))
+    monkeypatch.setattr(hardware.os, "getgrouplist", lambda _name, gid: [gid])
+    assert account("<baselabel type='kvm'>+64055:+64055</baselabel>") == QEMU
+    assert account("") is None and account("<baselabel type='kvm'>qemu:qemu</baselabel>") is None

@@ -51,6 +51,7 @@ class MachineProblem(Enum):
     NO_SPACE = auto()           # za mało miejsca na dysk maszyny
     NOT_SUPPORTED = auto()      # ta maszyna albo sterownik tego nie obsługuje
     ALREADY_EXISTS = auto()     # np. snapshot albo maszyna o tej nazwie już jest
+    KVM_UNAVAILABLE = auto()    # QEMU nie może użyć /dev/kvm
     UNKNOWN = auto()
 
 
@@ -104,6 +105,10 @@ _PERMISSION_CODES = frozenset({
 })
 
 
+# libvirt nie ma na to osobnego kodu, przekazuje tylko tekst z QEMU (nie jest tłumaczony).
+_KVM_MESSAGES = ("Could not access KVM kernel module", "failed to initialize kvm")
+
+
 def state_from_code(libvirt: ModuleType, code: int) -> MachineState:
     """Zamienia liczbę stanu z libvirt (virDomainState) na MachineState."""
     for name, state in _STATE_NAMES.items():
@@ -148,6 +153,8 @@ def call(what: str, action: Callable[[], T], *, quiet: bool = False) -> T:
         names = connection._code_names(libvirt, exc.get_error_code())
         message = exc.get_error_message() or str(exc)
         problem = classify_error(names)
+        if problem is MachineProblem.UNKNOWN and any(t in message for t in _KVM_MESSAGES):
+            problem = MachineProblem.KVM_UNAVAILABLE
         log.log(logging.DEBUG if quiet else logging.WARNING,
                 "%s: %s (%s)", what, message, problem.name)
         raise MachineError(problem, message) from exc

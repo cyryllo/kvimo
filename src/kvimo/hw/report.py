@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from enum import Enum, auto
 
-from kvimo.hw.probe import CpuInfo, GpuDevice, IommuInfo
+from kvimo.hw.probe import CpuInfo, GpuDevice, IommuInfo, KvmState
 
 VENDOR_INTEL = 0x8086
 
@@ -63,14 +63,14 @@ def gpu_role(gpu: GpuDevice) -> str:
     return "free" if gpu.isolated else "shared"
 
 
-def build_report(cpu: CpuInfo, kvm: bool, iommu: IommuInfo, gpus: list[GpuDevice],
+def build_report(cpu: CpuInfo, kvm: KvmState, iommu: IommuInfo, gpus: list[GpuDevice],
                  opengl_problem: str | None) -> Report:
     """Ocena komputera.
 
     `opengl_problem`: None, gdy OpenGL dla Linuksa działa; inaczej kod przyczyny
     z core/gpu ("no_gpu", "no_qemu_gl", "unknown").
     """
-    virt_ok = cpu.virt_flag and kvm
+    virt_ok = cpu.virt_flag and kvm is KvmState.OK
     checks: list[Item] = []
     caps: list[Item] = []
 
@@ -78,7 +78,9 @@ def build_report(cpu: CpuInfo, kvm: bool, iommu: IommuInfo, gpus: list[GpuDevice
     if virt_ok:
         checks.append(Item("virt", Status.OK))
     else:
-        checks.append(Item("virt", Status.TO_ENABLE, "kvm" if cpu.virt_flag else "bios"))
+        # Skoro /dev/kvm istnieje, procesor i BIOS są w porządku: zawodzą tylko prawa.
+        reason = ("denied" if kvm is KvmState.DENIED else "kvm" if cpu.virt_flag else "bios")
+        checks.append(Item("virt", Status.TO_ENABLE, reason))
 
     if iommu.enabled:
         checks.append(Item("iommu", Status.OK, params={"groups": str(iommu.groups)}))
@@ -109,13 +111,19 @@ def build_report(cpu: CpuInfo, kvm: bool, iommu: IommuInfo, gpus: list[GpuDevice
     checks.append(sriov_item)
 
     # --- możliwości ----------------------------------------------------------------
-    caps.append(Item("linux3d", Verdict.YES) if virt_ok and opengl_problem is None
-                else Item("linux3d", Verdict.NO, "virt" if not virt_ok else opengl_problem or ""))
+    # Złe prawa do /dev/kvm da się naprawić od ręki, więc to nie jest "NIE".
+    no_virt = ((Verdict.NEEDS_CHANGE, "kvm_access") if kvm is KvmState.DENIED
+               else (Verdict.NO, "virt"))
+    if not virt_ok:
+        caps.append(Item("linux3d", *no_virt))
+    else:
+        caps.append(Item("linux3d", Verdict.YES) if opengl_problem is None
+                    else Item("linux3d", Verdict.NO, opengl_problem))
 
     passthrough_gpu = ""
     free = [g for g in gpus if gpu_role(g) != "host"]
     if not virt_ok:
-        caps.append(Item("passthrough", Verdict.NO, "virt"))
+        caps.append(Item("passthrough", *no_virt))
     elif not gpus:
         caps.append(Item("passthrough", Verdict.NO, "no_gpu"))
     elif free:

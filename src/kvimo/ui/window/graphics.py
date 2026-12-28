@@ -103,6 +103,7 @@ class GraphicsMixin:
             self.run_task(lambda: hardware.check(conn), done, failed)
 
         dialog.refresh_requested.connect(load)
+        dialog.repair_requested.connect(lambda: self._repair_kvm(dialog, load))
         load()
         dialog.exec()
         # Wynik może przyjść po zamknięciu okna; wtedy go pomijamy.

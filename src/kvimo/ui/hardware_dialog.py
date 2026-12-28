@@ -13,6 +13,7 @@ from PyQt6.QtWidgets import (
     QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QVBoxLayout, QWidget,
 )
 
+from kvimo.hw.probe import KvmState
 from kvimo.hw.report import Item, Status, Verdict
 from kvimo.ui import icons, theme
 from kvimo.ui.machine_list import repolish
@@ -39,6 +40,7 @@ def pill_for(state: Verdict | Status) -> tuple[str, str]:
 def _opengl_problem_text(reason: str) -> str:
     return {
         "virt": _tr("Najpierw trzeba włączyć wirtualizację w procesorze."),
+        "kvm_access": _tr("Najpierw trzeba naprawić dostęp maszyn do KVM."),
         "no_gpu": _tr("Nie znaleziono karty graficznej, która może rysować dla maszyn."),
         "no_qemu_gl": _tr("QEMU nie ma modułu OpenGL. W Debianie zainstaluj pakiet "
                           "qemu-system-modules-opengl."),
@@ -75,6 +77,7 @@ def describe(item: Item, names: dict[str, str]) -> tuple[str, str]:
             "single": _tr("Ten komputer ma jedną kartę ({gpu}). Po oddaniu jej maszynie host "
                           "straci obraz na czas pracy maszyny.").format(gpu=gpu),
             "virt": _tr("Najpierw trzeba włączyć wirtualizację w procesorze."),
+            "kvm_access": _tr("Najpierw trzeba naprawić dostęp maszyn do KVM."),
             "no_gpu": _tr("Nie znaleziono karty graficznej."),
         }.get(reason, "")
     if key == "sriov":
@@ -86,6 +89,8 @@ def describe(item: Item, names: dict[str, str]) -> tuple[str, str]:
                         "(AMD) albo VT-x (Intel)."),
             "kvm": _tr("Procesor ją ma, ale /dev/kvm jest niedostępne. Sprawdź, czy moduł "
                        "kvm jest załadowany."),
+            "denied": _tr("Działa w komputerze, ale maszyny nie mają dostępu do /dev/kvm (plik ma "
+                          "złą grupę albo prawa), więc żadna nie wystartuje."),
         }.get(reason, "")
     if key == "iommu":
         if item.state is Status.OK:
@@ -146,6 +151,7 @@ class HardwareDialog(QDialog):
     """Wynik sprawdzenia komputera. `refresh_requested`: przycisk "Sprawdź ponownie"."""
 
     refresh_requested = pyqtSignal()
+    repair_requested = pyqtSignal()   # przycisk "Napraw dostęp do KVM…"
 
     def __init__(self, parent: QWidget | None) -> None:
         super().__init__(parent)
@@ -170,6 +176,13 @@ class HardwareDialog(QDialog):
         self.b_refresh.clicked.connect(self.refresh_requested)
         # Bez przycisku "Zamknij": okno ma krzyżyk na pasku tytułu.
         self.b_refresh.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        self.b_repair = QPushButton(icons.icon("settings", on_accent=True),
+                                    _tr("Napraw dostęp do KVM…"))
+        self.b_repair.setProperty("primary", True)
+        self.b_repair.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        self.b_repair.clicked.connect(self.repair_requested)
+        self.b_repair.hide()
+        head.addWidget(self.b_repair, 0, Qt.AlignmentFlag.AlignTop)
         head.addWidget(self.b_refresh, 0, Qt.AlignmentFlag.AlignTop)
         col.addLayout(head)
 
@@ -225,6 +238,7 @@ class HardwareDialog(QDialog):
     def set_state(self, state: object) -> None:
         """Pokazuje wynik core.hardware.check (HardwareState)."""
         self._clear()
+        self.b_repair.setVisible(state.kvm is KvmState.DENIED)
         cpu = state.cpu.model or _tr("procesor nieznany")
         self.subtitle.setText(_tr("Program sprawdził sprzęt i system. Niczego nie zmienił.")
                               + "\n" + _tr("Procesor: {cpu}").format(cpu=cpu))

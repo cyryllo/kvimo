@@ -17,8 +17,10 @@ import functools
 import logging
 import os
 import re
+import struct
 import subprocess
 from dataclasses import dataclass
+from enum import Enum, auto
 from pathlib import Path
 
 log = logging.getLogger(__name__)
@@ -129,10 +131,73 @@ def cpu_info(root: Path = ROOT) -> CpuInfo:
                    bool(flag_set & {"svm", "vmx"}))
 
 
-def kvm_usable(root: Path = ROOT) -> bool:
-    """Czy /dev/kvm istnieje i ten użytkownik może go otworzyć (moduł KVM działa)."""
+class KvmState(Enum):
+    OK = auto()
+    MISSING = auto()   # nie ma /dev/kvm: moduł niezaładowany albo wirtualizacja wyłączona
+    DENIED = auto()    # jest, ale maszyny nie mogą go otworzyć
+
+
+@dataclass(frozen=True)
+class Account:
+    """Konto, na którym libvirt uruchamia maszyny (numery, bo nazwy zależą od dystrybucji)."""
+
+    uid: int
+    gids: frozenset[int]
+
+
+# Lista ACL w atrybucie pliku: nagłówek, potem wpisy (rodzaj, prawa, numer konta albo grupy).
+_ACL_USER, _ACL_GROUP_OBJ, _ACL_GROUP, _ACL_MASK = 0x02, 0x04, 0x08, 0x10
+_READ_WRITE = 6
+
+
+def _acl(path: Path) -> list[tuple[int, int, int]]:
+    try:
+        data = os.getxattr(path, "system.posix_acl_access")
+    except OSError:
+        return []   # brak dodatkowych praw
+    return list(struct.iter_unpack("<HHI", data[4:])) if len(data) % 8 == 4 else []
+
+
+def account_can_use(mode: int, owner: int, group: int, acl: list[tuple[int, int, int]],
+                    account: Account) -> bool:
+    """Czy konto może czytać i pisać. Ta sama kolejność sprawdzania co w jądrze (acl(5))."""
+    def allows(bits: int) -> bool:
+        return bits & _READ_WRITE == _READ_WRITE
+
+    if account.uid == 0:
+        return True
+    if account.uid == owner:
+        return allows(mode >> 6)
+    # Przy ACL prawa grupy w trybie pliku to maska, a prawdziwe są we wpisie GROUP_OBJ.
+    mask = next((perm for tag, perm, _id in acl if tag == _ACL_MASK), 7)
+    own_group = next((perm for tag, perm, _id in acl if tag == _ACL_GROUP_OBJ), mode >> 3)
+    for tag, perm, ident in acl:
+        if tag == _ACL_USER and ident == account.uid:
+            return allows(perm & mask)
+    groups = [own_group] if group in account.gids else []
+    groups += [perm for tag, perm, ident in acl if tag == _ACL_GROUP and ident in account.gids]
+    if groups:
+        return any(allows(perm & mask) for perm in groups)
+    return allows(mode)
+
+
+def kvm_state(root: Path = ROOT, account: Account | None = None) -> KvmState:
+    """Czy maszyny mogą używać /dev/kvm.
+
+    DLACZEGO konto maszyn, a nie zalogowany użytkownik: użytkownik dostaje dostęp osobno
+    (ACL od systemd), więc u niego wszystko działa także wtedy, gdy plik ma złą grupę
+    i żadna maszyna nie wystartuje. Bez `account` (nieznane) sprawdzamy użytkownika.
+    """
     dev = root / "dev/kvm"
-    return dev.exists() and os.access(dev, os.R_OK | os.W_OK)
+    try:
+        info = dev.stat()
+    except OSError:
+        return KvmState.MISSING
+    if account is None:
+        allowed = os.access(dev, os.R_OK | os.W_OK)
+    else:
+        allowed = account_can_use(info.st_mode, info.st_uid, info.st_gid, _acl(dev), account)
+    return KvmState.OK if allowed else KvmState.DENIED
 
 
 def iommu_info(root: Path = ROOT) -> IommuInfo:

@@ -98,3 +98,10 @@ punkty usuwamy z listy (historia jest w gicie).
       „To ta sama maszyna”. Na tym samym komputerze Debian sprawdzony 23.12.2026.
 - [ ] Maszyna z szablonu z `qemu-guest-agent`: po pierwszym starcie pasek z informacją
       o nowej nazwie i kluczach SSH.
+
+## Dostęp maszyn do KVM (0.7.1)
+
+- [ ] Naprawa na prawdziwym komputerze. Zepsucie praw: `sudo chgrp clock /dev/kvm`
+      (działającym maszynom nie szkodzi). „Mój komputer” ma pokazać przycisk „Napraw dostęp do
+      KVM…”, a start maszyny okno z tą samą naprawą; po podaniu hasła maszyna startuje.
+      Powrót ręcznie: `sudo udevadm trigger --action=add /dev/kvm`.

@@ -8,6 +8,10 @@ niczego w systemie nie zmienia.
 from __future__ import annotations
 
 import logging
+import os
+import pwd
+import re
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass
 
 from kvimo.core import gpu
@@ -21,7 +25,7 @@ log = logging.getLogger(__name__)
 @dataclass(frozen=True)
 class HardwareState:
     cpu: probe.CpuInfo
-    kvm: bool
+    kvm: probe.KvmState
     iommu: probe.IommuInfo
     gpus: tuple[probe.GpuDevice, ...]
     names: dict[str, str]           # adres PCI karty -> nazwa, np. "AMD Phoenix1"
@@ -58,16 +62,47 @@ def opengl_problem(support: gpu.HostSupport) -> str | None:
     return "no_qemu_gl"
 
 
+def machine_account(conn: LibvirtConnection) -> probe.Account | None:
+    """Konto, na którym działają maszyny, według libvirt. None: libvirt go nie podaje."""
+    try:
+        root = ET.fromstring(call("Możliwości hosta", conn.raw.getCapabilities, quiet=True))
+    except (MachineError, ET.ParseError):
+        return None
+    for model in root.findall("./host/secmodel"):
+        if model.findtext("model") != "dac":
+            continue
+        # Np. "+64055:+64055"; plus oznacza numer, a nie nazwę.
+        label = model.findtext("baselabel[@type='kvm']") or model.findtext("baselabel") or ""
+        found = re.fullmatch(r"\+(\d+):\+(\d+)", label.strip())
+        if found is None:
+            return None
+        uid, gid = int(found.group(1)), int(found.group(2))
+        try:
+            # Maszyna dostaje grupę podaną przez libvirt i wszystkie grupy konta. W Debianie
+            # "kvm" to grupa główna konta, a libvirt podaje inną (sprawdzone w /proc).
+            user = pwd.getpwuid(uid)
+            gids = {gid, *os.getgrouplist(user.pw_name, user.pw_gid)}
+        except KeyError:
+            gids = {gid}
+        return probe.Account(uid, frozenset(gids))
+    return None
+
+
+def kvm_state(conn: LibvirtConnection) -> probe.KvmState:
+    """Czy maszyny z tego połączenia mogą używać KVM. Sam odczyt."""
+    return probe.kvm_state(account=machine_account(conn))
+
+
 def check(conn: LibvirtConnection) -> HardwareState:
     """Pełne sprawdzenie komputera. Wołać w wątku tła (QEMU i libvirt trwają chwilę)."""
     cpu = probe.cpu_info()
-    kvm = probe.kvm_usable()
+    kvm = kvm_state(conn)
     iommu = probe.iommu_info()
     gpus = probe.list_gpu_devices()
     problem = opengl_problem(gpu.host_support(conn))
     result = report.build_report(cpu, kvm, iommu, gpus, problem)
     log.info("Sprawdzenie komputera: %s, KVM %s, IOMMU %s (%d grup), karty %s",
-             cpu.model or "procesor nieznany", kvm, iommu.enabled, iommu.groups,
+             cpu.model or "procesor nieznany", kvm.name, iommu.enabled, iommu.groups,
              [g.address for g in gpus])
     return HardwareState(cpu, kvm, iommu, tuple(gpus), gpu_names(conn, [g.address for g in gpus]),
                          result)

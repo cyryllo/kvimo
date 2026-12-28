@@ -9,14 +9,18 @@ w core/hostsetup.py. Teksty przez _tr() z kontekstem "MainWindow".
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 
 from PyQt6.QtCore import QCoreApplication
+from PyQt6.QtWidgets import QWidget
 
-from kvimo.core import hostsetup
-from kvimo.core.connection import ConnectionProblem
+from kvimo.core import hardware, hostsetup
+from kvimo.core.connection import ConnectionProblem, LibvirtConnection
 from kvimo.core.hostsetup import GroupState
+from kvimo.core.machines import MachineError
+from kvimo.hw.probe import KvmState
 from kvimo.ui import icons
-from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog
+from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
 
 log = logging.getLogger(__name__)
 
@@ -164,6 +168,75 @@ class SetupMixin:
         self.run_task(lambda: hostsetup.apply_service_change(change),
                       lambda _r: self.connect_libvirt(),
                       lambda exc: self._setup_error(exc, _tr("Nie udało się uruchomić usługi")))
+
+    # --- maszyny bez dostępu do /dev/kvm ----------------------------------------------
+
+    def _explain_kvm(self, conn: LibvirtConnection, exc: MachineError,
+                     again: Callable[[], None]) -> None:
+        """Start się nie udał przez KVM: sprawdza dlaczego i proponuje naprawę.
+
+        DLACZEGO sprawdzamy: QEMU mówi to samo, gdy /dev/kvm nie ma i gdy ma złe prawa.
+        """
+        failure = _tr("Nie udało się uruchomić maszyny")
+
+        def found(state: KvmState) -> None:
+            if state is KvmState.DENIED:
+                self._repair_kvm(self, again, exc.details)
+            elif state is KvmState.MISSING:
+                ErrorDialog(self, failure, _tr(
+                    "Wirtualizacja (KVM) nie działa na tym komputerze: nie ma pliku /dev/kvm. "
+                    "Włącz w ustawieniach BIOS/UEFI opcję SVM (AMD) albo VT-x (Intel) i uruchom "
+                    "komputer ponownie."), exc.details).exec()
+            else:
+                ErrorDialog(self, failure, self._restart_libvirt_text(), exc.details).exec()
+
+        self.run_task(lambda: hardware.kvm_state(conn), found,
+                      lambda _exc: show_error(self, exc, failure))
+
+    @staticmethod
+    def _restart_libvirt_text() -> str:
+        return _tr(
+            "Prawa do /dev/kvm są teraz w porządku, ale maszyny nadal mogą go nie widzieć. "
+            "Pomaga ponowne uruchomienie komputera albo samej usługi libvirt (działające maszyny "
+            "działają dalej, Kvimo na chwilę straci połączenie):\nsudo systemctl restart "
+            "libvirtd")
+
+    def _repair_kvm(self, parent: QWidget, then: Callable[[], None], details: str = "") -> None:
+        """Pokazuje polecenie przywracające prawa do /dev/kvm i wykonuje je po zgodzie."""
+        conn = self._connection
+        if conn is None:
+            return
+        title = _tr("Maszyny nie mają dostępu do KVM")
+        change = hostsetup.repair_kvm_change()
+        reason = _tr("Plik /dev/kvm ma złą grupę albo prawa. Mógł je zmienić inny program, na "
+                     "przykład kontener z dostępem do urządzeń komputera.")
+        if not hostsetup.pkexec_available():
+            command = "sudo " + " ".join(change.command[1:])
+            ErrorDialog(parent, title, reason + "\n\n" + _tr(
+                "Wpisz w terminalu i spróbuj ponownie:") + f"\n{command}", details).exec()
+            return
+        dialog = ConfirmDialog(parent, title, reason + "\n\n" + _tr(
+            "Kvimo może poprosić system o przywrócenie właściwych praw. System zapyta o hasło "
+            "administratora. Żaden plik z ustawieniami się nie zmieni, więc nie ma czego "
+            "cofać.\n\nPolecenie, które zostanie wykonane:\n{command}").format(
+                command=change.preview()), _tr("Przywróć prawa"))
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+
+        def work() -> KvmState:
+            hostsetup.apply_kvm_repair(change)
+            return hardware.kvm_state(conn)
+
+        def done(state: KvmState) -> None:
+            if state is KvmState.OK:
+                then()
+                return
+            ErrorDialog(self, _tr("Maszyny nadal nie mają dostępu do KVM"), _tr(
+                "System nie przywrócił praw do /dev/kvm. Uruchom komputer ponownie, a jeśli to "
+                "nie pomoże, sprawdź reguły udev."), details).exec()
+
+        self.run_task(work, done, lambda exc: self._setup_error(
+            exc, _tr("Nie udało się przywrócić praw do /dev/kvm")))
 
     def _setup_error(self, exc: Exception, title: str) -> None:
         if isinstance(exc, hostsetup.SetupError) and exc.cancelled:

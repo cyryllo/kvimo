@@ -44,6 +44,9 @@ def describe_error(exc: Exception) -> tuple[str, str]:
         if exc.problem is MachineProblem.NO_SPACE:
             return (_tr("Za mało miejsca na dysku"),
                     _tr("Zwolnij miejsce na dysku komputera albo wybierz mniejszy dysk maszyny."))
+        if exc.problem is MachineProblem.KVM_UNAVAILABLE:
+            return (_tr("Maszyny nie mogą użyć wirtualizacji (KVM)"),
+                    _tr("Otwórz „Mój komputer” (ikona po prawej u góry) i zobacz, co jest nie tak."))
     return (_tr("Coś poszło nie tak"),
             _tr("Szczegóły techniczne są pod przyciskiem poniżej."))
 

@@ -15,7 +15,9 @@ from PyQt6.QtWidgets import QMenu
 
 from kvimo.core import console, guest, machines, settings, storage, systems
 from kvimo.core.connection import LibvirtConnection
-from kvimo.core.machines import MachineDetails, MachineInfo, MachineState
+from kvimo.core.machines import (
+    MachineDetails, MachineError, MachineInfo, MachineProblem, MachineState,
+)
 from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
 from kvimo.ui.icons import icon
 from kvimo.ui.vm_details import size_text
@@ -208,6 +210,9 @@ class ActionsMixin:
                 self._launch_viewer(conn, uuid)
 
         def error(exc: Exception) -> None:
+            if isinstance(exc, MachineError) and exc.problem is MachineProblem.KVM_UNAVAILABLE:
+                self._explain_kvm(conn, exc, lambda: self.start_machine(uuid, open_screen))
+                return
             show_error(self, exc, _tr("Nie udało się uruchomić maszyny"))
             # Najczęstsza przyczyna: wyłączona sieć "default". Pasek to pokaże.
             self.check_network()

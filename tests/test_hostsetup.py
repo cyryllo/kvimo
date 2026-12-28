@@ -125,3 +125,75 @@ def test_service_fix_after_failure(app, monkeypatch: pytest.MonkeyPatch) -> None
     assert w._fix_action == "service" and w._fix_button.isVisibleTo(w)
     w.show_connecting()                                        # nowa próba chowa przycisk
     assert not w._fix_button.isVisibleTo(w)
+
+
+# --- start maszyny bez dostępu do KVM -------------------------------------------------
+
+QEMU_ERROR = ("internal error: QEMU unexpectedly closed the monitor (vm='x'): qemu-system-x86_64: "
+              "-accel kvm: Could not access KVM kernel module: No such file or directory\n"
+              "qemu-system-x86_64: -accel kvm: failed to initialize kvm: No such file or directory")
+
+
+def test_kvm_error_is_recognized(monkeypatch: pytest.MonkeyPatch) -> None:
+    from types import SimpleNamespace
+
+    from kvimo.core import machines
+    from kvimo.ui.dialogs import describe_error
+
+    class FakeError(Exception):
+        def get_error_code(self) -> int:
+            return 1
+
+        def get_error_message(self) -> str:
+            return QEMU_ERROR
+
+    monkeypatch.setattr(machines, "_libvirt", lambda: SimpleNamespace(
+        libvirtError=FakeError, VIR_ERR_INTERNAL_ERROR=1))
+
+    def start() -> None:
+        raise FakeError
+
+    with pytest.raises(machines.MachineError) as caught:
+        machines.call("Start", start)
+    assert caught.value.problem is machines.MachineProblem.KVM_UNAVAILABLE
+    assert "KVM" in describe_error(caught.value)[0]
+
+
+def test_kvm_repair_flow(app, monkeypatch: pytest.MonkeyPatch,  # noqa: ANN001
+                         shown_errors: list[tuple[str, str]]) -> None:
+    from kvimo.core import hardware
+    from kvimo.core.machines import MachineError, MachineProblem
+    from kvimo.hw.probe import KvmState
+    from kvimo.ui.dialogs import ConfirmDialog
+
+    w = _window(monkeypatch, GroupState.MEMBER)
+    w._connection = object()
+    states: list[KvmState] = []
+    ran: list[str] = []
+    starts: list[int] = []
+    answer = [1]
+    monkeypatch.setattr(w, "run_task", lambda fn, done=None, err=None: done(fn()))
+    monkeypatch.setattr(hardware, "kvm_state", lambda _c: states.pop(0))
+    monkeypatch.setattr(hostsetup, "apply_kvm_repair", lambda c: ran.append(c.preview()))
+    monkeypatch.setattr(ConfirmDialog, "exec", lambda self: answer[0])
+    exc = MachineError(MachineProblem.KVM_UNAVAILABLE, QEMU_ERROR)
+
+    def explain(*found: KvmState) -> None:
+        states[:] = found
+        w._explain_kvm(w._connection, exc, lambda: starts.append(1))
+
+    explain(KvmState.DENIED, KvmState.OK)                       # naprawa i ponowny start
+    assert ran == ["pkexec udevadm trigger --action=add --settle /dev/kvm"] and starts == [1]
+    explain(KvmState.DENIED, KvmState.DENIED)                   # system nie przywrócił praw
+    assert len(ran) == 2 and starts == [1] and len(shown_errors) == 1
+    answer[0] = 0
+    explain(KvmState.DENIED)                                    # bez zgody nic się nie dzieje
+    assert len(ran) == 2 and len(shown_errors) == 1
+    explain(KvmState.MISSING)
+    explain(KvmState.OK)
+    assert len(ran) == 2 and starts == [1] and len(shown_errors) == 3
+    monkeypatch.setattr(hostsetup, "pkexec_available", lambda: False)
+    explain(KvmState.DENIED)
+    assert len(ran) == 2 and len(shown_errors) == 4             # samo polecenie do wpisania
+    w._connection = None
+    w.close()

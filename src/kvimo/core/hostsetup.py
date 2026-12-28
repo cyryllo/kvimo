@@ -61,7 +61,7 @@ class Change:
     """Zmiana w systemie: polecenie, jego cofnięcie i opis do podglądu."""
 
     command: tuple[str, ...]
-    undo: tuple[str, ...]
+    undo: tuple[str, ...] = ()   # puste: nie ma czego cofać
 
     def preview(self) -> str:
         return shlex.join(self.command)
@@ -113,6 +113,14 @@ def start_service_change() -> Change:
                   ("pkexec", "systemctl", "disable", "--now", f"{SERVICE}.service"))
 
 
+def repair_kvm_change() -> Change:
+    """Prosi system o ponowne nadanie praw do /dev/kvm według jego własnych reguł (udev).
+
+    Nie wpisujemy grupy sami: jej nazwa zależy od dystrybucji. --settle czeka na wynik.
+    """
+    return Change(("pkexec", "udevadm", "trigger", "--action=add", "--settle", "/dev/kvm"))
+
+
 def backup_folder() -> Path:
     return settings.settings_path().parent / "kopie"
 
@@ -147,6 +155,10 @@ def apply_group_change(change: Change) -> Path:
 
 
 def apply_service_change(change: Change) -> None:
+    _run(change)
+
+
+def apply_kvm_repair(change: Change) -> None:
     _run(change)
 
 
