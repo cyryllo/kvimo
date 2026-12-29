@@ -180,6 +180,55 @@ def test_set_opengl_on_test_driver(conn: LibvirtConnection) -> None:
 
 # --- okienka ----------------------------------------------------------------------
 
+libvirt = pytest.importorskip("libvirt", reason="brak libvirt-python (python3-libvirt)")
+
+
+def test_start_repairs_moved_card(conn: LibvirtConnection, tmp_path: Path,
+                                  monkeypatch: pytest.MonkeyPatch) -> None:
+    """Po dołożeniu karty adres karty pulpitu się przesuwa: start wpisuje maszynie nowy."""
+    here = tmp_path / "pci-0000:0d:00.0-render"
+    here.touch()
+    gone = str(tmp_path / "pci-0000:0c:00.0-render")
+    dom = conn.raw.defineXML(
+        "<domain type='test'><name>kvimo-test-karta</name><memory unit='MiB'>512</memory>"
+        "<os><type>hvm</type></os><devices><graphics type='spice' autoport='yes' passwd='tajne'/>"
+        f"<graphics type='egl-headless'><gl rendernode='{gone}'/></graphics></devices></domain>")
+    uuid = dom.UUIDString()
+    saved = lambda: conn.raw.lookupByUUIDString(uuid).XMLDesc(  # noqa: E731
+        libvirt.VIR_DOMAIN_XML_INACTIVE | libvirt.VIR_DOMAIN_XML_SECURE)
+    try:
+        # Brak karty na komputerze: zapis zostaje, 3D nie znika po cichu.
+        monkeypatch.setattr(gpu, "list_gpus", lambda c: [])
+        assert gpu.refresh_render_node(conn, uuid) == "" and gpu.render_node_of(saved()) == gone
+        monkeypatch.setattr(gpu, "list_gpus",
+                            lambda c: [gpu.HostGpu(str(here), "/dev/dri/renderD128", "AMD", "x", "amdgpu")])
+        machines.start(conn, uuid)
+        assert gpu.render_node_of(saved()) == str(here)
+        assert "tajne" in saved()                               # reszta zapisu bez strat
+        assert gpu.refresh_render_node(conn, uuid) == ""         # karta jest: bez zmian
+    finally:
+        dom = conn.raw.lookupByUUIDString(uuid)
+        if dom.isActive():
+            dom.destroy()
+        dom.undefine()
+
+
+def test_desktop_card_is_first(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Karta pulpitu przed dodatkową, także gdy dodatkowa ma wcześniejszy węzeł."""
+    from types import SimpleNamespace as NS
+
+    def drm(dev: str, pci: str) -> NS:
+        return NS(XMLDesc=lambda: f"<device><devnode type='dev'>/dev/dri/{dev}</devnode>"
+                                  f"<parent>{pci}</parent><capability type='drm'><type>render</type>"
+                                  "</capability></device>")
+    raw = NS(listAllDevices=lambda f: [drm("renderD128", "pci_0000_01_00_0"),
+                                       drm("renderD129", "pci_0000_0d_00_0")],
+             nodeDeviceLookupByName=lambda n: NS(XMLDesc=lambda: "<device/>"))
+    monkeypatch.setattr(probe, "list_gpu_devices", lambda: [
+        NS(address="0000:01:00.0", boot_vga=False), NS(address="0000:0d:00.0", boot_vga=True)])
+    assert [g.device for g in gpu.list_gpus(NS(raw=raw))] == ["/dev/dri/renderD129", "/dev/dri/renderD128"]
+
+
 def _details(state: MachineState, accel3d: bool, windows: bool = False) -> MachineDetails:
     os_id = "http://microsoft.com/win/11" if windows else "http://debian.org/debian/13"
     return MachineDetails(MachineInfo("u", "Debian", state, 2, 4096), (), (), True, False, os_id,

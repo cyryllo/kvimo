@@ -561,6 +561,8 @@ def start(conn: LibvirtConnection, uuid: str) -> None:
     require_state(dom, {MachineState.SHUTOFF}, "Start")
     refuse_template(dom, "Start")
     _refuse_unready_card(dom)
+    from kvimo.core import gpu   # tu, bo gpu importuje ten moduł
+    gpu.refresh_render_node(conn, uuid)
     call(f"Start maszyny {uuid}", dom.create)
 
 

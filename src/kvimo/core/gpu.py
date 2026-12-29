@@ -33,6 +33,7 @@ import logging
 import re
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass
+from pathlib import Path
 
 from kvimo.core import connection
 from kvimo.core.connection import LibvirtConnection
@@ -112,7 +113,14 @@ def parse_pci_names(xml: str) -> tuple[str, str, str]:
 
 
 def list_gpus(conn: LibvirtConnection) -> list[HostGpu]:
-    """Karty hosta z węzłem renderowania, w kolejności nazw węzłów (renderD128 pierwszy)."""
+    """Karty hosta z węzłem renderowania: najpierw karta pulpitu, potem według nazw węzłów.
+
+    DLACZEGO karta pulpitu pierwsza: maszyny rysują na pierwszej karcie z listy. Druga
+    karta może kiedyś trafić do maszyny na wyłączność i wtedy zniknie komputerowi, a jej
+    węzeł bywa wcześniejszy (renderD128), gdy jądro znajdzie ją pierwszą.
+    """
+    main = {"pci_" + re.sub(r"[:.]", "_", g.address) for g in probe.list_gpu_devices() if g.boot_vga}
+    ranks = {}
     libvirt = connection._load_libvirt()
     flag = getattr(libvirt, "VIR_CONNECT_LIST_NODE_DEVICES_CAP_DRM", 0)
     gpus = []
@@ -130,7 +138,8 @@ def list_gpus(conn: LibvirtConnection) -> list[HostGpu]:
             except (MachineError, libvirt.libvirtError) as exc:
                 log.debug("Nazwa karty %s: %r", parent, exc)
         gpus.append(HostGpu(stable, dev, vendor, product, driver))
-    return sorted(gpus, key=lambda g: g.device)
+        ranks[dev] = (parent not in main, dev)
+    return sorted(gpus, key=lambda g: ranks[g.device])
 
 
 def qemu_binary(conn: LibvirtConnection) -> str:
@@ -254,6 +263,43 @@ def without_opengl(xml: str) -> str:
     if spice is not None:
         _plain_spice(spice)
     return ET.tostring(root, encoding="unicode")
+
+
+def with_render_node(xml: str, old: str, new: str) -> str:
+    """XML maszyny, w którym rysowanie na karcie `old` przechodzi na kartę `new`."""
+    register_namespaces(xml)
+    root = ET.fromstring(xml)
+    for gl in root.findall("./devices/graphics/gl"):
+        if gl.get("rendernode") == old:
+            gl.set("rendernode", new)
+    return ET.tostring(root, encoding="unicode")
+
+
+def refresh_render_node(conn: LibvirtConnection, uuid: str) -> str:
+    """Wpisuje maszynie z 3D aktualną kartę komputera, gdy zapisanej już nie ma.
+
+    Zwraca nową ścieżkę albo "", gdy nic nie zmieniono. Wołane przed startem maszyny.
+    DLACZEGO: stała ścieżka karty (/dev/dri/by-path/pci-0000:0c:00.0-render) zawiera adres
+    PCI, a ten przesuwa się po dołożeniu albo wyjęciu innej karty (29.12.2026: 0c -> 0d po
+    włożeniu GTX 950). Wtedy żadna maszyna z 3D nie startowała.
+    """
+    libvirt = connection._load_libvirt()
+    dom = lookup(conn, uuid)
+    # SECURE: zapisujemy całą konfigurację, więc nie może zgubić np. hasła ekranu.
+    flags = (getattr(libvirt, "VIR_DOMAIN_XML_INACTIVE", 2)
+             | getattr(libvirt, "VIR_DOMAIN_XML_SECURE", 1))
+    xml = call("Konfiguracja maszyny", lambda: dom.XMLDesc(flags))
+    old = render_node_of(xml)
+    if not old or Path(old).exists():
+        return ""
+    gpus = list_gpus(conn)
+    if not gpus:
+        log.warning("Karty %s już nie ma, a innej do rysowania 3D nie znaleziono", old)
+        return ""       # libvirt zgłosi błąd startu, nie wyłączamy 3D po cichu
+    new = gpus[0].render_node
+    call("Zapis konfiguracji maszyny", lambda: conn.raw.defineXML(with_render_node(xml, old, new)))
+    log.info("Karta do 3D w maszynie %s: %s zamiast nieistniejącej %s", uuid, new, old)
+    return new
 
 
 def set_opengl(conn: LibvirtConnection, uuid: str, enabled: bool, render_node: str = "") -> None:

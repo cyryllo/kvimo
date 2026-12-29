@@ -131,3 +131,14 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       przepiąć; po przepięciu i „Sprawdź ponownie” pojawia się „Przygotuj kartę…”.
 - [ ] Desktop z RX 570 (amdgpu na obu kartach): przygotowanie bierze też dźwięk HDMI
       (`1002:aaf0`), Radeon 780M zostaje przy amdgpu.
+- [x] Desktop z GTX 950 (pulpit na Radeonie 780M), 29.12.2026: przygotowanie w Kvimo i restart;
+      Windows 11 ze sterownikiem NVIDIA 582.78 widzi kartę (`nvidia-smi`, 2048 MiB), obraz
+      zostaje w oknie Kvimo bez kabla. Debian: cztery starty i wyłączenia, karta za każdym
+      razem wraca do `vfio-pci`.
+- [ ] Windows 11 z kartą: program 3D w oknie Kvimo (obciążenie karty i płynność).
+- [ ] Windows 11 z kartą: dopasowanie rozdzielczości do okna nie działa. Agent SPICE
+      (`desktop_layout.cpp`, `consistent_displays`) nie zmienia rozdzielczości, gdy obok QXL jest
+      inna karta. Obejście: rozdzielczość ustawiona w Windows. Do sprawdzenia: karta virtio
+      zamiast QXL.
+- [x] Maszyna z 3D po dołożeniu karty (adres karty pulpitu przesunął się z 0c na 0d): start
+      wpisuje jej aktualną kartę. Sprawdzone 29.12.2026 na `kvimo-test-gpu`.
