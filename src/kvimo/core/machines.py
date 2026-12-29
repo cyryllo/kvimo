@@ -488,7 +488,7 @@ def _host_cards(conn: LibvirtConnection, xml: str) -> tuple[str, ...]:
     from kvimo.core import hardware, passthrough
     # DLACZEGO tylko funkcja .0: karta z dźwiękiem HDMI to dwa adresy (01:00.0 i 01:00.1),
     # a użytkownik oddaje jedną kartę. Nazwę ma funkcja główna.
-    main = [a for a in passthrough.pci_hostdevs(xml) if a.endswith(".0")]
+    main = [a for a in passthrough.card_addresses(xml) if a.endswith(".0")]
     names = hardware.gpu_names(conn, main) if main else {}
     return tuple(names.get(a, a) for a in main)
 

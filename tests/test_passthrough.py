@@ -13,6 +13,7 @@ from kvimo.core import machines, passthrough
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import MachineError, MachineProblem
 from kvimo.hw import probe, vfio
+from tests.test_hardware import add_device, make_root
 from tests.test_vfio import laptop
 
 LAPTOP_GPU = "0000:01:00.0"
@@ -63,6 +64,40 @@ def test_not_ready_checks_host_driver(tmp_path: Path) -> None:
     ready = laptop(tmp_path / "gotowa", nvidia_driver="vfio-pci")
     assert passthrough.not_ready(xml, ready) == []
     assert passthrough.not_ready("<domain><devices/></domain>", root) == []
+
+
+NVME = "0000:05:00.0"
+NVME_XML = ("<hostdev mode='subsystem' type='pci' managed='yes'><source><address domain='0' "
+            "bus='5' slot='0' function='0'/></source></hostdev>")
+
+
+def test_other_pci_devices_are_not_cards(tmp_path: Path) -> None:
+    """Dysk NVMe oddany poza Kvimo: nie blokuje startu i nie znika razem z kartą."""
+    root = laptop(tmp_path, nvidia_driver="vfio-pci")
+    add_device(root, NVME, 0x010802, driver="nvme", group=9)
+    xml = passthrough.with_card(f"<domain><devices>{NVME_XML}</devices></domain>", (LAPTOP_GPU,))
+    assert passthrough.card_addresses(xml, root) == [LAPTOP_GPU]
+    assert passthrough.not_ready(xml, root) == []
+    left = passthrough.without_card(xml, tuple(passthrough.card_addresses(xml, root)))
+    assert passthrough.pci_hostdevs(left) == [NVME]
+
+
+def test_card_added_by_hand_is_recognised(tmp_path: Path) -> None:
+    root = laptop(tmp_path)
+    xml = passthrough.with_card("<domain><devices/></domain>", (LAPTOP_GPU,))
+    tree = ET.fromstring(xml)
+    hostdev = tree.find("./devices/hostdev")
+    hostdev.remove(hostdev.find("alias"))
+    assert passthrough.not_ready(ET.tostring(tree, encoding="unicode"), root) == [LAPTOP_GPU]
+
+
+def test_marked_card_that_moved_still_blocks_start(tmp_path: Path) -> None:
+    """Karta wyjęta, a pod jej adresem jest dysk komputera: start musi zostać zatrzymany."""
+    root = laptop(tmp_path)
+    add_device(root, NVME, 0x010802, driver="nvme", group=9)
+    for address in (NVME, "0000:09:00.0"):                    # inne urządzenie, brak urządzenia
+        xml = passthrough.with_card("<domain><devices/></domain>", (address,))
+        assert passthrough.not_ready(xml, root) == [address]
 
 
 # --- prawdziwy libvirt, sterownik testowy -----------------------------------------
@@ -160,6 +195,15 @@ def test_candidate_card_on_laptop_tree(tmp_path: Path) -> None:
     assert card is not None and card.gpu.address == LAPTOP_GPU
 
 
+def test_monitor_on_second_card(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    add_device(root, "0000:0c:00.0", 0x030000, driver="amdgpu", group=21, boot_vga=True, monitor=True)
+    add_device(root, "0000:03:00.0", 0x030000, driver="amdgpu", group=3, monitor=True)
+    assert passthrough.candidate_card(root) is None
+    assert passthrough.monitor_blocked(root) == "0000:03:00.0"
+    assert passthrough.monitor_blocked(laptop(tmp_path / "l")) == ""
+
+
 def test_page_states(app, tmp_path: Path) -> None:  # noqa: ANN001
     from kvimo.ui.passthrough_page import PassthroughPage
     page = PassthroughPage()
@@ -186,6 +230,10 @@ def test_page_states(app, tmp_path: Path) -> None:  # noqa: ANN001
 
     page.set_view(passthrough.PassthroughView(None, "", (), False))  # brak karty
     assert "nie ma karty" in page.status.text()
+
+    page.set_view(passthrough.PassthroughView(None, "", (), False, "RX 570"))   # monitor blokuje
+    assert "RX 570" in page.status.text() and "Przepnij monitor" in page.note.text()
+    assert shown() == ["Otwórz „Mój komputer”…"]
 
 
 def test_page_buttons_call_core(app, conn: LibvirtConnection, vm: str, tmp_path: Path,  # noqa: ANN001

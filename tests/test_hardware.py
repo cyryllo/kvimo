@@ -115,6 +115,19 @@ def test_two_gpus_dedicated_goes_to_machine(tmp_path: Path) -> None:
     assert cap(rep, "sriov").reason == "intel_unsupported"
 
 
+def test_second_gpu_with_monitor_explains_the_cable(app, tmp_path: Path) -> None:  # noqa: ANN001
+    from kvimo.ui.hardware_dialog import describe
+    root = make_root(tmp_path)
+    add_device(root, "0000:0c:00.0", 0x030000, group=21, boot_vga=True, monitor=True)
+    add_device(root, "0000:03:00.0", 0x030000, group=3, monitor=True)
+    rep = report_for(root)
+    item = cap(rep, "passthrough")
+    assert (item.state, item.reason, rep.passthrough_gpu) == (Verdict.NEEDS_CHANGE, "monitor", "")
+    assert [i.reason for i in chk(rep, "gpu")] == ["monitor", "host"]
+    assert "odłącz" in describe(item, {})[1]
+    assert "przepnij monitor" in describe(chk(rep, "gpu")[0], {})[1]
+
+
 def test_laptop_gpu_with_its_pcie_port(tmp_path: Path) -> None:
     # MSI GL75: GTX 1650 Mobile w grupie IOMMU tylko ze swoim portem PCIe (pcieport).
     root = make_root(tmp_path, cpu="GenuineIntel", flags="vmx")

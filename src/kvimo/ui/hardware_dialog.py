@@ -73,6 +73,8 @@ def describe(item: Item, names: dict[str, str]) -> tuple[str, str]:
         return title, {
             "iommu": _tr("Karta {gpu} mogłaby trafić do maszyny, ale najpierw trzeba "
                          "włączyć IOMMU.").format(gpu=gpu),
+            "monitor": _tr("Karta {gpu} może trafić do maszyny, ale najpierw odłącz od niej "
+                           "monitor.").format(gpu=gpu),
             "group": _tr("Karta {gpu} dzieli grupę IOMMU z innymi urządzeniami, więc nie da "
                          "się jej bezpiecznie oddać maszynie.").format(gpu=gpu),
             "single": _tr("Ten komputer ma jedną kartę ({gpu}). Po oddaniu jej maszynie host "
@@ -105,6 +107,9 @@ def describe(item: Item, names: dict[str, str]) -> tuple[str, str]:
     if key == "gpu":
         return _tr("Karta: {gpu}").format(gpu=gpu), {
             "host": _tr("Wyświetla pulpit hosta. Zostaje przy hoście."),
+            "monitor": _tr("Ma podłączony monitor, więc może wyświetlać pulpit. Żeby oddać ją "
+                           "maszynie, przepnij monitor do drugiej karty i sprawdź ponownie. "
+                           "Po przygotowaniu karty i restarcie możesz podłączyć go z powrotem."),
             "free": _tr("Nie wyświetla pulpitu i ma osobną grupę IOMMU: nadaje się do oddania "
                         "maszynie."),
             "shared": _tr("Dzieli grupę IOMMU z: {members}. Razem z kartą trzeba by oddać "

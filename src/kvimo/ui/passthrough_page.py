@@ -78,6 +78,12 @@ class PassthroughPage(QWidget):
                 self.b_hardware.show()
             self.b_unassign.show()
             self.b_unassign.setEnabled(not running)
+        elif card is None and view.monitor_card:
+            self.status.setText(_tr("Do karty {gpu} jest podłączony monitor.").format(
+                gpu=view.monitor_card))
+            notes.append(_tr("Może wyświetlać pulpit, więc Kvimo jej nie odda. Przepnij monitor do "
+                             "drugiej karty, a potem przygotuj tę w „Mój komputer”."))
+            self.b_hardware.show()
         elif card is None:
             self.status.setText(_tr("Na tym komputerze nie ma karty, którą można oddać maszynie."))
             notes.append(_tr("Potrzebna jest druga karta graficzna, która nie wyświetla pulpitu "

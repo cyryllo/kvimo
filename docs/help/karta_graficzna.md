@@ -9,6 +9,8 @@ A machine can get a whole graphics card for itself, e.g. for Windows games or fo
 - The second card has **its own IOMMU group** (its HDMI audio and PCIe port may be in it too).
 - IOMMU is on (VT-d on Intel, AMD-Vi on AMD, in BIOS/UEFI).
 - System: Debian or Ubuntu (initramfs-tools).
+- **No monitor is plugged into** the card you give away while you prepare it. Connect the cable
+  after preparing it and restarting: it will then show the machine.
 
 The **“My computer”** window (icon at the top right) checks all of this.
 

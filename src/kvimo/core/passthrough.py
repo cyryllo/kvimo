@@ -3,6 +3,8 @@
 CO:
 - assign()/unassign(): dopisuje albo usuwa kartę (wszystkie funkcje jej gniazda PCI)
   w zapisanej konfiguracji wyłączonej maszyny jako <hostdev type='pci' managed='yes'>.
+- card_addresses(): które z oddanych urządzeń PCI to karty graficzne. Dysku albo karty
+  sieciowej oddanych poza Kvimo (np. w virt-managerze) program nie zabiera ani nie blokuje.
 - not_ready(): które oddane karty nie są teraz przy vfio-pci. machines.start() pyta o to
   przed każdym startem.
 
@@ -42,6 +44,11 @@ log = logging.getLogger(__name__)
 _ADDRESS = re.compile(r"^([0-9a-f]{4}):([0-9a-f]{2}):([0-9a-f]{2})\.([0-7])$")
 
 
+# Znacznik kart oddanych przez Kvimo: <alias name='ua-…'/>. libvirt zachowuje takie własne
+# nazwy urządzeń (formatdomain.html: przedrostek "ua-", znaki [a-zA-Z0-9_-], bez powtórzeń).
+ALIAS_PREFIX = "ua-kvimo-gpu-"
+
+
 def _parts(address: str) -> tuple[int, int, int, int]:
     match = _ADDRESS.match(address.lower())
     if not match:
@@ -61,7 +68,7 @@ def _address_of(hostdev: ET.Element) -> str | None:
 
 
 def pci_hostdevs(xml: str) -> list[str]:
-    """Adresy urządzeń PCI komputera oddanych maszynie (z jej XML)."""
+    """Adresy wszystkich urządzeń PCI komputera oddanych maszynie (z jej XML)."""
     found = []
     for hostdev in ET.fromstring(xml).findall("./devices/hostdev[@type='pci']"):
         address = _address_of(hostdev)
@@ -70,12 +77,46 @@ def pci_hostdevs(xml: str) -> list[str]:
     return found
 
 
+def _slot(address: str) -> str:
+    return address.rsplit(".", 1)[0]
+
+
+def _display_slots(root: Path) -> set[str]:
+    """Gniazda PCI komputera, w których jest teraz karta graficzna."""
+    return {gpu.slot for gpu in probe.list_gpu_devices(root)}
+
+
+def card_addresses(xml: str, root: Path = ROOT) -> list[str]:
+    """Adresy PCI kart graficznych oddanych maszynie (z funkcjami, np. dźwiękiem HDMI).
+
+    CO: urządzenia ze znacznikiem Kvimo oraz te, które w komputerze są kartą graficzną
+    (karta oddana ręcznie, np. przez virsh).
+    DLACZEGO znacznik: sam adres nie wystarcza. Po wyjęciu karty nie ma jej w /sys, a po
+    dołożeniu innej adresy mogą się przesunąć i wskazywać np. dysk komputera. Takie
+    urządzenie ma zostać zatrzymane przed startem i dać się zabrać w Kvimo.
+    """
+    marked, others = [], []
+    for hostdev in ET.fromstring(xml).findall("./devices/hostdev[@type='pci']"):
+        address = _address_of(hostdev)
+        if not address:
+            continue
+        alias = hostdev.find("alias")
+        name = alias.get("name", "") if alias is not None else ""
+        (marked if name.startswith(ALIAS_PREFIX) else others).append(address)
+    if others:
+        slots = _display_slots(root)
+        others = [a for a in others if _slot(a) in slots]
+    return marked + others
+
+
 def hostdev_element(address: str) -> ET.Element:
     domain, bus, slot, function = _parts(address)
     hostdev = ET.Element("hostdev", mode="subsystem", type="pci", managed="yes")
     source = ET.SubElement(hostdev, "source")
     ET.SubElement(source, "address", domain=f"0x{domain:04x}", bus=f"0x{bus:02x}",
                   slot=f"0x{slot:02x}", function=f"0x{function:x}")
+    ET.SubElement(hostdev, "alias",
+                  name=f"{ALIAS_PREFIX}{domain:04x}-{bus:02x}-{slot:02x}-{function:x}")
     return hostdev
 
 
@@ -113,8 +154,8 @@ def _inactive_xml(dom: object) -> str:
 
 
 def assigned(conn: LibvirtConnection, uuid: str) -> list[str]:
-    """Adresy PCI oddane maszynie w jej zapisanej konfiguracji."""
-    return pci_hostdevs(_inactive_xml(lookup(conn, uuid)))
+    """Adresy PCI kart graficznych oddanych maszynie w jej zapisanej konfiguracji."""
+    return card_addresses(_inactive_xml(lookup(conn, uuid)))
 
 
 def assign(conn: LibvirtConnection, uuid: str, card: PassthroughCard) -> None:
@@ -145,8 +186,11 @@ def host_driver(address: str, root: Path = ROOT) -> str:
 
 
 def not_ready(xml: str, root: Path = ROOT) -> list[str]:
-    """Oddane maszynie urządzenia PCI, które nie są przy vfio-pci (start by zawisł)."""
-    return [a for a in pci_hostdevs(xml) if host_driver(a, root) != VFIO_DRIVER]
+    """Oddane maszynie karty graficzne, które nie są przy vfio-pci (start by zawisł).
+
+    Innych urządzeń PCI (dysk, karta sieciowa) nie sprawdzamy: libvirt odpina je sam.
+    """
+    return [a for a in card_addresses(xml, root) if host_driver(a, root) != VFIO_DRIVER]
 
 
 # --- przygotowanie karty w systemie (pomocnik administratora przez pkexec) ------------
@@ -221,14 +265,22 @@ class PassthroughView:
     card_name: str                  # np. "NVIDIA TU117M [GeForce GTX 1650 Mobile / Max-Q]"
     assigned: tuple[str, ...]       # adresy PCI oddane tej maszynie
     running: bool                   # maszyna działa (zmiany tylko przy wyłączonej)
+    monitor_card: str = ""          # nazwa karty, której oddanie blokuje tylko podłączony monitor
 
 
 def candidate_card(root: Path = ROOT) -> PassthroughCard | None:
     """Karta, którą można oddać maszynie: nie wyświetla pulpitu i ma osobną grupę IOMMU."""
-    for gpu in probe.list_gpu_devices(root):
-        if report.gpu_role(gpu) == "free":
+    gpus = probe.list_gpu_devices(root)
+    for gpu in gpus:
+        if report.gpu_role(gpu, gpus) == "free":
             return vfio.card_state(gpu, root)
     return None
+
+
+def monitor_blocked(root: Path = ROOT) -> str:
+    """Adres karty, którą dałoby się oddać po odłączeniu od niej monitora (pusty: brak)."""
+    gpus = probe.list_gpu_devices(root)
+    return next((g.address for g in gpus if report.gpu_role(g, gpus) == "monitor"), "")
 
 
 def view(conn: LibvirtConnection, uuid: str) -> PassthroughView:
@@ -236,9 +288,11 @@ def view(conn: LibvirtConnection, uuid: str) -> PassthroughView:
     from kvimo.core import hardware   # tu: hardware importuje sporo modułów core
 
     card = candidate_card()
-    name = ""
-    if card is not None:
-        name = hardware.gpu_names(conn, [card.gpu.address]).get(card.gpu.address, card.gpu.address)
+    blocked = "" if card is not None else monitor_blocked()
+    address = card.gpu.address if card is not None else blocked
+    name = hardware.gpu_names(conn, [address]).get(address, address) if address else ""
     dom = lookup(conn, uuid)
-    return PassthroughView(card, name, tuple(pci_hostdevs(_inactive_xml(dom))),
-                           domain_state(dom) is not MachineState.SHUTOFF)
+    return PassthroughView(card, name if card is not None else "",
+                           tuple(card_addresses(_inactive_xml(dom))),
+                           domain_state(dom) is not MachineState.SHUTOFF,
+                           name if blocked else "")

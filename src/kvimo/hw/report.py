@@ -11,6 +11,7 @@ Tu jest cała logika decyzji, więc da się ją przetestować bez okna.
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
 from enum import Enum, auto
 
@@ -55,9 +56,18 @@ class Report:
     passthrough_gpu: str = ""
 
 
-def gpu_role(gpu: GpuDevice) -> str:
+def gpu_role(gpu: GpuDevice, gpus: Sequence[GpuDevice] = ()) -> str:
     """Rola karty: "host" (pokazuje pulpit), "free" (wolna, w osobnej grupie),
-    "shared" (wolna, ale dzieli grupę IOMMU), "unknown" (bez IOMMU nie wiadomo)."""
+    "shared" (wolna, ale dzieli grupę IOMMU), "unknown" (bez IOMMU nie wiadomo),
+    "monitor" (dodatkowa karta w osobnej grupie, której oddanie blokuje tylko monitor).
+
+    `gpus`: wszystkie karty komputera; bez nich roli "monitor" nie da się rozpoznać.
+    DLACZEGO monitor blokuje: z /sys nie widać, czy pulpit używa tego wyjścia. Po oddaniu
+    karty ekran by zgasł, więc użytkownik najpierw sam przepina kabel do drugiej karty.
+    """
+    if gpu.displays and not gpu.boot_vga and gpu.isolated and any(
+            g.boot_vga for g in gpus if g.address != gpu.address):
+        return "monitor"
     if gpu.displays or gpu.boot_vga:
         return "host"
     if gpu.iommu_group is None:
@@ -93,9 +103,9 @@ def build_report(cpu: CpuInfo, kvm: KvmState, iommu: IommuInfo, gpus: list[GpuDe
         checks.append(Item("iommu", Status.TO_ENABLE, reason))
 
     for gpu in gpus:
-        role = gpu_role(gpu)
+        role = gpu_role(gpu, gpus)
         status = {"host": Status.OK, "free": Status.OK, "shared": Status.UNAVAILABLE,
-                  "unknown": Status.INFO}[role]
+                  "unknown": Status.INFO, "monitor": Status.TO_ENABLE}[role]
         members = ", ".join(m.address for m in gpu.blocking_members)
         checks.append(Item("gpu", status, role, {"gpu": gpu.address, "members": members}))
 
@@ -122,7 +132,9 @@ def build_report(cpu: CpuInfo, kvm: KvmState, iommu: IommuInfo, gpus: list[GpuDe
                     else Item("linux3d", Verdict.NO, opengl_problem))
 
     passthrough_gpu = ""
-    free = [g for g in gpus if gpu_role(g) != "host"]
+    roles = {g.address: gpu_role(g, gpus) for g in gpus}
+    free = [g for g in gpus if roles[g.address] not in ("host", "monitor")]
+    blocked = [g for g in gpus if roles[g.address] == "monitor"]
     if not virt_ok:
         caps.append(Item("passthrough", *no_virt))
     elif not gpus:
@@ -138,6 +150,9 @@ def build_report(cpu: CpuInfo, kvm: KvmState, iommu: IommuInfo, gpus: list[GpuDe
             caps.append(Item("passthrough", Verdict.YES, "", {"gpu": best.address}))
         else:
             caps.append(Item("passthrough", Verdict.NO, "group", {"gpu": best.address}))
+    elif blocked:
+        caps.append(Item("passthrough", Verdict.NEEDS_CHANGE, "monitor",
+                         {"gpu": blocked[0].address}))
     else:
         # Jedyna karta (albo wszystkie z monitorem): host straci obraz na czas pracy maszyny.
         caps.append(Item("passthrough", Verdict.ADVANCED, "single", {"gpu": gpus[0].address}))

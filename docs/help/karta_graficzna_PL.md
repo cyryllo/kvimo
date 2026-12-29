@@ -9,6 +9,8 @@ obliczeń (CUDA, modele językowe). Komputer jej wtedy nie używa.
 - Druga karta ma **osobną grupę IOMMU** (może w niej być jej dźwięk HDMI i port PCIe).
 - IOMMU jest włączone (VT-d u Intela, AMD-Vi u AMD w BIOS/UEFI).
 - System: Debian albo Ubuntu (initramfs-tools).
+- Do oddawanej karty **nie jest podłączony monitor** w chwili przygotowania. Kabel podłącz
+  do niej dopiero po przygotowaniu i restarcie: wtedy pokaże obraz maszyny.
 
 Wszystko to sprawdza okno **„Mój komputer”** (ikona po prawej u góry).
 

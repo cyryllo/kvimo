@@ -2623,28 +2623,28 @@ Without the agent, change the name and the SSH server keys in every new machine 
   <context>
     <name>hardware</name>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="130" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="135" />
       <source>Akceleracja 3D dla Linuksa (OpenGL)</source>
       <translation>3D acceleration for Linux (OpenGL)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="112" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="117" />
       <source>Bez IOMMU nie da się sprawdzić, czy nadaje się do oddania maszynie.</source>
       <translation>Without IOMMU it is not possible to check whether it can be given to a machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="227" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="232" />
       <source>Co możesz zrobić na tym komputerze</source>
       <translation>What you can do on this computer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="178" />
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="187" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="183" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="192" />
       <source>Co potrafi mój komputer</source>
       <translation>What my computer can do</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="210" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="215" />
       <source>Cofnij przygotowanie karty…</source>
       <translation>Undo card preparation…</translation>
     </message>
@@ -2664,22 +2664,22 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Applies only to integrated Intel graphics.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="93" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="95" />
       <source>Działa w komputerze, ale maszyny nie mają dostępu do /dev/kvm (plik ma złą grupę albo prawa), więc żadna nie wystartuje.</source>
       <translation>It works on the computer, but machines have no access to /dev/kvm (the file has the wrong group or permissions), so none of them will start.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="131" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="136" />
       <source>Działa: karta dzielona z hostem.</source>
       <translation>Works: graphics card shared with the host.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="110" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="115" />
       <source>Dzieli grupę IOMMU z: {members}. Razem z kartą trzeba by oddać maszynie te urządzenia.</source>
       <translation>Shares its IOMMU group with: {members}. These devices would have to be given to the machine together with the card.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="117" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="122" />
       <source>Gotowa: komputer już jej nie używa, można ją oddać maszynie (Ustawienia maszyny → Karta graficzna).</source>
       <translation>Ready: your computer no longer uses it, you can give it to a machine (Machine settings → Graphics card).</translation>
     </message>
@@ -2689,12 +2689,12 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Information</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="101" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="103" />
       <source>Jądro działa bez IOMMU. Włącz IOMMU (AMD-Vi) w ustawieniach BIOS/UEFI.</source>
       <translation>The kernel runs without IOMMU. Enable IOMMU (AMD-Vi) in the BIOS/UEFI settings.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="102" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="104" />
       <source>Jądro działa bez IOMMU. Włącz VT-d w ustawieniach BIOS/UEFI; jeśli to nie wystarczy, potrzebny jest parametr jądra intel_iommu=on.</source>
       <translation>The kernel runs without IOMMU. Enable VT-d in the BIOS/UEFI settings; if that is not enough, the kernel parameter intel_iommu=on is needed.</translation>
     </message>
@@ -2709,7 +2709,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Graphics card shared with the host, OpenGL mode.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="76" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="78" />
       <source>Karta {gpu} dzieli grupę IOMMU z innymi urządzeniami, więc nie da się jej bezpiecznie oddać maszynie.</source>
       <translation>The {gpu} card shares its IOMMU group with other devices, so it cannot be safely given to a machine.</translation>
     </message>
@@ -2719,17 +2719,22 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>The {gpu} card could be given to a machine, but IOMMU has to be enabled first.</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="76" />
+      <source>Karta {gpu} może trafić do maszyny, ale najpierw odłącz od niej monitor.</source>
+      <translation>The card {gpu} can go to a machine, but first unplug the monitor from it.</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="71" />
       <source>Karta {gpu} może trafić do maszyny. Host zostaje na karcie, która wyświetla pulpit.</source>
       <translation>The {gpu} card can be given to a machine. The host stays on the card that shows the desktop.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="106" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="108" />
       <source>Karta: {gpu}</source>
       <translation>Card: {gpu}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="120" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="125" />
       <source>Komputer jeszcze jej używa. Kliknij „Przygotuj kartę…”, żeby ją zwolnić dla maszyn (potrzebny restart komputera).</source>
       <translation>Your computer still uses it. Click “Prepare card…” to free it for machines (a restart is needed).</translation>
     </message>
@@ -2739,24 +2744,29 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Linux with 3D acceleration</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="110" />
+      <source>Ma podłączony monitor, więc może wyświetlać pulpit. Żeby oddać ją maszynie, przepnij monitor do drugiej karty i sprawdź ponownie. Po przygotowaniu karty i restarcie możesz podłączyć go z powrotem.</source>
+      <translation>A monitor is plugged into it, so it may be showing the desktop. To give it to a machine, move the monitor to the other card and check again. After the card is prepared and the computer restarted, you can plug it back in.</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="33" />
       <source>NIE</source>
       <translation>NO</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="44" />
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="81" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="83" />
       <source>Najpierw trzeba naprawić dostęp maszyn do KVM.</source>
       <translation>Machine access to KVM has to be repaired first.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="43" />
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="80" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="82" />
       <source>Najpierw trzeba włączyć wirtualizację w procesorze.</source>
       <translation>Virtualization in the processor has to be enabled first.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="198" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="203" />
       <source>Napraw dostęp do KVM…</source>
       <translation>Repair access to KVM…</translation>
     </message>
@@ -2766,7 +2776,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Could not check.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="108" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="113" />
       <source>Nie wyświetla pulpitu i ma osobną grupę IOMMU: nadaje się do oddania maszynie.</source>
       <translation>Does not show the desktop and has its own IOMMU group: suitable for giving to a machine.</translation>
     </message>
@@ -2776,7 +2786,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>No graphics card that can render for machines was found.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="82" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="84" />
       <source>Nie znaleziono karty graficznej.</source>
       <translation>No graphics card was found.</translation>
     </message>
@@ -2786,42 +2796,42 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Not available</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="85" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="87" />
       <source>Podział karty Intel (SR-IOV)</source>
       <translation>Intel graphics splitting (SR-IOV)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="89" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="91" />
       <source>Procesor jej nie zgłasza. Włącz w ustawieniach BIOS/UEFI opcję SVM (AMD) albo VT-x (Intel).</source>
       <translation>The processor does not report it. Enable SVM (AMD) or VT-x (Intel) in the BIOS/UEFI settings.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="91" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="93" />
       <source>Procesor ją ma, ale /dev/kvm jest niedostępne. Sprawdź, czy moduł kvm jest załadowany.</source>
       <translation>The processor has it, but /dev/kvm is not available. Check whether the kvm module is loaded.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="280" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="285" />
       <source>Procesor: {cpu}</source>
       <translation>Processor: {cpu}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="188" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="193" />
       <source>Program sprawdza sprzęt i system. Niczego nie zmienia.</source>
       <translation>The program checks the hardware and the system. It changes nothing.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="279" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="284" />
       <source>Program sprawdził sprzęt i system. Niczego nie zmienił.</source>
       <translation>The program checked the hardware and the system. It changed nothing.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="115" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="120" />
       <source>Przygotowanie karty {gpu} dla maszyny</source>
       <translation>Preparing the card {gpu} for a machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="205" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="210" />
       <source>Przygotuj kartę…</source>
       <translation>Prepare card…</translation>
     </message>
@@ -2831,17 +2841,17 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>QEMU has no OpenGL module. On Debian, install the qemu-system-modules-opengl package.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="262" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="267" />
       <source>Sprawdzam komputer…</source>
       <translation>Checking the computer…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="228" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="233" />
       <source>Sprawdzenia</source>
       <translation>Checks</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="193" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="198" />
       <source>Sprawdź ponownie</source>
       <translation>Check again</translation>
     </message>
@@ -2856,17 +2866,17 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>This Intel card or its driver does not support it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="126" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="131" />
       <source>Ta karta nie ma wyjścia na monitor: obraz maszyny zostaje w oknie Kvimo, a karta liczy w tle (np. CUDA, 3D).</source>
       <translation>This card has no monitor output: the machine picture stays in the Kvimo window and the card works in the background (e.g. CUDA, 3D).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="122" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="127" />
       <source>Taki sam identyfikator ma też: {members}. Kvimo nie może zwolnić tylko tej jednej karty.</source>
       <translation>The same ID is also used by: {members}. Kvimo cannot free just this one card.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="78" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="80" />
       <source>Ten komputer ma jedną kartę ({gpu}). Po oddaniu jej maszynie host straci obraz na czas pracy maszyny.</source>
       <translation>This computer has one graphics card ({gpu}). After giving it to a machine, the host loses its display while the machine runs.</translation>
     </message>
@@ -2886,32 +2896,32 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Windows with its own graphics card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="87" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="89" />
       <source>Wirtualizacja w procesorze</source>
       <translation>Virtualization in the processor</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="107" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="109" />
       <source>Wyświetla pulpit hosta. Zostaje przy hoście.</source>
       <translation>Shows the host desktop. Stays with the host.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="88" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="90" />
       <source>Włączona w BIOS-ie, KVM działa.</source>
       <translation>Enabled in the BIOS, KVM works.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="98" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="100" />
       <source>Włączone, grup urządzeń: {groups}.</source>
       <translation>Enabled, device groups: {groups}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="119" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="124" />
       <source>Zmiany zapisane. Uruchom komputer ponownie, żeby zaczęły działać.</source>
       <translation>Changes saved. Restart the computer for them to take effect.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="278" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="283" />
       <source>procesor nieznany</source>
       <translation>unknown processor</translation>
     </message>
@@ -3559,12 +3569,17 @@ Without the agent, change the name and the SSH server keys in every new machine 
   <context>
     <name>passthrough</name>
     <message>
-      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="87" />
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="82" />
+      <source>Do karty {gpu} jest podłączony monitor.</source>
+      <translation>A monitor is plugged into the card {gpu}.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="93" />
       <source>Karta {gpu} jest gotowa dla maszyn.</source>
       <translation>The card {gpu} is ready for machines.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="91" />
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="97" />
       <source>Karta {gpu} nie jest jeszcze przygotowana.</source>
       <translation>The card {gpu} is not prepared yet.</translation>
     </message>
@@ -3574,7 +3589,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Your computer has not released this card yet, so the machine will not start. Prepare the card in “My computer” or remove it from this machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="92" />
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="98" />
       <source>Komputer wciąż jej używa. Przygotuj ją w „Mój komputer” i uruchom komputer ponownie.</source>
       <translation>Your computer is still using it. Prepare it in “My computer” and restart the computer.</translation>
     </message>
@@ -3584,7 +3599,12 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>A machine can get a whole graphics card for itself, e.g. for games or computing. Your computer does not use the card then.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="82" />
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="84" />
+      <source>Może wyświetlać pulpit, więc Kvimo jej nie odda. Przepnij monitor do drugiej karty, a potem przygotuj tę w „Mój komputer”.</source>
+      <translation>It may be showing the desktop, so Kvimo will not give it away. Move the monitor to the other card, then prepare this one in “My computer”.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="88" />
       <source>Na tym komputerze nie ma karty, którą można oddać maszynie.</source>
       <translation>This computer has no card that can be given to a machine.</translation>
     </message>
@@ -3599,7 +3619,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Open “My computer”…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="83" />
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="89" />
       <source>Potrzebna jest druga karta graficzna, która nie wyświetla pulpitu i ma osobną grupę IOMMU. Szczegóły są w „Mój komputer”.</source>
       <translation>You need a second graphics card that does not show the desktop and has its own IOMMU group. Details are in “My computer”.</translation>
     </message>
@@ -3609,7 +3629,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>Checking the graphics card…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="96" />
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="102" />
       <source>Ta karta nie ma wyjścia na monitor: obraz maszyny zostaje w oknie Kvimo, a karta liczy w tle (np. CUDA, 3D).</source>
       <translation>This card has no monitor output: the machine picture stays in the Kvimo window and the card works in the background (e.g. CUDA, 3D).</translation>
     </message>
@@ -3619,7 +3639,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>This machine has the card {gpu}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="100" />
+      <location filename="../../../src/kvimo/ui/passthrough_page.py" line="106" />
       <source>Wyłącz maszynę, żeby to zmienić.</source>
       <translation>Shut down the machine to change this.</translation>
     </message>

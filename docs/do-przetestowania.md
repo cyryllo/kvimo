@@ -127,5 +127,7 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       Sprawdzone 29.12.2026 na laptopie (GTX 1650): przygotowanie, oddanie, `nvidia-smi`
       w maszynie (P0, 4096 MiB), zabranie i cofnięcie; po cofnięciu plik modułów równy
       oryginałowi, karta przy nvidia. Kopie w osobnych katalogach z datą.
+- [ ] Desktop: z monitorem w RX 570 „Mój komputer” i strona „Karta graficzna” każą go
+      przepiąć; po przepięciu i „Sprawdź ponownie” pojawia się „Przygotuj kartę…”.
 - [ ] Desktop z RX 570 (amdgpu na obu kartach): przygotowanie bierze też dźwięk HDMI
       (`1002:aaf0`), Radeon 780M zostaje przy amdgpu.
