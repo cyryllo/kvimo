@@ -13,7 +13,7 @@ from PyQt6.QtCore import QCoreApplication
 
 from kvimo.core import gpu, hardware, passthrough
 from kvimo.core.machines import MachineDetails, MachineError, MachineProblem
-from kvimo.ui.dialogs import show_error
+from kvimo.ui.dialogs import ConfirmDialog, InfoDialog, show_error
 
 log = logging.getLogger(__name__)
 
@@ -78,6 +78,34 @@ class GraphicsMixin:
         self.run_task(lambda: gpu.raise_video_memory(conn, uuid),
                       lambda _r: self._load_details(uuid),
                       lambda exc: show_error(self, exc, _tr("Nie udało się zmienić pamięci obrazu")))
+
+    def _change_windows_video(self, virtio: bool) -> None:
+        """Strona Ekran: karta virtio albo QXL dla Windows, po pytaniu z instrukcją."""
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        if virtio:
+            dialog = InfoDialog(self, _tr("Karta ekranu virtio"), _tr(
+                "Najpierw przygotuj Windows, potem zmień kartę:\n\n"
+                "1. Uruchom maszynę z płytą virtio-win w napędzie.\n"
+                "2. Otwórz w Windows PowerShell jako administrator i wklej polecenia z przycisku "
+                "„Pokaż polecenia”. Instalują sterownik i usługę, która zmienia rozdzielczość.\n"
+                "3. Wyłącz maszynę i wróć tutaj, żeby zmienić kartę.\n\n"
+                "Przy pierwszym starcie z nową kartą Windows może nie pokazać obrazu. Poczekaj "
+                "minutę, wyłącz maszynę i uruchom ją jeszcze raz. Do karty QXL można wrócić "
+                "w tym samym miejscu."), gpu.WINDOWS_VIRTIO_VIDEO_STEPS, _tr("Pokaż polecenia"),
+                confirm=_tr("Windows gotowy, zmień kartę"))
+        else:
+            dialog = ConfirmDialog(self, _tr("Powrót do karty QXL"), _tr(
+                "Maszyna dostanie z powrotem zwykłą kartę ekranu QXL. Jeśli ma też własną kartę "
+                "graficzną, Windows nie będzie dopasowywać rozdzielczości do okna."),
+                _tr("Wróć do QXL"))
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+        uuid = info.uuid
+        self.run_task(lambda: gpu.set_windows_video(conn, uuid, virtio),
+                      lambda _r: self._load_details(uuid),
+                      lambda exc: show_error(self, exc, _tr("Nie udało się zmienić karty ekranu")))
 
     def open_hardware(self) -> None:
         """Okno "Co potrafi mój komputer". Sprawdzenie w tle; samo czyta, niczego nie zmienia."""

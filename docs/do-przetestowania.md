@@ -143,9 +143,10 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.
-      W Kvimo jeszcze tego nie ma.
-- [ ] BŁĄD w Kvimo: Windows używa najwyżej 2 rdzeni. Szablon nie ma `<topology>`, więc 4 vCPU to
-      4 gniazda, a Windows 11 obsługuje 2. Z `sockets=1 cores=4` widzi 4 rdzenie. Uwaga przy
-      poprawce: zmiana liczby rdzeni (`set_resources`) musi zmieniać też topologię.
+      Zmiana karty w Kvimo: Ustawienia → Ekran → „Zmień kartę ekranu na virtio…”; polecenia
+      z tego okna i zmiana sprawdzone na Windows 11 (klient testowy, 1500x900 i 1920x1080).
+- [ ] To samo w zwykłym oknie ekranu Kvimo: rozdzielczość idzie za rozmiarem okna.
+- [x] Windows używał najwyżej 2 rdzeni (każdy rdzeń był osobnym procesorem). Start naprawia układ,
+      zmiana liczby rdzeni zmienia go razem z nią. Sprawdzone 29.12.2026: Windows 11 widzi 4, potem 6.
 - [x] Maszyna z 3D po dołożeniu karty (adres karty pulpitu przesunął się z 0c na 0d): start
       wpisuje jej aktualną kartę. Sprawdzone 29.12.2026 na `kvimo-test-gpu`.

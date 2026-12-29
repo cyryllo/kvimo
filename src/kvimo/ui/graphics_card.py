@@ -14,7 +14,7 @@ from PyQt6.QtWidgets import (
     QButtonGroup, QDialog, QGridLayout, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
 )
 
-from kvimo.core.gpu import QXL_VGAMEM_KIB, HostSupport
+from kvimo.core.gpu import QXL_VGAMEM_KIB, HostSupport, needs_virtio_video
 from kvimo.core.machines import MachineDetails, MachineState
 from kvimo.ui import icons, theme
 from kvimo.ui.machine_list import repolish
@@ -48,6 +48,7 @@ class GraphicsCard(QWidget):
 
     change_requested = pyqtSignal()
     video_memory_requested = pyqtSignal()   # zwiększ pamięć obrazu karty QXL
+    video_model_requested = pyqtSignal(bool)   # Windows: True karta virtio, False QXL
 
     def __init__(self) -> None:
         super().__init__()
@@ -74,8 +75,15 @@ class GraphicsCard(QWidget):
         self.more_memory.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
         self.more_memory.clicked.connect(self.video_memory_requested)
         self.more_memory.hide()
+        self._to_virtio = True
+        self.video_model = QPushButton(icons.icon("monitor"), "")
+        self.video_model.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        self.video_model.clicked.connect(
+            lambda: self.video_model_requested.emit(self._to_virtio))
+        self.video_model.hide()
         buttons = QHBoxLayout()
         buttons.addWidget(self.change)
+        buttons.addWidget(self.video_model)
         buttons.addWidget(self.more_memory)
         buttons.addStretch(1)
         col.addLayout(buttons)
@@ -124,11 +132,24 @@ class GraphicsCard(QWidget):
                                  "pamięć obrazu do 64 MB."))
         self.more_memory.setVisible(small)
         self.more_memory.setEnabled(off)
+        # Windows z oddaną kartą: z QXL obraz nie dopasowuje się do okna (core/gpu.py).
+        self._to_virtio = needs_virtio_video(details)
+        back = details.is_windows and details.video_model == "virtio" and not details.accel3d
+        if self._to_virtio:
+            notes.append(_tr("Maszyna ma własną kartę graficzną, więc z obecną kartą ekranu (QXL) "
+                             "Windows nie dopasuje rozdzielczości do okna. Pomaga zmiana karty "
+                             "ekranu na virtio."))
+            self.video_model.setText(_tr("Zmień kartę ekranu na virtio…"))
+        elif back:
+            notes.append(_tr("Karta ekranu: virtio."))
+            self.video_model.setText(_tr("Wróć do karty QXL…"))
+        self.video_model.setVisible(self._to_virtio or back)
+        self.video_model.setEnabled(off)
         # Windows bez 3D nie ma czego zmieniać; z 3D (np. włączone ręcznie) może je wyłączyć.
         can_change = details.accel3d or not details.is_windows
         self.change.setVisible(can_change)
         self.change.setEnabled(off)
-        if (can_change or small) and not off:
+        if (can_change or small or self._to_virtio or back) and not off:
             notes.append(_tr("Wyłącz maszynę, żeby zmienić ustawienia ekranu."))
         self.note.setText("\n".join(notes))
 

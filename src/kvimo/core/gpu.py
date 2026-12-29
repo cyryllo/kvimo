@@ -38,7 +38,7 @@ from pathlib import Path
 from kvimo.core import connection
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import (
-    MachineError, MachineProblem, MachineState, call, has_accel3d, lookup, register_namespaces,
+    MachineDetails, MachineError, MachineProblem, MachineState, call, has_accel3d, lookup, register_namespaces,
     require_state,
 )
 from kvimo.hw import probe
@@ -347,6 +347,58 @@ def with_more_video_memory(xml: str) -> str:
         if not (current and current.isdigit() and int(current) >= value):
             model.set(attr, str(value))
     return ET.tostring(root, encoding="unicode")
+
+
+def needs_virtio_video(details: MachineDetails) -> bool:
+    """Czy Windows nie dopasuje obrazu do okna: karta QXL obok oddanej prawdziwej karty.
+
+    DLACZEGO: agent SPICE w Windows (desktop_layout.cpp, consistent_displays) nie zmienia
+    rozdzielczości, gdy widzi QXL razem z inną kartą. Z kartą virtio robi to usługa
+    vgpusrv z płyty virtio-win (sprawdzone 29.12.2026: Windows 11 z GTX 950).
+    """
+    return details.is_windows and bool(details.host_cards) and details.video_model == "qxl"
+
+
+def with_windows_video(xml: str, virtio: bool) -> str:
+    """XML maszyny z Windows z wirtualną kartą virtio albo QXL (z pamięcią 64 MB)."""
+    register_namespaces(xml)
+    root = ET.fromstring(xml)
+    model = _primary_video(root)
+    if model is None or model.get("type") not in ("qxl", "virtio"):
+        raise MachineError(MachineProblem.NOT_SUPPORTED, "Maszyna nie ma karty QXL ani virtio")
+    for attr in _LEGACY_VIDEO_ATTRS:
+        model.attrib.pop(attr, None)
+    model.set("type", "virtio" if virtio else "qxl")
+    if not virtio:
+        for old in model.findall("acceleration"):    # tylko dla karty virtio
+            model.remove(old)
+        model.attrib.update(ram=str(QXL_RAM_KIB), vram=str(QXL_VRAM_KIB), vgamem=str(QXL_VGAMEM_KIB))
+    return ET.tostring(root, encoding="unicode")
+
+
+def set_windows_video(conn: LibvirtConnection, uuid: str, virtio: bool) -> None:
+    """Zmienia wirtualną kartę maszyny z Windows. Tylko przy wyłączonej maszynie."""
+    libvirt = connection._load_libvirt()
+    dom = lookup(conn, uuid)
+    require_state(dom, {MachineState.SHUTOFF}, "Zmiana karty ekranu")
+    xml = call("Konfiguracja maszyny", lambda: dom.XMLDesc(
+        getattr(libvirt, "VIR_DOMAIN_XML_INACTIVE", 2) | getattr(libvirt, "VIR_DOMAIN_XML_SECURE", 1)))
+    new_xml = with_windows_video(xml, virtio)
+    call("Zapis konfiguracji maszyny", lambda: conn.raw.defineXML(new_xml))
+    log.info("Karta ekranu w %s: %s", uuid, "virtio" if virtio else "qxl")
+
+
+# Polecenia dla Windows (PowerShell jako administrator): sterownik karty virtio i usługa
+# zmieniająca rozdzielczość, z płyty virtio-win. Usługa musi leżeć na dysku, nie na płycie.
+WINDOWS_VIRTIO_VIDEO_STEPS = r"""$cd = (Get-Volume | Where-Object FileSystemLabel -like 'virtio-win*' | Select-Object -First 1).DriveLetter
+$sys = if ([Environment]::OSVersion.Version.Build -ge 22000) { 'w11' } else { 'w10' }
+$src = "${cd}:\viogpudo\$sys\amd64"
+$dst = "$env:ProgramFiles\Virtio-Win\VioGpu"
+pnputil /add-driver "$src\viogpudo.inf" /install
+New-Item -ItemType Directory -Force $dst | Out-Null
+Copy-Item "$src\vgpusrv.exe", "$src\viogpuap.exe" $dst
+& "$dst\vgpusrv.exe" -i
+"""
 
 
 def raise_video_memory(conn: LibvirtConnection, uuid: str) -> None:

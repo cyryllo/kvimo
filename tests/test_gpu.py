@@ -346,3 +346,64 @@ def test_graphics_card_offers_more_video_memory(app) -> None:  # noqa: ANN001
     assert "16 MB" in card.note.text()
     card.set_state(replace(win, vgamem_kib=65536), gpu.HostSupport((CARD_OK,), True))
     assert not card.more_memory.isVisibleTo(card)
+
+
+# --- karta ekranu virtio dla Windows z oddaną kartą -------------------------------------
+
+def test_windows_video_there_and_back() -> None:
+    virtio = gpu.with_windows_video(QXL_DEFAULT, True)
+    model = ET.fromstring(virtio).find("./devices/video/model")
+    assert model.attrib == {"type": "virtio", "heads": "1", "primary": "yes"}
+    back = machines.parse_domain_xml(gpu.with_windows_video(virtio, False))
+    assert (back.video_model, back.vgamem_kib) == ("qxl", gpu.QXL_VGAMEM_KIB)
+    with pytest.raises(machines.MachineError):
+        gpu.with_windows_video("<domain><devices><video><model type='vga'/></video></devices></domain>", True)
+
+
+def test_windows_steps_have_plain_paths() -> None:
+    steps = gpu.WINDOWS_VIRTIO_VIDEO_STEPS
+    assert "\\\\" not in steps and "\\viogpudo\\$sys\\amd64" in steps and "vgpusrv.exe" in steps
+
+
+def test_graphics_card_offers_virtio_only_with_own_card(app) -> None:  # noqa: ANN001
+    from dataclasses import replace
+    from kvimo.ui.graphics_card import GraphicsCard
+
+    card, asked = GraphicsCard(), []
+    card.video_model_requested.connect(asked.append)
+    ok = gpu.HostSupport((CARD_OK,), True)
+    win = replace(_details(MachineState.SHUTOFF, False, windows=True), video_model="qxl",
+                  vgamem_kib=65536)
+    card.set_state(win, ok)                                    # bez własnej karty QXL wystarcza
+    assert not card.video_model.isVisibleTo(card)
+    card.set_state(replace(win, host_cards=("GTX 950",)), ok)
+    assert card.video_model.isVisibleTo(card) and "nie dopasuje" in card.note.text()
+    card.video_model.click()
+    card.set_state(replace(win, video_model="virtio", vgamem_kib=None), ok)
+    assert "QXL" in card.video_model.text()
+    card.video_model.click()
+    assert asked == [True, False]
+    card.set_state(_details(MachineState.SHUTOFF, False), ok)  # Linux
+    assert not card.video_model.isVisibleTo(card)
+
+
+def test_window_changes_windows_video(app, conn: LibvirtConnection,  # noqa: ANN001
+                                      monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvimo.ui.dialogs import InfoDialog
+    from kvimo.ui.main_window import MainWindow
+
+    dom = conn.raw.defineXML(QXL_DEFAULT.replace("type='kvm'", "type='test'").replace(
+        "<name>w</name>", "<name>kvimo-test-ekran</name><memory>65536</memory><os><type>hvm</type></os>"))
+    try:
+        w = MainWindow(autoconnect=False)
+        w._connection = conn
+        w.details.info = machines.get_machine(conn, dom.UUIDString())
+        monkeypatch.setattr(w, "run_task", lambda fn, done=None, err=None: fn())
+        monkeypatch.setattr(InfoDialog, "exec", lambda self: InfoDialog.DialogCode.Rejected)
+        w.details.graphics_card.video_model_requested.emit(True)
+        assert "qxl" in dom.XMLDesc(2)                         # anulowane: bez zmian
+        monkeypatch.setattr(InfoDialog, "exec", lambda self: InfoDialog.DialogCode.Accepted)
+        w.details.graphics_card.video_model_requested.emit(True)
+        assert machines.parse_domain_xml(dom.XMLDesc(2)).video_model == "virtio"
+    finally:
+        dom.undefine()

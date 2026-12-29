@@ -340,6 +340,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self.details.guest_channels_requested.connect(self._enable_guest_channels)
         self.details.graphics_card.change_requested.connect(self._on_graphics_change)
         self.details.graphics_card.video_memory_requested.connect(self._raise_video_memory)
+        self.details.graphics_card.video_model_requested.connect(self._change_windows_video)
         self.details.usb_toggled.connect(self._on_usb_toggled)
         self.details.usb_rule_changed.connect(self._on_usb_rule_changed)
         self.details.share_add_requested.connect(self._add_share)

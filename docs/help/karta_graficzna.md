@@ -23,6 +23,17 @@ The **“My computer”** window (icon at the top right) checks all of this.
 3. Machine settings → **Graphics card** → **“Give the card to this machine”** (machine shut down).
 4. Start the machine and install the normal card driver in it (NVIDIA, AMD).
 
+## Windows in the Kvimo window
+
+Without a cable from the card to a monitor, the machine picture stays in the Kvimo window.
+
+- **The resolution does not fit the window:** machine settings → Screen → “Change the display card
+  to virtio…”. The window shows what to install in Windows first.
+- **A program does not use the card:** in Windows open Settings → System → Display → Graphics, add
+  the program and choose “High performance”. Without this, Edge for example draws without the card.
+- **Games and 3D animation in the window are not smooth.** For games, connect a monitor to the
+  card you gave away.
+
 ## Laptops
 
 An NVIDIA card in a laptop usually **has no monitor output**. The machine uses it for computing
