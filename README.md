@@ -110,6 +110,9 @@ the password, makes a backup and can undo everything. After restarting the compu
 you give the card away in the machine's settings. Tested with NVIDIA cards and
 Debian and Windows 11 in the machine. Step by step: [graphics card for a machine](docs/help/karta_graficzna.md).
 
+For a smoother picture of Windows, choose “Open over RDP” in the machine's menu. Kvimo finds
+the machine's address and opens KRDC or Remmina (Windows Pro and an account with a password needed).
+
 ### New machine wizard
 
 Linux, Windows 10 and Windows 11. Kvimo suggests resources that fit your
@@ -221,7 +224,7 @@ Updates arrive with regular system updates. Other programs: https://deb.cyryllo.
 The package is also in the [releases on GitHub](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.8.1_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.8.2_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo shows up in the applications menu (System category). On the first start

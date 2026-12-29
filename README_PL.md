@@ -107,6 +107,9 @@ o hasło, robi kopię zapasową i umie wszystko cofnąć. Po ponownym uruchomien
 komputera kartę oddaje się w ustawieniach maszyny. Sprawdzone na kartach NVIDIA
 z Debianem i Windows 11 w maszynie. Krok po kroku: [karta graficzna dla maszyny](docs/help/karta_graficzna_PL.md).
 
+Płynniejszy obraz Windows daje „Otwórz przez RDP” w menu maszyny. Kvimo znajduje adres
+maszyny i otwiera KRDC albo Remminę (potrzebny Windows Pro i konto z hasłem).
+
 ### Kreator nowej maszyny
 
 Linux, Windows 10 i Windows 11. Program sam proponuje zasoby dopasowane do
@@ -213,7 +216,7 @@ Kolejne wersje przychodzą ze zwykłą aktualizacją systemu. Pozostałe program
 Gotowa paczka jest też w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.8.1_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.8.2_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu
