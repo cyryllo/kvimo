@@ -199,3 +199,13 @@ def undo_prepare() -> str:
     folder = _backup_folder(hostsetup.run_change(undo_change()))
     log.info("Cofnięto przygotowanie karty, kopia: %s", folder)
     return folder
+
+
+def manual_commands(card: PassthroughCard) -> str:
+    """Te same zmiany jako polecenia do terminala (gdy pomocnika nie ma, np. Kvimo z kodu)."""
+    conf = vfio.config_text(card).replace("'", "'\\''")
+    return (f"sudo cp -a /{vfio.INITRAMFS_MODULES} /{vfio.INITRAMFS_MODULES}.kvimo-$(date +%Y%m%d-%H%M%S)\n"
+            f"printf '%s' '{conf}' | sudo tee /{vfio.CONFIG_PATH}\n"
+            f"grep -q '^{vfio.VFIO_MODULE}' /{vfio.INITRAMFS_MODULES} || "
+            f"echo '{vfio.initramfs_line().strip()}' | sudo tee -a /{vfio.INITRAMFS_MODULES}\n"
+            "sudo update-initramfs -u\n")

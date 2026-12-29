@@ -15,8 +15,10 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 
 from kvimo.hw.probe import CpuInfo, GpuDevice, IommuInfo, KvmState
+from kvimo.hw.vfio import CardState, PassthroughCard
 
 VENDOR_INTEL = 0x8086
+PCI_CLASS_3D = 0x0302    # "3D controller": karta bez wyjść na monitor (np. w laptopach)
 
 
 class Verdict(Enum):
@@ -143,3 +145,23 @@ def build_report(cpu: CpuInfo, kvm: KvmState, iommu: IommuInfo, gpus: list[GpuDe
     caps.append(Item("sriov", Verdict.YES, "", sriov_item.params) if sriov
                 else Item("sriov", Verdict.NO, sriov_item.reason))
     return Report(tuple(caps), tuple(checks), passthrough_gpu)
+
+
+def prepare_item(card: PassthroughCard) -> Item:
+    """Punkt "Przygotowanie karty" (etap 4B): czy komputer już oddał kartę vfio-pci.
+
+    reason: "ready" (gotowa), "restart" (zapisane, czeka na restart), "todo" (do
+    przygotowania), "conflict" (ten sam identyfikator ma inne urządzenie).
+    params["outputs"] = "no" dla karty bez wyjść na monitor: maszyna nie pokaże z niej obrazu.
+    """
+    params = {"gpu": card.gpu.address,
+              "outputs": "no" if card.functions and card.functions[0].pci_class >> 8 == PCI_CLASS_3D
+              else "yes"}
+    if card.state is CardState.READY:
+        return Item("prepare", Status.OK, "ready", params)
+    if card.state is CardState.NEEDS_RESTART:
+        return Item("prepare", Status.TO_ENABLE, "restart", params)
+    if card.state is CardState.CONFLICT:
+        return Item("prepare", Status.UNAVAILABLE, "conflict",
+                    {**params, "members": ", ".join(card.conflicts)})
+    return Item("prepare", Status.TO_ENABLE, "todo", params)

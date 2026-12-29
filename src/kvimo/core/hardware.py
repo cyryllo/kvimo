@@ -7,6 +7,7 @@ niczego w systemie nie zmienia.
 
 from __future__ import annotations
 
+import dataclasses
 import logging
 import os
 import pwd
@@ -17,7 +18,7 @@ from dataclasses import dataclass
 from kvimo.core import gpu
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import MachineError, call
-from kvimo.hw import probe, report
+from kvimo.hw import probe, report, vfio
 
 log = logging.getLogger(__name__)
 
@@ -30,6 +31,9 @@ class HardwareState:
     gpus: tuple[probe.GpuDevice, ...]
     names: dict[str, str]           # adres PCI karty -> nazwa, np. "AMD Phoenix1"
     report: report.Report
+    # Etap 4B: karta, którą można oddać maszynie, i stan jej przygotowania (None: brak).
+    card: vfio.PassthroughCard | None = None
+    kvimo_config: bool = False      # istnieje /etc/modprobe.d/kvimo-vfio.conf (da się cofnąć)
 
 
 def nodedev_name(address: str) -> str:
@@ -104,5 +108,12 @@ def check(conn: LibvirtConnection) -> HardwareState:
     log.info("Sprawdzenie komputera: %s, KVM %s, IOMMU %s (%d grup), karty %s",
              cpu.model or "procesor nieznany", kvm.name, iommu.enabled, iommu.groups,
              [g.address for g in gpus])
+    card = None
+    best = next((g for g in gpus if g.address == result.passthrough_gpu), None)
+    if best is not None:
+        card = vfio.card_state(best)
+        result = dataclasses.replace(result, checks=result.checks + (report.prepare_item(card),))
+        log.info("Karta do oddania %s: %s, identyfikatory %s", best.address, card.state.name,
+                 ",".join(card.ids))
     return HardwareState(cpu, kvm, iommu, tuple(gpus), gpu_names(conn, [g.address for g in gpus]),
-                         result)
+                         result, card, bool(vfio.configured_ids()))

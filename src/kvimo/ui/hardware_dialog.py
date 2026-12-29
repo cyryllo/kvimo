@@ -14,6 +14,7 @@ from PyQt6.QtWidgets import (
 )
 
 from kvimo.hw.probe import KvmState
+from kvimo.hw.vfio import CardState
 from kvimo.hw.report import Item, Status, Verdict
 from kvimo.ui import icons, theme
 from kvimo.ui.machine_list import repolish
@@ -110,6 +111,21 @@ def describe(item: Item, names: dict[str, str]) -> tuple[str, str]:
                           "maszynie te urządzenia.").format(members=item.params.get("members", "")),
             "unknown": _tr("Bez IOMMU nie da się sprawdzić, czy nadaje się do oddania maszynie."),
         }.get(reason, "")
+    if key == "prepare":
+        title = _tr("Przygotowanie karty {gpu} dla maszyny").format(gpu=gpu)
+        text = {
+            "ready": _tr("Gotowa: komputer już jej nie używa, można ją oddać maszynie "
+                         "(Ustawienia maszyny → Karta graficzna)."),
+            "restart": _tr("Zmiany zapisane. Uruchom komputer ponownie, żeby zaczęły działać."),
+            "todo": _tr("Komputer jeszcze jej używa. Kliknij „Przygotuj kartę…”, żeby ją zwolnić "
+                        "dla maszyn (potrzebny restart komputera)."),
+            "conflict": _tr("Taki sam identyfikator ma też: {members}. Kvimo nie może zwolnić "
+                            "tylko tej jednej karty.").format(members=item.params.get("members", "")),
+        }.get(reason, "")
+        if item.params.get("outputs") == "no":
+            text += " " + _tr("Ta karta nie ma wyjścia na monitor: obraz maszyny zostaje w oknie "
+                              "Kvimo, a karta liczy w tle (np. CUDA, 3D).")
+        return title, text
     if key == "opengl":
         return (_tr("Akceleracja 3D dla Linuksa (OpenGL)"),
                 _tr("Działa: karta dzielona z hostem.") if item.state is Status.OK
@@ -152,6 +168,8 @@ class HardwareDialog(QDialog):
 
     refresh_requested = pyqtSignal()
     repair_requested = pyqtSignal()   # przycisk "Napraw dostęp do KVM…"
+    prepare_requested = pyqtSignal(object)   # "Przygotuj kartę…" (vfio.PassthroughCard)
+    undo_requested = pyqtSignal()            # "Cofnij przygotowanie karty…"
 
     def __init__(self, parent: QWidget | None) -> None:
         super().__init__(parent)
@@ -182,7 +200,19 @@ class HardwareDialog(QDialog):
         self.b_repair.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
         self.b_repair.clicked.connect(self.repair_requested)
         self.b_repair.hide()
+        self._card = None
+        self.b_prepare = QPushButton(icons.icon("settings", on_accent=True),
+                                     _tr("Przygotuj kartę…"))
+        self.b_prepare.setProperty("primary", True)
+        self.b_prepare.setIconSize(QSize(theme.METRICS.icon_size, theme.METRICS.icon_size))
+        self.b_prepare.clicked.connect(lambda: self.prepare_requested.emit(self._card))
+        self.b_prepare.hide()
+        self.b_undo = QPushButton(_tr("Cofnij przygotowanie karty…"))
+        self.b_undo.clicked.connect(self.undo_requested)
+        self.b_undo.hide()
         head.addWidget(self.b_repair, 0, Qt.AlignmentFlag.AlignTop)
+        head.addWidget(self.b_prepare, 0, Qt.AlignmentFlag.AlignTop)
+        head.addWidget(self.b_undo, 0, Qt.AlignmentFlag.AlignTop)
         head.addWidget(self.b_refresh, 0, Qt.AlignmentFlag.AlignTop)
         col.addLayout(head)
 
@@ -239,6 +269,12 @@ class HardwareDialog(QDialog):
         """Pokazuje wynik core.hardware.check (HardwareState)."""
         self._clear()
         self.b_repair.setVisible(state.kvm is KvmState.DENIED)
+        # Etap 4B: przygotowanie tylko z włączonym IOMMU; cofanie tylko pliku Kvimo.
+        card = getattr(state, "card", None)
+        self._card = card
+        self.b_prepare.setVisible(card is not None and state.iommu.enabled
+                                  and card.state is CardState.NOT_PREPARED)
+        self.b_undo.setVisible(bool(getattr(state, "kvimo_config", False)))
         cpu = state.cpu.model or _tr("procesor nieznany")
         self.subtitle.setText(_tr("Program sprawdził sprzęt i system. Niczego nie zmienił.")
                               + "\n" + _tr("Procesor: {cpu}").format(cpu=cpu))

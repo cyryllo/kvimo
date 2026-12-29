@@ -14,13 +14,14 @@ from collections.abc import Callable
 from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QWidget
 
-from kvimo.core import hardware, hostsetup
+from kvimo.core import hardware, hostsetup, passthrough
 from kvimo.core.connection import ConnectionProblem, LibvirtConnection
 from kvimo.core.hostsetup import GroupState
 from kvimo.core.machines import MachineError
 from kvimo.hw.probe import KvmState
+from kvimo.hw.report import PCI_CLASS_3D
 from kvimo.ui import icons
-from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
+from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, InfoDialog, show_error
 
 log = logging.getLogger(__name__)
 
@@ -247,6 +248,71 @@ class SetupMixin:
 
         self.run_task(work, done, lambda exc: self._setup_error(
             exc, _tr("Nie udało się przywrócić praw do /dev/kvm")))
+
+    # --- etap 4B: przygotowanie karty dla maszyn (pomocnik przez polkit) ----------------
+
+    def _prepare_card(self, parent: QWidget, card: object, then: Callable[[], None]) -> None:
+        """Pyta o zgodę z pełnym podglądem zmian, potem przygotowuje kartę przez pkexec."""
+        if card is None:
+            return
+        name = card.gpu.address
+        title = _tr("Przygotowanie karty dla maszyn")
+        body = _tr(
+            "Komputer przestanie używać karty {gpu}, żeby mogła trafić do maszyny. Programy, które "
+            "z niej korzystają (gry, CUDA, Ollama), przejdą na drugą kartę albo na procesor.\n\n"
+            "Karta będzie cały czas włączona, więc laptop zużyje więcej prądu z baterii.\n\n"
+            "Kvimo zmieni dwa pliki w /etc (najpierw kopia zapasowa w /var/lib/kvimo/kopie) "
+            "i przebuduje obraz startowy systemu. Potem trzeba uruchomić komputer ponownie. "
+            "Wszystko da się cofnąć przyciskiem „Cofnij przygotowanie karty…”.").format(gpu=name)
+        if card.functions and card.functions[0].pci_class >> 8 == PCI_CLASS_3D:
+            body += "\n\n" + _tr("Ta karta nie ma wyjścia na monitor: obraz maszyny zostanie "
+                                  "w oknie Kvimo, a karta będzie liczyć w tle.")
+        if not passthrough.helper_available():
+            InfoDialog(parent, title, body + "\n\n" + _tr(
+                "Pomocnik Kvimo nie jest zainstalowany (Kvimo uruchomione z kodu?). Możesz "
+                "wpisać te polecenia w terminalu sam, a potem uruchomić komputer ponownie."),
+                passthrough.manual_commands(card), _tr("Pokaż polecenia")).exec()
+            return
+        dialog = InfoDialog(parent, title, body, passthrough.prepare_preview(card),
+                            _tr("Pokaż zmiany w systemie"), confirm=_tr("Przygotuj kartę"))
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+
+        def done(folder: str) -> None:
+            then()
+            InfoDialog(self, _tr("Uruchom komputer ponownie"), _tr(
+                "Karta jest przygotowana. Po ponownym uruchomieniu komputera będzie można ją "
+                "oddać maszynie w jej ustawieniach (Karta graficzna).\n\nKopia zapasowa: "
+                "{folder}").format(folder=folder or "/var/lib/kvimo/kopie")).exec()
+
+        self.run_task(lambda: passthrough.prepare(card), done, lambda exc: self._setup_error(
+            exc, _tr("Nie udało się przygotować karty")))
+
+    def _undo_card(self, parent: QWidget, then: Callable[[], None]) -> None:
+        """Cofa przygotowanie karty (usuwa plik Kvimo i linię w initramfs) po zgodzie."""
+        title = _tr("Cofnięcie przygotowania karty")
+        if not passthrough.helper_available():
+            ErrorDialog(parent, title, _tr(
+                "Pomocnik Kvimo nie jest zainstalowany. Usuń plik /etc/modprobe.d/kvimo-vfio.conf "
+                "i linię „vfio_pci  # Kvimo” z /etc/initramfs-tools/modules, potem wpisz "
+                "sudo update-initramfs -u i uruchom komputer ponownie.")).exec()
+            return
+        dialog = ConfirmDialog(parent, title, _tr(
+            "Komputer znowu będzie używać karty po ponownym uruchomieniu. Maszyny, którym ją "
+            "oddano, nie wystartują, dopóki nie zabierzesz im karty w ustawieniach.\n\n"
+            "Polecenie, które zostanie wykonane:\n{command}").format(
+                command=passthrough.undo_change().preview()), _tr("Cofnij przygotowanie"))
+        if dialog.exec() != dialog.DialogCode.Accepted:
+            return
+
+        def done(_folder: str) -> None:
+            then()
+            InfoDialog(self, _tr("Uruchom komputer ponownie"), _tr(
+                "Przygotowanie cofnięte. Po ponownym uruchomieniu komputera karta wróci do "
+                "swojego sterownika.")).exec()
+
+        self.run_task(passthrough.undo_prepare, done, lambda exc: self._setup_error(
+            exc, _tr("Nie udało się cofnąć przygotowania karty")))
 
     def _setup_error(self, exc: Exception, title: str) -> None:
         if isinstance(exc, hostsetup.SetupError) and exc.cancelled:

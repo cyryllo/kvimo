@@ -287,3 +287,81 @@ def test_machine_account_from_libvirt(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(hardware.os, "getgrouplist", lambda _name, gid: [gid])
     assert account("<baselabel type='kvm'>+64055:+64055</baselabel>") == QEMU
     assert account("") is None and account("<baselabel type='kvm'>qemu:qemu</baselabel>") is None
+
+
+# --- etap 4B: przygotowanie karty w oknie "Mój komputer" -----------------------------
+
+def _laptop_state(tmp_path: Path, driver: str, *, config: bool = False):  # noqa: ANN202
+    from dataclasses import replace
+
+    from kvimo.core.hardware import HardwareState
+    from kvimo.hw import report, vfio
+    from tests.test_vfio import laptop
+    root = laptop(tmp_path, nvidia_driver=driver)
+    rep = report_for(root)
+    gpu = next(g for g in probe.list_gpu_devices(root) if g.address == rep.passthrough_gpu)
+    card = vfio.card_state(gpu, root)
+    rep = replace(rep, checks=rep.checks + (report.prepare_item(card),))
+    names = {"0000:01:00.0": "NVIDIA GTX 1650 Mobile"}
+    return HardwareState(probe.cpu_info(root), probe.KvmState.OK, probe.iommu_info(root),
+                         tuple(probe.list_gpu_devices(root)), names, rep, card, config)
+
+
+@pytest.mark.parametrize(("driver", "reason", "status"), [
+    ("nvidia", "todo", Status.TO_ENABLE),
+    ("vfio-pci", "ready", Status.OK),
+])
+def test_prepare_item_in_report(tmp_path: Path, driver: str, reason: str, status: Status) -> None:
+    from kvimo.ui.hardware_dialog import describe
+    state = _laptop_state(tmp_path, driver)
+    item = chk(state.report, "prepare")[0]
+    assert (item.state, item.reason, item.params["outputs"]) == (status, reason, "no")
+    title, text = describe(item, state.names)
+    assert "GTX 1650" in title and "wyjścia na monitor" in text
+
+
+def test_prepare_item_restart_and_conflict() -> None:
+    from kvimo.hw import report, vfio
+    gpu = probe.GpuDevice("0000:01:00.0", NVIDIA, 0x1F99, "nvidia", False, False, 2, (), 0)
+    func = vfio.SlotFunction("0000:01:00.0", NVIDIA, 0x1F99, 0x030000, "nvidia")
+    restart = report.prepare_item(vfio.PassthroughCard(gpu, (func,), vfio.CardState.NEEDS_RESTART))
+    assert (restart.reason, restart.params["outputs"]) == ("restart", "yes")
+    conflict = report.prepare_item(vfio.PassthroughCard(gpu, (func,), vfio.CardState.CONFLICT,
+                                                        ("0000:02:00.0",)))
+    assert (conflict.state, conflict.params["members"]) == (Status.UNAVAILABLE, "0000:02:00.0")
+
+
+def test_dialog_prepare_and_undo_buttons(app, tmp_path: Path) -> None:  # noqa: ANN001
+    from kvimo.ui.hardware_dialog import HardwareDialog
+    dialog = HardwareDialog(None)
+    dialog.set_state(_laptop_state(tmp_path / "a", "nvidia"))
+    assert not dialog.b_prepare.isHidden() and dialog.b_undo.isHidden()
+    asked = []
+    dialog.prepare_requested.connect(asked.append)
+    dialog.b_prepare.click()
+    assert asked and asked[0].gpu.address == "0000:01:00.0"
+    dialog.set_state(_laptop_state(tmp_path / "b", "vfio-pci", config=True))
+    assert dialog.b_prepare.isHidden() and not dialog.b_undo.isHidden()
+
+
+def test_prepare_flow_in_main_window(app, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+    from kvimo.core import passthrough
+    from kvimo.ui.dialogs import InfoDialog
+    from kvimo.ui.main_window import MainWindow
+    w = MainWindow(autoconnect=False)
+    card = _laptop_state(tmp_path, "nvidia").card
+    shown: list[str] = []
+    answers = [1, 0]          # zgoda w pytaniu, potem zamknięcie informacji o restarcie
+
+    def fake_exec(self: InfoDialog) -> int:
+        shown.append(self.windowTitle() + "|" + (self._steps.toPlainText() if self._steps else ""))
+        return answers.pop(0) if answers else 0
+
+    monkeypatch.setattr(InfoDialog, "exec", fake_exec)
+    monkeypatch.setattr(passthrough, "helper_available", lambda: True)
+    monkeypatch.setattr(passthrough, "prepare", lambda c: "/var/lib/kvimo/kopie/x")
+    monkeypatch.setattr(w, "run_task", lambda fn, done=None, err=None: done(fn()))
+    refreshed = []
+    w._prepare_card(w, card, lambda: refreshed.append(1))
+    assert "kvimo-vfio.conf" in shown[0] and "disable_idle_d3=1" in shown[0]   # podgląd zmian
+    assert refreshed == [1] and len(shown) == 2                                 # potem: restart

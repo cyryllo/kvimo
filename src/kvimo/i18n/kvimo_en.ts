@@ -80,9 +80,9 @@
     <message>
       <location filename="../../../src/kvimo/ui/main_window.py" line="451" />
       <location filename="../../../src/kvimo/ui/main_window.py" line="553" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="65" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="74" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="156" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="66" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="75" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="157" />
       <source>Brak połączenia</source>
       <translation>Not connected</translation>
     </message>
@@ -107,12 +107,22 @@
       <translation>Some files are missing or have been changed. Copy the whole exported folder again.</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="304" />
+      <source>Cofnij przygotowanie</source>
+      <translation>Undo preparation</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="293" />
+      <source>Cofnięcie przygotowania karty</source>
+      <translation>Undo card preparation</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/clone.py" line="151" />
       <source>Czekam z nadaniem nazwy komputera i kluczy SSH: w maszynie nie działa qemu-guest-agent. W Debianie i Ubuntu zainstaluj go poleceniem: sudo apt install qemu-guest-agent</source>
       <translation>Waiting to set the hostname and SSH keys: qemu-guest-agent is not running in the machine. On Debian and Ubuntu install it with: sudo apt install qemu-guest-agent</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="150" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="151" />
       <source>Dodaj do grupy</source>
       <translation>Add to group</translation>
     </message>
@@ -123,12 +133,12 @@
       <translation>Add disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="80" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="81" />
       <source>Dodaj konto do grupy w terminalu, a potem wyloguj się i zaloguj ponownie:</source>
       <translation>Add the account to the group in a terminal, then log out and log in again:</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="99" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="100" />
       <source>Dodaj mnie do grupy libvirt…</source>
       <translation>Add me to the libvirt group…</translation>
     </message>
@@ -140,12 +150,12 @@ sudo usermod -aG libvirt $USER</source>
 sudo usermod -aG libvirt $USER</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="157" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="158" />
       <source>Dodano konto do grupy libvirt</source>
       <translation>Account added to the libvirt group</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="144" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="145" />
       <source>Dodać konto do grupy libvirt?</source>
       <translation>Add the account to the libvirt group?</translation>
     </message>
@@ -228,6 +238,15 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>How to prepare the system</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="283" />
+      <source>Karta jest przygotowana. Po ponownym uruchomieniu komputera będzie można ją oddać maszynie w jej ustawieniach (Karta graficzna).
+
+Kopia zapasowa: {folder}</source>
+      <translation>The card is prepared. After you restart the computer, you can give it to a machine in the machine settings (Graphics card).
+
+Backup: {folder}</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/network.py" line="152" />
       <source>Karty {iface} nie obsługuje NetworkManager, więc program nie utworzy mostu.</source>
       <translation>NetworkManager does not manage the {iface} card, so Kvimo will not create a bridge.</translation>
@@ -243,12 +262,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Click "Try again" once the service is running again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="69" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="70" />
       <source>Kliknij „Uruchom Kvimo ponownie” albo wyloguj się i zaloguj ponownie.</source>
       <translation>Click “Restart Kvimo”, or log out and log in again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="159" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="160" />
       <source>Kliknij „Uruchom Kvimo ponownie”. Inne programy zobaczą grupę po ponownym zalogowaniu.</source>
       <translation>Click “Restart Kvimo”. Other programs will see the group after you log in again.</translation>
     </message>
@@ -263,12 +282,36 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Clone…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="66" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="260" />
+      <source>Komputer przestanie używać karty {gpu}, żeby mogła trafić do maszyny. Programy, które z niej korzystają (gry, CUDA, Ollama), przejdą na drugą kartę albo na procesor.
+
+Karta będzie cały czas włączona, więc laptop zużyje więcej prądu z baterii.
+
+Kvimo zmieni dwa pliki w /etc (najpierw kopia zapasowa w /var/lib/kvimo/kopie) i przebuduje obraz startowy systemu. Potem trzeba uruchomić komputer ponownie. Wszystko da się cofnąć przyciskiem „Cofnij przygotowanie karty…”.</source>
+      <translation>Your computer will stop using the card {gpu} so it can go to a machine. Programs that use it (games, CUDA, Ollama) will switch to the other card or to the processor.
+
+The card will stay powered on all the time, so a laptop will use more battery.
+
+Kvimo will change two files in /etc (a backup goes to /var/lib/kvimo/kopie first) and rebuild the system boot image. Then you need to restart the computer. Everything can be undone with “Undo card preparation…”.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="300" />
+      <source>Komputer znowu będzie używać karty po ponownym uruchomieniu. Maszyny, którym ją oddano, nie wystartują, dopóki nie zabierzesz im karty w ustawieniach.
+
+Polecenie, które zostanie wykonane:
+{command}</source>
+      <translation>Your computer will use the card again after a restart. Machines that were given the card will not start until you remove it from them in their settings.
+
+Command that will run:
+{command}</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="67" />
       <source>Konto jest już w grupie libvirt</source>
       <translation>The account is already in the libvirt group</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="76" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="77" />
       <source>Konto „{user}” nie należy do grupy libvirt. Bez niej każde uruchomienie Kvimo pytałoby o hasło administratora.</source>
       <translation>The account “{user}” is not in the libvirt group. Without it, every start of Kvimo would ask for the administrator password.</translation>
     </message>
@@ -278,7 +321,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>On the network the copy has the same computer name as the original. If they will run together, change it in Windows: Settings → System → About → Rename this PC.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="158" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="159" />
       <source>Kopia pliku /etc/group: {path}</source>
       <translation>Copy of /etc/group: {path}</translation>
     </message>
@@ -298,12 +341,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Kvimo runs on Linux with KVM. Here you can only look at the program window.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="78" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="79" />
       <source>Kvimo może dodać konto do grupy (system raz zapyta o hasło). Możesz też zrobić to sam:</source>
       <translation>Kvimo can add the account to the group (the system will ask for the password once). You can also do it yourself:</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="228" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="229" />
       <source>Kvimo może poprosić system o przywrócenie właściwych praw. System zapyta o hasło administratora. Żaden plik z ustawieniami się nie zmieni, więc nie ma czego cofać.
 
 Polecenie, które zostanie wykonane:
@@ -319,7 +362,7 @@ The command that will be run:
       <translation>Kvimo does not work on this system</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="75" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="76" />
       <source>Kvimo potrzebuje dostępu do maszyn</source>
       <translation>Kvimo needs access to virtual machines</translation>
     </message>
@@ -416,12 +459,12 @@ The command that will be run:
       <translation>Machine “{name}” will see the folder {path} and everything in it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="244" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="245" />
       <source>Maszyny nadal nie mają dostępu do KVM</source>
       <translation>Machines still have no access to KVM</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="219" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="220" />
       <source>Maszyny nie mają dostępu do KVM</source>
       <translation>Machines have no access to KVM</translation>
     </message>
@@ -491,6 +534,11 @@ The command that will be run:
       <translation>Cannot create a bridge</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="315" />
+      <source>Nie udało się cofnąć przygotowania karty</source>
+      <translation>Could not undo the card preparation</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="255" />
       <source>Nie udało się dodać dysku</source>
       <translation>Could not add the disk</translation>
@@ -506,7 +554,7 @@ The command that will be run:
       <translation>Could not add the console</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="165" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="166" />
       <source>Nie udało się dodać konta do grupy</source>
       <translation>Could not add the account to the group</translation>
     </message>
@@ -566,7 +614,12 @@ The command that will be run:
       <translation>Could not connect to libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="249" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="289" />
+      <source>Nie udało się przygotować karty</source>
+      <translation>Could not prepare the card</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="250" />
       <source>Nie udało się przywrócić praw do /dev/kvm</source>
       <translation>Could not restore the permissions of /dev/kvm</translation>
     </message>
@@ -593,7 +646,7 @@ The command that will be run:
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/actions.py" line="216" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="190" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="191" />
       <source>Nie udało się uruchomić maszyny</source>
       <translation>Could not start the machine</translation>
     </message>
@@ -604,7 +657,7 @@ The command that will be run:
       <translation>Could not restart the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="180" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="181" />
       <source>Nie udało się uruchomić usługi</source>
       <translation>Could not start the service</translation>
     </message>
@@ -794,7 +847,7 @@ The command that will be run:
       <translation>Open “Disc images”, click “Create machine storage” and import the file again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="221" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="222" />
       <source>Plik /dev/kvm ma złą grupę albo prawa. Mógł je zmienić inny program, na przykład kontener z dostępem do urządzeń komputera.</source>
       <translation>The file /dev/kvm has the wrong group or permissions. Another program may have changed them, for example a container with access to the computer's devices.</translation>
     </message>
@@ -844,11 +897,21 @@ The command that will be run:
       <translation>Show Kvimo</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="274" />
+      <source>Pokaż polecenia</source>
+      <translation>Show commands</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/main_window.py" line="289" />
       <location filename="../../../src/kvimo/ui/main_window.py" line="415" />
       <location filename="../../../src/kvimo/ui/main_window.py" line="484" />
       <source>Pokaż szczegóły</source>
       <translation>Show details</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="277" />
+      <source>Pokaż zmiany w systemie</source>
+      <translation>Show system changes</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/clone.py" line="132" />
@@ -857,6 +920,16 @@ The command that will be run:
       <location filename="../../../src/kvimo/ui/window/transfer.py" line="203" />
       <source>Pokaż, jak to zrobić</source>
       <translation>Show how to do it</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="271" />
+      <source>Pomocnik Kvimo nie jest zainstalowany (Kvimo uruchomione z kodu?). Możesz wpisać te polecenia w terminalu sam, a potem uruchomić komputer ponownie.</source>
+      <translation>The Kvimo helper is not installed (is Kvimo running from source?). You can type these commands in a terminal yourself and then restart the computer.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="295" />
+      <source>Pomocnik Kvimo nie jest zainstalowany. Usuń plik /etc/modprobe.d/kvimo-vfio.conf i linię „vfio_pci  # Kvimo” z /etc/initramfs-tools/modules, potem wpisz sudo update-initramfs -u i uruchom komputer ponownie.</source>
+      <translation>The Kvimo helper is not installed. Delete the file /etc/modprobe.d/kvimo-vfio.conf and the line “vfio_pci  # Kvimo” from /etc/initramfs-tools/modules, then run sudo update-initramfs -u and restart the computer.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/devices.py" line="303" />
@@ -869,7 +942,7 @@ The command that will be run:
       <translation>Enlarge disk {name}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="83" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="84" />
       <source>Połącz mimo to</source>
       <translation>Connect anyway</translation>
     </message>
@@ -885,14 +958,14 @@ The command that will be run:
       <translation>Connected to libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="208" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="209" />
       <source>Prawa do /dev/kvm są teraz w porządku, ale maszyny nadal mogą go nie widzieć. Pomaga ponowne uruchomienie komputera albo samej usługi libvirt (działające maszyny działają dalej, Kvimo na chwilę straci połączenie):
 sudo systemctl restart libvirtd</source>
       <translation>The permissions of /dev/kvm are fine now, but machines may still not see it. Restarting the computer helps, or restarting just the libvirt service (running machines keep running, Kvimo loses its connection for a moment):
 sudo systemctl restart libvirtd</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="145" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="146" />
       <source>Program doda konto „{user}” do grupy libvirt. System zapyta o hasło administratora.
 
 Przed zmianą program zapisze kopię pliku /etc/group w ~/.config/kvimo/kopie/.
@@ -964,6 +1037,21 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>With 3D acceleration this happens when the system in the machine restarts while the screen window is open (a QEMU bug). The system in the machine had already shut down.</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="310" />
+      <source>Przygotowanie cofnięte. Po ponownym uruchomieniu komputera karta wróci do swojego sterownika.</source>
+      <translation>Preparation undone. After you restart the computer, the card will go back to its own driver.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="259" />
+      <source>Przygotowanie karty dla maszyn</source>
+      <translation>Prepare a card for machines</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="277" />
+      <source>Przygotuj kartę</source>
+      <translation>Prepare card</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/snapshots.py" line="67" />
       <source>Przywrócić snapshot „{name}”?</source>
       <translation>Restore snapshot “{name}”?</translation>
@@ -974,7 +1062,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Restore</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="232" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="233" />
       <source>Przywróć prawa</source>
       <translation>Restore permissions</translation>
     </message>
@@ -1015,8 +1103,8 @@ virsh -c qemu:///system net-destroy default</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/main_window.py" line="292" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="91" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="111" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="92" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="112" />
       <source>Spróbuj ponownie</source>
       <translation>Try again</translation>
     </message>
@@ -1026,7 +1114,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>The system now has the name “{name}”, its own identifier and new SSH keys.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="244" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="245" />
       <source>System nie przywrócił praw do /dev/kvm. Uruchom komputer ponownie, a jeśli to nie pomoże, sprawdź reguły udev.</source>
       <translation>The system did not restore the permissions of /dev/kvm. Restart the computer, and if that does not help, check the udev rules.</translation>
     </message>
@@ -1049,10 +1137,15 @@ virsh -c qemu:///system net-destroy default</translation>
       <location filename="../../../src/kvimo/ui/main_window.py" line="478" />
       <location filename="../../../src/kvimo/ui/window/actions.py" line="279" />
       <location filename="../../../src/kvimo/ui/window/devices.py" line="102" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="257" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="323" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="130" />
       <source>Szczegóły techniczne są pod przyciskiem poniżej.</source>
       <translation>Technical details are under the button below.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="268" />
+      <source>Ta karta nie ma wyjścia na monitor: obraz maszyny zostanie w oknie Kvimo, a karta będzie liczyć w tle.</source>
+      <translation>This card has no monitor output: the machine picture stays in the Kvimo window and the card works in the background.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/snapshots.py" line="54" />
@@ -1065,7 +1158,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>This machine has snapshots: restoring an earlier snapshot also brings back the previous disk size.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="67" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="68" />
       <source>Ta sesja została uruchomiona przed dodaniem konta do grupy, więc jeszcze jej nie widzi.</source>
       <translation>This session was started before the account was added to the group, so it does not see it yet.</translation>
     </message>
@@ -1184,9 +1277,15 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Start</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="100" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="101" />
       <source>Uruchom Kvimo ponownie</source>
       <translation>Restart Kvimo</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="283" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="310" />
+      <source>Uruchom komputer ponownie</source>
+      <translation>Restart the computer</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/clone.py" line="167" />
@@ -1194,17 +1293,17 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Restart the machine so that it starts using them.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="175" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="176" />
       <source>Uruchom usługę</source>
       <translation>Start service</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="101" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="102" />
       <source>Uruchom usługę libvirt…</source>
       <translation>Start the libvirt service…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="170" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="171" />
       <source>Uruchomić usługę libvirt?</source>
       <translation>Start the libvirt service?</translation>
     </message>
@@ -1324,7 +1423,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>The libvirt service is not running</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="171" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="172" />
       <source>Usługa libvirt zarządza maszynami. Program uruchomi ją i ustawi, żeby startowała razem z komputerem. System zapyta o hasło administratora.
 
 Polecenie, które zostanie wykonane:
@@ -1381,12 +1480,12 @@ To undo it, if ever needed:
       <translation>Uploading the disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="196" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="197" />
       <source>Wirtualizacja (KVM) nie działa na tym komputerze: nie ma pliku /dev/kvm. Włącz w ustawieniach BIOS/UEFI opcję SVM (AMD) albo VT-x (Intel) i uruchom komputer ponownie.</source>
       <translation>Virtualization (KVM) does not work on this computer: the file /dev/kvm does not exist. Turn on SVM (AMD) or VT-x (Intel) in the BIOS/UEFI settings and restart the computer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="225" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="226" />
       <source>Wpisz w terminalu i spróbuj ponownie:</source>
       <translation>Type this in a terminal and try again:</translation>
     </message>
@@ -2509,255 +2608,295 @@ Without the agent, change the name and the SSH server keys in every new machine 
   <context>
     <name>hardware</name>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="114" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="130" />
       <source>Akceleracja 3D dla Linuksa (OpenGL)</source>
       <translation>3D acceleration for Linux (OpenGL)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="111" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="112" />
       <source>Bez IOMMU nie da się sprawdzić, czy nadaje się do oddania maszynie.</source>
       <translation>Without IOMMU it is not possible to check whether it can be given to a machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="197" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="227" />
       <source>Co możesz zrobić na tym komputerze</source>
       <translation>What you can do on this computer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="160" />
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="169" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="178" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="187" />
       <source>Co potrafi mój komputer</source>
       <translation>What my computer can do</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="31" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="210" />
+      <source>Cofnij przygotowanie karty…</source>
+      <translation>Undo card preparation…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="32" />
       <source>DLA ZAAWANSOWANYCH</source>
       <translation>FOR ADVANCED USERS</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="34" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="35" />
       <source>Do włączenia</source>
       <translation>Needs enabling</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="56" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="57" />
       <source>Dotyczy tylko zintegrowanych kart Intel.</source>
       <translation>Applies only to integrated Intel graphics.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="92" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="93" />
       <source>Działa w komputerze, ale maszyny nie mają dostępu do /dev/kvm (plik ma złą grupę albo prawa), więc żadna nie wystartuje.</source>
       <translation>It works on the computer, but machines have no access to /dev/kvm (the file has the wrong group or permissions), so none of them will start.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="115" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="131" />
       <source>Działa: karta dzielona z hostem.</source>
       <translation>Works: graphics card shared with the host.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="109" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="110" />
       <source>Dzieli grupę IOMMU z: {members}. Razem z kartą trzeba by oddać maszynie te urządzenia.</source>
       <translation>Shares its IOMMU group with: {members}. These devices would have to be given to the machine together with the card.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="36" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="117" />
+      <source>Gotowa: komputer już jej nie używa, można ją oddać maszynie (Ustawienia maszyny → Karta graficzna).</source>
+      <translation>Ready: your computer no longer uses it, you can give it to a machine (Machine settings → Graphics card).</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="37" />
       <source>Informacja</source>
       <translation>Information</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="100" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="101" />
       <source>Jądro działa bez IOMMU. Włącz IOMMU (AMD-Vi) w ustawieniach BIOS/UEFI.</source>
       <translation>The kernel runs without IOMMU. Enable IOMMU (AMD-Vi) in the BIOS/UEFI settings.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="101" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="102" />
       <source>Jądro działa bez IOMMU. Włącz VT-d w ustawieniach BIOS/UEFI; jeśli to nie wystarczy, potrzebny jest parametr jądra intel_iommu=on.</source>
       <translation>The kernel runs without IOMMU. Enable VT-d in the BIOS/UEFI settings; if that is not enough, the kernel parameter intel_iommu=on is needed.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="52" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="53" />
       <source>Karta Intel może utworzyć do {count} kart wirtualnych dla maszyn.</source>
       <translation>The Intel card can create up to {count} virtual cards for machines.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="65" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="66" />
       <source>Karta dzielona z hostem, tryb OpenGL.</source>
       <translation>Graphics card shared with the host, OpenGL mode.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="75" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="76" />
       <source>Karta {gpu} dzieli grupę IOMMU z innymi urządzeniami, więc nie da się jej bezpiecznie oddać maszynie.</source>
       <translation>The {gpu} card shares its IOMMU group with other devices, so it cannot be safely given to a machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="73" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="74" />
       <source>Karta {gpu} mogłaby trafić do maszyny, ale najpierw trzeba włączyć IOMMU.</source>
       <translation>The {gpu} card could be given to a machine, but IOMMU has to be enabled first.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="70" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="71" />
       <source>Karta {gpu} może trafić do maszyny. Host zostaje na karcie, która wyświetla pulpit.</source>
       <translation>The {gpu} card can be given to a machine. The host stays on the card that shows the desktop.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="105" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="106" />
       <source>Karta: {gpu}</source>
       <translation>Card: {gpu}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="64" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="120" />
+      <source>Komputer jeszcze jej używa. Kliknij „Przygotuj kartę…”, żeby ją zwolnić dla maszyn (potrzebny restart komputera).</source>
+      <translation>Your computer still uses it. Click “Prepare card…” to free it for machines (a restart is needed).</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="65" />
       <source>Linux z akceleracją 3D</source>
       <translation>Linux with 3D acceleration</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="32" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="33" />
       <source>NIE</source>
       <translation>NO</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="43" />
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="80" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="44" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="81" />
       <source>Najpierw trzeba naprawić dostęp maszyn do KVM.</source>
       <translation>Machine access to KVM has to be repaired first.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="42" />
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="79" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="43" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="80" />
       <source>Najpierw trzeba włączyć wirtualizację w procesorze.</source>
       <translation>Virtualization in the processor has to be enabled first.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="180" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="198" />
       <source>Napraw dostęp do KVM…</source>
       <translation>Repair access to KVM…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="47" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="48" />
       <source>Nie udało się sprawdzić.</source>
       <translation>Could not check.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="107" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="108" />
       <source>Nie wyświetla pulpitu i ma osobną grupę IOMMU: nadaje się do oddania maszynie.</source>
       <translation>Does not show the desktop and has its own IOMMU group: suitable for giving to a machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="44" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="45" />
       <source>Nie znaleziono karty graficznej, która może rysować dla maszyn.</source>
       <translation>No graphics card that can render for machines was found.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="81" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="82" />
       <source>Nie znaleziono karty graficznej.</source>
       <translation>No graphics card was found.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="35" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="36" />
       <source>Niedostępne</source>
       <translation>Not available</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="84" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="85" />
       <source>Podział karty Intel (SR-IOV)</source>
       <translation>Intel graphics splitting (SR-IOV)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="88" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="89" />
       <source>Procesor jej nie zgłasza. Włącz w ustawieniach BIOS/UEFI opcję SVM (AMD) albo VT-x (Intel).</source>
       <translation>The processor does not report it. Enable SVM (AMD) or VT-x (Intel) in the BIOS/UEFI settings.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="90" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="91" />
       <source>Procesor ją ma, ale /dev/kvm jest niedostępne. Sprawdź, czy moduł kvm jest załadowany.</source>
       <translation>The processor has it, but /dev/kvm is not available. Check whether the kvm module is loaded.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="244" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="280" />
       <source>Procesor: {cpu}</source>
       <translation>Processor: {cpu}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="170" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="188" />
       <source>Program sprawdza sprzęt i system. Niczego nie zmienia.</source>
       <translation>The program checks the hardware and the system. It changes nothing.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="243" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="279" />
       <source>Program sprawdził sprzęt i system. Niczego nie zmienił.</source>
       <translation>The program checked the hardware and the system. It changed nothing.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="45" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="115" />
+      <source>Przygotowanie karty {gpu} dla maszyny</source>
+      <translation>Preparing the card {gpu} for a machine</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="205" />
+      <source>Przygotuj kartę…</source>
+      <translation>Prepare card…</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="46" />
       <source>QEMU nie ma modułu OpenGL. W Debianie zainstaluj pakiet qemu-system-modules-opengl.</source>
       <translation>QEMU has no OpenGL module. On Debian, install the qemu-system-modules-opengl package.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="232" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="262" />
       <source>Sprawdzam komputer…</source>
       <translation>Checking the computer…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="198" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="228" />
       <source>Sprawdzenia</source>
       <translation>Checks</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="175" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="193" />
       <source>Sprawdź ponownie</source>
       <translation>Check again</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="29" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="30" />
       <source>TAK</source>
       <translation>YES</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="55" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="56" />
       <source>Ta karta Intel albo jej sterownik tego nie obsługuje.</source>
       <translation>This Intel card or its driver does not support it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="77" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="126" />
+      <source>Ta karta nie ma wyjścia na monitor: obraz maszyny zostaje w oknie Kvimo, a karta liczy w tle (np. CUDA, 3D).</source>
+      <translation>This card has no monitor output: the machine picture stays in the Kvimo window and the card works in the background (e.g. CUDA, 3D).</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="122" />
+      <source>Taki sam identyfikator ma też: {members}. Kvimo nie może zwolnić tylko tej jednej karty.</source>
+      <translation>The same ID is also used by: {members}. Kvimo cannot free just this one card.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="78" />
       <source>Ten komputer ma jedną kartę ({gpu}). Po oddaniu jej maszynie host straci obraz na czas pracy maszyny.</source>
       <translation>This computer has one graphics card ({gpu}). After giving it to a machine, the host loses its display while the machine runs.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="33" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="34" />
       <source>W porządku</source>
       <translation>OK</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="30" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="31" />
       <source>WYMAGA ZMIANY</source>
       <translation>NEEDS A CHANGE</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="68" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="69" />
       <source>Windows z własną kartą</source>
       <translation>Windows with its own graphics card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="86" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="87" />
       <source>Wirtualizacja w procesorze</source>
       <translation>Virtualization in the processor</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="106" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="107" />
       <source>Wyświetla pulpit hosta. Zostaje przy hoście.</source>
       <translation>Shows the host desktop. Stays with the host.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="87" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="88" />
       <source>Włączona w BIOS-ie, KVM działa.</source>
       <translation>Enabled in the BIOS, KVM works.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="97" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="98" />
       <source>Włączone, grup urządzeń: {groups}.</source>
       <translation>Enabled, device groups: {groups}.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="242" />
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="119" />
+      <source>Zmiany zapisane. Uruchom komputer ponownie, żeby zaczęły działać.</source>
+      <translation>Changes saved. Restart the computer for them to take effect.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/hardware_dialog.py" line="278" />
       <source>procesor nieznany</source>
       <translation>unknown processor</translation>
     </message>

@@ -104,6 +104,8 @@ class GraphicsMixin:
 
         dialog.refresh_requested.connect(load)
         dialog.repair_requested.connect(lambda: self._repair_kvm(dialog, load))
+        dialog.prepare_requested.connect(lambda card: self._prepare_card(dialog, card, load))
+        dialog.undo_requested.connect(lambda: self._undo_card(dialog, load))
         load()
         dialog.exec()
         # Wynik może przyjść po zamknięciu okna; wtedy go pomijamy.
