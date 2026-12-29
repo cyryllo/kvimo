@@ -152,7 +152,7 @@ def backup_group_file(source: Path = GROUP_FILE) -> Path:
     return path
 
 
-def _run(change: Change) -> None:
+def _run(change: Change) -> str:
     log.info("Zmiana w systemie: %s", change.preview())
     try:
         result = subprocess.run(change.command, capture_output=True, text=True, timeout=300)
@@ -162,6 +162,14 @@ def _run(change: Change) -> None:
         raise SetupError(f"{change.preview()}: anulowano ({result.returncode})", cancelled=True)
     if result.returncode != 0:
         raise SetupError(f"{change.preview()}: kod {result.returncode}\n{result.stderr.strip()}")
+    if result.stderr.strip():
+        log.info("%s: %s", change.preview(), result.stderr.strip())
+    return result.stdout
+
+
+def run_change(change: Change) -> str:
+    """Wykonuje zmianę przez pkexec (np. pomocnika etapu 4B) i zwraca jej wyjście."""
+    return _run(change)
 
 
 def apply_group_change(change: Change) -> Path:

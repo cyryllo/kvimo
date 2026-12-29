@@ -19,3 +19,10 @@ execute_after_dh_auto_install:
 		install -D -m 644 packaging/linux/icons/$$size.png \
 			$(ICONS)/$${size}x$$size/apps/io.github.cyryllo.Kvimo.png; \
 	done
+	# Etap 4B: pomocnik administratora (uruchamiany tylko przez pkexec) i jego
+	# reguła polkit. Ścieżka pomocnika musi się zgadzać z exec.path w regule
+	# i z HELPER w src/kvimo/core/passthrough.py.
+	install -D -m 755 packaging/linux/kvimo-host-helper \
+		debian/kvimo/usr/libexec/kvimo/kvimo-host-helper
+	install -D -m 644 packaging/linux/io.github.cyryllo.kvimo.policy \
+		debian/kvimo/usr/share/polkit-1/actions/io.github.cyryllo.kvimo.policy

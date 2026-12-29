@@ -1,0 +1,9 @@
+#!/usr/bin/python3 -I
+# Pomocnik administratora Kvimo. Uruchamia go tylko pkexec (reguła polkit
+# io.github.cyryllo.kvimo.host-helper). Cała logika i opis: kvimo/core/vfio_helper.py.
+# -I: bez katalogu bieżącego i zmiennych PYTHON* w ścieżce importu (działa jako root).
+import sys
+
+from kvimo.core.vfio_helper import main
+
+sys.exit(main(sys.argv[1:]))

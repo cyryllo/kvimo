@@ -4,6 +4,8 @@ from __future__ import annotations
 
 from pathlib import Path
 
+import pytest
+
 from kvimo.hw import probe, vfio
 from kvimo.hw.vfio import CardState
 from tests.test_hardware import AMD, INTEL, NVIDIA, add_device, make_root
@@ -93,15 +95,30 @@ def test_configured_ids_reads_manual_file_format(tmp_path: Path) -> None:
 def test_initramfs_line_added_once() -> None:
     original = "# List of modules\n# raid1\n"
     once = vfio.initramfs_modules_text(original)
-    assert once == original + "vfio_pci\n"
+    assert once == original + "vfio_pci  # Kvimo\n"
     assert vfio.initramfs_modules_text(once) == once           # drugi raz: bez zmian
-    assert vfio.initramfs_modules_text("raid1") == "raid1\nvfio_pci\n"
-    assert vfio.initramfs_modules_text("vfio_pci  # Kvimo\n") == "vfio_pci  # Kvimo\n"
+    assert vfio.initramfs_modules_text("raid1") == "raid1\nvfio_pci  # Kvimo\n"
+    assert vfio.initramfs_modules_text("vfio_pci\n") == "vfio_pci\n"   # już był: nie ruszamy
 
 
-def test_initramfs_line_removed() -> None:
-    assert vfio.initramfs_modules_without("# x\nvfio_pci\nraid1\nvfio_pci\n") == "# x\nraid1\n"
+def test_initramfs_undo_removes_only_kvimo_line() -> None:
+    added = vfio.initramfs_modules_text("# x\nraid1\n")
+    assert vfio.initramfs_modules_without(added) == "# x\nraid1\n"
+    # Linia bez znacznika (ktoś miał vfio_pci wcześniej) zostaje.
+    assert vfio.initramfs_modules_without("vfio_pci\n") == "vfio_pci\n"
     assert vfio.initramfs_modules_without("# vfio_pci w komentarzu\n") == "# vfio_pci w komentarzu\n"
+
+
+@pytest.mark.parametrize(("ids", "drivers"), [
+    (["10de:1f99\ninstall nvidia /bin/sh"], ["nvidia"]),
+    (["10de:1f99"], ["nvidia; rm"]),
+    ([], ["nvidia"]),
+    (["10de"], []),
+])
+def test_config_text_refuses_bad_input(ids: list[str], drivers: list[str]) -> None:
+    # Pomocnik roota układa plik tą samą funkcją: nic poza identyfikatorami i nazwami modułów.
+    with pytest.raises(ValueError):
+        vfio.config_text_for(ids, drivers)
 
 
 def test_real_laptop_tree_if_present() -> None:

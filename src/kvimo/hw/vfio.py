@@ -163,15 +163,47 @@ def host_drivers(card: PassthroughCard) -> list[str]:
     return drivers
 
 
-def config_text(card: PassthroughCard) -> str:
-    """Treść /etc/modprobe.d/kvimo-vfio.conf dla tej karty."""
+_PCI_ID = re.compile(r"^[0-9a-f]{4}:[0-9a-f]{4}$")
+_MODULE_NAME = re.compile(r"^[a-z0-9_]{1,40}$")
+
+
+def config_text_for(ids: list[str] | tuple[str, ...], drivers: list[str] | tuple[str, ...]) -> str:
+    """Treść /etc/modprobe.d/kvimo-vfio.conf ze sprawdzonych danych.
+
+    DLACZEGO sprawdzanie: ten sam kod układa plik w pomocniku administratora
+    (kvimo-host-helper). Plik w modprobe.d może zawierać polecenie "install", które
+    system wykona jako root, więc przyjmujemy tylko identyfikatory w postaci 10de:1f99
+    i nazwy modułów z małych liter, cyfr i podkreśleń. ValueError przy czymkolwiek innym.
+    """
+    ids = [i.lower() for i in ids]
+    if not ids or not all(_PCI_ID.match(i) for i in ids):
+        raise ValueError(f"Złe identyfikatory PCI: {ids}")
+    if not all(_MODULE_NAME.match(d) for d in drivers):
+        raise ValueError(f"Złe nazwy sterowników: {list(drivers)}")
     lines = [
         "# Kvimo: karta przygotowana do oddania maszynie wirtualnej.",
         "# Usuwa się ją w Kvimo: Mój komputer -> Cofnij przygotowanie karty.",
-        f"options vfio-pci ids={','.join(card.ids)} disable_idle_d3=1",
+        f"options vfio-pci ids={','.join(dict.fromkeys(ids))} disable_idle_d3=1",
     ]
-    lines += [f"softdep {name} pre: vfio-pci" for name in host_drivers(card)]
+    lines += [f"softdep {name} pre: vfio-pci" for name in dict.fromkeys(drivers)]
     return "\n".join(lines) + "\n"
+
+
+def config_text(card: PassthroughCard) -> str:
+    """Treść /etc/modprobe.d/kvimo-vfio.conf dla tej karty."""
+    return config_text_for(card.ids, host_drivers(card))
+
+
+INITRAMFS_MARK = "# Kvimo"
+
+
+def _is_vfio_line(line: str) -> bool:
+    return line.split("#", 1)[0].split()[:1] == [VFIO_MODULE]
+
+
+def initramfs_line() -> str:
+    """Linia dopisywana do initramfs-tools/modules (ze znacznikiem do cofania)."""
+    return f"{VFIO_MODULE}  {INITRAMFS_MARK}\n"
 
 
 def initramfs_modules_text(current: str) -> str:
@@ -180,15 +212,17 @@ def initramfs_modules_text(current: str) -> str:
     DLACZEGO bez dopisywania w ciemno: ręczne `echo >>` uruchomione dwa razy dało dwie
     linie (29.12.2026). Sprawdzamy, czy moduł już jest, i wtedy nic nie zmieniamy.
     """
-    for line in current.splitlines():
-        if line.split("#", 1)[0].split()[:1] == [VFIO_MODULE]:
-            return current
+    if any(_is_vfio_line(line) for line in current.splitlines()):
+        return current
     text = current if not current or current.endswith("\n") else current + "\n"
-    return text + VFIO_MODULE + "\n"
+    return text + initramfs_line()
 
 
 def initramfs_modules_without(current: str) -> str:
-    """Plik initramfs-tools/modules bez linii vfio_pci (przy cofaniu, gdy nie ma kopii)."""
+    """Plik initramfs-tools/modules bez linii vfio_pci dodanej przez Kvimo.
+
+    Linie bez znacznika zostają: ktoś mógł mieć vfio_pci wcześniej, z innego powodu.
+    """
     kept = [line for line in current.splitlines(keepends=True)
-            if line.split("#", 1)[0].split()[:1] != [VFIO_MODULE]]
+            if not (_is_vfio_line(line) and line.rstrip().endswith(INITRAMFS_MARK))]
     return "".join(kept)
