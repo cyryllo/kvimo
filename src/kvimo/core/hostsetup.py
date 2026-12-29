@@ -95,7 +95,10 @@ def group_state(user: str | None = None, session_gids: list[int] | None = None) 
         group = grp.getgrnam(GROUP)
     except KeyError:
         return GroupState.NO_GROUP
-    gids = os.getgroups() if session_gids is None else session_gids
+    # DLACZEGO też getegid: `sg libvirt` (ponowne uruchomienie bez wylogowania) ustawia
+    # libvirt jako grupę główną procesu, a os.getgroups() zwraca tylko dodatkowe.
+    # Jądro przy dostępie do gniazda libvirt bierze pod uwagę obie.
+    gids = [*os.getgroups(), os.getegid()] if session_gids is None else session_gids
     if group.gr_gid in gids:
         return GroupState.MEMBER
     try:

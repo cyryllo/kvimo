@@ -38,6 +38,16 @@ def test_group_states(fake_group: list[str]) -> None:
     assert hostsetup.group_state("jan", [1000, GID]) is GroupState.MEMBER
 
 
+def test_group_from_sg_counts(fake_group: list[str], monkeypatch: pytest.MonkeyPatch) -> None:
+    # Po `sg libvirt` grupa jest główną grupą procesu, a nie ma jej w getgroups().
+    fake_group.append("jan")
+    monkeypatch.setattr(hostsetup.os, "getgroups", lambda: [1000])
+    monkeypatch.setattr(hostsetup.os, "getegid", lambda: GID)
+    assert hostsetup.group_state("jan") is GroupState.MEMBER
+    monkeypatch.setattr(hostsetup.os, "getegid", lambda: 1000)
+    assert hostsetup.group_state("jan") is GroupState.NEEDS_RELOGIN
+
+
 def test_no_group(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(hostsetup.grp, "getgrnam", lambda n: (_ for _ in ()).throw(KeyError(n)))
     assert hostsetup.group_state("jan", [1000]) is GroupState.NO_GROUP
