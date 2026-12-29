@@ -135,10 +135,17 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       Windows 11 ze sterownikiem NVIDIA 582.78 widzi kartę (`nvidia-smi`, 2048 MiB), obraz
       zostaje w oknie Kvimo bez kabla. Debian: cztery starty i wyłączenia, karta za każdym
       razem wraca do `vfio-pci`.
-- [ ] Windows 11 z kartą: program 3D w oknie Kvimo (obciążenie karty i płynność).
-- [ ] Windows 11 z kartą: dopasowanie rozdzielczości do okna nie działa. Agent SPICE
-      (`desktop_layout.cpp`, `consistent_displays`) nie zmienia rozdzielczości, gdy obok QXL jest
-      inna karta. Obejście: rozdzielczość ustawiona w Windows. Do sprawdzenia: karta virtio
-      zamiast QXL.
+- [x] Windows 11 z kartą, program 3D w oknie Kvimo (29.12.2026): NIEPŁYNNIE. Edge domyślnie rysuje
+      programowo (Microsoft Basic Render Driver); po wybraniu GTX 950 w Ustawienia → Ekran →
+      Grafika używa karty, ale akwarium WebGL ma ok. 7 kl./s w 1280x768 (QXL) i 5 w 1600x900
+      (virtio), a karta jest obciążona w 5-9%. Prawdopodobnie ogranicza kopiowanie obrazu
+      na wirtualną kartę (nieudowodnione). Do sprawdzenia: Looking Glass.
+- [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
+      `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
+      Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.
+      W Kvimo jeszcze tego nie ma.
+- [ ] BŁĄD w Kvimo: Windows używa najwyżej 2 rdzeni. Szablon nie ma `<topology>`, więc 4 vCPU to
+      4 gniazda, a Windows 11 obsługuje 2. Z `sockets=1 cores=4` widzi 4 rdzenie. Uwaga przy
+      poprawce: zmiana liczby rdzeni (`set_resources`) musi zmieniać też topologię.
 - [x] Maszyna z 3D po dołożeniu karty (adres karty pulpitu przesunął się z 0c na 0d): start
       wpisuje jej aktualną kartę. Sprawdzone 29.12.2026 na `kvimo-test-gpu`.
