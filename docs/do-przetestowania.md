@@ -159,8 +159,15 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
 - [x] RemoteApp na prawdziwym pulpicie (KDE, Wayland przez Xwayland, FreeRDP 3.34.1 z kontenera), 30.12.2026:
       okno FreeCADa się otwiera i da się w nim projektować (sprawdzone przez użytkownika). Przerwane
       logowanie (`+auth-only`) blokuje następne połączenie na ok. minutę.
-- [ ] RemoteApp: ostrość przy skalowaniu ułamkowym, dwa programy z jednej maszyny naraz,
-      `freerdp3-x11` z trixie-backports obok KRDC, kopiowanie plików przez schowek.
+- [x] RemoteApp: BŁĄD FreeRDP 3.34.1, okienko „Zapisać?” samo jedzie w prawo po ok. 7 px (szerokość
+      niewidocznej ramki okien Windows 11), aż do brzegu ekranu. Zauważone przez użytkownika, odtworzone
+      pod kwin_x11. Nie pomaga `-decorations`, `hidef:off` ani `-gfx`. Dlatego nie używamy RemoteApp.
+- [x] Program zamiast pulpitu (30.12.2026): osobne konto Windows z wartością `Shell` w jego
+      HKCU\Software\Microsoft\Windows NT\CurrentVersion\Winlogon = `wscript.exe //B start.vbs`; skrypt uruchamia
+      program zmaksymalizowany, czeka i wylogowuje. Zwykłe RDP, wystarcza FreeRDP 3.15 z Debiana 13: OpenGL na
+      GTX 950, zmiana rozmiaru okna, okienka stoją w miejscu, po zamknięciu programu klient kończy się
+      po 3 s. `xfreerdp3 /shell:` Windows 11 Pro pomija (pokazuje pulpit).
+- [ ] To samo na prawdziwym pulpicie i w KRDC; ostrość przy skalowaniu 115%.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.
