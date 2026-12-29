@@ -36,8 +36,22 @@ log = logging.getLogger(__name__)
 GROUP = "libvirt"
 SERVICE = "libvirtd"
 GROUP_FILE = Path("/etc/group")
-# pkexec: 126 = użytkownik zamknął okno hasła, 127 = brak zgody polkit.
-PKEXEC_CANCELLED = (126, 127)
+# pkexec: 126 = użytkownik zamknął okno hasła. 127 to błąd albo brak zgody polkit
+# (np. "Cannot run program"), więc NIE jest anulowaniem: pokazujemy go i logujemy.
+PKEXEC_CANCELLED = (126,)
+# Foldery programów administracyjnych dopisywane do PATH przy szukaniu.
+_ADMIN_DIRS = ("/usr/local/sbin", "/usr/sbin", "/sbin", "/usr/bin", "/bin")
+
+
+def admin_tool(name: str) -> str:
+    """Pełna ścieżka programu uruchamianego przez pkexec.
+
+    DLACZEGO: pkexec szuka programu w PATH użytkownika, a na Debianie zwykłe konto
+    nie ma w nim /usr/sbin (tam leży usermod). Wtedy pkexec od razu kończy pracę
+    kodem 127, zanim pokaże okno z hasłem. Pełna ścieżka omija ten problem.
+    """
+    path = os.pathsep.join([os.environ.get("PATH", ""), *_ADMIN_DIRS])
+    return shutil.which(name, path=path) or name
 
 
 class GroupState(Enum):
@@ -104,13 +118,14 @@ def pkexec_available() -> bool:
 
 def add_to_group_change(user: str | None = None) -> Change:
     user = user or current_user()
-    return Change(("pkexec", "usermod", "-aG", GROUP, user),
-                  ("pkexec", "gpasswd", "-d", user, GROUP))
+    return Change(("pkexec", admin_tool("usermod"), "-aG", GROUP, user),
+                  ("pkexec", admin_tool("gpasswd"), "-d", user, GROUP))
 
 
 def start_service_change() -> Change:
-    return Change(("pkexec", "systemctl", "enable", "--now", f"{SERVICE}.service"),
-                  ("pkexec", "systemctl", "disable", "--now", f"{SERVICE}.service"))
+    systemctl = admin_tool("systemctl")
+    return Change(("pkexec", systemctl, "enable", "--now", f"{SERVICE}.service"),
+                  ("pkexec", systemctl, "disable", "--now", f"{SERVICE}.service"))
 
 
 def repair_kvm_change() -> Change:
@@ -118,7 +133,7 @@ def repair_kvm_change() -> Change:
 
     Nie wpisujemy grupy sami: jej nazwa zależy od dystrybucji. --settle czeka na wynik.
     """
-    return Change(("pkexec", "udevadm", "trigger", "--action=add", "--settle", "/dev/kvm"))
+    return Change(("pkexec", admin_tool("udevadm"), "trigger", "--action=add", "--settle", "/dev/kvm"))
 
 
 def backup_folder() -> Path:

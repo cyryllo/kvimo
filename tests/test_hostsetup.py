@@ -49,13 +49,34 @@ def test_only_system_uri_needs_group() -> None:
     assert not hostsetup.needs_group_check("qemu:///session")
 
 
-def test_changes_preview() -> None:
+def _fake_tools(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Programy pod stałymi ścieżkami, niezależnie od komputera z testami."""
+    monkeypatch.setattr(hostsetup, "admin_tool", lambda name: f"/usr/sbin/{name}")
+
+
+def test_changes_preview(monkeypatch: pytest.MonkeyPatch) -> None:
+    _fake_tools(monkeypatch)
     change = hostsetup.add_to_group_change("jan")
-    assert change.preview() == "pkexec usermod -aG libvirt jan"
-    assert change.undo_preview() == "pkexec gpasswd -d jan libvirt"
+    assert change.preview() == "pkexec /usr/sbin/usermod -aG libvirt jan"
+    assert change.undo_preview() == "pkexec /usr/sbin/gpasswd -d jan libvirt"
     service = hostsetup.start_service_change()
-    assert service.preview() == "pkexec systemctl enable --now libvirtd.service"
+    assert service.preview() == "pkexec /usr/sbin/systemctl enable --now libvirtd.service"
     assert "disable" in service.undo_preview()
+
+
+def test_admin_tool_finds_sbin_outside_path(tmp_path: Path,
+                                            monkeypatch: pytest.MonkeyPatch) -> None:
+    # Zwykłe konto Debiana nie ma /usr/sbin w PATH; pkexec z samą nazwą kończy się kodem 127.
+    sbin = tmp_path / "sbin"
+    sbin.mkdir()
+    tool = sbin / "usermod"
+    tool.write_text("#!/bin/sh\n")
+    tool.chmod(0o755)
+    monkeypatch.setenv("PATH", "/usr/bin:/bin")
+    monkeypatch.setattr(hostsetup, "_ADMIN_DIRS", (str(sbin),))
+    assert hostsetup.admin_tool("usermod") == str(tool)
+    assert hostsetup.admin_tool("sh").startswith("/")          # z PATH, pełna ścieżka
+    assert hostsetup.admin_tool("nie-ma-takiego") == "nie-ma-takiego"
 
 
 def test_backup_group_file(tmp_path: Path) -> None:
@@ -74,6 +95,9 @@ def test_run_results() -> None:
     with pytest.raises(SetupError) as err:
         hostsetup._run(Change(("sh", "-c", "echo zle >&2; exit 1"), ("true",)))
     assert not err.value.cancelled and "zle" in err.value.details
+    with pytest.raises(SetupError) as err:                          # błąd pkexec, nie anulowanie
+        hostsetup._run(Change(("sh", "-c", "echo 'Cannot run program usermod' >&2; exit 127"),))
+    assert not err.value.cancelled and "Cannot run program" in err.value.details
 
 
 def test_relaunch_command() -> None:
@@ -166,6 +190,7 @@ def test_kvm_repair_flow(app, monkeypatch: pytest.MonkeyPatch,  # noqa: ANN001
     from kvimo.hw.probe import KvmState
     from kvimo.ui.dialogs import ConfirmDialog
 
+    _fake_tools(monkeypatch)
     w = _window(monkeypatch, GroupState.MEMBER)
     w._connection = object()
     states: list[KvmState] = []
@@ -183,7 +208,7 @@ def test_kvm_repair_flow(app, monkeypatch: pytest.MonkeyPatch,  # noqa: ANN001
         w._explain_kvm(w._connection, exc, lambda: starts.append(1))
 
     explain(KvmState.DENIED, KvmState.OK)                       # naprawa i ponowny start
-    assert ran == ["pkexec udevadm trigger --action=add --settle /dev/kvm"] and starts == [1]
+    assert ran == ["pkexec /usr/sbin/udevadm trigger --action=add --settle /dev/kvm"] and starts == [1]
     explain(KvmState.DENIED, KvmState.DENIED)                   # system nie przywrócił praw
     assert len(ran) == 2 and starts == [1] and len(shown_errors) == 1
     answer[0] = 0
