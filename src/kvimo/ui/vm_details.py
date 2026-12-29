@@ -529,7 +529,7 @@ class VmDetails(QWidget):
             text = _tr("Zwykła")
         memory = (_tr("{mb} MB").format(mb=details.vgamem_kib // 1024)
                   if details.video_model == "qxl" and details.vgamem_kib else "")
-        self.summary.set_graphics(text, memory)
+        self.summary.set_graphics(text, memory, details.host_cards)
 
     def set_usb(self, devices: list, rules: set, names: dict) -> None:
         """Lista USB dla wybranej maszyny (rules: producent/model z regułą dla niej)."""

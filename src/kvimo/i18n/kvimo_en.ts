@@ -3900,12 +3900,12 @@ To mount it automatically, add to /etc/fstab:
   <context>
     <name>summary</name>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="316" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="321" />
       <source> (po ponownym uruchomieniu)</source>
       <translation> (after restart)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="314" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="319" />
       <source> (tylko do odczytu)</source>
       <translation> (read-only)</translation>
     </message>
@@ -3920,12 +3920,12 @@ To mount it automatically, add to /etc/fstab:
       <translation>, locked</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="303" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="308" />
       <source>Adres IP</source>
       <translation>IP address</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="332" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="337" />
       <source>Brakuje programu w maszynie</source>
       <translation>A program is missing in the machine</translation>
     </message>
@@ -3940,7 +3940,7 @@ To mount it automatically, add to /etc/fstab:
       <translation>Disks and drives</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="330" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="335" />
       <source>Działa</source>
       <translation>Working</translation>
     </message>
@@ -3955,9 +3955,14 @@ To mount it automatically, add to /etc/fstab:
       <translation>Shared folders</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="282" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="285" />
       <source>Grafika</source>
       <translation>Graphics</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="289" />
+      <source>Karta z komputera</source>
+      <translation>Card from this computer</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/vm_summary.py" line="275" />
@@ -3970,7 +3975,7 @@ To mount it automatically, add to /etc/fstab:
       <translation>TPM module</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="289" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="294" />
       <source>Napęd {name}</source>
       <translation>Drive {name}</translation>
     </message>
@@ -3985,7 +3990,7 @@ To mount it automatically, add to /etc/fstab:
       <translation>No</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="326" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="331" />
       <source>Niedostępne (ekran VNC)</source>
       <translation>Not available (VNC display)</translation>
     </message>
@@ -4005,7 +4010,7 @@ To mount it automatically, add to /etc/fstab:
       <translation>Memory</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="284" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="287" />
       <source>Pamięć obrazu</source>
       <translation>Video memory</translation>
     </message>
@@ -4015,7 +4020,7 @@ To mount it automatically, add to /etc/fstab:
       <translation>Preview</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="307" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="312" />
       <source>Podpięte</source>
       <translation>Attached</translation>
     </message>
@@ -4026,7 +4031,7 @@ To mount it automatically, add to /etc/fstab:
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/vm_summary.py" line="166" />
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="335" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="340" />
       <source>Schowek</source>
       <translation>Clipboard</translation>
     </message>
@@ -4036,7 +4041,7 @@ To mount it automatically, add to /etc/fstab:
       <translation>Network</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="334" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="339" />
       <source>Sprawdzę po uruchomieniu maszyny</source>
       <translation>Checked after the machine starts</translation>
     </message>
@@ -4077,7 +4082,7 @@ To mount it automatically, add to /etc/fstab:
       <translation>Boot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="328" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="333" />
       <source>Wyłączone</source>
       <translation>Off</translation>
     </message>
@@ -4097,7 +4102,7 @@ To mount it automatically, add to /etc/fstab:
       <translation>unknown</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/vm_summary.py" line="290" />
+      <location filename="../../../src/kvimo/ui/vm_summary.py" line="295" />
       <source>pusty</source>
       <translation>empty</translation>
     </message>

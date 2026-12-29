@@ -316,6 +316,7 @@ class MachineDetails:
     tpm: bool = False                # wirtualny moduł TPM
     secure_boot: bool = False        # UEFI z Secure Boot
     new_hostname: str = ""           # nazwa komputera do nadania przy pierwszym starcie
+    host_cards: tuple[str, ...] = () # nazwy kart z komputera oddanych maszynie (etap 4B)
 
     @property
     def is_windows(self) -> bool:
@@ -481,11 +482,23 @@ def _autostart(dom: Any) -> bool:
         return False   # maszyna tymczasowa (bez zapisanej konfiguracji) go nie ma
 
 
+def _host_cards(conn: LibvirtConnection, xml: str) -> tuple[str, ...]:
+    """Nazwy kart PCI oddanych maszynie, po jednej na kartę (bez funkcji dźwięku itp.)."""
+    # Tu, a nie na górze: passthrough i hardware importują machines.
+    from kvimo.core import hardware, passthrough
+    # DLACZEGO tylko funkcja .0: karta z dźwiękiem HDMI to dwa adresy (01:00.0 i 01:00.1),
+    # a użytkownik oddaje jedną kartę. Nazwę ma funkcja główna.
+    main = [a for a in passthrough.pci_hostdevs(xml) if a.endswith(".0")]
+    names = hardware.gpu_names(conn, main) if main else {}
+    return tuple(names.get(a, a) for a in main)
+
+
 def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
     """Pełne dane do panelu szczegółów: zasoby, dyski, sieć, firmware, system."""
     dom = lookup(conn, uuid)
     info = call(f"Dane maszyny {uuid}", lambda: _info(dom))
-    parsed = parse_domain_xml(call(f"XML maszyny {uuid}", lambda: dom.XMLDesc(0)))
+    xml = call(f"XML maszyny {uuid}", lambda: dom.XMLDesc(0))
+    parsed = parse_domain_xml(xml)
     disks = tuple(
         DiskInfo(target, device, path,
                  *(_block_info(dom, target) if path and device == "disk" else (None, None)))
@@ -500,7 +513,8 @@ def get_details(conn: LibvirtConnection, uuid: str) -> MachineDetails:
                           vgamem_kib=parsed.vgamem_kib, autostart=_autostart(dom),
                           note=parsed.note, tpm=parsed.tpm,
                           secure_boot=parsed.secure_boot,
-                          new_hostname=pending_hostname(dom))
+                          new_hostname=pending_hostname(dom),
+                          host_cards=_host_cards(conn, xml))
 
 
 # --- pierwsze uruchomienie instalatora Windows ---------------------------------

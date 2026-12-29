@@ -278,10 +278,15 @@ class SummaryView(QScrollArea):
         self._show_network()
         self._show_guest(details)
 
-    def set_graphics(self, text: str, memory: str = "") -> None:
+    def set_graphics(self, text: str, memory: str = "",
+                     host_cards: tuple[str, ...] = ()) -> None:
+        # "Grafika" to wirtualna karta, przez którą widać obraz w oknie. Karta oddana
+        # z komputera to osobny wiersz: bez niego "Zwykła" wygląda, jakby karty nie było.
         rows = [(_tr("Grafika"), text)]
         if memory:
             rows.append((_tr("Pamięć obrazu"), memory))
+        for name in host_cards:
+            rows.append((_tr("Karta z komputera"), name))
         self.sections[PAGE_DISPLAY].set_rows(rows)
 
     def set_drives(self, drives: list) -> None:

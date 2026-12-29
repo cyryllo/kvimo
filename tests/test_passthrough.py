@@ -112,6 +112,21 @@ def test_assign_and_unassign(conn: LibvirtConnection, vm: str, tmp_path: Path) -
     assert passthrough.assigned(conn, vm) == []
 
 
+def test_details_show_card_from_host(app, conn: LibvirtConnection, vm: str,  # noqa: ANN001
+                                     tmp_path: Path) -> None:
+    """Szczegóły maszyny: oddana karta ma własny wiersz obok "Grafika: Zwykła"."""
+    from kvimo.ui.vm_summary import PAGE_DISPLAY, SummaryView
+
+    assert machines.get_details(conn, vm).host_cards == ()
+    passthrough.assign(conn, vm, _card(tmp_path, "vfio-pci"))
+    # Sterownik test:/// nie zna urządzeń PCI hosta, więc zamiast nazwy zostaje adres.
+    cards = machines.get_details(conn, vm).host_cards
+    assert cards == (LAPTOP_GPU,)
+    summary = SummaryView()
+    summary.set_graphics("Zwykła", "", cards)
+    assert summary.sections[PAGE_DISPLAY].values() == ["Zwykła", LAPTOP_GPU]
+
+
 def test_start_refused_when_card_not_on_vfio(conn: LibvirtConnection, vm: str, tmp_path: Path,
                                              monkeypatch: pytest.MonkeyPatch) -> None:
     passthrough.assign(conn, vm, _card(tmp_path, "vfio-pci"))
