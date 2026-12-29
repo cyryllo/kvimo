@@ -65,6 +65,10 @@ class MachineError(Exception):
         self.details = details
 
 
+def _is_windows(os_id: str | None) -> bool:
+    return bool(os_id and "microsoft.com/win" in os_id)
+
+
 @dataclass(frozen=True)
 class MachineInfo:
     """Dane jednej maszyny do listy i panelu szczegółów."""
@@ -76,6 +80,10 @@ class MachineInfo:
     memory_mib: int   # pamięć przydzielona w konfiguracji (maksymalna)
     template: bool = False   # wzorzec do tworzenia maszyn; Kvimo go nie uruchamia
     os_id: str | None = None # identyfikator libosinfo (ikona systemu na liście)
+
+    @property
+    def is_windows(self) -> bool:
+        return _is_windows(self.os_id)
 
 
 # Stany libvirt -> nasze stany. NAZWY stałych, liczby czytamy z biblioteki
@@ -320,7 +328,7 @@ class MachineDetails:
 
     @property
     def is_windows(self) -> bool:
-        return bool(self.os_id and "microsoft.com/win" in self.os_id)
+        return _is_windows(self.os_id)
 
 
 @dataclass(frozen=True)

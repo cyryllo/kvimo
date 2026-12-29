@@ -57,6 +57,9 @@ local account with a password in Windows. It has its own desktop and its own fil
 2. Check the machine's IP address in Kvimo, in Details.
 3. On your computer open an RDP client, such as KRDC or Remmina, and connect to that address.
 
+Kvimo does steps 2 and 3 for you: the “More” menu (⋯) or a right click on the machine →
+**“Open over RDP”**. The RDP client asks for the account and password; Kvimo does not see them.
+
 - Windows lets in **one person at a time**. If someone is signed in through the Kvimo window,
   Windows asks them for permission, so it is best to sign out there first.
 - Even smoother (66 frames instead of 32 in the same test): in PowerShell as administrator, enter

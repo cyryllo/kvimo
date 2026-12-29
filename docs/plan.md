@@ -306,7 +306,6 @@ Te funkcje nie są potrzebne do pierwszego wydania, ale każda wyraźnie podnosi
 | Kopie zapasowe na Proxmox Backup Server | Pomysł z 23.12.2026. Proxmox ma klienta dla zwykłego Linuksa (`proxmox-backup-client`, repozytorium `pbs-client` dla trixie), logowanie tokenem API, szyfrowanie po stronie klienta i przestrzenie nazw. Kvimo robiłoby to, co eksport do plików, i wysyłało wynik na serwer: katalog jako archiwum `.pxar` albo dysk jako `.img`. Do sprawdzenia na prawdziwym serwerze, bo dokumentacja tego nie mówi: czy `.img` przyjmuje zwykły plik i qcow2 (raczej trzeba surowego), jak przywrócić obraz, czy da się zapisać kopię jako typ `vm`, żeby Proxmox VE ją odtworzył, oraz czy każda kopia czyta cały dysk. Klient spoza Debiana, więc opcjonalny: Kvimo tylko podpowie, jak go zainstalować. Najpierw maszyna wyłączona, potem działająca (snapshot) i harmonogram | Średnia |
 | Kontenery LXC obok maszyn | Lekkie środowiska bez pełnej wirtualizacji | Średnia |
 | Tryb bez uprawnień (`qemu:///session`) | Działa bez grupy `libvirt` | Średnia |
-| Ekran Windows przez RDP („płynny obraz”) | Maszyna z własną kartą: 66 kl./s zamiast 5-8 w oknie SPICE (sprawdzone 29.12.2026). Wymaga Windows Pro i hasła konta | Średnia |
 | Looking Glass przy pass-through | Obraz z oddanej karty w oknie na hoście | Wysoka |
 | Akceleracja 3D dla Windows przez virtio-gpu | Windows bez oddawania karty | Zależy od dojrzałości sterowników |
 

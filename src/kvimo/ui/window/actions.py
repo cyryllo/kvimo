@@ -13,12 +13,12 @@ import logging
 from PyQt6.QtCore import QCoreApplication, QPoint, pyqtSlot
 from PyQt6.QtWidgets import QMenu
 
-from kvimo.core import console, guest, machines, settings, storage, systems
+from kvimo.core import console, guest, machines, rdp, settings, storage, systems
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import (
     MachineDetails, MachineError, MachineInfo, MachineProblem, MachineState,
 )
-from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, show_error
+from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog, InfoDialog, show_error
 from kvimo.ui.icons import icon
 from kvimo.ui.vm_details import size_text
 from kvimo.ui.vm_summary import PAGE_GENERAL
@@ -84,6 +84,9 @@ class ActionsMixin:
             return
         if action == "open_screen":
             self._open_screen(conn, uuid)
+            return
+        if action == "open_rdp":
+            self._open_rdp(conn, info)
             return
         if action == "screen_help":
             from kvimo.ui.console_tips import ConsoleTipsDialog
@@ -168,6 +171,8 @@ class ActionsMixin:
                  (_tr("Zmień w szablon…"), "copy", "make_template")], [delete]],
             MachineState.OTHER: [[force]],
         }[info.state]
+        if info.state is MachineState.RUNNING and info.is_windows:
+            groups[0].insert(1, (_tr("Otwórz przez RDP"), "monitor", "open_rdp"))
         if info.template and info.state is MachineState.SHUTOFF:
             groups = [[(_tr("Utwórz maszynę…"), "plus", "clone")],
                       [(_tr("Eksportuj do plików…"), "folder", "export"),
@@ -277,6 +282,54 @@ class ActionsMixin:
         except OSError as exc:
             ErrorDialog(self, _tr("Nie udało się otworzyć ekranu maszyny"),
                         _tr("Szczegóły techniczne są pod przyciskiem poniżej."), repr(exc)).exec()
+
+    # --- pulpit Windows przez RDP ---------------------------------------------------
+
+    def _open_rdp(self, conn: LibvirtConnection, info: MachineInfo) -> None:
+        """Sprawdza w tle, czy Windows przyjmuje RDP, i otwiera klienta albo instrukcję."""
+        failure = _tr("Nie udało się otworzyć pulpitu przez RDP")
+
+        def done(result: rdp.RdpCheck) -> None:
+            if result.address:
+                self._launch_rdp(result.address, failure)
+            elif self._explain_rdp(info.name, result):
+                self._open_rdp(conn, info)
+
+        self.run_task(lambda: rdp.check(conn, info.uuid), done,
+                      lambda exc: show_error(self, exc, failure))
+
+    def _launch_rdp(self, address: str, failure: str) -> None:
+        try:
+            rdp.open_client(address)
+        except rdp.ClientMissing:
+            ErrorDialog(self, _tr("Brakuje programu do RDP"),
+                        _tr("Zainstaluj KRDC:\nsudo apt install krdc\n\n"
+                            "albo Remminę:\nsudo apt install remmina remmina-plugin-rdp")).exec()
+        except OSError as exc:
+            ErrorDialog(self, failure, _tr("Szczegóły techniczne są pod przyciskiem poniżej."),
+                        repr(exc)).exec()
+
+    def _explain_rdp(self, name: str, result: rdp.RdpCheck) -> bool:
+        """Co zrobić, gdy RDP nie odpowiada. True: użytkownik chce spróbować jeszcze raz."""
+        if result.direct_only:
+            why = _tr("Maszyna jest podłączona do sieci jak zwykła karta. Przy takim podłączeniu "
+                      "ten komputer nie może się z nią połączyć. Dodaj jej w ustawieniach drugą "
+                      "kartę sieciową z siecią NAT.")
+        elif not result.known:
+            why = _tr("Kvimo nie zna adresu IP tej maszyny. Poczekaj, aż Windows się uruchomi, "
+                      "i sprawdź, czy maszyna ma sieć.")
+        else:
+            why = _tr("Windows nie odpowiada pod adresem: {addresses}.").format(
+                addresses=", ".join(result.known))
+        steps = _tr(
+            "RDP daje płynniejszy obraz niż okno ekranu. Żeby działało:\n"
+            "1. Potrzebujesz Windows Pro. Wersja Home nie przyjmuje połączeń.\n"
+            "2. W Windows otwórz Ustawienia → System → Pulpit zdalny i włącz go.\n"
+            "3. Potrzebujesz konta Windows z hasłem. Sam PIN nie wystarczy.\n"
+            "4. Wyloguj się z Windows w oknie ekranu. Windows wpuszcza jedną osobę naraz.")
+        dialog = InfoDialog(self, _tr("„{name}” nie przyjmuje połączeń RDP").format(name=name),
+                            f"{why}\n\n{steps}", confirm=_tr("Spróbuj ponownie"))
+        return dialog.exec() == dialog.DialogCode.Accepted
 
     # --- procesor i pamięć (okno ustawień, strona System) --------------------------
 

@@ -314,6 +314,8 @@ class VmDetails(QWidget):
         self.b_more.setAccessibleName(_tr("Więcej akcji"))
         self.b_more.setPopupMode(QToolButton.ToolButtonPopupMode.InstantPopup)
         menu = QMenu(self.b_more)
+        self.a_rdp = menu.addAction(icons.icon("monitor"), _tr("Otwórz przez RDP"),
+                                    lambda: self.action_requested.emit("open_rdp"))
         self.a_reset = menu.addAction(icons.icon("refresh"), _tr("Wymuś ponowne uruchomienie"),
                                       lambda: self.action_requested.emit("reset"))
         self.a_force = menu.addAction(icons.icon("stop"), _tr("Wymuś wyłączenie"),
@@ -472,6 +474,7 @@ class VmDetails(QWidget):
         # Wstrzymana maszyna nie odbierze prośby o wyłączenie, więc tylko wymuszenie.
         self.b_force.setVisible(paused or s is MachineState.OTHER)
         self.b_more.setVisible(running or paused or off)
+        self.a_rdp.setVisible(running and info.is_windows)
         self.a_export.setVisible(off)
         self.a_template.setVisible(off and not info.template)
         self.a_untemplate.setVisible(off and info.template)

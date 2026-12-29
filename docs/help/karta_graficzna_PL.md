@@ -56,6 +56,9 @@ osobne konto lokalne z hasłem. Ma ono własny pulpit i własne pliki.
 2. Sprawdź adres IP maszyny w Kvimo, w Szczegółach.
 3. Na komputerze otwórz klienta RDP, np. KRDC albo Remminę, i połącz się z tym adresem.
 
+Kroki 2 i 3 Kvimo robi samo: menu „Więcej” (⋯) albo prawy przycisk myszy na maszynie →
+**„Otwórz przez RDP”**. O konto i hasło pyta klient RDP, Kvimo ich nie widzi.
+
 - Windows wpuszcza **jedną osobę naraz**. Jeśli ktoś jest zalogowany w oknie Kvimo, Windows
   zapyta go o zgodę, więc najlepiej najpierw się tam wyloguj.
 - Jeszcze płynniej (66 klatek zamiast 32 w tej samej próbie): w PowerShellu jako administrator

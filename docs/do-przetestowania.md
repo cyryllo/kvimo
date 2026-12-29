@@ -145,7 +145,8 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       Terminal Server\WinStations, restart) 66 kl./s; do klienta (FreeRDP) dociera co najmniej 43.
       RDP nie rysuje przez wirtualną kartę, więc to ona ograniczała okno SPICE. Windows Home
       nie przyjmuje połączeń RDP.
-- [ ] To samo z kontem Microsoft użytkownika i klientem KRDC na prawdziwym pulpicie; gra.
+- [ ] „Otwórz przez RDP” w Kvimo: KRDC otwiera się z adresem maszyny, konto lokalne z hasłem
+      wchodzi, FreeCAD działa na karcie; z wyłączonym Pulpitem zdalnym pojawia się instrukcja.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.

@@ -64,6 +64,19 @@ def viewer_env(spice_gl: bool, environ: dict[str, str] | None = None) -> dict[st
     return env
 
 
+def start_detached(cmd: list[str], env: dict[str, str] | None = None) -> subprocess.Popen:
+    """Uruchamia program z oknem i nie czeka na jego zamknięcie."""
+    # start_new_session: okno żyje dalej, gdy zamkniemy Kvimo.
+    # Wyjście programu idzie do /dev/null, żeby nie zaśmiecać terminala.
+    proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                            stderr=subprocess.DEVNULL, start_new_session=True, env=env)
+    # DLACZEGO wątek: zakończony proces potomny zostaje w systemie jako "zombie"
+    # (<defunct>), dopóki rodzic nie odbierze jego kodu wyjścia. Wątek czeka na
+    # zamknięcie okna i odbiera kod; daemon, żeby nie blokował zamknięcia Kvimo.
+    threading.Thread(target=proc.wait, name=f"window-{proc.pid}", daemon=True).start()
+    return proc
+
+
 def open_viewer(uri: str, uuid: str, spice_gl: bool = False) -> subprocess.Popen:
     """Otwiera okno ekranu maszyny. Nie czeka na jego zamknięcie.
 
@@ -75,15 +88,7 @@ def open_viewer(uri: str, uuid: str, spice_gl: bool = False) -> subprocess.Popen
     cmd = viewer_command(uri, uuid)
     cmd[0] = path
     log.info("Otwieram ekran maszyny: %s", " ".join(cmd))
-    # start_new_session: okno ekranu żyje dalej, gdy zamkniemy Kvimo.
-    # Wyjście virt-viewer idzie do /dev/null, żeby nie zaśmiecać terminala.
     env = viewer_env(spice_gl)
     if env.get("GDK_BACKEND") == "x11" and "GDK_BACKEND" not in os.environ:
         log.info("Okno ekranu przez Xwayland (skalowanie ułamkowe na Waylandzie)")
-    proc = subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
-                            stderr=subprocess.DEVNULL, start_new_session=True, env=env)
-    # DLACZEGO wątek: zakończony proces potomny zostaje w systemie jako "zombie"
-    # (<defunct>), dopóki rodzic nie odbierze jego kodu wyjścia. Wątek czeka na
-    # zamknięcie okna i odbiera kod; daemon, żeby nie blokował zamknięcia Kvimo.
-    threading.Thread(target=proc.wait, name=f"viewer-{uuid[:8]}", daemon=True).start()
-    return proc
+    return start_detached(cmd, env)
