@@ -160,7 +160,7 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       nie powtórzyła się, przyczyna nieznana; pomaga `Restart-Service vgpusrv`.
 - [ ] Zwykłe konto Windows (bez praw administratora): rozdzielczość NIE idzie za oknem. `viogpuap`
       kończy się zaraz po starcie, prawdopodobnie bo nie może pisać do potoku usługi (domyślne
-      prawa potoku, `viogpu/shared/pipe.cpp`). Błąd virtio-win, do zgłoszenia; dopisać do pomocy.
+      prawa potoku, `viogpu/shared/pipe.cpp`). Błąd virtio-win, do zgłoszenia. Opisane w pomocy.
 - [x] Windows 11 z kartą, OpenGL w oknie Kvimo (29.12.2026): FreeCAD zgłasza OpenGL 1.1
       (GDI Generic), bo okno jest na karcie virtio, która nie ma sterownika OpenGL. Pakiet
       Microsoftu „OpenCL, OpenGL and Vulkan Compatibility Pack” (Sklep, 9NQPSL29BFFF) daje

@@ -31,7 +31,41 @@ Bez kabla od karty do monitora obraz maszyny zostaje w oknie Kvimo.
   na virtio…”. Okno pokazuje, co najpierw zainstalować w Windows.
 - **Program nie używa karty:** w Windows Ustawienia → System → Ekran → Grafika dodaj program
   i wybierz „Wysoka wydajność”. Bez tego np. Edge rysuje bez karty.
-- **Gry i animacje 3D w oknie nie są płynne.** Do gier podłącz monitor do oddanej karty.
+- **Program zgłasza OpenGL 1.1 (np. FreeCAD):** zainstaluj ze Sklepu Microsoft darmowy pakiet
+  „OpenCL, OpenGL and Vulkan Compatibility Pack”, np. poleceniem
+  `winget install --id 9NQPSL29BFFF --source msstore`. Program się uruchomi, ale 3D liczy
+  procesor. Żeby liczyła karta, połącz się przez RDP (niżej).
+- **Rozdzielczość przestała iść za oknem**, choć karta ekranu to już virtio: uruchom w Windows
+  PowerShell jako administrator i wpisz `Restart-Service vgpusrv`.
+- **Zwykłe konto Windows (bez praw administratora):** rozdzielczość nie idzie za oknem. To
+  ograniczenie sterowników virtio dla Windows, nie Kvimo.
+- **Animacje 3D w oknie nie są płynne.** Połącz się przez RDP albo podłącz monitor do oddanej karty.
+
+## Płynny obraz Windows przez RDP
+
+RDP to Pulpit zdalny wbudowany w Windows. Obraz omija wirtualną kartę ekranu, więc jest płynny,
+a programy OpenGL i DirectX używają oddanej karty. W naszej próbie ta sama animacja 3D miała
+5 klatek na sekundę w oknie Kvimo i 32 przez RDP.
+
+Potrzebujesz **Windows Pro** (Home nie przyjmuje połączeń) i **konta z hasłem**. Sam PIN ani
+logowanie w aplikacji Microsoft nie wystarczą. Jeśli tak się logujesz, załóż w Windows
+osobne konto lokalne z hasłem. Ma ono własny pulpit i własne pliki.
+
+1. W Windows: Ustawienia → System → **Pulpit zdalny** → włącz. W „Użytkownicy pulpitu
+   zdalnego” dodaj konto, którym będziesz się łączyć (administratorzy mają dostęp od razu).
+2. Sprawdź adres IP maszyny w Kvimo, w Szczegółach.
+3. Na komputerze otwórz klienta RDP, np. KRDC albo Remminę, i połącz się z tym adresem.
+
+- Windows wpuszcza **jedną osobę naraz**. Jeśli ktoś jest zalogowany w oknie Kvimo, Windows
+  zapyta go o zgodę, więc najlepiej najpierw się tam wyloguj.
+- Jeszcze płynniej (66 klatek zamiast 32 w tej samej próbie): w PowerShellu jako administrator
+  wpisz polecenie i uruchom Windows ponownie:
+
+```
+reg add "HKLM\SYSTEM\CurrentControlSet\Control\Terminal Server\WinStations" /v DWMFRAMEINTERVAL /t REG_DWORD /d 15 /f
+```
+
+Gier przez RDP nie sprawdzaliśmy. Do nich pewniejszy jest monitor podłączony do oddanej karty.
 
 ## Laptop
 
