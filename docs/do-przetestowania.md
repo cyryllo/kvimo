@@ -105,3 +105,24 @@ punkty usuwamy z listy (historia jest w gicie).
       (działającym maszynom nie szkodzi). „Mój komputer” ma pokazać przycisk „Napraw dostęp do
       KVM…”, a start maszyny okno z tą samą naprawą; po podaniu hasła maszyna startuje.
       Powrót ręcznie: `sudo udevadm trigger --action=add /dev/kvm`.
+
+## Karta graficzna dla maszyny (etap 4B)
+
+Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
+(`sudo rm /etc/modprobe.d/kvimo-test-vfio.conf`, `sudo cp ~/Pobrane/kvimo-test-gpu/modules.oryginal
+/etc/initramfs-tools/modules`, `sudo update-initramfs -u`, restart), żeby karta wróciła do nvidia.
+
+- [ ] „Mój komputer”: punkt „Przygotowanie karty” mówi „Komputer jeszcze jej używa” i jest
+      przycisk „Przygotuj kartę…”. Okno pytania pokazuje ostrzeżenia i pod „Pokaż zmiany
+      w systemie” treść `/etc/modprobe.d/kvimo-vfio.conf`.
+- [ ] Po zgodzie jedno okno hasła polkit z opisem Kvimo; potem informacja o restarcie
+      i katalog kopii w `/var/lib/kvimo/kopie/`. Po restarcie: karta przy `vfio-pci`
+      (`lspci -nnk -s 01:00.0`), w „Mój komputer” „Gotowa” i przycisk „Cofnij przygotowanie karty…”.
+- [ ] Ustawienia maszyny → Karta graficzna: przy wyłączonej maszynie „Oddaj kartę tej maszynie”;
+      maszyna startuje, w środku `nvidia-smi` pokazuje kartę. „Zabierz kartę” usuwa ją.
+- [ ] Maszyna z kartą po cofnięciu przygotowania i restarcie: start kończy się oknem „Karta
+      graficzna nie jest jeszcze gotowa”, libvirt się nie wiesza.
+- [ ] „Cofnij przygotowanie karty…”: po restarcie karta wraca do nvidia, w
+      `/etc/initramfs-tools/modules` nie ma linii `vfio_pci  # Kvimo`.
+- [ ] Desktop z RX 570 (amdgpu na obu kartach): przygotowanie bierze też dźwięk HDMI
+      (`1002:aaf0`), Radeon 780M zostaje przy amdgpu.

@@ -231,6 +231,15 @@ Po tym etapie program sam ocenia komputer i prowadzi użytkownika przez oddanie 
 
 **Stan na 18.12.2026:** część A (okno „Co potrafi mój komputer”) gotowa. Część B (przypisanie karty do maszyny, zmiany w systemie przez polkit, kreator) odłożona do czasu, gdy będzie komputer z dwiema kartami: na komputerze z jedną kartą nie da się jej sprawdzić bez odebrania pulpitowi obrazu. Test na laptopie użytkownika z dwiema kartami.
 
+**Stan na 29.12.2026:** część B dla scenariusza „dwie karty” napisana (w kodzie,
+jeszcze bez wydania): przygotowanie karty w „Mój komputer” (pomocnik administratora
+`kvimo-host-helper` przez polkit, kopia z datą, cofanie), strona „Karta graficzna”
+w ustawieniach maszyny, blokada startu maszyny z nieprzygotowaną kartą. Sprawdzone ręcznie
+na laptopie MSI GL75 (GTX 1650 Mobile, sterownik nvidia): karta musi być przy vfio-pci od
+startu systemu (odpinanie w locie wiesza libvirt) i z `disable_idle_d3=1` (inaczej zasypia
+w D3cold). Plik vBIOS nie był potrzebny. Jeszcze nie: SR-IOV, jedna karta, włączanie IOMMU
+w GRUB (na razie tylko instrukcja), systemy bez initramfs-tools (Fedora: dracut).
+
 **Do testów potrzebny jest prawdziwy sprzęt:** co najmniej jeden komputer z dwiema kartami i jeden z nowszym procesorem Intel.
 
 ## Etap 5: paczki i inne dystrybucje
