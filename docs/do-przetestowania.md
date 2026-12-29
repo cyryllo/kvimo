@@ -151,7 +151,16 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.
       Zmiana karty w Kvimo: Ustawienia → Ekran → „Zmień kartę ekranu na virtio…”; polecenia
       z tego okna i zmiana sprawdzone na Windows 11 (klient testowy, 1500x900 i 1920x1080).
-- [ ] To samo w zwykłym oknie ekranu Kvimo: rozdzielczość idzie za rozmiarem okna.
+- [x] To samo w zwykłym oknie ekranu Kvimo (29.12.2026): działa, pełny ekran daje 3440x1440, ale
+      dopiero po ponownym uruchomieniu usługi `vgpusrv` w Windows. Przedtem rozmiar docierał
+      do sterownika, a program `viogpuap` go nie ustawiał. Przyczyna nieznana.
+- [ ] Czy po restarcie Windows i zalogowaniu rozdzielczość idzie za oknem bez ruszania `vgpusrv`.
+- [x] Windows 11 z kartą, OpenGL w oknie Kvimo (29.12.2026): FreeCAD zgłasza OpenGL 1.1
+      (GDI Generic), bo okno jest na karcie virtio, która nie ma sterownika OpenGL. Pakiet
+      Microsoftu „OpenCL, OpenGL and Vulkan Compatibility Pack” (Sklep, 9NQPSL29BFFF) daje
+      OpenGL 4.6, ale liczy procesor (Microsoft Basic Render Driver). `GpuPreference=2`
+      i `MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` tego nie zmieniają.
+- [ ] FreeCAD z tym pakietem w oknie Kvimo oraz OpenGL przez RDP: czy używa GTX 950.
 - [x] Windows używał najwyżej 2 rdzeni (każdy rdzeń był osobnym procesorem). Start naprawia układ,
       zmiana liczby rdzeni zmienia go razem z nią. Sprawdzone 29.12.2026: Windows 11 widzi 4, potem 6.
 - [x] Maszyna z 3D po dołożeniu karty (adres karty pulpitu przesunął się z 0c na 0d): start
