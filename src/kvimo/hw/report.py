@@ -94,8 +94,7 @@ def build_report(cpu: CpuInfo, kvm: KvmState, iommu: IommuInfo, gpus: list[GpuDe
         role = gpu_role(gpu)
         status = {"host": Status.OK, "free": Status.OK, "shared": Status.UNAVAILABLE,
                   "unknown": Status.INFO}[role]
-        members = ", ".join(m.address for m in gpu.group_members
-                            if m.address.rsplit(".", 1)[0] != gpu.slot)
+        members = ", ".join(m.address for m in gpu.blocking_members)
         checks.append(Item("gpu", status, role, {"gpu": gpu.address, "members": members}))
 
     checks.append(Item("opengl", Status.OK) if opengl_problem is None

@@ -53,6 +53,9 @@ def qemu_devices(binary: str) -> frozenset[str]:
 
 ROOT = Path("/")
 PCI_CLASS_DISPLAY = 0x03      # pierwszy bajt klasy PCI: karty graficzne (VGA, 3D, inne)
+PCI_CLASS_BRIDGE_PCI = 0x0604  # dwa pierwsze bajty klasy: mostek PCI/PCIe (np. port karty)
+# Sterowniki mostka, przy których jądro i tak pozwala oddać resztę grupy (vfio).
+BRIDGE_DRIVERS_OK = ("", "pcieport", "pci-stub")
 
 
 @dataclass(frozen=True)
@@ -75,6 +78,17 @@ class PciFunction:
     pci_class: int       # np. 0x040300 (dźwięk HDMI)
     driver: str          # sterownik w jądrze; pusty, gdy żaden
 
+    @property
+    def harmless_bridge(self) -> bool:
+        """Mostek PCI, który nie przeszkadza w oddaniu reszty grupy maszynie.
+
+        DLACZEGO: karta w laptopie albo w gnieździe procesora często siedzi w grupie
+        IOMMU razem ze swoim portem PCIe. Jądro (vfio_pci_core.c, 6.12) uznaje taką
+        grupę za dobrą, gdy mostek ma sterownik pcieport, pci-stub albo żadnego;
+        mostka się maszynie nie oddaje (vfio-pci mostków nie obsługuje).
+        """
+        return self.pci_class >> 8 == PCI_CLASS_BRIDGE_PCI and self.driver in BRIDGE_DRIVERS_OK
+
 
 @dataclass(frozen=True)
 class GpuDevice:
@@ -94,14 +108,22 @@ class GpuDevice:
         return self.address.rsplit(".", 1)[0]
 
     @property
+    def blocking_members(self) -> tuple[PciFunction, ...]:
+        """Urządzenia z grupy IOMMU, które trzeba by zabrać hostowi razem z kartą.
+
+        Nie liczą się funkcje tej samej karty (np. dźwięk HDMI) ani jej mostek PCIe.
+        """
+        return tuple(m for m in self.group_members
+                     if m.address.rsplit(".", 1)[0] != self.slot and not m.harmless_bridge)
+
+    @property
     def isolated(self) -> bool:
-        """Czy w grupie IOMMU są tylko funkcje tej samej karty (np. jej dźwięk HDMI).
+        """Czy w grupie IOMMU jest tylko ta karta (z jej funkcjami i mostkiem PCIe).
 
         DLACZEGO to ważne: maszynie oddaje się całą grupę naraz. Jeśli w grupie jest
         np. kontroler USB albo dysku hosta, trzeba by go zabrać hostowi razem z kartą.
         """
-        return self.iommu_group is not None and all(
-            m.address.rsplit(".", 1)[0] == self.slot for m in self.group_members)
+        return self.iommu_group is not None and not self.blocking_members
 
 
 def _read(path: Path, default: str = "") -> str:

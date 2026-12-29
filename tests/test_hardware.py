@@ -115,10 +115,34 @@ def test_two_gpus_dedicated_goes_to_machine(tmp_path: Path) -> None:
     assert cap(rep, "sriov").reason == "intel_unsupported"
 
 
+def test_laptop_gpu_with_its_pcie_port(tmp_path: Path) -> None:
+    # MSI GL75: GTX 1650 Mobile w grupie IOMMU tylko ze swoim portem PCIe (pcieport).
+    root = make_root(tmp_path, cpu="GenuineIntel", flags="vmx")
+    add_device(root, "0000:00:02.0", 0x030000, vendor=INTEL, driver="i915", group=0,
+               boot_vga=True, monitor=True)
+    add_device(root, "0000:00:01.0", 0x060400, vendor=INTEL, driver="pcieport", group=2)
+    add_device(root, "0000:01:00.0", 0x030200, vendor=NVIDIA, driver="nvidia", group=2)
+    rep = report_for(root)
+    gpu = next(g for g in probe.list_gpu_devices(root) if g.address == "0000:01:00.0")
+    assert gpu.isolated and gpu.blocking_members == ()
+    assert (cap(rep, "passthrough").state, rep.passthrough_gpu) == (Verdict.YES, "0000:01:00.0")
+    assert [i.reason for i in chk(rep, "gpu")] == ["host", "free"]
+
+
+def test_bridge_with_other_driver_still_blocks(tmp_path: Path) -> None:
+    root = make_root(tmp_path)
+    add_device(root, "0000:0c:00.0", 0x030000, group=21, boot_vga=True, monitor=True)
+    add_device(root, "0000:00:01.0", 0x060400, driver="jakis-sterownik", group=3)
+    add_device(root, "0000:01:00.0", 0x030000, vendor=NVIDIA, group=3)
+    rep = report_for(root)
+    assert (cap(rep, "passthrough").state, cap(rep, "passthrough").reason) == (Verdict.NO, "group")
+
+
 def test_dedicated_gpu_sharing_group(tmp_path: Path) -> None:
     root = make_root(tmp_path)
     add_device(root, "0000:0c:00.0", 0x030000, group=21, boot_vga=True, monitor=True)
     add_device(root, "0000:01:00.0", 0x030000, vendor=NVIDIA, group=3)
+    add_device(root, "0000:00:01.0", 0x060400, driver="pcieport", group=3)  # port: nie wymieniany
     add_device(root, "0000:02:00.0", 0x0c0330, group=3)          # kontroler USB w tej samej grupie
     rep = report_for(root)
     assert (cap(rep, "passthrough").state, cap(rep, "passthrough").reason) == (Verdict.NO, "group")
