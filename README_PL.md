@@ -97,7 +97,15 @@ Ikona „Mój komputer” (po prawej w górnym pasku, obok stanu połączenia) s
 wirtualizację w procesorze, IOMMU, karty graficzne (która wyświetla pulpit,
 czy jest w osobnej grupie IOMMU), akcelerację 3D dla Linuksa i podział karty
 Intel (SR-IOV). Odpowiada prostym TAK albo NIE z wyjaśnieniem, co włączyć.
-Sam odczyt: niczego w systemie nie zmienia.
+Samo sprawdzenie niczego w systemie nie zmienia.
+
+### Karta graficzna dla maszyny
+
+Komputer z dwiema kartami graficznymi może oddać jedną z nich maszynie na
+wyłączność. „Mój komputer” przygotowuje kartę: pokazuje zmiany w systemie, pyta
+o hasło, robi kopię zapasową i umie wszystko cofnąć. Po ponownym uruchomieniu
+komputera kartę oddaje się w ustawieniach maszyny. Sprawdzone na karcie NVIDIA
+z Debianem w maszynie. Krok po kroku: [karta graficzna dla maszyny](docs/help/karta_graficzna_PL.md).
 
 ### Kreator nowej maszyny
 
@@ -167,7 +175,7 @@ Do tego tworzenie i usuwanie własnych sieci wirtualnych.
 | 1 | Lista maszyn, kreator, ekran, snapshoty | gotowe |
 | 2 | USB, wspólne foldery, schowek, terminal, sieci | gotowe |
 | 3 | Akceleracja grafiki 3D dla maszyn z Linuksem (virtio-gpu) | OpenGL gotowe, Vulkan czeka na libvirt |
-| 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | sprawdzanie sprzętu gotowe, oddanie karty w planach |
+| 4 | Sprawdzanie sprzętu i oddanie maszynie karty graficznej (VFIO, Intel SR-IOV) | sprawdzanie sprzętu i oddanie karty gotowe, SR-IOV w planach |
 | 5 | Paczka `.deb`, potem RPM, AUR i Flatpak | `.deb` dla Debiana 13 gotowa, reszta w planach |
 
 Później, między innymi: import maszyn z Proxmoxa i kopie zapasowe na Proxmox
@@ -205,7 +213,7 @@ Kolejne wersje przychodzą ze zwykłą aktualizacją systemu. Pozostałe program
 Gotowa paczka jest też w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.7.1_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.8.0_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu

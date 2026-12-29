@@ -99,8 +99,16 @@ The "My computer" icon (top right, next to the connection state) checks what
 this computer can do: virtualization in the processor, IOMMU, graphics cards
 (which one shows the desktop, whether it is in its own IOMMU group), 3D
 acceleration for Linux and splitting an Intel card (SR-IOV). It answers with
-a plain YES or NO and explains what to turn on. It only reads: nothing in the
-system is changed.
+a plain YES or NO and explains what to turn on. The check itself
+changes nothing in the system.
+
+### A graphics card for a machine
+
+A computer with two graphics cards can give one of them to a machine for its own
+use. "My computer" prepares the card: it shows the changes to the system, asks for
+the password, makes a backup and can undo everything. After restarting the computer
+you give the card away in the machine's settings. Tested with an NVIDIA card and
+Debian in the machine. Step by step: [graphics card for a machine](docs/help/karta_graficzna.md).
 
 ### New machine wizard
 
@@ -172,7 +180,7 @@ Plus creating and removing your own virtual networks.
 | 1 | Machine list, wizard, screen, snapshots | done |
 | 2 | USB, shared folders, clipboard, terminal, networks | done |
 | 3 | 3D graphics acceleration for Linux machines (virtio-gpu) | OpenGL done, Vulkan waits for libvirt |
-| 4 | Hardware check and giving a graphics card to a machine (VFIO, Intel SR-IOV) | hardware check done, giving a card planned |
+| 4 | Hardware check and giving a graphics card to a machine (VFIO, Intel SR-IOV) | hardware check and giving a card done, SR-IOV planned |
 | 5 | `.deb` package, then RPM, AUR and Flatpak | `.deb` for Debian 13 done, the rest planned |
 
 Later, among others: importing machines from Proxmox and backups to Proxmox
@@ -213,7 +221,7 @@ Updates arrive with regular system updates. Other programs: https://deb.cyryllo.
 The package is also in the [releases on GitHub](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.7.1_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.8.0_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo shows up in the applications menu (System category). On the first start
