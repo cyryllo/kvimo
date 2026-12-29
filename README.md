@@ -107,8 +107,8 @@ changes nothing in the system.
 A computer with two graphics cards can give one of them to a machine for its own
 use. "My computer" prepares the card: it shows the changes to the system, asks for
 the password, makes a backup and can undo everything. After restarting the computer
-you give the card away in the machine's settings. Tested with an NVIDIA card and
-Debian in the machine. Step by step: [graphics card for a machine](docs/help/karta_graficzna.md).
+you give the card away in the machine's settings. Tested with NVIDIA cards and
+Debian and Windows 11 in the machine. Step by step: [graphics card for a machine](docs/help/karta_graficzna.md).
 
 ### New machine wizard
 
@@ -221,7 +221,7 @@ Updates arrive with regular system updates. Other programs: https://deb.cyryllo.
 The package is also in the [releases on GitHub](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.8.0_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.8.1_all.deb   # pulls in libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo shows up in the applications menu (System category). On the first start

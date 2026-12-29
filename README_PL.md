@@ -104,8 +104,8 @@ Samo sprawdzenie niczego w systemie nie zmienia.
 Komputer z dwiema kartami graficznymi może oddać jedną z nich maszynie na
 wyłączność. „Mój komputer” przygotowuje kartę: pokazuje zmiany w systemie, pyta
 o hasło, robi kopię zapasową i umie wszystko cofnąć. Po ponownym uruchomieniu
-komputera kartę oddaje się w ustawieniach maszyny. Sprawdzone na karcie NVIDIA
-z Debianem w maszynie. Krok po kroku: [karta graficzna dla maszyny](docs/help/karta_graficzna_PL.md).
+komputera kartę oddaje się w ustawieniach maszyny. Sprawdzone na kartach NVIDIA
+z Debianem i Windows 11 w maszynie. Krok po kroku: [karta graficzna dla maszyny](docs/help/karta_graficzna_PL.md).
 
 ### Kreator nowej maszyny
 
@@ -213,7 +213,7 @@ Kolejne wersje przychodzą ze zwykłą aktualizacją systemu. Pozostałe program
 Gotowa paczka jest też w [wydaniach na GitHubie](https://github.com/cyryllo/kvimo/releases/latest):
 
 ```bash
-sudo apt install ./kvimo_0.8.0_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
+sudo apt install ./kvimo_0.8.1_all.deb   # dociąga libvirt, QEMU, OVMF, virt-viewer...
 ```
 
 Kvimo pojawi się w menu programów (kategoria System). Przy pierwszym uruchomieniu
