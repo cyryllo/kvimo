@@ -33,7 +33,12 @@ def test_connected_state_shows_qemu_version(app: QApplication) -> None:
 
 
 @pytest.mark.parametrize("problem", list(ConnectionProblem))
-def test_every_problem_has_message(app: QApplication, problem: ConnectionProblem) -> None:
+def test_every_problem_has_message(app: QApplication, problem: ConnectionProblem,
+                                   monkeypatch: pytest.MonkeyPatch) -> None:
+    # Stan grupy libvirt jak u konta już w grupie: inaczej wynik zależy od komputera
+    # z testami (konto spoza grupy dostaje stronę z dodaniem do grupy).
+    from kvimo.core import hostsetup
+    monkeypatch.setattr(hostsetup, "group_state", lambda *a, **k: hostsetup.GroupState.MEMBER)
     window = MainWindow(autoconnect=False)
     window.show_failed(ConnectionFailed(problem, "szczegóły techniczne"))
     assert window._title.text()

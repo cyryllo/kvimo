@@ -139,9 +139,13 @@ def test_not_member_shows_fix_before_connecting(app, monkeypatch: pytest.MonkeyP
 
 
 def test_needs_relogin_offers_relaunch(app, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: ANN001
+    from kvimo.core.connection import ConnectionFailed, ConnectionProblem
     w = _window(monkeypatch, GroupState.NEEDS_RELOGIN)
-    w.connect_libvirt()
-    assert w._thread is None and w._fix_action == "relaunch"
+    # Najpierw próba połączenia: polkit na Debianie wpuszcza członka z /etc/group.
+    assert not w._group_blocks_connection()
+    # Dopiero odmowa dostępu pokazuje ponowne uruchomienie.
+    w.show_failed(ConnectionFailed(ConnectionProblem.PERMISSION_DENIED, "odmowa"))
+    assert w._fix_action == "relaunch"
     assert not w._retry_button.isVisibleTo(w)
 
 

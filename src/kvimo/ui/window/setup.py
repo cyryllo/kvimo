@@ -38,11 +38,21 @@ class SetupMixin:
     # --- sprawdzenie przed połączeniem -------------------------------------------
 
     def _group_blocks_connection(self) -> bool:
-        """Przy koncie spoza grupy libvirt pokazuje wyjaśnienie zamiast łączyć."""
+        """Przy koncie spoza grupy libvirt pokazuje wyjaśnienie zamiast łączyć.
+
+        DLACZEGO NEEDS_RELOGIN nie blokuje: konto jest już w /etc/group, a na Debianie
+        libvirt wpuszcza przez polkit, który patrzy na /etc/group, nie na grupy sesji.
+        Połączenie zwykle więc działa bez wylogowania (także gdy KDE uruchamia programy
+        ze starymi grupami). Gdy nie działa, show_failed dostaje PERMISSION_DENIED
+        i dopiero wtedy proponuje ponowne uruchomienie.
+        """
         if not hostsetup.needs_group_check(self._uri):
             return False
         state = hostsetup.group_state()
-        if state not in (GroupState.NOT_MEMBER, GroupState.NEEDS_RELOGIN):
+        if state is not GroupState.NOT_MEMBER:
+            if state is GroupState.NEEDS_RELOGIN:
+                log.info("Konto %s jest w grupie libvirt, sesja jeszcze nie: próba połączenia",
+                         hostsetup.current_user())
             return False
         log.info("Konto %s a grupa libvirt: %s", hostsetup.current_user(), state.name)
         self._show_group_page(state)
