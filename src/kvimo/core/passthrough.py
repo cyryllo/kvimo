@@ -24,15 +24,17 @@ import logging
 import os
 import re
 import xml.etree.ElementTree as ET
+from dataclasses import dataclass
 from pathlib import Path
 
 from kvimo.core import connection, hostsetup
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import (
-    MachineError, MachineProblem, MachineState, call, lookup, register_namespaces, require_state,
+    MachineError, MachineProblem, MachineState, call, domain_state, lookup, register_namespaces,
+    require_state,
 )
 from kvimo.hw.probe import ROOT
-from kvimo.hw import vfio
+from kvimo.hw import probe, report, vfio
 from kvimo.hw.vfio import VFIO_DRIVER, CardState, PassthroughCard
 
 log = logging.getLogger(__name__)
@@ -209,3 +211,34 @@ def manual_commands(card: PassthroughCard) -> str:
             f"grep -q '^{vfio.VFIO_MODULE}' /{vfio.INITRAMFS_MODULES} || "
             f"echo '{vfio.initramfs_line().strip()}' | sudo tee -a /{vfio.INITRAMFS_MODULES}\n"
             "sudo update-initramfs -u\n")
+
+
+# --- dane dla strony "Karta graficzna" w ustawieniach maszyny -------------------------
+
+@dataclass(frozen=True)
+class PassthroughView:
+    card: PassthroughCard | None    # karta, którą da się oddać maszynie; None: nie ma takiej
+    card_name: str                  # np. "NVIDIA TU117M [GeForce GTX 1650 Mobile / Max-Q]"
+    assigned: tuple[str, ...]       # adresy PCI oddane tej maszynie
+    running: bool                   # maszyna działa (zmiany tylko przy wyłączonej)
+
+
+def candidate_card(root: Path = ROOT) -> PassthroughCard | None:
+    """Karta, którą można oddać maszynie: nie wyświetla pulpitu i ma osobną grupę IOMMU."""
+    for gpu in probe.list_gpu_devices(root):
+        if report.gpu_role(gpu) == "free":
+            return vfio.card_state(gpu, root)
+    return None
+
+
+def view(conn: LibvirtConnection, uuid: str) -> PassthroughView:
+    """Stan karty i maszyny dla strony ustawień. Wołać w wątku tła."""
+    from kvimo.core import hardware   # tu: hardware importuje sporo modułów core
+
+    card = candidate_card()
+    name = ""
+    if card is not None:
+        name = hardware.gpu_names(conn, [card.gpu.address]).get(card.gpu.address, card.gpu.address)
+    dom = lookup(conn, uuid)
+    return PassthroughView(card, name, tuple(pci_hostdevs(_inactive_xml(dom))),
+                           domain_state(dom) is not MachineState.SHUTOFF)

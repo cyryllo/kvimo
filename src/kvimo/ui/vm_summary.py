@@ -29,6 +29,7 @@ PAGE_NETWORK = "network"
 PAGE_USB = "usb"
 PAGE_SHARES = "shares"
 PAGE_GUEST = "guest"
+PAGE_GPU = "gpu"          # etap 4B: karta graficzna oddana maszynie
 
 NOTE_LINES, NOTE_CHARS = 4, 200   # ile notatki widać w Szczegółach; cała jest w ustawieniach
 

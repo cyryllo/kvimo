@@ -130,3 +130,63 @@ def test_start_refused_when_card_not_on_vfio(conn: LibvirtConnection, vm: str, t
 def test_machine_without_card_starts_as_before(conn: LibvirtConnection, vm: str) -> None:
     machines.start(conn, vm)
     assert conn.raw.lookupByUUIDString(vm).isActive()
+
+
+# --- strona "Karta graficzna" w ustawieniach maszyny ---------------------------------
+
+def _view(tmp_path: Path, driver: str | None, assigned: tuple[str, ...] = (),
+          running: bool = False) -> passthrough.PassthroughView:
+    card = _card(tmp_path, driver) if driver else None
+    return passthrough.PassthroughView(card, "NVIDIA GTX 1650 Mobile", assigned, running)
+
+
+def test_candidate_card_on_laptop_tree(tmp_path: Path) -> None:
+    card = passthrough.candidate_card(laptop(tmp_path))
+    assert card is not None and card.gpu.address == LAPTOP_GPU
+
+
+def test_page_states(app, tmp_path: Path) -> None:  # noqa: ANN001
+    from kvimo.ui.passthrough_page import PassthroughPage
+    page = PassthroughPage()
+    shown = lambda: [b.text() for b in (page.b_hardware, page.b_unassign, page.b_assign)  # noqa: E731
+                     if b.isVisibleTo(page)]
+
+    page.set_view(_view(tmp_path / "a", "nvidia"))                 # nieprzygotowana
+    assert "nie jest jeszcze przygotowana" in page.status.text()
+    assert shown() == ["Otwórz „Mój komputer”…"]
+    assert "wyjścia na monitor" in page.note.text()
+
+    page.set_view(_view(tmp_path / "b", "vfio-pci"))               # gotowa, maszyna wyłączona
+    assert shown() == ["Oddaj kartę tej maszynie"] and page.b_assign.isEnabled()
+
+    page.set_view(_view(tmp_path / "c", "vfio-pci", running=True))  # gotowa, maszyna działa
+    assert not page.b_assign.isEnabled() and "Wyłącz maszynę" in page.note.text()
+
+    page.set_view(_view(tmp_path / "d", "vfio-pci", (LAPTOP_GPU,)))  # oddana
+    assert "ma kartę" in page.status.text() and shown() == ["Zabierz kartę"]
+
+    page.set_view(_view(tmp_path / "e", "nvidia", (LAPTOP_GPU,)))    # oddana, ale nieprzygotowana
+    assert "nie wystartuje" in page.note.text()
+    assert shown() == ["Otwórz „Mój komputer”…", "Zabierz kartę"]
+
+    page.set_view(passthrough.PassthroughView(None, "", (), False))  # brak karty
+    assert "nie ma karty" in page.status.text()
+
+
+def test_page_buttons_call_core(app, conn: LibvirtConnection, vm: str, tmp_path: Path,  # noqa: ANN001
+                                monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvimo.ui.main_window import MainWindow
+    w = MainWindow(autoconnect=False)
+    w._connection = conn
+    info = machines.list_machines(conn)
+    w.details.info = next(i for i in info if i.uuid == vm)
+    card = _card(tmp_path, "vfio-pci")
+    monkeypatch.setattr(passthrough, "candidate_card", lambda root=None: card)
+    monkeypatch.setattr(passthrough, "view", lambda c, u: passthrough.PassthroughView(
+        card, "GTX", tuple(passthrough.assigned(c, u)), False))
+    monkeypatch.setattr(w, "run_task", lambda fn, done=None, err=None: done(fn()))
+    w.details.passthrough_page.b_assign.click()
+    assert passthrough.assigned(conn, vm) == [LAPTOP_GPU]
+    assert "ma kartę" in w.details.passthrough_page.status.text()
+    w.details.passthrough_page.b_unassign.click()
+    assert passthrough.assigned(conn, vm) == []

@@ -11,8 +11,8 @@ import logging
 
 from PyQt6.QtCore import QCoreApplication
 
-from kvimo.core import gpu, hardware
-from kvimo.core.machines import MachineDetails
+from kvimo.core import gpu, hardware, passthrough
+from kvimo.core.machines import MachineDetails, MachineError, MachineProblem
 from kvimo.ui.dialogs import show_error
 
 log = logging.getLogger(__name__)
@@ -111,6 +111,49 @@ class GraphicsMixin:
         # Wynik może przyjść po zamknięciu okna; wtedy go pomijamy.
         closed = True
         dialog.deleteLater()
+
+    # --- etap 4B: strona "Karta graficzna" w ustawieniach maszyny --------------------
+
+    def _load_passthrough(self) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+        page = self.details.passthrough_page
+
+        def done(view: object) -> None:
+            if self.details.info is not None and self.details.info.uuid == uuid:
+                page.set_view(view)
+
+        self.run_task(lambda: passthrough.view(conn, uuid), done,
+                      lambda exc: show_error(self, exc, _tr("Nie udało się sprawdzić karty graficznej")))
+
+    def _gpu_assign(self) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+
+        def work() -> None:
+            card = passthrough.candidate_card()
+            if card is None:
+                raise MachineError(MachineProblem.GPU_NOT_READY, "Brak karty do oddania")
+            passthrough.assign(conn, uuid, card)
+
+        self.run_task(work, lambda _r: self._load_passthrough(),
+                      lambda exc: show_error(self, exc, _tr("Nie udało się oddać karty maszynie")))
+
+    def _gpu_unassign(self) -> None:
+        conn, info = self._connection, self.details.info
+        if conn is None or info is None:
+            return
+        uuid = info.uuid
+
+        def work() -> None:
+            passthrough.unassign(conn, uuid, tuple(passthrough.assigned(conn, uuid)))
+
+        self.run_task(work, lambda _r: self._load_passthrough(),
+                      lambda exc: show_error(self, exc, _tr("Nie udało się zabrać karty maszynie")))
 
     def _uses_spice_gl(self, uuid: str) -> bool:
         """Czy maszyna ma starsze ustawienie 3D (OpenGL wprost w SPICE, Kvimo 0.4.1)."""

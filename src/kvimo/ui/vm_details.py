@@ -19,8 +19,8 @@ from kvimo.core.machines import MachineDetails, MachineInfo, MachineState, Netwo
 from kvimo.ui import icons, theme
 from kvimo.ui.console_tips import keys_text
 from kvimo.ui.vm_summary import (
-    PAGE_DISPLAY, PAGE_GENERAL, PAGE_GUEST, PAGE_NETWORK, PAGE_SHARES, PAGE_STORAGE, PAGE_SYSTEM,
-    PAGE_USB,
+    PAGE_DISPLAY, PAGE_GENERAL, PAGE_GPU, PAGE_GUEST, PAGE_NETWORK, PAGE_SHARES, PAGE_STORAGE,
+    PAGE_SYSTEM, PAGE_USB,
 )
 from kvimo.ui.machine_list import machine_state_text, repolish, state_key
 
@@ -243,6 +243,7 @@ class VmDetails(QWidget):
     os_requested = pyqtSignal(str)                # system maszyny wybrany z listy
     tpm_requested = pyqtSignal(bool)              # dodanie albo usunięcie modułu TPM
     host_resources_needed = pyqtSignal()          # strona System potrzebuje danych komputera
+    gpu_page_shown = pyqtSignal()                 # strona Karta graficzna (etap 4B) potrzebuje danych
     network_shown = pyqtSignal()                  # otwarto stronę Sieć: trzeba ją wczytać
 
     def __init__(self, window: object = None) -> None:
@@ -402,10 +403,13 @@ class VmDetails(QWidget):
         self.shares_tab.remove_requested.connect(self.share_remove_requested)
         self.guest_card = GuestCard()
         self.guest_card.enable_requested.connect(self.guest_channels_requested)
+        from kvimo.ui.passthrough_page import PassthroughPage
+        self.passthrough_page = PassthroughPage()
         self.settings_dialog = MachineSettingsDialog(self, [
             (PAGE_GENERAL, _tr("Ogólne"), self.general_page, "info"),
             (PAGE_SYSTEM, _tr("System"), self.system_page, "chip"),
             (PAGE_DISPLAY, _tr("Ekran"), self.graphics_card, "monitor"),
+            (PAGE_GPU, _tr("Karta graficzna"), self.passthrough_page, "chip"),
             (PAGE_STORAGE, _tr("Dyski i napędy"), self.storage_page, "disc"),
             (PAGE_NETWORK, _tr("Sieć"), self.network_tab, "network"),
             (PAGE_USB, _tr("USB"), self.usb_tab, "usb"),
@@ -429,6 +433,9 @@ class VmDetails(QWidget):
             self.network_shown.emit()
         elif key == PAGE_SYSTEM:
             self.host_resources_needed.emit()
+        elif key == PAGE_GPU:
+            self.passthrough_page.set_view(None)
+            self.gpu_page_shown.emit()
 
     def network_visible(self) -> bool:
         """Czy użytkownik patrzy na stronę Sieć (adresy IP warto wtedy odświeżać)."""

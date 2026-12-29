@@ -372,6 +372,11 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
         self.details.general_page.names = lambda: {
             i.name for u in self.machine_list.uuids() if (i := self.machine_list.info(u))}
         self.details.host_resources_needed.connect(self._load_host_resources)
+        self.details.gpu_page_shown.connect(self._load_passthrough)
+        pp = self.details.passthrough_page
+        pp.assign_requested.connect(self._gpu_assign)
+        pp.unassign_requested.connect(self._gpu_unassign)
+        pp.hardware_requested.connect(self.open_hardware)
         self._right.addWidget(self._build_empty_state())  # 0
         self._right.addWidget(self.details)                # 1
         row.addWidget(self._right, 1)
