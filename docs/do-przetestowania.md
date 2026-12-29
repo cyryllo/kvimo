@@ -140,6 +140,12 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       Grafika używa karty, ale akwarium WebGL ma ok. 7 kl./s w 1280x768 (QXL) i 5 w 1600x900
       (virtio), a karta jest obciążona w 5-9%. Prawdopodobnie ogranicza kopiowanie obrazu
       na wirtualną kartę (nieudowodnione). Do sprawdzenia: Looking Glass.
+- [x] Windows 11 Pro z kartą przez RDP zamiast okna SPICE (29.12.2026): PŁYNNIE. To samo akwarium
+      WebGL w 1600x900: 32 kl./s, a z `DWMFRAMEINTERVAL=15` (HKLM\SYSTEM\CurrentControlSet\Control\
+      Terminal Server\WinStations, restart) 66 kl./s; do klienta (FreeRDP) dociera co najmniej 43.
+      RDP nie rysuje przez wirtualną kartę, więc to ona ograniczała okno SPICE. Windows Home
+      nie przyjmuje połączeń RDP.
+- [ ] To samo z kontem Microsoft użytkownika i klientem KRDC na prawdziwym pulpicie; gra.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.
