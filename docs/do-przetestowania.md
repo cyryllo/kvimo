@@ -154,13 +154,22 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
 - [x] To samo w zwykłym oknie ekranu Kvimo (29.12.2026): działa, pełny ekran daje 3440x1440, ale
       dopiero po ponownym uruchomieniu usługi `vgpusrv` w Windows. Przedtem rozmiar docierał
       do sterownika, a program `viogpuap` go nie ustawiał. Przyczyna nieznana.
-- [ ] Czy po restarcie Windows i zalogowaniu rozdzielczość idzie za oknem bez ruszania `vgpusrv`.
+- [x] Po restarcie Windows i zalogowaniu (30.12.2026, `virt-viewer` z opcjami Kvimo w kontenerze):
+      na koncie administratora rozdzielczość idzie za oknem, także po blokadzie ekranu i gdy
+      wcześniej ktoś logował się przez RDP. Awaria z 29.12 (program działał, nie reagował)
+      nie powtórzyła się, przyczyna nieznana; pomaga `Restart-Service vgpusrv`.
+- [ ] Zwykłe konto Windows (bez praw administratora): rozdzielczość NIE idzie za oknem. `viogpuap`
+      kończy się zaraz po starcie, prawdopodobnie bo nie może pisać do potoku usługi (domyślne
+      prawa potoku, `viogpu/shared/pipe.cpp`). Błąd virtio-win, do zgłoszenia; dopisać do pomocy.
 - [x] Windows 11 z kartą, OpenGL w oknie Kvimo (29.12.2026): FreeCAD zgłasza OpenGL 1.1
       (GDI Generic), bo okno jest na karcie virtio, która nie ma sterownika OpenGL. Pakiet
       Microsoftu „OpenCL, OpenGL and Vulkan Compatibility Pack” (Sklep, 9NQPSL29BFFF) daje
       OpenGL 4.6, ale liczy procesor (Microsoft Basic Render Driver). `GpuPreference=2`
       i `MESA_D3D12_DEFAULT_ADAPTER_NAME=NVIDIA` tego nie zmieniają.
-- [ ] FreeCAD z tym pakietem w oknie Kvimo oraz OpenGL przez RDP: czy używa GTX 950.
+- [x] FreeCAD z tym pakietem uruchamia się w oknie Kvimo bez ostrzeżenia (sprawdzone przez użytkownika).
+- [x] OpenGL przez RDP (29.12.2026): NVIDIA GeForce GTX 950, 4.6.0, także bez pakietu; FreeCAD
+      działa na karcie (`nvidia-smi`). Windows wpuszcza jedną osobę naraz: przy zalogowanym
+      użytkowniku pyta go na ekranie o zgodę.
 - [x] Windows używał najwyżej 2 rdzeni (każdy rdzeń był osobnym procesorem). Start naprawia układ,
       zmiana liczby rdzeni zmienia go razem z nią. Sprawdzone 29.12.2026: Windows 11 widzi 4, potem 6.
 - [x] Maszyna z 3D po dołożeniu karty (adres karty pulpitu przesunął się z 0c na 0d): start
