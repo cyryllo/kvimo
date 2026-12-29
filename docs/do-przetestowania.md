@@ -156,8 +156,11 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       bez zezwalania na wszystkie programy. FreeRDP 3.15 z Debiana 13 pokazuje czarne okno albo
       zatrzymany ekran powitalny; 3.34.1 (sid, ta sama wersja jest w trixie-backports) działa.
       Po zamknięciu programu klient kończy się po ok. 20 s, a sesja w Windows zostaje rozłączona.
-- [ ] RemoteApp na prawdziwym pulpicie: Wayland (przez Xwayland), skalowanie ułamkowe, dwa programy naraz,
-      `freerdp3-x11` z trixie-backports.
+- [x] RemoteApp na prawdziwym pulpicie (KDE, Wayland przez Xwayland, FreeRDP 3.34.1 z kontenera), 30.12.2026:
+      okno FreeCADa się otwiera i da się w nim projektować (sprawdzone przez użytkownika). Przerwane
+      logowanie (`+auth-only`) blokuje następne połączenie na ok. minutę.
+- [ ] RemoteApp: ostrość przy skalowaniu ułamkowym, dwa programy z jednej maszyny naraz,
+      `freerdp3-x11` z trixie-backports obok KRDC, kopiowanie plików przez schowek.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.
