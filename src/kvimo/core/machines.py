@@ -52,6 +52,7 @@ class MachineProblem(Enum):
     NOT_SUPPORTED = auto()      # ta maszyna albo sterownik tego nie obsługuje
     ALREADY_EXISTS = auto()     # np. snapshot albo maszyna o tej nazwie już jest
     KVM_UNAVAILABLE = auto()    # QEMU nie może użyć /dev/kvm
+    GPU_NOT_READY = auto()      # oddana karta nie jest przy vfio-pci (start by zawisł)
     UNKNOWN = auto()
 
 
@@ -545,7 +546,24 @@ def start(conn: LibvirtConnection, uuid: str) -> None:
     dom = lookup(conn, uuid)
     require_state(dom, {MachineState.SHUTOFF}, "Start")
     refuse_template(dom, "Start")
+    _refuse_unready_card(dom)
     call(f"Start maszyny {uuid}", dom.create)
+
+
+def _refuse_unready_card(dom: Any) -> None:
+    """Nie startuje maszyny z kartą, której komputer jeszcze nie oddał (zob. core/passthrough.py).
+
+    DLACZEGO: libvirt odpinałby kartę od jej sterownika w trakcie startu, a przy nvidia
+    to odpinanie potrafi zawiesić libvirt na zawsze. Maszyny bez kart nic to nie kosztuje.
+    """
+    from kvimo.core import passthrough   # tu, bo passthrough importuje ten moduł
+
+    xml = call(f"Konfiguracja maszyny {dom.UUIDString()}",
+               lambda: dom.XMLDesc(getattr(_libvirt(), "VIR_DOMAIN_XML_INACTIVE", 2)))
+    missing = passthrough.not_ready(xml)
+    if missing:
+        raise MachineError(MachineProblem.GPU_NOT_READY,
+                           f"Start: karta {', '.join(missing)} nie jest przy vfio-pci")
 
 
 def pause(conn: LibvirtConnection, uuid: str) -> None:

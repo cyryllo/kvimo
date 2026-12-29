@@ -4,7 +4,7 @@
   <context>
     <name>ConfirmDialog</name>
     <message>
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="211" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="215" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
@@ -12,18 +12,18 @@
   <context>
     <name>ErrorDialog</name>
     <message>
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="120" />
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="134" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="124" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="138" />
       <source>Pokaż szczegóły</source>
       <translation>Show details</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="134" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="138" />
       <source>Ukryj szczegóły</source>
       <translation>Hide details</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="123" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="127" />
       <source>Zamknij</source>
       <translation>Close</translation>
     </message>
@@ -31,12 +31,12 @@
   <context>
     <name>InfoDialog</name>
     <message>
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="165" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="169" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="168" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="172" />
       <source>Zamknij</source>
       <translation>Close</translation>
     </message>
@@ -80,9 +80,9 @@
     <message>
       <location filename="../../../src/kvimo/ui/main_window.py" line="451" />
       <location filename="../../../src/kvimo/ui/main_window.py" line="553" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="55" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="64" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="146" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="65" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="74" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="156" />
       <source>Brak połączenia</source>
       <translation>Not connected</translation>
     </message>
@@ -112,7 +112,7 @@
       <translation>Waiting to set the hostname and SSH keys: qemu-guest-agent is not running in the machine. On Debian and Ubuntu install it with: sudo apt install qemu-guest-agent</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="140" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="150" />
       <source>Dodaj do grupy</source>
       <translation>Add to group</translation>
     </message>
@@ -123,12 +123,12 @@
       <translation>Add disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="70" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="80" />
       <source>Dodaj konto do grupy w terminalu, a potem wyloguj się i zaloguj ponownie:</source>
       <translation>Add the account to the group in a terminal, then log out and log in again:</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="89" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="99" />
       <source>Dodaj mnie do grupy libvirt…</source>
       <translation>Add me to the libvirt group…</translation>
     </message>
@@ -140,12 +140,12 @@ sudo usermod -aG libvirt $USER</source>
 sudo usermod -aG libvirt $USER</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="147" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="157" />
       <source>Dodano konto do grupy libvirt</source>
       <translation>Account added to the libvirt group</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="134" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="144" />
       <source>Dodać konto do grupy libvirt?</source>
       <translation>Add the account to the libvirt group?</translation>
     </message>
@@ -243,12 +243,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Click "Try again" once the service is running again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="59" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="69" />
       <source>Kliknij „Uruchom Kvimo ponownie” albo wyloguj się i zaloguj ponownie.</source>
       <translation>Click “Restart Kvimo”, or log out and log in again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="149" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="159" />
       <source>Kliknij „Uruchom Kvimo ponownie”. Inne programy zobaczą grupę po ponownym zalogowaniu.</source>
       <translation>Click “Restart Kvimo”. Other programs will see the group after you log in again.</translation>
     </message>
@@ -263,12 +263,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Clone…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="56" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="66" />
       <source>Konto jest już w grupie libvirt</source>
       <translation>The account is already in the libvirt group</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="66" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="76" />
       <source>Konto „{user}” nie należy do grupy libvirt. Bez niej każde uruchomienie Kvimo pytałoby o hasło administratora.</source>
       <translation>The account “{user}” is not in the libvirt group. Without it, every start of Kvimo would ask for the administrator password.</translation>
     </message>
@@ -278,7 +278,7 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>On the network the copy has the same computer name as the original. If they will run together, change it in Windows: Settings → System → About → Rename this PC.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="148" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="158" />
       <source>Kopia pliku /etc/group: {path}</source>
       <translation>Copy of /etc/group: {path}</translation>
     </message>
@@ -298,12 +298,12 @@ sudo usermod -aG libvirt $USER</translation>
       <translation>Kvimo runs on Linux with KVM. Here you can only look at the program window.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="68" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="78" />
       <source>Kvimo może dodać konto do grupy (system raz zapyta o hasło). Możesz też zrobić to sam:</source>
       <translation>Kvimo can add the account to the group (the system will ask for the password once). You can also do it yourself:</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="218" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="228" />
       <source>Kvimo może poprosić system o przywrócenie właściwych praw. System zapyta o hasło administratora. Żaden plik z ustawieniami się nie zmieni, więc nie ma czego cofać.
 
 Polecenie, które zostanie wykonane:
@@ -319,7 +319,7 @@ The command that will be run:
       <translation>Kvimo does not work on this system</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="65" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="75" />
       <source>Kvimo potrzebuje dostępu do maszyn</source>
       <translation>Kvimo needs access to virtual machines</translation>
     </message>
@@ -416,12 +416,12 @@ The command that will be run:
       <translation>Machine “{name}” will see the folder {path} and everything in it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="234" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="244" />
       <source>Maszyny nadal nie mają dostępu do KVM</source>
       <translation>Machines still have no access to KVM</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="209" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="219" />
       <source>Maszyny nie mają dostępu do KVM</source>
       <translation>Machines have no access to KVM</translation>
     </message>
@@ -506,7 +506,7 @@ The command that will be run:
       <translation>Could not add the console</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="155" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="165" />
       <source>Nie udało się dodać konta do grupy</source>
       <translation>Could not add the account to the group</translation>
     </message>
@@ -566,7 +566,7 @@ The command that will be run:
       <translation>Could not connect to libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="239" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="249" />
       <source>Nie udało się przywrócić praw do /dev/kvm</source>
       <translation>Could not restore the permissions of /dev/kvm</translation>
     </message>
@@ -593,7 +593,7 @@ The command that will be run:
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/actions.py" line="216" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="180" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="190" />
       <source>Nie udało się uruchomić maszyny</source>
       <translation>Could not start the machine</translation>
     </message>
@@ -604,7 +604,7 @@ The command that will be run:
       <translation>Could not restart the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="170" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="180" />
       <source>Nie udało się uruchomić usługi</source>
       <translation>Could not start the service</translation>
     </message>
@@ -794,7 +794,7 @@ The command that will be run:
       <translation>Open “Disc images”, click “Create machine storage” and import the file again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="211" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="221" />
       <source>Plik /dev/kvm ma złą grupę albo prawa. Mógł je zmienić inny program, na przykład kontener z dostępem do urządzeń komputera.</source>
       <translation>The file /dev/kvm has the wrong group or permissions. Another program may have changed them, for example a container with access to the computer's devices.</translation>
     </message>
@@ -869,7 +869,7 @@ The command that will be run:
       <translation>Enlarge disk {name}</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="73" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="83" />
       <source>Połącz mimo to</source>
       <translation>Connect anyway</translation>
     </message>
@@ -885,14 +885,14 @@ The command that will be run:
       <translation>Connected to libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="198" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="208" />
       <source>Prawa do /dev/kvm są teraz w porządku, ale maszyny nadal mogą go nie widzieć. Pomaga ponowne uruchomienie komputera albo samej usługi libvirt (działające maszyny działają dalej, Kvimo na chwilę straci połączenie):
 sudo systemctl restart libvirtd</source>
       <translation>The permissions of /dev/kvm are fine now, but machines may still not see it. Restarting the computer helps, or restarting just the libvirt service (running machines keep running, Kvimo loses its connection for a moment):
 sudo systemctl restart libvirtd</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="135" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="145" />
       <source>Program doda konto „{user}” do grupy libvirt. System zapyta o hasło administratora.
 
 Przed zmianą program zapisze kopię pliku /etc/group w ~/.config/kvimo/kopie/.
@@ -974,7 +974,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Restore</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="222" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="232" />
       <source>Przywróć prawa</source>
       <translation>Restore permissions</translation>
     </message>
@@ -1015,8 +1015,8 @@ virsh -c qemu:///system net-destroy default</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/main_window.py" line="292" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="81" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="101" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="91" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="111" />
       <source>Spróbuj ponownie</source>
       <translation>Try again</translation>
     </message>
@@ -1026,7 +1026,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>The system now has the name “{name}”, its own identifier and new SSH keys.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="234" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="244" />
       <source>System nie przywrócił praw do /dev/kvm. Uruchom komputer ponownie, a jeśli to nie pomoże, sprawdź reguły udev.</source>
       <translation>The system did not restore the permissions of /dev/kvm. Restart the computer, and if that does not help, check the udev rules.</translation>
     </message>
@@ -1049,7 +1049,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <location filename="../../../src/kvimo/ui/main_window.py" line="478" />
       <location filename="../../../src/kvimo/ui/window/actions.py" line="279" />
       <location filename="../../../src/kvimo/ui/window/devices.py" line="102" />
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="247" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="257" />
       <location filename="../../../src/kvimo/ui/window/tray.py" line="130" />
       <source>Szczegóły techniczne są pod przyciskiem poniżej.</source>
       <translation>Technical details are under the button below.</translation>
@@ -1065,7 +1065,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>This machine has snapshots: restoring an earlier snapshot also brings back the previous disk size.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="57" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="67" />
       <source>Ta sesja została uruchomiona przed dodaniem konta do grupy, więc jeszcze jej nie widzi.</source>
       <translation>This session was started before the account was added to the group, so it does not see it yet.</translation>
     </message>
@@ -1184,7 +1184,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Start</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="90" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="100" />
       <source>Uruchom Kvimo ponownie</source>
       <translation>Restart Kvimo</translation>
     </message>
@@ -1194,17 +1194,17 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Restart the machine so that it starts using them.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="165" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="175" />
       <source>Uruchom usługę</source>
       <translation>Start service</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="91" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="101" />
       <source>Uruchom usługę libvirt…</source>
       <translation>Start the libvirt service…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="160" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="170" />
       <source>Uruchomić usługę libvirt?</source>
       <translation>Start the libvirt service?</translation>
     </message>
@@ -1324,7 +1324,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>The libvirt service is not running</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="161" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="171" />
       <source>Usługa libvirt zarządza maszynami. Program uruchomi ją i ustawi, żeby startowała razem z komputerem. System zapyta o hasło administratora.
 
 Polecenie, które zostanie wykonane:
@@ -1381,12 +1381,12 @@ To undo it, if ever needed:
       <translation>Uploading the disk</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="186" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="196" />
       <source>Wirtualizacja (KVM) nie działa na tym komputerze: nie ma pliku /dev/kvm. Włącz w ustawieniach BIOS/UEFI opcję SVM (AMD) albo VT-x (Intel) i uruchom komputer ponownie.</source>
       <translation>Virtualization (KVM) does not work on this computer: the file /dev/kvm does not exist. Turn on SVM (AMD) or VT-x (Intel) in the BIOS/UEFI settings and restart the computer.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/setup.py" line="215" />
+      <location filename="../../../src/kvimo/ui/window/setup.py" line="225" />
       <source>Wpisz w terminalu i spróbuj ponownie:</source>
       <translation>Type this in a terminal and try again:</translation>
     </message>
@@ -1956,7 +1956,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>No permission</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="50" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="54" />
       <source>Coś poszło nie tak</source>
       <translation>Something went wrong</translation>
     </message>
@@ -1964,6 +1964,16 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <location filename="../../../src/kvimo/ui/dialogs.py" line="39" />
       <source>Jeśli to snapshot działającej maszyny, wyłącz ją i spróbuj ponownie. Szczegóły są pod przyciskiem poniżej.</source>
       <translation>If this is a snapshot of a running machine, shut it down and try again. Details are under the button below.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="51" />
+      <source>Karta graficzna nie jest jeszcze gotowa dla maszyny</source>
+      <translation>The graphics card is not ready for the machine yet</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="52" />
+      <source>Komputer wciąż jej używa. Otwórz „Mój komputer”, przygotuj kartę i uruchom komputer ponownie albo zabierz kartę tej maszynie w ustawieniach.</source>
+      <translation>Your computer is still using it. Open “My computer”, prepare the card and restart the computer, or remove the card from this machine in its settings.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/dialogs.py" line="48" />
@@ -1986,7 +1996,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
       <translation>The machine's state has just changed. Try again in a moment.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/dialogs.py" line="51" />
+      <location filename="../../../src/kvimo/ui/dialogs.py" line="55" />
       <source>Szczegóły techniczne są pod przyciskiem poniżej.</source>
       <translation>Technical details are under the button below.</translation>
     </message>
