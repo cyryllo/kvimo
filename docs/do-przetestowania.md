@@ -145,8 +145,19 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       Terminal Server\WinStations, restart) 66 kl./s; do klienta (FreeRDP) dociera co najmniej 43.
       RDP nie rysuje przez wirtualną kartę, więc to ona ograniczała okno SPICE. Windows Home
       nie przyjmuje połączeń RDP.
-- [ ] „Otwórz przez RDP” w Kvimo: KRDC otwiera się z adresem maszyny, konto lokalne z hasłem
-      wchodzi, FreeCAD działa na karcie; z wyłączonym Pulpitem zdalnym pojawia się instrukcja.
+- [x] „Otwórz przez RDP” w Kvimo 0.8.1.1 otwiera KRDC z adresem maszyny (sprawdzone przez użytkownika,
+      30.12.2026). KRDC w kontenerze: konto lokalne z hasłem wchodzi na pulpit. KRDC pyta o certyfikat,
+      a Enter wybiera tam „Anuluj”.
+- [ ] „Otwórz przez RDP” przy wyłączonym Pulpicie zdalnym: pojawia się instrukcja.
+- [x] Samo okno programu z Windows (RemoteApp), Windows 11 Pro, 30.12.2026, `xfreerdp3` w kontenerze (X11):
+      FreeCAD działa jako osobne okno z własnym tytułem i ikoną, OpenGL na GTX 950, ok. 50 zmian obrazu
+      na sekundę przy obracaniu modelu, okno po 7-8 s, zmiana rozmiaru i pytanie o zapis działają.
+      Wystarczy wpis programu w `TSAppAllowList\Applications\<alias>` (Name, Path, CommandLineSetting=1),
+      bez zezwalania na wszystkie programy. FreeRDP 3.15 z Debiana 13 pokazuje czarne okno albo
+      zatrzymany ekran powitalny; 3.34.1 (sid, ta sama wersja jest w trixie-backports) działa.
+      Po zamknięciu programu klient kończy się po ok. 20 s, a sesja w Windows zostaje rozłączona.
+- [ ] RemoteApp na prawdziwym pulpicie: Wayland (przez Xwayland), skalowanie ułamkowe, dwa programy naraz,
+      `freerdp3-x11` z trixie-backports.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.

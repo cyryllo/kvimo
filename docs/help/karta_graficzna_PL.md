@@ -58,6 +58,7 @@ osobne konto lokalne z hasłem. Ma ono własny pulpit i własne pliki.
 
 Kroki 2 i 3 Kvimo robi samo: menu „Więcej” (⋯) albo prawy przycisk myszy na maszynie →
 **„Otwórz przez RDP”**. O konto i hasło pyta klient RDP, Kvimo ich nie widzi.
+Przy pierwszym połączeniu klient zapyta o nieznany certyfikat: to normalne, wybierz „Kontynuuj”.
 
 - Windows wpuszcza **jedną osobę naraz**. Jeśli ktoś jest zalogowany w oknie Kvimo, Windows
   zapyta go o zgodę, więc najlepiej najpierw się tam wyloguj.

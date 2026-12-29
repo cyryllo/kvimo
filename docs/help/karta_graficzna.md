@@ -59,6 +59,7 @@ local account with a password in Windows. It has its own desktop and its own fil
 
 Kvimo does steps 2 and 3 for you: the “More” menu (⋯) or a right click on the machine →
 **“Open over RDP”**. The RDP client asks for the account and password; Kvimo does not see them.
+On the first connection the client asks about an unknown certificate. This is normal: choose “Continue”.
 
 - Windows lets in **one person at a time**. If someone is signed in through the Kvimo window,
   Windows asks them for permission, so it is best to sign out there first.
