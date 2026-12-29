@@ -35,13 +35,13 @@ def make_root(tmp: Path, *, cpu: str = "AuthenticAMD", flags: str = "fpu svm sse
 
 
 def add_device(root: Path, address: str, pci_class: int, *, vendor: int = AMD,
-               driver: str = "", group: int | None = None, boot_vga: bool = False,
+               device: int = 0x1234, driver: str = "", group: int | None = None, boot_vga: bool = False,
                monitor: bool = False, sriov: int = 0) -> None:
     dev = root / "sys/bus/pci/devices" / address
     dev.mkdir()
     (dev / "class").write_text(f"0x{pci_class:06x}\n")
     (dev / "vendor").write_text(f"0x{vendor:04x}\n")
-    (dev / "device").write_text("0x1234\n")
+    (dev / "device").write_text(f"0x{device:04x}\n")
     if pci_class >> 16 == 0x03:
         (dev / "boot_vga").write_text("1\n" if boot_vga else "0\n")
         conn = dev / "drm/card0/card0-HDMI-A-1"
