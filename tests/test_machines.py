@@ -11,6 +11,7 @@ test:///default widzą te same maszyny. Gdyby testy ruszały wbudowaną maszynę
 
 from __future__ import annotations
 
+import xml.etree.ElementTree as ET
 import uuid as uuidlib
 from collections.abc import Iterator
 
@@ -219,6 +220,48 @@ def test_set_resources(conn: LibvirtConnection, vm: str) -> None:
     machines.set_resources(conn, vm, 1, 256)           # mniej: najpierw wartość bieżąca
     info = machines.get_machine(conn, vm)
     assert (info.vcpus, info.memory_mib) == (1, 256)
+
+
+def test_cores_are_in_one_processor(conn: LibvirtConnection, vm: str) -> None:
+    """Liczba rdzeni i ich układ zmieniają się razem (inaczej libvirt odmawia)."""
+    for vcpus in (4, 6, 1):
+        machines.set_resources(conn, vm, vcpus, 512)
+        root = ET.fromstring(conn.raw.lookupByUUIDString(vm).XMLDesc(2))
+        topology = root.find("./cpu/topology")
+        assert (topology.get("sockets"), topology.get("cores")) == ("1", str(vcpus))
+        assert root.findtext("vcpu") == str(vcpus)
+
+
+def _windows_xml(vcpus: int, cpu: str = "<cpu mode='host-passthrough'/>") -> str:
+    return _SAMPLE_XML.replace("<os firmware", f"<vcpu>{vcpus}</vcpu>{cpu}<os firmware")
+
+
+def test_windows_without_layout_is_repaired() -> None:
+    assert machines.hides_cores_from_windows(_windows_xml(4))
+    assert not machines.hides_cores_from_windows(_windows_xml(2))
+    fixed = machines.with_cores(_windows_xml(4), 4)
+    assert not machines.hides_cores_from_windows(fixed)
+    assert ET.fromstring(fixed).find("cpu").get("mode") == "host-passthrough"
+    # Układ ustawiony poza Kvimo i maszyny z Linuksem: bez zmian.
+    own = "<cpu><topology sockets='4' cores='1' threads='1'/></cpu>"
+    assert not machines.hides_cores_from_windows(_windows_xml(4, own))
+    assert not machines.hides_cores_from_windows(_windows_xml(4).replace("microsoft.com/win", "debian.org/d"))
+
+
+def test_start_repairs_windows_cores(conn: LibvirtConnection) -> None:
+    dom = conn.raw.defineXML(
+        "<domain type='test'><name>kvimo-test-rdzenie</name><memory unit='MiB'>512</memory>"
+        f"<metadata><l:libosinfo xmlns:l='{machines.LIBOSINFO_NS}'><l:os id='http://microsoft.com/win/11'/>"
+        "</l:libosinfo></metadata><vcpu>4</vcpu><os><type>hvm</type></os></domain>")
+    try:
+        machines.start(conn, dom.UUIDString())
+        topology = ET.fromstring(dom.XMLDesc(2)).find("./cpu/topology")
+        assert (topology.get("sockets"), topology.get("cores")) == ("1", "4")
+        assert machines.get_details(conn, dom.UUIDString()).is_windows
+    finally:
+        if dom.isActive():
+            dom.destroy()
+        dom.undefine()
 
 
 def test_set_resources_needs_shutoff(conn: LibvirtConnection, vm: str) -> None:

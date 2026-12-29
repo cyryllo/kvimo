@@ -563,7 +563,68 @@ def start(conn: LibvirtConnection, uuid: str) -> None:
     _refuse_unready_card(dom)
     from kvimo.core import gpu   # tu, bo gpu importuje ten moduł
     gpu.refresh_render_node(conn, uuid)
+    _use_all_cores(conn, dom)
     call(f"Start maszyny {uuid}", dom.create)
+
+
+# --- układ rdzeni -------------------------------------------------------------------
+
+WINDOWS_MAX_SOCKETS = 2   # tyle osobnych procesorów obsługuje Windows 10 i 11
+
+
+def with_cores(xml: str, vcpus: int) -> str:
+    """XML maszyny z `vcpus` rdzeniami w jednym procesorze."""
+    register_namespaces(xml)
+    root = ET.fromstring(xml)
+    vcpu = root.find("vcpu")
+    if vcpu is None:
+        vcpu = ET.SubElement(root, "vcpu")
+    vcpu.text = str(vcpus)
+    vcpu.attrib.pop("current", None)
+    for old in root.findall("vcpus"):      # lista pojedynczych procesorów: już nieaktualna
+        root.remove(old)
+    cpu = root.find("cpu")
+    if cpu is None:
+        cpu = ET.SubElement(root, "cpu")
+    topology = cpu.find("topology")
+    if topology is None:
+        topology = ET.SubElement(cpu, "topology")
+    # Iloczyn musi się zgadzać z liczbą rdzeni, inaczej libvirt odmówi zapisu.
+    topology.attrib.clear()
+    topology.attrib.update(sockets="1", cores=str(vcpus), threads="1")
+    return ET.tostring(root, encoding="unicode")
+
+
+def hides_cores_from_windows(xml: str) -> bool:
+    """Czy Windows zobaczy tylko część rdzeni, bo maszyna nie ma zapisanego ich układu."""
+    root = ET.fromstring(xml)
+    os_id = parse_domain_xml(xml).os_id or ""
+    vcpus = int(root.findtext("vcpu") or 1)
+    # Układ ustawiony świadomie (np. w innym programie) zostaje bez zmian.
+    return ("microsoft.com/win" in os_id and vcpus > WINDOWS_MAX_SOCKETS
+            and root.find("./cpu/topology") is None)
+
+
+def _full_config(dom: Any) -> str:
+    """Zapisana konfiguracja razem z hasłami (SECURE), do ponownego zapisu bez strat."""
+    libvirt = _libvirt()
+    return call("Konfiguracja maszyny", lambda: dom.XMLDesc(
+        libvirt.VIR_DOMAIN_XML_INACTIVE | libvirt.VIR_DOMAIN_XML_SECURE))
+
+
+def _use_all_cores(conn: LibvirtConnection, dom: Any) -> None:
+    """Przed startem: maszyna z Windows dostaje układ, w którym widać wszystkie rdzenie.
+
+    DLACZEGO: bez układu 4 rdzenie to dla maszyny 4 osobne procesory i Windows używał
+    tylko 2 (29.12.2026). Maszyny utworzone przed poprawką naprawiają się przy starcie.
+    """
+    xml = _full_config(dom)
+    if not hides_cores_from_windows(xml):
+        return
+    vcpus = int(ET.fromstring(xml).findtext("vcpu") or 1)
+    call("Zapis układu rdzeni", lambda: conn.raw.defineXML(with_cores(xml, vcpus)))
+    log.info("Maszyna %s: %d rdzeni w jednym procesorze (Windows używał tylko %d)",
+             dom.UUIDString(), vcpus, WINDOWS_MAX_SOCKETS)
 
 
 def _refuse_unready_card(dom: Any) -> None:
@@ -691,9 +752,10 @@ def delete(conn: LibvirtConnection, uuid: str) -> None:
 def set_resources(conn: LibvirtConnection, uuid: str, vcpus: int, memory_mib: int) -> None:
     """Zmienia liczbę rdzeni i pamięć w konfiguracji. Tylko przy wyłączonej maszynie.
 
-    DLACZEGO kolejność zależy od kierunku: libvirt nie przyjmie bieżącej wartości
-    większej od maksymalnej ani maksymalnej mniejszej od bieżącej. Przy zwiększaniu
-    najpierw maksimum, przy zmniejszaniu najpierw wartość bieżąca.
+    DLACZEGO rdzenie przez zapis całej konfiguracji: ich liczba i układ (topology) muszą
+    się zgadzać, więc trzeba zmienić oba naraz.
+    DLACZEGO kolejność przy pamięci zależy od kierunku: libvirt nie przyjmie bieżącej
+    wartości większej od maksymalnej ani maksymalnej mniejszej od bieżącej.
     """
     if vcpus < 1 or memory_mib < 1:
         raise MachineError(MachineProblem.NOT_SUPPORTED, f"Złe zasoby: {vcpus} vCPU, {memory_mib} MiB")
@@ -701,12 +763,9 @@ def set_resources(conn: LibvirtConnection, uuid: str, vcpus: int, memory_mib: in
     dom = lookup(conn, uuid)
     require_state(dom, {MachineState.SHUTOFF}, "Zmiana zasobów")
     info = call("Dane maszyny", lambda: _info(dom))
-    cfg = libvirt.VIR_DOMAIN_VCPU_CONFIG
-    vcpu_steps = [(vcpus, cfg | libvirt.VIR_DOMAIN_VCPU_MAXIMUM), (vcpus, cfg)]
-    if vcpus < info.vcpus:
-        vcpu_steps.reverse()
-    for count, flags in vcpu_steps:
-        call("Zmiana liczby rdzeni", lambda c=count, f=flags: dom.setVcpusFlags(c, f))
+    if vcpus != info.vcpus:
+        xml = with_cores(_full_config(dom), vcpus)
+        dom = call("Zmiana liczby rdzeni", lambda: conn.raw.defineXML(xml))
     kib = memory_mib * 1024
     mem_cfg = libvirt.VIR_DOMAIN_MEM_CONFIG
     mem_steps = [(kib, mem_cfg | libvirt.VIR_DOMAIN_MEM_MAXIMUM), (kib, mem_cfg)]

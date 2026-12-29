@@ -24,7 +24,11 @@
     <apic/>
     ${smm}
   </features>
-  <cpu mode='host-passthrough' check='none' migratable='on'/>
+  <!-- Jeden procesor z wieloma rdzeniami: bez tego QEMU robi z każdego rdzenia osobny
+       procesor, a Windows w wersji domowej i Pro używa najwyżej dwóch. -->
+  <cpu mode='host-passthrough' check='none' migratable='on'>
+    <topology sockets='1' cores='${vcpus}' threads='1'/>
+  </cpu>
   <clock offset='utc'>
     <timer name='rtc' tickpolicy='catchup'/>
     <timer name='pit' tickpolicy='delay'/>
