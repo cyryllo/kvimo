@@ -173,7 +173,13 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       minimalizacji zwija program do paska w rogu pustego okna. Zalecenie: ramka linuksowa zostaje.
 - [x] To samo przyciskiem „Otwórz przez RDP” w Kvimo (30.12.2026): po zalogowaniu na konto `kvimo` otwiera się
       od razu FreeCAD (sprawdzone przez użytkownika).
-- [ ] Ostrość przy skalowaniu 115%.
+- [x] Kod „Programy z Windows” na prawdziwym Windows 11 (30.12.2026, portfel zastępczy, FreeRDP 3.15 w kontenerze):
+      skrót przy wyłączonej maszynie otworzył FreeCADa po ok. 40 s; konto od Kvimo i własne konto, folder
+      z Linuksa z polskimi znakami, zajęty pulpit, inny program, powrót do otwartego, cofnięcie.
+- [ ] To samo z paczki na pulpicie: prawdziwy portfel (KWallet), „Przygotuj Windows”, „Otwórz”, skrót w menu KDE,
+      ikona na pasku zadań, ostrość przy skalowaniu 115%, polska klawiatura, dźwięk, schowek.
+- [ ] „Mam już konto w Windows” na koncie użytkownika; potem zwykłe zalogowanie pokazuje pulpit.
+- [ ] Ustawienia → „Pulpit Windows (RDP) otwiera” → FreeRDP, przycisk „Otwórz przez RDP” pyta o konto.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.

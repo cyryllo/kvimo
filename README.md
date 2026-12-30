@@ -111,7 +111,14 @@ you give the card away in the machine's settings. Tested with NVIDIA cards and
 Debian and Windows 11 in the machine. Step by step: [graphics card for a machine](docs/help/karta_graficzna.md).
 
 For a smoother picture of Windows, choose “Open over RDP” in the machine's menu. Kvimo finds
-the machine's address and opens KRDC or Remmina (Windows Pro and an account with a password needed).
+the machine's address and opens KRDC, Remmina or FreeRDP (Windows Pro and an account with a
+password needed).
+
+### Windows programs in Linux
+
+The “Programs” tab lists the programs installed in Windows. You can open each one in its own window
+or add it to the Linux menu. The shortcut starts the machine by itself, and the password stays in
+the system wallet. Step by step: [Windows programs in Linux](docs/help/programy_windows.md).
 
 ### New machine wizard
 

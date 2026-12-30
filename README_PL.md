@@ -108,7 +108,13 @@ komputera kartę oddaje się w ustawieniach maszyny. Sprawdzone na kartach NVIDI
 z Debianem i Windows 11 w maszynie. Krok po kroku: [karta graficzna dla maszyny](docs/help/karta_graficzna_PL.md).
 
 Płynniejszy obraz Windows daje „Otwórz przez RDP” w menu maszyny. Kvimo znajduje adres
-maszyny i otwiera KRDC albo Remminę (potrzebny Windows Pro i konto z hasłem).
+maszyny i otwiera KRDC, Remminę albo FreeRDP (potrzebny Windows Pro i konto z hasłem).
+
+### Programy z Windows w Linuksie
+
+Zakładka „Programy” pokazuje programy zainstalowane w Windows. Każdy można otworzyć w osobnym
+oknie albo dodać do menu Linuksa. Skrót sam włącza maszynę, a hasło leży w portfelu systemu.
+Krok po kroku: [programy z Windows w Linuksie](docs/help/programy_windows_PL.md).
 
 ### Kreator nowej maszyny
 
