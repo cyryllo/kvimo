@@ -116,6 +116,8 @@ Zakładka „Programy” pokazuje programy zainstalowane w Windows. Każdy możn
 oknie albo dodać do menu Linuksa. Skrót sam włącza maszynę, a hasło leży w portfelu systemu.
 Krok po kroku: [programy z Windows w Linuksie](docs/help/programy_windows_PL.md).
 
+![Programy z Windows w Kvimo](docs/screenshots/programy-windows.png)
+
 ### Kreator nowej maszyny
 
 Linux, Windows 10 i Windows 11. Program sam proponuje zasoby dopasowane do

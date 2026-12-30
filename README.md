@@ -120,6 +120,8 @@ The “Programs” tab lists the programs installed in Windows. You can open eac
 or add it to the Linux menu. The shortcut starts the machine by itself, and the password stays in
 the system wallet. Step by step: [Windows programs in Linux](docs/help/programy_windows.md).
 
+![Windows programs in Kvimo](docs/screenshots/en/windows-programs.png)
+
 ### New machine wizard
 
 Linux, Windows 10 and Windows 11. Kvimo suggests resources that fit your

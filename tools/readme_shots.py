@@ -1,6 +1,6 @@
 """Zrzuty okien do README i strony projektu: python tools/readme_shots.py [pl|en]
 
-CO: okno główne, Ustawienia → System i Ustawienia → Sieć, na sterowniku testowym
+CO: okno główne, Ustawienia → System, Ustawienia → Sieć i zakładka Programy, na sterowniku testowym
 libvirt z przykładowymi danymi. Polskie trafiają do docs/screenshots/, angielskie
 do docs/screenshots/en/.
 DLACZEGO sterownik testowy i offscreen: zrzuty nie pokazują danych użytkownika,
@@ -27,8 +27,35 @@ from PyQt6.QtWidgets import QApplication  # noqa: E402
 
 GIB = 1024 ** 3
 ROOT = Path(__file__).resolve().parent.parent
-NAMES = {"pl": ("glowne-okno.png", "ustawienia-maszyny.png", "siec.png"),
-         "en": ("en/main-window.png", "en/machine-settings.png", "en/network.png")}
+NAMES = {"pl": ("glowne-okno.png", "ustawienia-maszyny.png", "siec.png",
+                "programy-windows.png"),
+         "en": ("en/main-window.png", "en/machine-settings.png", "en/network.png",
+                "en/windows-programs.png")}
+
+
+def _letter_icon(name: str, color: str) -> bytes:
+    """Zastępcza ikona programu (PNG): litera na kolorowym polu."""
+    from PyQt6.QtCore import QBuffer, QRectF, Qt
+    from PyQt6.QtGui import QColor, QFont, QImage, QPainter
+
+    image = QImage(64, 64, QImage.Format.Format_ARGB32)
+    image.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(image)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor(color))
+    painter.drawRoundedRect(QRectF(2, 2, 60, 60), 14, 14)
+    painter.setPen(QColor("white"))
+    font = QFont()
+    font.setPixelSize(36)
+    font.setBold(True)
+    painter.setFont(font)
+    painter.drawText(QRectF(0, 0, 64, 64), Qt.AlignmentFlag.AlignCenter, name[0])
+    painter.end()
+    buffer = QBuffer()
+    buffer.open(QBuffer.OpenModeFlag.WriteOnly)
+    image.save(buffer, "PNG")
+    return bytes(buffer.data())
 
 
 def main(lang: str) -> None:
@@ -40,8 +67,10 @@ def main(lang: str) -> None:
     from kvimo.core.machines import (
         LIBOSINFO_NS, DiskInfo, MachineDetails, MachineInfo, MachineState, NetworkKind, NicInfo,
     )
+    from kvimo.core.openapp import AppsView
     from kvimo.core.shares import Share, ShareStatus
     from kvimo.core.snapshots import SnapshotInfo
+    from kvimo.core.winapps import WindowsApp, WindowsState
     from kvimo.ui import theme
     from kvimo.ui.main_window import MainWindow
 
@@ -119,6 +148,22 @@ def main(lang: str) -> None:
     wait(2)
     w.details.settings_dialog.grab().save(str(out[2]))
     w.details.settings_dialog.close()
+    # Programy z Windows: przykładowa lista, zamiast ikon producentów kolorowe pola z literą.
+    page = w.details.apps_page
+    w.details.apps_shown.disconnect()   # maszyna testowa nie ma agenta QEMU: dane wpisujemy sami
+    w.machine_list.select(windows.UUIDString())
+    wait(1)
+    w.details.tabs.setCurrentWidget(page)
+    apps = tuple(WindowsApp(name, rf"C:\Program Files\{name}\app.exe", icon=_letter_icon(name, color))
+                 for name, color in (("7-Zip", "#374151"), ("FreeCAD", "#B91C1C"),
+                                     ("Inkscape", "#0F766E"), ("KiCad", "#1D4ED8"),
+                                     ("LibreOffice", "#15803D"), ("Notepad++", "#4D7C0F")))
+    page.set_view(AppsView(True, WindowsState("Professional", True, "kvimo", False), True, apps),
+                  lambda app: app.name == "FreeCAD")
+    w._network_banner.hide()
+    wait(1)
+    w.machine_list._items[windows.UUIDString()].show_badge()
+    w.grab().save(str(out[3]))
     w._quitting = True
     w.close()
     print("Zapisano:", *(str(p.relative_to(ROOT)) for p in out))
