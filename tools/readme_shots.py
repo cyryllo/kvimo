@@ -38,7 +38,7 @@ def main(lang: str) -> None:
         _install_translator(app, "en")
     from kvimo.core.builder import HostResources
     from kvimo.core.machines import (
-        DiskInfo, MachineDetails, MachineInfo, MachineState, NetworkKind, NicInfo,
+        LIBOSINFO_NS, DiskInfo, MachineDetails, MachineInfo, MachineState, NetworkKind, NicInfo,
     )
     from kvimo.core.shares import Share, ShareStatus
     from kvimo.core.snapshots import SnapshotInfo
@@ -62,8 +62,19 @@ def main(lang: str) -> None:
     w.show()
     assert wait(10, lambda: w.machine_list.count() > 0)
     raw = w.connection.raw
-    dom = raw.defineXML("<domain type='test'><name>Debian 13</name><memory unit='GiB'>4</memory>"
-                        "<vcpu>4</vcpu><os><type>hvm</type></os></domain>")
+    def define(name: str, os_id: str, memory: int):  # noqa: ANN202
+        """Przykładowa maszyna; os_id w metadanych daje jej ikonę systemu na liście."""
+        return raw.defineXML(
+            f"<domain type='test'><name>{name}</name><metadata>"
+            f"<libosinfo:libosinfo xmlns:libosinfo='{LIBOSINFO_NS}'><libosinfo:os id='{os_id}'/>"
+            f"</libosinfo:libosinfo></metadata><memory unit='GiB'>{memory}</memory>"
+            f"<vcpu>4</vcpu><os><type>hvm</type></os></domain>")
+
+    # Kilka systemów, żeby było widać listę z ikonami, w tym jedna działająca maszyna.
+    dom = define("Debian 13", "http://debian.org/debian/13", 4)
+    define("Linux Mint", "http://linuxmint.com/linuxmint/22", 4)
+    windows = define("Windows 11", "http://microsoft.com/win/11", 8)
+    windows.create()
     for d in raw.listAllDomains():
         if d.name() == "test":
             if d.isActive():
@@ -74,7 +85,8 @@ def main(lang: str) -> None:
     w.machine_list.select(uuid)
     wait(1)
     det = MachineDetails(
-        MachineInfo(uuid, "Debian 13", MachineState.SHUTOFF, 4, 4096),
+        MachineInfo(uuid, "Debian 13", MachineState.SHUTOFF, 4, 4096,
+                    os_id="http://debian.org/debian/13"),
         (DiskInfo("vda", "disk", "/var/lib/libvirt/images/debian.qcow2", 40 * GIB, int(9.6 * GIB)),),
         (NicInfo(NetworkKind.NAT, "default", "52:54:00:12:34:56"),), True, False,
         "http://debian.org/debian/13",
@@ -94,6 +106,8 @@ def main(lang: str) -> None:
         datetime(2026, 12, 18, 20, 15), False, True)])
     w._network_banner.hide()
     wait(1)
+    # Sterownik testowy daje jako ekran obrazek, który nie przypomina Windows: zostaje ikona.
+    w.machine_list._items[windows.UUIDString()].show_badge()
     w.grab().save(str(out[0]))
     w.details.open_settings("system")
     wait(1)
