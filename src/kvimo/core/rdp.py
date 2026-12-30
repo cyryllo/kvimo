@@ -1,14 +1,15 @@
 """Pulpit Windows przez RDP (Pulpit zdalny wbudowany w Windows).
 
 CO: znajduje adres maszyny, sprawdza, czy odpowiada tam RDP, i uruchamia klienta
-RDP z tego komputera (KRDC albo Remmina).
+RDP z tego komputera (KRDC, Remmina albo FreeRDP). Otwiera też pojedyncze programy
+z Windows (open_program), zawsze przez FreeRDP: tylko jemu da się podać wszystko bez okienek.
 
 DLACZEGO w ogóle RDP: w oknie ekranu (virt-viewer) obraz idzie przez wirtualną
 kartę, więc animacje 3D są powolne, a programy OpenGL nie widzą karty oddanej
 maszynie. RDP omija wirtualną kartę (pomiary: docs/do-przetestowania.md).
 
-DLACZEGO bez konta i hasła: pyta o nie klient RDP. Kvimo ich nie widzi, nie
-zapisuje i nie podaje w poleceniu (listę poleceń widzą inni użytkownicy).
+DLACZEGO KRDC i Remmina bez konta i hasła: same o nie pytają. FreeRDP dostaje je
+od Kvimo przez wejście programu, a nie w poleceniu (listę poleceń widzą inni użytkownicy).
 """
 
 from __future__ import annotations
@@ -18,9 +19,11 @@ import shutil
 import socket
 import subprocess
 from dataclasses import dataclass
+from enum import Enum, auto
 
 from kvimo.core import console, networks
 from kvimo.core.connection import LibvirtConnection
+from kvimo.core.wallet import Login
 
 log = logging.getLogger(__name__)
 
@@ -29,6 +32,7 @@ PROBE_TIMEOUT_S = 2.0
 
 # Obsługiwane programy, w kolejności wyboru, z argumentami przed adresem.
 CLIENTS: tuple[tuple[str, tuple[str, ...]], ...] = (("krdc", ()), ("remmina", ("-c",)))
+FREERDP = "xfreerdp3"        # pakiet freerdp3-x11
 
 
 class ClientMissing(Exception):
@@ -65,17 +69,99 @@ def check(conn: LibvirtConnection, uuid: str) -> RdpCheck:
     return RdpCheck(address, known, direct_only)
 
 
-def client_command(address: str) -> list[str]:
-    """Polecenie klienta RDP, który jest na tym komputerze."""
-    for name, args in CLIENTS:
+def installed_clients() -> list[str]:
+    """Zainstalowane programy do RDP, także FreeRDP."""
+    return [n for n in (*(name for name, _ in CLIENTS), FREERDP) if shutil.which(n)]
+
+
+def client_command(address: str, preferred: str = "") -> list[str]:
+    """Polecenie klienta RDP: wybranego, a gdy go nie ma, pierwszego zainstalowanego."""
+    for name, args in sorted(CLIENTS, key=lambda c: c[0] != preferred):
         path = shutil.which(name)
         if path is not None:
             return [path, *args, f"rdp://{address}"]
     raise ClientMissing
 
 
-def open_client(address: str) -> subprocess.Popen:
+def open_client(address: str, preferred: str = "") -> subprocess.Popen:
     """Otwiera klienta RDP. Nie czeka na jego zamknięcie."""
-    cmd = client_command(address)
+    cmd = client_command(address, preferred)
     log.info("Otwieram RDP: %s", " ".join(cmd))
     return console.start_detached(cmd)
+
+
+# --- FreeRDP ------------------------------------------------------------------------
+
+@dataclass(frozen=True)
+class Session:
+    """Połączenie przez FreeRDP: dokąd, jako kto i jak ma wyglądać okno."""
+
+    address: str
+    login: Login
+    fingerprint: str = ""       # SHA-256 certyfikatu odczytany w maszynie
+    title: str = ""
+    window_class: str = ""
+    size: tuple[int, int] = (1600, 900)
+    folder: str = ""            # folder z Linuksa widoczny w Windows
+
+
+def freerdp_arguments(session: Session) -> list[str]:
+    """Argumenty FreeRDP, po jednym w linii wejścia (/args-from:stdin)."""
+    width, height = session.size
+    args = [f"/v:{session.address}", f"/u:{session.login.account}",
+            f"/p:{session.login.password}",
+            # Certyfikat znamy z maszyny (agent QEMU): inny oznacza, że odpowiada ktoś inny.
+            f"/cert:deny,fingerprint:sha256:{session.fingerprint}" if session.fingerprint
+            else "/cert:tofu",
+            "/gfx", "/network:lan", "/dynamic-resolution", "+clipboard", "/sound",
+            f"/size:{width}x{height}"]
+    if session.title:
+        args.append(f"/t:{session.title}")
+    if session.window_class:
+        args.append(f"/wm-class:{session.window_class}")
+    if session.folder:
+        args.append(f"/drive:Linux,{session.folder}")
+    # Znak nowej linii w wartości stałby się osobnym argumentem.
+    return [" ".join(a.splitlines()) for a in args]
+
+
+class SessionProblem(Enum):
+    """Dlaczego FreeRDP zakończył się błędem."""
+
+    LOGIN = auto()          # złe konto albo hasło
+    CERTIFICATE = auto()    # odpowiada inny komputer niż maszyna
+    CONNECTION = auto()     # brak połączenia
+    OTHER = auto()
+
+
+# Kody zakończenia xfreerdp3 (sprawdzone na 3.15 z Debiana 13).
+_EXIT_CODES = {134: SessionProblem.LOGIN, 143: SessionProblem.CERTIFICATE,
+               147: SessionProblem.CONNECTION}
+
+
+def end_problem(code: int) -> SessionProblem | None:
+    """Powód zakończenia. None: zwykły koniec (zamknięty program, okno albo wylogowanie)."""
+    # Kody poniżej 128 podaje Windows (np. 12: wylogowanie) albo oznaczają zamknięte okno;
+    # wartości ujemne to zakończenie sygnałem, np. przy wyłączaniu komputera.
+    if code < 128:
+        return None
+    return _EXIT_CODES.get(code, SessionProblem.OTHER)
+
+
+def open_session(session: Session) -> subprocess.Popen:
+    """Uruchamia FreeRDP. Nie czeka na zamknięcie okna; wynik daje end_problem()."""
+    path = shutil.which(FREERDP)
+    if path is None:
+        raise ClientMissing
+    log.info("Otwieram FreeRDP: %s, konto %s, tytuł %r", session.address,
+             session.login.account, session.title)
+    proc = subprocess.Popen([path, "/args-from:stdin"], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            start_new_session=True)
+    assert proc.stdin is not None
+    try:
+        proc.stdin.write("\n".join(freerdp_arguments(session)) + "\n")
+        proc.stdin.close()
+    except BrokenPipeError:
+        pass   # program zakończył się od razu; powód poda jego wynik
+    return proc

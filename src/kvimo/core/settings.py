@@ -10,6 +10,7 @@ zapis to kilka linii, bez dodatkowej zależności.
 
 from __future__ import annotations
 
+import json
 import logging
 import os
 import tomllib
@@ -24,6 +25,8 @@ log = logging.getLogger(__name__)
 LANGUAGES = ("pl", "en")
 # Motyw okna. Pusty napis: jasny albo ciemny, tak jak pulpit.
 THEMES = ("light", "dark")
+# Program do pulpitu Windows (RDP). Pusty napis: pierwszy zainstalowany.
+RDP_CLIENTS = ("krdc", "remmina", "xfreerdp3")
 
 
 @dataclass
@@ -32,6 +35,8 @@ class Settings:
     close_to_tray: bool = True       # zamknięcie okna chowa program do zasobnika
     language: str = ""               # "", "pl" albo "en"; pusty: jak w systemie
     theme: str = ""                  # "", "light" albo "dark"; pusty: jak w systemie
+    rdp_client: str = ""             # "" albo jeden z RDP_CLIENTS
+    apps_folder: str = ""            # folder z Linuksa widoczny w programach z Windows; "": żaden
     usb_rules: list[UsbRule] = field(default_factory=list)   # "zawsze do tej maszyny"
 
     def rule_for(self, vendor_id: int, product_id: int) -> UsbRule | None:
@@ -69,6 +74,10 @@ def load(path: Path | None = None) -> Settings:
         settings.language = data["language"]
     if data.get("theme") in THEMES:
         settings.theme = data["theme"]
+    if data.get("rdp_client") in RDP_CLIENTS:
+        settings.rdp_client = data["rdp_client"]
+    if isinstance(data.get("apps_folder"), str):
+        settings.apps_folder = data["apps_folder"]
     for rule in data.get("usb_rule", []):
         try:
             settings.usb_rules.append(UsbRule(int(rule["vendor"]), int(rule["product"]),
@@ -92,6 +101,11 @@ def save(settings: Settings, path: Path | None = None) -> None:
         lines.append(f'language = "{settings.language}"')
     if settings.theme in THEMES:
         lines.append(f'theme = "{settings.theme}"')
+    if settings.rdp_client in RDP_CLIENTS:
+        lines.append(f'rdp_client = "{settings.rdp_client}"')
+    if settings.apps_folder:
+        # Napis JSON jest też poprawnym napisem TOML (cudzysłowy i ukośniki w ścieżce).
+        lines.append(f"apps_folder = {json.dumps(settings.apps_folder, ensure_ascii=False)}")
     for rule in settings.usb_rules:
         # UUID ma tylko cyfry szesnastkowe i myślniki, więc cudzysłów wystarczy.
         lines += ["", "[[usb_rule]]  # urządzenie USB zawsze do tej maszyny",
