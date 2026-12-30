@@ -176,7 +176,8 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
 - [x] Kod „Programy z Windows” na prawdziwym Windows 11 (30.12.2026, portfel zastępczy, FreeRDP 3.15 w kontenerze):
       skrót przy wyłączonej maszynie otworzył FreeCADa po ok. 40 s; konto od Kvimo i własne konto, folder
       z Linuksa z polskimi znakami, zajęty pulpit, inny program, powrót do otwartego, cofnięcie.
-- [ ] To samo z paczki na pulpicie: prawdziwy portfel (KWallet), „Przygotuj Windows”, „Otwórz”, skrót w menu KDE,
+- [x] Paczka próbna 0.8.2.1 na pulpicie: użytkownik potwierdził, że działa (30.12.2026), bez wyliczania szczegółów.
+- [ ] Szczegółowo na pulpicie: skrót w menu KDE przy wyłączonej maszynie,
       ikona na pasku zadań, ostrość przy skalowaniu 115%, polska klawiatura, dźwięk, schowek.
 - [ ] „Mam już konto w Windows” na koncie użytkownika; potem zwykłe zalogowanie pokazuje pulpit.
 - [ ] Ustawienia → „Pulpit Windows (RDP) otwiera” → FreeRDP, przycisk „Otwórz przez RDP” pyta o konto.
