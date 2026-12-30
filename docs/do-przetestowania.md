@@ -171,7 +171,9 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       (użytkownik). Widać dwie ramki, z Linuksa i z Windows.
 - [x] Bez ramki linuksowej (`-decorations`, kontener, kwin_x11): zostaje belka Windows, ale jej przycisk
       minimalizacji zwija program do paska w rogu pustego okna. Zalecenie: ramka linuksowa zostaje.
-- [ ] To samo w KRDC; ostrość przy skalowaniu 115%.
+- [x] To samo przyciskiem „Otwórz przez RDP” w Kvimo (30.12.2026): po zalogowaniu na konto `kvimo` otwiera się
+      od razu FreeCAD (sprawdzone przez użytkownika).
+- [ ] Ostrość przy skalowaniu 115%.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.
