@@ -167,7 +167,11 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       program zmaksymalizowany, czeka i wylogowuje. Zwykłe RDP, wystarcza FreeRDP 3.15 z Debiana 13: OpenGL na
       GTX 950, zmiana rozmiaru okna, okienka stoją w miejscu, po zamknięciu programu klient kończy się
       po 3 s. `xfreerdp3 /shell:` Windows 11 Pro pomija (pokazuje pulpit).
-- [ ] To samo na prawdziwym pulpicie i w KRDC; ostrość przy skalowaniu 115%.
+- [x] To samo na prawdziwym pulpicie (FreeRDP 3.15 z kontenera, 30.12.2026): działa, płynniej niż RemoteApp
+      (użytkownik). Widać dwie ramki, z Linuksa i z Windows.
+- [x] Bez ramki linuksowej (`-decorations`, kontener, kwin_x11): zostaje belka Windows, ale jej przycisk
+      minimalizacji zwija program do paska w rogu pustego okna. Zalecenie: ramka linuksowa zostaje.
+- [ ] To samo w KRDC; ostrość przy skalowaniu 115%.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,
       `consistent_displays`, nie zmienia rozdzielczości, gdy obok QXL jest inna karta).
       Z kartą virtio i usługą `vgpusrv -i` (płyta virtio-win, folder viogpudo) działa do 3440x1440.
