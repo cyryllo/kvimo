@@ -246,6 +246,10 @@ $p="$dir\program.txt"
 [IO.File]::WriteAllText($p,$in.command+"`r`n",[Text.Encoding]::Unicode)
 & icacls.exe $p /grant ("*"+$s.sid+":M") | Out-Null
 }
+"""
+
+# Odcisk certyfikatu, którym przedstawia się Pulpit zdalny.
+_FINGERPRINT = r"""
 $h=(Get-CimInstance -Namespace root\cimv2\TerminalServices Win32_TSGeneralSetting).SSLCertificateSHA1Hash
 $c=Get-ChildItem Cert:\LocalMachine -Recurse|? Thumbprint -eq $h|select -First 1
 'OK '+([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($c.RawData))).Replace('-',':').ToLower()
@@ -313,9 +317,15 @@ def undo(conn: LibvirtConnection, uuid: str) -> None:
 
 def choose(conn: LibvirtConnection, uuid: str, command: str) -> str:
     """Wybiera program na najbliższe logowanie. Zwraca odcisk SHA-256 certyfikatu RDP."""
-    word, _, rest = agent.powershell(conn, uuid, _CHOOSE, {"command": command}).partition(" ")
+    word, _, rest = agent.powershell(conn, uuid, _CHOOSE + _FINGERPRINT,
+                                        {"command": command}).partition(" ")
     if word == "BUSY":
         raise DesktopBusy(rest)
     if word == "OTHER":
         raise OtherAppOpen(rest)
     return rest
+
+
+def fingerprint(conn: LibvirtConnection, uuid: str) -> str:
+    """Odcisk SHA-256 certyfikatu RDP, do sprawdzenia, że odpowiada na pewno ta maszyna."""
+    return agent.powershell(conn, uuid, _FINGERPRINT).partition(" ")[2]

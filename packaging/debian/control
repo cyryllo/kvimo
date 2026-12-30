@@ -33,7 +33,9 @@ Depends: ${misc:Depends},
 Recommends: virtiofsd,
             qemu-system-gui,
             qemu-system-modules-opengl,
-            network-manager
+            network-manager,
+            freerdp3-x11,
+            libsecret-tools
 Suggests: krdc | remmina
 Description: friendly virtual machine manager for KVM/QEMU
  Kvimo runs virtual machines on Linux through KVM, QEMU and libvirt, in

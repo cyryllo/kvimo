@@ -2,10 +2,15 @@
 
 from __future__ import annotations
 
-from PyQt6.QtCore import QCoreApplication, QSize
-from PyQt6.QtWidgets import QCheckBox, QComboBox, QDialog, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
+from pathlib import Path
 
-from kvimo.core.settings import LANGUAGES, Settings
+from PyQt6.QtCore import QCoreApplication, QSize
+from PyQt6.QtWidgets import (
+    QCheckBox, QComboBox, QDialog, QFileDialog, QHBoxLayout, QLabel, QLineEdit, QPushButton,
+    QVBoxLayout, QWidget,
+)
+
+from kvimo.core.settings import LANGUAGES, RDP_CLIENTS, Settings
 from kvimo.ui import icons, theme
 from kvimo.ui.widgets import ignore_wheel
 
@@ -17,7 +22,8 @@ def _tr(text: str) -> str:
 class SettingsDialog(QDialog):
     """Zmienia kopię ustawień; po "Zapisz" okno główne zapisuje je do pliku."""
 
-    def __init__(self, parent: QWidget | None, settings: Settings, tray_available: bool) -> None:
+    def __init__(self, parent: QWidget | None, settings: Settings, tray_available: bool,
+                 rdp_clients: list[str] | None = None) -> None:
         super().__init__(parent)
         self.setWindowTitle(_tr("Ustawienia"))
         self.setMinimumWidth(theme.METRICS.card_width - 80)
@@ -41,6 +47,42 @@ class SettingsDialog(QDialog):
         self.console_tips = QCheckBox(_tr("Pokazuj podpowiedź przed otwarciem ekranu maszyny"))
         self.console_tips.setChecked(settings.show_console_tips)
         col.addWidget(self.console_tips)
+
+        # Programy z Windows i pulpit przez RDP.
+        rdp_row = QHBoxLayout()
+        rdp_row.addWidget(QLabel(_tr("Pulpit Windows (RDP) otwiera")))
+        self.rdp_client = QComboBox()
+        ignore_wheel(self.rdp_client)
+        self.rdp_client.addItem(_tr("Automatycznie"), "")
+        for key, name in zip(RDP_CLIENTS, ("KRDC", "Remmina", "FreeRDP")):
+            installed = key in (rdp_clients or [])
+            self.rdp_client.addItem(
+                name if installed else _tr("{name} (niezainstalowany)").format(name=name), key)
+        self.rdp_client.setCurrentIndex(max(0, self.rdp_client.findData(settings.rdp_client)))
+        rdp_row.addWidget(self.rdp_client)
+        rdp_row.addStretch(1)
+        col.addSpacing(4)
+        col.addLayout(rdp_row)
+
+        folder_row = QHBoxLayout()
+        self.share_folder = QCheckBox(_tr("Folder widoczny w Windows:"))
+        self.share_folder.setChecked(bool(settings.apps_folder))
+        folder_row.addWidget(self.share_folder)
+        self.folder = QLineEdit(settings.apps_folder or str(Path.home()))
+        self.folder.setAccessibleName(_tr("Folder widoczny w Windows"))
+        self.b_folder = QPushButton(icons.icon("folder"), _tr("Wybierz…"))
+        self.b_folder.clicked.connect(self._choose_folder)
+        folder_row.addWidget(self.folder, 1)
+        folder_row.addWidget(self.b_folder)
+        for widget in (self.folder, self.b_folder):
+            widget.setEnabled(self.share_folder.isChecked())
+            self.share_folder.toggled.connect(widget.setEnabled)
+        col.addLayout(folder_row)
+        folder_note = QLabel(_tr("Programy otwierane z Windows i pulpit przez FreeRDP zobaczą go jako dysk "
+                                 "„Linux” w „Ten komputer”. Mogą w nim czytać, zmieniać i usuwać pliki."),
+                             objectName="cardNote")
+        folder_note.setWordWrap(True)
+        col.addWidget(folder_note)
 
         theme_row = QHBoxLayout()
         theme_row.addWidget(QLabel(_tr("Wygląd")))
@@ -88,8 +130,16 @@ class SettingsDialog(QDialog):
         col.addSpacing(8)
         col.addLayout(buttons)
 
+    def _choose_folder(self) -> None:
+        path = QFileDialog.getExistingDirectory(self, _tr("Folder widoczny w Windows"),
+                                                self.folder.text())
+        if path:
+            self.folder.setText(path)
+
     def apply_to(self, settings: Settings) -> None:
         settings.close_to_tray = self.close_to_tray.isChecked()
         settings.show_console_tips = self.console_tips.isChecked()
         settings.language = self.language.currentData()
         settings.theme = self.theme.currentData()
+        settings.rdp_client = self.rdp_client.currentData()
+        settings.apps_folder = (self.folder.text().strip() if self.share_folder.isChecked() else "")

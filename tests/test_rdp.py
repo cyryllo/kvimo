@@ -86,7 +86,8 @@ def test_menu_only_for_running_windows(window: Any) -> None:
 def test_opens_client_when_rdp_answers(window: Any, monkeypatch: pytest.MonkeyPatch) -> None:
     opened: list[str] = []
     monkeypatch.setattr(rdp, "check", lambda _c, _u: rdp.RdpCheck("10.0.0.5", ("10.0.0.5",)))
-    monkeypatch.setattr(rdp, "open_client", opened.append)
+    monkeypatch.setattr(rdp, "installed_clients", lambda: ["krdc"])
+    monkeypatch.setattr(rdp, "open_client", lambda address, _client: opened.append(address))
     window._open_rdp(SimpleNamespace(), INFO)
     assert opened == ["10.0.0.5"]
 
@@ -105,7 +106,8 @@ def test_instructions_then_retry(window: Any, monkeypatch: pytest.MonkeyPatch) -
 
     monkeypatch.setattr(InfoDialog, "exec", accept)
     monkeypatch.setattr(rdp, "check", lambda _c, _u: results.pop(0))
-    monkeypatch.setattr(rdp, "open_client", opened.append)
+    monkeypatch.setattr(rdp, "installed_clients", lambda: ["krdc"])
+    monkeypatch.setattr(rdp, "open_client", lambda address, _client: opened.append(address))
     window._open_rdp(SimpleNamespace(), INFO)
     assert "10.0.0.5" in shown[0] and "nie zna adresu" in shown[1] and "NAT" in shown[2]
     assert all("Pulpit zdalny" in text and "Windows Pro" in text for text in shown)
@@ -119,5 +121,5 @@ def test_missing_client_says_what_to_install(window: Any, monkeypatch: pytest.Mo
     monkeypatch.setattr(ErrorDialog, "exec", lambda self: shown.append(
         " ".join(label.text() for label in self.findChildren(QLabel))))
     monkeypatch.setattr(rdp.shutil, "which", lambda _name: None)
-    window._launch_rdp("10.0.0.5", "błąd")
+    window._launch_rdp("w", "10.0.0.5", "błąd")
     assert "apt install krdc" in shown[0] and "remmina-plugin-rdp" in shown[0]

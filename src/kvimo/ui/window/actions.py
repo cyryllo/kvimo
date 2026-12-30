@@ -13,7 +13,7 @@ import logging
 from PyQt6.QtCore import QCoreApplication, QPoint, pyqtSlot
 from PyQt6.QtWidgets import QMenu
 
-from kvimo.core import console, guest, machines, rdp, settings, storage, systems
+from kvimo.core import console, guest, machines, rdp, settings, shortcuts, storage, systems
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import (
     MachineDetails, MachineError, MachineInfo, MachineProblem, MachineState,
@@ -291,20 +291,28 @@ class ActionsMixin:
 
         def done(result: rdp.RdpCheck) -> None:
             if result.address:
-                self._launch_rdp(result.address, failure)
+                self._launch_rdp(info.uuid, result.address, failure)
             elif self._explain_rdp(info.name, result):
                 self._open_rdp(conn, info)
 
         self.run_task(lambda: rdp.check(conn, info.uuid), done,
                       lambda exc: show_error(self, exc, failure))
 
-    def _launch_rdp(self, address: str, failure: str) -> None:
+    def _launch_rdp(self, uuid: str, address: str, failure: str) -> None:
+        chosen = self.settings.rdp_client
+        installed = rdp.installed_clients()
         try:
-            rdp.open_client(address)
+            # FreeRDP nie ma okna logowania: konto i postęp pokazuje małe okno Kvimo.
+            if rdp.FREERDP in installed and (chosen == rdp.FREERDP or installed == [rdp.FREERDP]):
+                console.start_detached([*shortcuts.launcher(), "--uri", self._uri,
+                                        "--open-desktop", uuid])
+                return
+            rdp.open_client(address, chosen)
         except rdp.ClientMissing:
             ErrorDialog(self, _tr("Brakuje programu do RDP"),
                         _tr("Zainstaluj KRDC:\nsudo apt install krdc\n\n"
-                            "albo Remminę:\nsudo apt install remmina remmina-plugin-rdp")).exec()
+                            "albo Remminę:\nsudo apt install remmina remmina-plugin-rdp\n\n"
+                            "albo FreeRDP:\nsudo apt install freerdp3-x11")).exec()
         except OSError as exc:
             ErrorDialog(self, failure, _tr("Szczegóły techniczne są pod przyciskiem poniżej."),
                         repr(exc)).exec()
@@ -477,6 +485,7 @@ class ActionsMixin:
             return left
 
         def done(left: list[str]) -> None:
+            self._forget_apps(info.uuid)
             if left:
                 ErrorDialog(
                     self, _tr("Maszyna usunięta, ale nie wszystkie dyski"),

@@ -244,6 +244,7 @@ class VmDetails(QWidget):
     tpm_requested = pyqtSignal(bool)              # dodanie albo usunięcie modułu TPM
     host_resources_needed = pyqtSignal()          # strona System potrzebuje danych komputera
     gpu_page_shown = pyqtSignal()                 # strona Karta graficzna (etap 4B) potrzebuje danych
+    apps_shown = pyqtSignal()                     # zakładka Programy (Windows): trzeba ją wczytać
     network_shown = pyqtSignal()                  # otwarto stronę Sieć: trzeba ją wczytać
 
     def __init__(self, window: object = None) -> None:
@@ -375,6 +376,11 @@ class VmDetails(QWidget):
         self.tabs.addTab(self.snapshots_tab, _tr("Snapshoty"))
         self.terminal_tab = TerminalTab(window)
         self.tabs.addTab(self.terminal_tab, _tr("Terminal"))
+        from kvimo.ui.apps_page import AppsPage
+        self.apps_page = AppsPage()
+        self.tabs.addTab(self.apps_page, _tr("Programy"))
+        self.tabs.setTabVisible(self.tabs.indexOf(self.apps_page), False)   # tylko Windows
+        self.tabs.currentChanged.connect(self._load_apps_if_shown)
         col.addWidget(self.tabs, 1)
 
         # Strony okna ustawień (te same widżety, które wcześniej były kartami i zakładkami).
@@ -430,6 +436,10 @@ class VmDetails(QWidget):
         self.settings_dialog.set_machine(self.info.name)
         self.settings_dialog.open_page(page)
 
+    def _load_apps_if_shown(self) -> None:
+        if self.tabs.currentWidget() is self.apps_page and self.info is not None:
+            self.apps_shown.emit()
+
     def _on_settings_page(self, key: str) -> None:
         if key == PAGE_NETWORK:
             self.network_shown.emit()
@@ -452,7 +462,11 @@ class VmDetails(QWidget):
     def set_info(self, info: MachineInfo) -> None:
         """Nazwa, stan i widoczne przyciski dla stanu maszyny."""
         changed_machine = self.info is None or self.info.uuid != info.uuid
+        changed_state = self.info is None or self.info.state != info.state
         self.info = info
+        self.tabs.setTabVisible(self.tabs.indexOf(self.apps_page), info.is_windows)
+        if changed_machine or changed_state:
+            self._load_apps_if_shown()
         self.title.setText(info.name)
         self.state.setText(machine_state_text(info))
         self.state.setProperty("state", state_key(info.state))

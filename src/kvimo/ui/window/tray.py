@@ -12,7 +12,7 @@ import logging
 from PyQt6.QtCore import QCoreApplication
 from PyQt6.QtWidgets import QApplication, QMenu, QSystemTrayIcon
 
-from kvimo.core import settings
+from kvimo.core import rdp, settings
 from kvimo.core.machines import MachineInfo, MachineState
 from kvimo.ui import theme
 from kvimo.ui.dialogs import ErrorDialog
@@ -118,7 +118,8 @@ class TrayMixin:
     def open_settings(self) -> None:
         from kvimo.ui.settings_dialog import SettingsDialog
 
-        dialog = SettingsDialog(self, self.settings, self.tray_active())
+        dialog = SettingsDialog(self, self.settings, self.tray_active(),
+                                rdp.installed_clients())
         if dialog.exec() != dialog.DialogCode.Accepted:
             return
         dialog.apply_to(self.settings)

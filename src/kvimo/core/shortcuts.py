@@ -33,7 +33,15 @@ class SavedApp:
     id: str
     machine: str        # UUID maszyny
     name: str
-    command: str        # polecenie w Windows
+    command: str        # polecenie w Windows; puste: zwykły pulpit
+
+
+DESKTOP = "desktop"
+
+
+def desktop_session(machine: str) -> SavedApp:
+    """Cały pulpit Windows zamiast programu (przycisk "Otwórz przez RDP" z FreeRDP)."""
+    return SavedApp(DESKTOP, machine, "Windows", "")
 
 
 def _data_home() -> Path:

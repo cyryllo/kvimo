@@ -34,6 +34,7 @@ from kvimo.ui.tasks import TaskRunner
 from kvimo.ui.vm_details import VmDetails
 from kvimo.ui.icons import app_icon
 from kvimo.ui.window.actions import ActionsMixin
+from kvimo.ui.window.apps import AppsMixin
 from kvimo.ui.window.clone import CloneMixin
 from kvimo.ui.window.devices import DevicesMixin
 from kvimo.ui.window.graphics import GraphicsMixin
@@ -97,7 +98,7 @@ class _EventBridge(QObject):
     device = pyqtSignal(object)    # DeviceEvent (urządzenie hosta podłączone/odłączone)
 
 
-class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsMixin, SnapshotsMixin,
+class MainWindow(ActionsMixin, AppsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsMixin, SnapshotsMixin,
                  SetupMixin, TemplatesMixin, TransferMixin, TrayMixin, QMainWindow):
     """Okno główne. Nie woła libvirt bezpośrednio, tylko przez kvimo.core."""
 
@@ -374,6 +375,7 @@ class MainWindow(ActionsMixin, CloneMixin, NetworkMixin, DevicesMixin, GraphicsM
             i.name for u in self.machine_list.uuids() if (i := self.machine_list.info(u))}
         self.details.host_resources_needed.connect(self._load_host_resources)
         self.details.gpu_page_shown.connect(self._load_passthrough)
+        self._connect_apps_page()
         pp = self.details.passthrough_page
         pp.assign_requested.connect(self._gpu_assign)
         pp.unassign_requested.connect(self._gpu_unassign)
