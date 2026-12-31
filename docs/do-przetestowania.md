@@ -141,12 +141,16 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       wyłączenie i włączenie komputera. Przyczyna nieudowodniona; podejrzenie: karty Polaris mają tylko
       reset `bus`, który nie czyści całej karty.
 - [ ] Do rozważenia w Kvimo: ostrzeżenie przy „Wymuś wyłączenie” maszyny z oddaną kartą AMD.
-- [x] RX 570 w Windows 11, 31.12.2026: NIE DZIAŁA. Bez sterownika Windows startuje i widzi kartę. Podczas
-      instalacji sterownika z Windows Update (31.0.12027.9001) niebieski ekran, potem Windows staje
-      przy starcie (4 rdzenie na 100%, brak odczytów z dysku). Kodu błędu nie ma, zrzut się nie zapisał.
-      Bez karty Windows wstaje. Wymuszone wyłączenie tym razem nie zablokowało hosta. Przyczyna nieznana;
-      użytkownik miał z tą kartą kłopoty ze sterownikiem także wcześniej w Windows. Próby zakończone,
-      karta ma służyć w Linuksie do lokalnych modeli językowych. Nie sprawdzono: sterownika z amd.com.
+- [x] RX 570 w Windows 11, 31.12.2026: DZIAŁA za drugim razem. Pierwsza próba: przy instalacji sterownika
+      z Windows Update (31.0.12027.9001, 2023) niebieski ekran, potem Windows stawał przy starcie. Druga:
+      sterownik AMD 26.12.1 dla Polaris/Vega (31.0.21927.6001), karta i jej dźwięk w JEDNYM gnieździe
+      (funkcje 0 i 1, `multifunction='on'`), bez `<vmport state='off'/>`. Obliczenia OpenCL ok. 3,9 TFLOPS
+      bez złych wyników, dwa zwykłe wyłączenia i starty bez błędów w gościu i na hoście. Resizable BAR
+      został włączony (BAR 8 GB). Nie wiadomo, która z trzech zmian pomogła.
+      W Windows wyłączono sterowniki z Windows Update (polityka ExcludeWUDriversInQualityUpdate).
+- [ ] RX 570 w Windows 11: 3D w prawdziwym programie przez RDP, obraz na monitorze podłączonym do karty.
+- [ ] Do zrobienia w Kvimo: „Oddaj kartę” ma wkładać kartę i jej dźwięk do jednego gniazda, jak w
+      prawdziwym komputerze (teraz trafiają do dwóch).
 - [x] Desktop z GTX 950 (pulpit na Radeonie 780M), 29.12.2026: przygotowanie w Kvimo i restart;
       Windows 11 ze sterownikiem NVIDIA 582.78 widzi kartę (`nvidia-smi`, 2048 MiB), obraz
       zostaje w oknie Kvimo bez kabla. Debian: cztery starty i wyłączenia, karta za każdym
