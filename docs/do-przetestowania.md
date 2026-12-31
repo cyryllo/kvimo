@@ -129,8 +129,21 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       oryginałowi, karta przy nvidia. Kopie w osobnych katalogach z datą.
 - [ ] Desktop: z monitorem w RX 570 „Mój komputer” i strona „Karta graficzna” każą go
       przepiąć; po przepięciu i „Sprawdź ponownie” pojawia się „Przygotuj kartę…”.
-- [ ] Desktop z RX 570 (amdgpu na obu kartach): przygotowanie bierze też dźwięk HDMI
+- [x] Desktop z RX 570 (amdgpu na obu kartach): przygotowanie bierze też dźwięk HDMI
       (`1002:aaf0`), Radeon 780M zostaje przy amdgpu.
+      Sprawdzone 31.12.2026 (RX 570 Pulse 8 GB, reset `bus`, jądro 6.12.123).
+- [x] RX 570 w Debianie (`kvimo-test-gpu`), 31.12.2026: karta działa (`clpeak` ok. 5 TFLOPS, gość potrzebuje
+      `firmware-amd-graphics`), ale PO TWARDYM WYŁĄCZENIU POTRAFI ZAWIESIĆ CAŁY KOMPUTER. Siedem startów
+      było dobrych (restart od środka, zwykłe wyłączenia, jedno twarde bez obciążenia). Drugie twarde
+      wyłączenie (`destroy`) było przy 100% zajętości: karta wstała i policzyła test, ale przy następnym
+      zwykłym wyłączaniu gość stanął na amdgpu („last message was failed”), a host co chwilę zamierał
+      (`AMD-Vi: Completion-Wait loop timed out`, `IOTLB_INV_TIMEOUT device=0000:01:00.0`). Pomogło dopiero
+      wyłączenie i włączenie komputera. Przyczyna nieudowodniona; podejrzenie: karty Polaris mają tylko
+      reset `bus`, który nie czyści całej karty.
+- [ ] RX 570: czy same zwykłe wyłączenia po obciążeniu są bezpieczne (najpierw zgoda, ryzyko restartu hosta).
+- [ ] Do rozważenia w Kvimo: ostrzeżenie przy „Wymuś wyłączenie” maszyny z oddaną kartą AMD.
+- [ ] RX 570 w Windows 11: sterownik AMD, kilka wyłączeń i startów z rzędu, 3D przez RDP, obraz na
+      monitorze podłączonym do karty.
 - [x] Desktop z GTX 950 (pulpit na Radeonie 780M), 29.12.2026: przygotowanie w Kvimo i restart;
       Windows 11 ze sterownikiem NVIDIA 582.78 widzi kartę (`nvidia-smi`, 2048 MiB), obraz
       zostaje w oknie Kvimo bez kabla. Debian: cztery starty i wyłączenia, karta za każdym
