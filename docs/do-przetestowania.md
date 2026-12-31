@@ -140,10 +140,13 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       (`AMD-Vi: Completion-Wait loop timed out`, `IOTLB_INV_TIMEOUT device=0000:01:00.0`). Pomogło dopiero
       wyłączenie i włączenie komputera. Przyczyna nieudowodniona; podejrzenie: karty Polaris mają tylko
       reset `bus`, który nie czyści całej karty.
-- [ ] RX 570: czy same zwykłe wyłączenia po obciążeniu są bezpieczne (najpierw zgoda, ryzyko restartu hosta).
 - [ ] Do rozważenia w Kvimo: ostrzeżenie przy „Wymuś wyłączenie” maszyny z oddaną kartą AMD.
-- [ ] RX 570 w Windows 11: sterownik AMD, kilka wyłączeń i startów z rzędu, 3D przez RDP, obraz na
-      monitorze podłączonym do karty.
+- [x] RX 570 w Windows 11, 31.12.2026: NIE DZIAŁA. Bez sterownika Windows startuje i widzi kartę. Podczas
+      instalacji sterownika z Windows Update (31.0.12027.9001) niebieski ekran, potem Windows staje
+      przy starcie (4 rdzenie na 100%, brak odczytów z dysku). Kodu błędu nie ma, zrzut się nie zapisał.
+      Bez karty Windows wstaje. Wymuszone wyłączenie tym razem nie zablokowało hosta. Przyczyna nieznana;
+      użytkownik miał z tą kartą kłopoty ze sterownikiem także wcześniej w Windows. Próby zakończone,
+      karta ma służyć w Linuksie do lokalnych modeli językowych. Nie sprawdzono: sterownika z amd.com.
 - [x] Desktop z GTX 950 (pulpit na Radeonie 780M), 29.12.2026: przygotowanie w Kvimo i restart;
       Windows 11 ze sterownikiem NVIDIA 582.78 widzi kartę (`nvidia-smi`, 2048 MiB), obraz
       zostaje w oknie Kvimo bez kabla. Debian: cztery starty i wyłączenia, karta za każdym
