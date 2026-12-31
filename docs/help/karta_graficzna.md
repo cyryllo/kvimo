@@ -84,3 +84,9 @@ laptop uses more battery.
 the file `/etc/modprobe.d/kvimo-vfio.conf` and the line `vfio_pci  # Kvimo` in
 `/etc/initramfs-tools/modules`. Machines that have the card will not start until you remove
 it from them in their settings.
+
+## AMD cards (such as the RX 570)
+
+- In Windows, install the driver from [amd.com](https://www.amd.com/en/support), not from Windows Update. In a test with an RX 570, the older driver from Windows Update ended in a blue screen.
+- Shut the system in the machine down normally. After “Force shutdown”, older Radeons can hang and freeze the whole computer. Then only switching the computer off and on again helps.
+- A card given in Kvimo 0.9.0 or older sits in two slots of the machine (picture and sound separately). With the machine shut down, click “Remove the card”, then “Give the card to this machine”, so it goes into one slot, as in a real computer.

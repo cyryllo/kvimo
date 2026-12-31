@@ -98,3 +98,9 @@ update-initramfs -u
 `disable_idle_d3=1` nie pozwala karcie zasnąć, gdy nie pracuje (karty w laptopach
 potrafią się wtedy nie obudzić). Odpinanie karty w trakcie pracy komputera nie jest
 używane, bo przy sterowniku NVIDIA potrafi zawiesić libvirt.
+
+## Karty AMD (np. RX 570)
+
+- W Windows zainstaluj sterownik ze strony [amd.com](https://www.amd.com/en/support), a nie z Windows Update. W próbie z RX 570 starszy sterownik z Windows Update skończył się niebieskim ekranem.
+- Wyłączaj system w maszynie normalnie. Po „Wymuś wyłączenie” starsze Radeony mogą się zawiesić i zablokować cały komputer. Pomaga wtedy tylko wyłączenie komputera i włączenie go ponownie.
+- Karta oddana w Kvimo 0.9.0 lub starszym siedzi w maszynie w dwóch gniazdach (osobno obraz i dźwięk). Przy wyłączonej maszynie kliknij „Zabierz kartę”, a potem „Oddaj kartę tej maszynie”, żeby trafiła do jednego, jak w prawdziwym komputerze.
