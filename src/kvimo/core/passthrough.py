@@ -120,6 +120,55 @@ def hostdev_element(address: str) -> ET.Element:
     return hostdev
 
 
+def _free_bus(root: ET.Element) -> int | None:
+    """Wolne gniazdo PCI Express maszyny (numer szyny); gdy brak wolnego, dopisuje nowe.
+
+    None: maszyna bez PCI Express (np. i440fx) albo jeszcze bez zapisanych gniazd. Wtedy
+    miejsce dla karty wybiera libvirt, jak dawniej.
+    """
+    controllers = root.findall("./devices/controller[@type='pci']")
+    if not any(c.get("model") == "pcie-root" for c in controllers):
+        return None
+    try:
+        indexes = {int(c.get("index", "")): c.get("model") for c in controllers}
+        used = {int(a.get("bus", "0"), 0)
+                for a in root.findall("./devices/*/address[@type='pci']")}
+    except ValueError:
+        return None
+    for index in sorted(indexes):
+        if indexes[index] == "pcie-root-port" and index not in used:
+            return index
+    index = max(indexes) + 1
+    devices = root.find("devices")
+    if index > 0xFF or devices is None:
+        return None
+    ET.SubElement(devices, "controller", type="pci", index=str(index), model="pcie-root-port")
+    return index
+
+
+def _put_in_one_slot(root: ET.Element, hostdevs: list[ET.Element]) -> None:
+    """Wkłada funkcje jednej karty do jednego gniazda maszyny, z tymi samymi numerami funkcji.
+
+    DLACZEGO: bez adresu libvirt daje karcie i jej dźwiękowi HDMI dwa osobne gniazda. W
+    prawdziwym komputerze to zawsze jedno gniazdo i takiego układu spodziewa się sterownik.
+    RX 570 w Windows 11 (31.12.2026): w dwóch gniazdach niebieski ekran, w jednym działa;
+    zmienił się wtedy też sterownik, więc to nie jest dowód, że winne były gniazda.
+    Składnia: formatdomain.html, "Device Addresses" (multifunction='on' przy funkcji 0).
+    """
+    parts = [_parts(_address_of(h) or "") for h in hostdevs]
+    same_card = len({p[:3] for p in parts}) == 1
+    if len(parts) < 2 or not same_card or all(p[3] != 0 for p in parts):
+        return
+    bus = _free_bus(root)
+    if bus is None:
+        return
+    for hostdev, (_domain, _bus, _slot_no, function) in zip(hostdevs, parts):
+        address = ET.SubElement(hostdev, "address", type="pci", domain="0x0000",
+                                bus=f"0x{bus:02x}", slot="0x00", function=f"0x{function:x}")
+        if function == 0:
+            address.set("multifunction", "on")
+
+
 def with_card(xml: str, addresses: tuple[str, ...]) -> str:
     """XML maszyny z dopisanymi urządzeniami PCI (tych, które już są, nie powtarza)."""
     register_namespaces(xml)
@@ -128,9 +177,10 @@ def with_card(xml: str, addresses: tuple[str, ...]) -> str:
     if devices is None:
         devices = ET.SubElement(root, "devices")
     present = set(pci_hostdevs(xml))
-    for address in addresses:
-        if address.lower() not in present:
-            devices.append(hostdev_element(address))
+    added = [hostdev_element(a) for a in addresses if a.lower() not in present]
+    devices.extend(added)
+    if len(added) == len(addresses):      # część karty już jest w maszynie: nie przestawiamy
+        _put_in_one_slot(root, added)
     return ET.tostring(root, encoding="unicode")
 
 

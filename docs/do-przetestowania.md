@@ -140,7 +140,7 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       (`AMD-Vi: Completion-Wait loop timed out`, `IOTLB_INV_TIMEOUT device=0000:01:00.0`). Pomogło dopiero
       wyłączenie i włączenie komputera. Przyczyna nieudowodniona; podejrzenie: karty Polaris mają tylko
       reset `bus`, który nie czyści całej karty.
-- [ ] Do rozważenia w Kvimo: ostrzeżenie przy „Wymuś wyłączenie” maszyny z oddaną kartą AMD.
+- [ ] „Wymuś wyłączenie” i „Wymuś ponowne uruchomienie” maszyny z kartą z komputera pokazują ostrzeżenie.
 - [x] RX 570 w Windows 11, 31.12.2026: DZIAŁA za drugim razem. Pierwsza próba: przy instalacji sterownika
       z Windows Update (31.0.12027.9001, 2023) niebieski ekran, potem Windows stawał przy starcie. Druga:
       sterownik AMD 26.12.1 dla Polaris/Vega (31.0.21927.6001), karta i jej dźwięk w JEDNYM gnieździe
@@ -149,8 +149,8 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       został włączony (BAR 8 GB). Nie wiadomo, która z trzech zmian pomogła.
       W Windows wyłączono sterowniki z Windows Update (polityka ExcludeWUDriversInQualityUpdate).
 - [ ] RX 570 w Windows 11: 3D w prawdziwym programie przez RDP, obraz na monitorze podłączonym do karty.
-- [ ] Do zrobienia w Kvimo: „Oddaj kartę” ma wkładać kartę i jej dźwięk do jednego gniazda, jak w
-      prawdziwym komputerze (teraz trafiają do dwóch).
+- [ ] „Oddaj kartę” wkłada kartę i jej dźwięk do jednego gniazda (zapis przyjęty przez libvirt 31.12.2026).
+      Do sprawdzenia: „Zabierz kartę” i „Oddaj kartę” w Kvimo na Windows 11 z RX 570, potem start.
 - [x] Desktop z GTX 950 (pulpit na Radeonie 780M), 29.12.2026: przygotowanie w Kvimo i restart;
       Windows 11 ze sterownikiem NVIDIA 582.78 widzi kartę (`nvidia-smi`, 2048 MiB), obraz
       zostaje w oknie Kvimo bez kabla. Debian: cztery starty i wyłączenia, karta za każdym

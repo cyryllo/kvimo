@@ -101,6 +101,26 @@ def test_list_follows_events(app: QApplication, window: MainWindow, vm: str,
     assert wait_until(app, lambda: window.machine_list.info(vm).state is MachineState.SHUTOFF)
 
 
+def test_force_off_warns_about_card_from_host(app: QApplication, window: MainWindow, vm: str,
+                                              monkeypatch: pytest.MonkeyPatch) -> None:
+    from PyQt6.QtWidgets import QLabel
+    assert wait_until(app, lambda: window.machine_list.info(vm) is not None)
+    window.machine_list.select(vm)
+    assert wait_until(app, lambda: "3 rdzenie" in window.details.summary.sections["system"].values())
+    seen: list[str] = []
+
+    def answer(dialog):  # noqa: ANN001, ANN202
+        seen.append(" ".join(label.text() for label in dialog.findChildren(QLabel)))
+        return dialog.DialogCode.Rejected
+
+    monkeypatch.setattr("kvimo.ui.window.actions.ConfirmDialog.exec", answer)
+    window.details.action_requested.emit("force_off")
+    window.details.host_cards = ("Radeon RX 570",)
+    window.details.action_requested.emit("force_off")
+    window.details.action_requested.emit("reset")
+    assert ["Radeon RX 570" in text for text in seen] == [False, True, True]
+
+
 def test_removed_machine_disappears(app: QApplication, window: MainWindow, vm: str) -> None:
     assert wait_until(app, lambda: window.machine_list.info(vm) is not None)
     window.connection.raw.lookupByUUIDString(vm).undefine()

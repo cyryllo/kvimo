@@ -427,6 +427,8 @@ class VmDetails(QWidget):
         self.settings_dialog.page_shown.connect(self._on_settings_page)
 
         self.info: MachineInfo | None = None
+        # Karty z komputera oddane pokazywanej maszynie (do ostrzeżenia przy wymuszaniu).
+        self.host_cards: tuple[str, ...] = ()
 
     # --- okno ustawień ---------------------------------------------------------------
 
@@ -464,6 +466,8 @@ class VmDetails(QWidget):
         changed_machine = self.info is None or self.info.uuid != info.uuid
         changed_state = self.info is None or self.info.state != info.state
         self.info = info
+        if changed_machine:
+            self.host_cards = ()      # nowe przyjdą z set_details()
         self.tabs.setTabVisible(self.tabs.indexOf(self.apps_page), info.is_windows)
         if changed_machine or changed_state:
             self._load_apps_if_shown()
@@ -519,6 +523,7 @@ class VmDetails(QWidget):
         if self.info is None or details.info.uuid != self.info.uuid:
             return
         self.set_info(details.info)
+        self.host_cards = details.host_cards
         self.summary.set_details(details, machine_state_text(details.info))
         self.guest_card.set_details(details)
         self.shares_tab.set_windows(details.is_windows)

@@ -38,6 +38,45 @@ def test_with_and_without_card() -> None:
     assert ET.fromstring(back).find("./devices/disk") is not None     # reszta zostaje
 
 
+Q35 = ("<domain type='kvm'><name>x</name><devices>"
+       "<controller type='pci' index='0' model='pcie-root'/>"
+       "<controller type='pci' index='1' model='pcie-root-port'>"
+       "<address type='pci' domain='0x0000' bus='0x00' slot='0x02' function='0x0'/></controller>"
+       "{ports}<interface type='network'><source network='default'/>"
+       "<address type='pci' domain='0x0000' bus='0x01' slot='0x00' function='0x0'/></interface>"
+       "</devices></domain>")
+
+
+def _guest_addresses(xml: str) -> list[dict[str, str]]:
+    return [dict(a.attrib) for a in ET.fromstring(xml).findall(
+        "./devices/hostdev/address[@type='pci']")]
+
+
+@pytest.mark.parametrize("ports, bus", [
+    ("<controller type='pci' index='2' model='pcie-root-port'/>", "0x02"),   # wolne gniazdo
+    ("", "0x02"),                                                           # dopisane nowe
+])
+def test_card_and_its_sound_share_one_slot(tmp_path: Path, ports: str, bus: str) -> None:
+    xml = passthrough.with_card(Q35.format(ports=ports), ("0000:03:00.0", "0000:03:00.1"))
+    common = {"type": "pci", "domain": "0x0000", "bus": bus, "slot": "0x00"}
+    assert _guest_addresses(xml) == [
+        {**common, "function": "0x0", "multifunction": "on"}, {**common, "function": "0x1"}]
+    ports_now = ET.fromstring(xml).findall("./devices/controller[@model='pcie-root-port']")
+    assert [p.get("index") for p in ports_now] == ["1", "2"]
+    # Adres w komputerze zostaje w <source>, więc blokada startu dalej go widzi.
+    assert passthrough.pci_hostdevs(xml) == ["0000:03:00.0", "0000:03:00.1"]
+
+
+def test_libvirt_picks_slot_when_it_must() -> None:
+    q35 = Q35.format(ports="")
+    old = "<domain><devices><controller type='pci' index='0' model='pci-root'/></devices></domain>"
+    assert _guest_addresses(passthrough.with_card(old, ("0000:03:00.0", "0000:03:00.1"))) == []
+    assert _guest_addresses(passthrough.with_card(q35, ("0000:03:00.0",))) == []
+    # Połowa karty już jest w maszynie: jej miejsca nie ruszamy.
+    half = passthrough.with_card(q35, ("0000:03:00.0",))
+    assert _guest_addresses(passthrough.with_card(half, ("0000:03:00.0", "0000:03:00.1"))) == []
+
+
 def test_machine_with_card_passes_libvirt_schema(tmp_path: Path) -> None:
     from tests.test_gpu import _linux_xml, _validate
     _validate(tmp_path, passthrough.with_card(_linux_xml(), ("0000:03:00.0", "0000:03:00.1")))

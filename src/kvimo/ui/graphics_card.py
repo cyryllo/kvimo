@@ -112,8 +112,8 @@ class GraphicsCard(QWidget):
             self._pill("", "")
             self.text.setText(_tr("Zwykła grafika."))
             notes.append(_tr("Dla Windows akceleracja 3D przez dzielenie karty nie ma "
-                             "stabilnych sterowników. Grafika dla Windows przyjdzie w "
-                             "kolejnej wersji Kvimo."))
+                             "stabilnych sterowników. Jeśli masz drugą kartę graficzną, "
+                             "możesz oddać ją tej maszynie na stronie „Karta graficzna”."))
         else:
             self._pill("", "")
             self.text.setText(_tr("Zwykła grafika, bez akceleracji 3D."))

@@ -134,10 +134,17 @@ class ActionsMixin:
         else:
             title = _tr("Wymusić wyłączenie „{name}”?")
             button = _tr("Wymuś wyłączenie")
-        dialog = ConfirmDialog(
-            self, title.format(name=info.name),
-            _tr("Zadziała od razu, jak odłączenie prądu. Niezapisane dane w maszynie "
-                "przepadną."), button, danger=True)
+        body = _tr("Zadziała od razu, jak odłączenie prądu. Niezapisane dane w maszynie "
+                   "przepadną.")
+        shown = self.details.info
+        if shown is not None and shown.uuid == info.uuid and self.details.host_cards:
+            # DLACZEGO: RX 570 po takim wyłączeniu zawiesiła cały komputer (31.12.2026).
+            body += "\n\n" + _tr(
+                "Ta maszyna używa karty graficznej z komputera ({card}). Niektóre karty, np. "
+                "starsze Radeony, mogą się przy tym zawiesić i zablokować cały komputer. "
+                "Najpierw zapisz swoje prace, a jeśli się da, wyłącz system w maszynie "
+                "normalnie.").format(card=", ".join(self.details.host_cards))
+        dialog = ConfirmDialog(self, title.format(name=info.name), body, button, danger=True)
         return dialog.exec() == dialog.DialogCode.Accepted
 
     # --- menu pod prawym przyciskiem na liście ------------------------------------
