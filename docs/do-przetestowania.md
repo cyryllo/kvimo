@@ -204,6 +204,9 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       przychodzi obraz (4 z 20 i 3 z 20 prób, Xvfb bez pamięci okien). Z `core/repaint.py` czarne pole znika po
       powrocie do okna (5 z 5, FreeRDP 3.15).
 - [ ] To samo na pulpicie (KDE, Wayland): program z Windows, kilka minut w innym oknie, powrót.
+- [ ] Programy przez KRDC (Ustawienia → „Programy z Windows otwiera” → KRDC): program z „Windows 11” się otwiera,
+      pytanie o certyfikat i portfel najwyżej raz, zapis na dysku „Linux”, po zamknięciu programu okno KRDC znika.
+      Podawanie hasła i sprzątanie portfela sprawdzone 01.01.2027 z zastępczym KRDC, bez prawdziwej maszyny.
 - [ ] Katalog wymiany plików: program z Windows zapisuje plik na dysku „Linux”, plik jest w `~/Kvimo`
       („Otwórz katalog” w zakładce „Programy”). Potem „Zmień…” na inny katalog i „Wyłącz” (dysku nie ma).
 - [ ] „Mam już konto w Windows” na koncie użytkownika; potem zwykłe zalogowanie pokazuje pulpit.
