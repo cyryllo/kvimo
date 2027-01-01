@@ -18,8 +18,10 @@ import logging
 import shutil
 import socket
 import subprocess
+import sys
 from dataclasses import dataclass
 from enum import Enum, auto
+from pathlib import Path
 
 from kvimo.core import console, networks
 from kvimo.core.connection import LibvirtConnection
@@ -164,4 +166,16 @@ def open_session(session: Session) -> subprocess.Popen:
         proc.stdin.close()
     except BrokenPipeError:
         pass   # program zakończył się od razu; powód poda jego wynik
+    _keep_repainted(proc.pid)
     return proc
+
+
+def _keep_repainted(pid: int) -> None:
+    """Uruchamia obok pomocnika, który usuwa czarne prostokąty w oknie (patrz repaint.py)."""
+    # -I: folder core/ nie trafia na ścieżkę importu, więc nie zasłoni modułów Pythona.
+    try:
+        subprocess.Popen([sys.executable, "-I", str(Path(__file__).with_name("repaint.py")), str(pid)],
+                         stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL,
+                         stderr=subprocess.DEVNULL, start_new_session=True)
+    except OSError as exc:
+        log.warning("Okno FreeRDP bez odświeżania po powrocie: %s", exc)

@@ -200,6 +200,10 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
 - [x] Paczka próbna 0.8.2.1 na pulpicie: użytkownik potwierdził, że działa (30.12.2026), bez wyliczania szczegółów.
 - [ ] Szczegółowo na pulpicie: skrót w menu KDE przy wyłączonej maszynie,
       ikona na pasku zadań, ostrość przy skalowaniu 115%, polska klawiatura, dźwięk, schowek.
+- [x] Czarne prostokąty w oknie FreeRDP (01.01.2027, Windows 11, FreeRDP 3.15 i 3.34.1): rysowanie ginie, gdy akurat
+      przychodzi obraz (4 z 20 i 3 z 20 prób, Xvfb bez pamięci okien). Z `core/repaint.py` czarne pole znika po
+      powrocie do okna (5 z 5, FreeRDP 3.15).
+- [ ] To samo na pulpicie (KDE, Wayland): program z Windows, kilka minut w innym oknie, powrót.
 - [ ] Katalog wymiany plików: program z Windows zapisuje plik na dysku „Linux”, plik jest w `~/Kvimo`
       („Otwórz katalog” w zakładce „Programy”). Potem „Zmień…” na inny katalog i „Wyłącz” (dysku nie ma).
 - [ ] „Mam już konto w Windows” na koncie użytkownika; potem zwykłe zalogowanie pokazuje pulpit.
