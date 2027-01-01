@@ -127,7 +127,7 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       Sprawdzone 29.12.2026 na laptopie (GTX 1650): przygotowanie, oddanie, `nvidia-smi`
       w maszynie (P0, 4096 MiB), zabranie i cofnięcie; po cofnięciu plik modułów równy
       oryginałowi, karta przy nvidia. Kopie w osobnych katalogach z datą.
-- [ ] Desktop: z monitorem w RX 570 „Mój komputer” i strona „Karta graficzna” każą go
+- [-] (pominięte, bez monitora w tej karcie) Desktop: z monitorem w RX 570 „Mój komputer” i strona „Karta graficzna” każą go
       przepiąć; po przepięciu i „Sprawdź ponownie” pojawia się „Przygotuj kartę…”.
 - [x] Desktop z RX 570 (amdgpu na obu kartach): przygotowanie bierze też dźwięk HDMI
       (`1002:aaf0`), Radeon 780M zostaje przy amdgpu.
@@ -148,7 +148,8 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
       bez złych wyników, dwa zwykłe wyłączenia i starty bez błędów w gościu i na hoście. Resizable BAR
       został włączony (BAR 8 GB). Nie wiadomo, która z trzech zmian pomogła.
       W Windows wyłączono sterowniki z Windows Update (polityka ExcludeWUDriversInQualityUpdate).
-- [ ] RX 570 w Windows 11: 3D w prawdziwym programie przez RDP, obraz na monitorze podłączonym do karty.
+- [ ] RX 570 w Windows 11: 3D w prawdziwym programie przez RDP.
+      Monitora do tej karty nie podłączamy (decyzja użytkownika, 01.01.2027), obraz idzie przez RDP.
 - [ ] „Oddaj kartę” wkłada kartę i jej dźwięk do jednego gniazda (zapis przyjęty przez libvirt 31.12.2026).
       Do sprawdzenia: „Zabierz kartę” i „Oddaj kartę” w Kvimo na Windows 11 z RX 570, potem start.
 - [x] Desktop z GTX 950 (pulpit na Radeonie 780M), 29.12.2026: przygotowanie w Kvimo i restart;
