@@ -6,14 +6,19 @@ punkty usuwamy z listy (historia jest w gicie).
 
 ## Maszyna i ustawienia
 
-- [ ] Zmiana nazwy: Ustawienia → Ogólne przy wyłączonej maszynie; nowa nazwa
+- [x] Zmiana nazwy: Ustawienia → Ogólne przy wyłączonej maszynie; nowa nazwa
       na liście i w panelu, snapshoty zostają.
-- [ ] Zmiana procesora i pamięci: Ustawienia → System przy wyłączonej maszynie;
+      Sprawdzone 01.01.2027 na klonie Windows 11 (przez core, bez okien): nazwa zmieniona, maszyna startuje.
+- [x] Zmiana procesora i pamięci: Ustawienia → System przy wyłączonej maszynie;
       po starcie system w maszynie widzi nowe wartości.
-- [ ] „Restart” (prośba do systemu w maszynie) i „Więcej → Wymuś ponowne
+      Sprawdzone 01.01.2027: Windows 11 widzi 6 procesorów i 10 GB.
+- [x] „Restart” (prośba do systemu w maszynie) i „Więcej → Wymuś ponowne
       uruchomienie” na działającej maszynie z Linuksem i z Windows.
-- [ ] „Klonuj” na wyłączonym Windows 11: kopia startuje (nowy TPM, więc przy
+      Windows 11 sprawdzony 01.01.2027 (41 s i 31 s do odpowiedzi agenta), restart Debiana 13 też. „Wymuś” na Linuksie nie.
+- [x] „Klonuj” na wyłączonym Windows 11: kopia startuje (nowy TPM, więc przy
       BitLockerze poprosi o klucz odzyskiwania). Linux sprawdzony.
+      Windows 11 sprawdzony 01.01.2027: kopia 47 GB w 61 s, startuje, nowy TPM gotowy. Kopia maszyny
+      z kartą z komputera też ma tę kartę i wspólne foldery: przed startem obu naraz trzeba ją zabrać.
 - [ ] Szablon z Windows 11: przygotowanie przez sysprep (polecenia w „Jak przygotować
       system”), potem „Utwórz maszynę”: nowy Windows pyta o konto i startuje.
 - [ ] Ustawienia → Ogólne → „Uruchamiaj maszynę razem z komputerem”: po restarcie
@@ -24,10 +29,13 @@ punkty usuwamy z listy (historia jest w gicie).
       „Dodaj mnie do grupy libvirt…” (okno hasła polkit), potem „Uruchom Kvimo
       ponownie” łączy się bez wylogowania.
 
-- [ ] Instalacja Linuksa z włączonym TPM i Secure Boot (kreator, krok 1): instalator
+- [x] Instalacja Linuksa z włączonym TPM i Secure Boot (kreator, krok 1): instalator
       startuje, a `mokutil --sb-state` pokazuje „SecureBoot enabled”. Gotowy Debian
       na takiej maszynie sprawdzony.
-- [ ] Zaszyfrowany dysk (LUKS) odblokowywany przez TPM w maszynie z Linuksem.
+      Sprawdzone 01.01.2027: instalator Debiana 13.8 startuje, po instalacji „SecureBoot enabled”.
+- [x] Zaszyfrowany dysk (LUKS) odblokowywany przez TPM w maszynie z Linuksem.
+      Sprawdzone 01.01.2027: Debian 13, `clevis luks bind … tpm2 '{"pcr_bank":"sha256","pcr_ids":"7"}'`
+      (bez `pcr_bank` odmawia, moduł TPM nie ma banku sha1); restart bez wpisywania hasła, 17 s.
 
 ## Ekran
 
@@ -39,7 +47,7 @@ punkty usuwamy z listy (historia jest w gicie).
 
 ## Wspólne foldery
 
-- [ ] **Windows 11**: folder z Kvimo widoczny jako dysk w Eksploratorze
+- [x] **Windows 11**: folder z Kvimo widoczny jako dysk w Eksploratorze
   1. W Windows zainstaluj WinFsp (https://winfsp.dev).
   2. W Kvimo: Ustawienia → Foldery wspólne → „Dodaj folder”. Jeśli Kvimo napisze,
      że zadziała po ponownym uruchomieniu, wyłącz i włącz maszynę.
@@ -48,6 +56,8 @@ punkty usuwamy z listy (historia jest w gicie).
      Uruchom. Sprawdzenie: `sc query VirtioFsSvc`.
   4. Folder powinien pojawić się jako nowy dysk (zwykle Z:). Sprawdź zapis
      w obie strony i tryb „tylko do odczytu”.
+  Sprawdzone 01.01.2027 (WinFsp 2.2): dysk Z: po restarcie, odczyt i zapis w obie strony, polskie znaki.
+  Dodanie folderu na działającej maszynie przyjęte od razu. Tryb „tylko do odczytu” niesprawdzony.
 
 ## USB
 
@@ -74,7 +84,8 @@ punkty usuwamy z listy (historia jest w gicie).
 
 ## Obrazy płyt i napędy CD/DVD
 
-- [ ] Zmiana płyty w działającym Windows (np. włożenie virtio-win po instalacji).
+- [x] Zmiana płyty w działającym Windows (np. włożenie virtio-win po instalacji).
+      Sprawdzone 01.01.2027: wysunięcie, virtio-win i z powrotem płyta Windows, zmiana widoczna w 3–6 s.
 
 ## Grafika 3D (OpenGL)
 
@@ -85,7 +96,9 @@ punkty usuwamy z listy (historia jest w gicie).
 
 ## Snapshoty
 
-- [ ] Snapshot działającego Windows 11 (UEFI + TPM), przywrócenie, usunięcie.
+- [x] Snapshot działającego Windows 11 (UEFI + TPM), przywrócenie, usunięcie.
+      Sprawdzone 01.01.2027: zapis 4 s, przywrócenie 10 s, TPM i wspólny folder działają, usunięcie czyste.
+      Snapshot wyłączonej maszyny też.
 
 ## Nowe w 0.7.0
 

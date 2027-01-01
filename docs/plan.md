@@ -223,9 +223,9 @@ Po tym etapie program sam ocenia komputer i prowadzi użytkownika przez oddanie 
 
 **Zadania**
 
-- [ ] Zmiany wymagające roota (parametry jądra, przypisanie sterownika vfio) przez polkit, z podglądem przed wykonaniem i kopią zapasową zmienianych plików
-- [ ] Przypisanie karty do maszyny przez libvirt w trybie zarządzanym, który sam odpina i oddaje kartę
-- [ ] Kreator oddawania karty w interfejsie
+- [x] Zmiany wymagające roota (parametry jądra, przypisanie sterownika vfio) przez polkit, z podglądem przed wykonaniem i kopią zapasową zmienianych plików
+- [x] Przypisanie karty do maszyny przez libvirt w trybie zarządzanym, który sam odpina i oddaje kartę
+- [x] Kreator oddawania karty w interfejsie
 
 **Gotowe, gdy:** na komputerze z dwiema kartami Windows 11 w maszynie widzi dedykowaną kartę i instaluje jej zwykły sterownik.
 
