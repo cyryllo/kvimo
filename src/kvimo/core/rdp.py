@@ -2,13 +2,13 @@
 
 CO: znajduje adres maszyny, sprawdza, czy odpowiada tam RDP, i uruchamia klienta
 RDP z tego komputera (KRDC, Remmina albo FreeRDP). Otwiera też pojedyncze programy
-z Windows (open_program), zawsze przez FreeRDP: tylko jemu da się podać wszystko bez okienek.
+z Windows (open_session) przez FreeRDP albo KRDC, zależnie od ustawień.
 
 DLACZEGO w ogóle RDP: w oknie ekranu (virt-viewer) obraz idzie przez wirtualną
 kartę, więc animacje 3D są powolne, a programy OpenGL nie widzą karty oddanej
 maszynie. RDP omija wirtualną kartę (pomiary: docs/do-przetestowania.md).
 
-DLACZEGO KRDC i Remmina bez konta i hasła: same o nie pytają. FreeRDP dostaje je
+DLACZEGO pulpit w KRDC i Remminie bez konta i hasła: same o nie pytają. FreeRDP dostaje je
 od Kvimo przez wejście programu, a nie w poleceniu (listę poleceń widzą inni użytkownicy).
 """
 
@@ -23,7 +23,7 @@ from dataclasses import dataclass
 from enum import Enum, auto
 from pathlib import Path
 
-from kvimo.core import console, networks
+from kvimo.core import console, krdc, networks
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.wallet import Login
 
@@ -115,7 +115,9 @@ def freerdp_arguments(session: Session) -> list[str]:
             # Certyfikat znamy z maszyny (agent QEMU): inny oznacza, że odpowiada ktoś inny.
             f"/cert:deny,fingerprint:sha256:{session.fingerprint}" if session.fingerprint
             else "/cert:tofu",
-            "/gfx", "/network:lan", "/dynamic-resolution", "+clipboard", "/sound",
+            # Bez /network:lan: ta opcja włącza animacje okien Windows, a wtedy każde otwierane
+            # okno jest przez chwilę puste i szare. KRDC też jej nie używa.
+            "/gfx:AVC444", "/dynamic-resolution", "+clipboard", "/sound",
             f"/size:{width}x{height}"]
     if session.title:
         args.append(f"/t:{session.title}")
@@ -167,6 +169,27 @@ def open_session(session: Session) -> subprocess.Popen:
     except BrokenPipeError:
         pass   # program zakończył się od razu; powód poda jego wynik
     _keep_repainted(proc.pid)
+    return proc
+
+
+def krdc_ready() -> bool:
+    """Czy jest wszystko, czego potrzebuje program z Windows w oknie KRDC."""
+    return all(shutil.which(n) for n in ("krdc", "bwrap"))
+
+
+def open_krdc_session(session: Session) -> subprocess.Popen:
+    """To samo co open_session(), ale w oknie KRDC (patrz krdc.py)."""
+    log.info("Otwieram KRDC: %s, konto %s", session.address, session.login.account)
+    proc = subprocess.Popen([sys.executable, "-I", krdc.__file__, session.address,
+                             session.login.account, session.folder], stdin=subprocess.PIPE,
+                            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True,
+                            start_new_session=True)
+    assert proc.stdin is not None
+    try:
+        proc.stdin.write(session.login.password)
+        proc.stdin.close()
+    except BrokenPipeError:
+        pass   # powód poda wynik programu
     return proc
 
 

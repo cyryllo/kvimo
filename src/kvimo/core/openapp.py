@@ -14,7 +14,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum, auto
 
-from kvimo.core import agent, machines, rdp, wallet, winapps
+from kvimo.core import agent, krdc, machines, rdp, wallet, winapps
 from kvimo.core.connection import LibvirtConnection
 from kvimo.core.machines import MachineState
 from kvimo.core.shortcuts import SavedApp, window_class
@@ -99,10 +99,11 @@ def saved_login(app: SavedApp) -> Login | None:
 def open_app(conn: LibvirtConnection, app: SavedApp, size: tuple[int, int], folder: str = "",
              progress: Callable[[Step], None] = lambda _step: None,
              cancelled: Callable[[], bool] = lambda: False,
-             login: Login | None = None) -> subprocess.Popen:
-    """Otwiera program i zwraca proces FreeRDP (działa, dopóki okno jest otwarte).
+             login: Login | None = None, client: str = "") -> subprocess.Popen:
+    """Otwiera program i zwraca proces FreeRDP albo KRDC (działa, dopóki okno jest otwarte).
 
     `login`: konto podane przez użytkownika; bez niego bierzemy konto z portfela.
+    `client`: "krdc" albo pusty (FreeRDP). Gdy KRDC nie może otworzyć programu, robi to FreeRDP.
     """
     login = login or saved_login(app)
     if login is None:
@@ -128,8 +129,13 @@ def open_app(conn: LibvirtConnection, app: SavedApp, size: tuple[int, int], fold
     progress(Step.CONNECTING)
     fingerprint = (winapps.choose(conn, app.machine, app.command) if app.command
                    else winapps.fingerprint(conn, app.machine))
-    return rdp.open_session(rdp.Session(found[0].address, login, fingerprint, app.name,
-                                        window_class(app.id), size, folder))
+    session = rdp.Session(found[0].address, login, fingerprint, app.name,
+                          window_class(app.id), size, folder)
+    if client == "krdc" and app.command:
+        if rdp.krdc_ready() and krdc.supports(login.account):
+            return rdp.open_krdc_session(session)
+        log.warning("KRDC nie może otworzyć programu na koncie %s, używam FreeRDP", login.account)
+    return rdp.open_session(session)
 
 
 def prepare_kvimo_account(conn: LibvirtConnection, uuid: str, machine: str) -> None:

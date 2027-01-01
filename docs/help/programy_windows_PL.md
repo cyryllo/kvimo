@@ -40,6 +40,18 @@ Nad listą programów są przyciski: **„Otwórz katalog”**, **„Zmień…�
 otwarcia programu. Windows może w tym katalogu zmieniać i usuwać pliki, więc nie wybieraj całego katalogu
 domowego ani Pulpitu.
 
+## FreeRDP albo KRDC
+
+W **Ustawieniach** jest pole **„Programy z Windows otwiera”**:
+
+- **FreeRDP** (domyślnie): okno z nazwą i ikoną programu.
+- **KRDC**: okno z paskiem KRDC. Wybierz je, jeśli obraz we FreeRDP miga albo zostają w nim czarne pola.
+  Potrzebne są pakiety: `sudo apt install krdc bubblewrap`. Na czas otwartego programu Kvimo zapisuje
+  hasło w portfelu KDE, bo stamtąd bierze je KRDC. Przy pierwszym połączeniu KRDC może zapytać
+  o certyfikat maszyny.
+
+Jeśli nazwa konta Windows ma spacje albo polskie litery, program otworzy FreeRDP.
+
 ## Co warto wiedzieć
 
 - **Naraz działa jeden program**, a Windows wpuszcza jedną osobę. Gdy ktoś jest zalogowany na

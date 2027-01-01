@@ -36,6 +36,7 @@ class Settings:
     language: str = ""               # "", "pl" albo "en"; pusty: jak w systemie
     theme: str = ""                  # "", "light" albo "dark"; pusty: jak w systemie
     rdp_client: str = ""             # "" albo jeden z RDP_CLIENTS
+    apps_client: str = ""            # programy z Windows: "krdc" albo "" (FreeRDP)
     # Folder wymiany plików z programami z Windows; None: domyślny, "": wyłączony.
     apps_folder: str | None = None
     usb_rules: list[UsbRule] = field(default_factory=list)   # "zawsze do tej maszyny"
@@ -108,6 +109,8 @@ def load(path: Path | None = None) -> Settings:
         settings.theme = data["theme"]
     if data.get("rdp_client") in RDP_CLIENTS:
         settings.rdp_client = data["rdp_client"]
+    if data.get("apps_client") == "krdc":
+        settings.apps_client = "krdc"
     if isinstance(data.get("apps_folder"), str):
         settings.apps_folder = data["apps_folder"]
     for rule in data.get("usb_rule", []):
@@ -135,6 +138,8 @@ def save(settings: Settings, path: Path | None = None) -> None:
         lines.append(f'theme = "{settings.theme}"')
     if settings.rdp_client in RDP_CLIENTS:
         lines.append(f'rdp_client = "{settings.rdp_client}"')
+    if settings.apps_client == "krdc":
+        lines.append('apps_client = "krdc"')
     if settings.apps_folder is not None:
         # Napis JSON jest też poprawnym napisem TOML (cudzysłowy i ukośniki w ścieżce).
         lines.append(f"apps_folder = {json.dumps(settings.apps_folder, ensure_ascii=False)}")

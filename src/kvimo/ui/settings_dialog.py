@@ -24,7 +24,7 @@ class SettingsDialog(QDialog):
     """Zmienia kopię ustawień; po "Zapisz" okno główne zapisuje je do pliku."""
 
     def __init__(self, parent: QWidget | None, settings: Settings, tray_available: bool,
-                 rdp_clients: list[str] | None = None) -> None:
+                 rdp_clients: list[str] | None = None, krdc_ready: bool = False) -> None:
         super().__init__(parent)
         self.setWindowTitle(_tr("Ustawienia"))
         self.setMinimumWidth(theme.METRICS.card_width - 80)
@@ -64,6 +64,18 @@ class SettingsDialog(QDialog):
         rdp_row.addStretch(1)
         col.addSpacing(4)
         col.addLayout(rdp_row)
+
+        apps_row = QHBoxLayout()
+        apps_row.addWidget(QLabel(_tr("Programy z Windows otwiera")))
+        self.apps_client = QComboBox()
+        ignore_wheel(self.apps_client)
+        self.apps_client.addItem("FreeRDP", "")
+        self.apps_client.addItem(
+            "KRDC" if krdc_ready else _tr("KRDC (wymaga pakietów krdc i bubblewrap)"), "krdc")
+        self.apps_client.setCurrentIndex(max(0, self.apps_client.findData(settings.apps_client)))
+        apps_row.addWidget(self.apps_client)
+        apps_row.addStretch(1)
+        col.addLayout(apps_row)
 
         folder_row = QHBoxLayout()
         self.share_folder = QCheckBox(_tr("Katalog wymiany z Windows:"))
@@ -143,6 +155,7 @@ class SettingsDialog(QDialog):
         settings.language = self.language.currentData()
         settings.theme = self.theme.currentData()
         settings.rdp_client = self.rdp_client.currentData()
+        settings.apps_client = self.apps_client.currentData()
         folder = self.folder.text().strip() if self.share_folder.isChecked() else ""
         # None: dalej folder domyślny, który Kvimo samo zakłada.
         settings.apps_folder = None if folder == default_apps_folder() else folder

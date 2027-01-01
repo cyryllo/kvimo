@@ -85,8 +85,9 @@ class AppLauncher(QDialog):
         # FreeRDP liczy w prawdziwych pikselach, Qt w powiększonych (skala ekranu).
         ratio = (screen.devicePixelRatio() if screen is not None else 1) * 0.8
         size = (int(area.width() * ratio), int(area.height() * ratio))
+        chosen = settings.load()
         try:
-            folder = settings.ensure_shared_folder(settings.load())
+            folder = settings.ensure_shared_folder(chosen)
         except OSError as exc:
             log.warning("Nie udało się założyć folderu wymiany plików: %s", exc)
             folder = ""      # program ma się otworzyć także bez folderu
@@ -97,7 +98,7 @@ class AppLauncher(QDialog):
         def work() -> subprocess.Popen:
             conn = LibvirtConnection.open(self._uri)
             return openapp.open_app(conn, self._app, size, folder, self._progress.emit,
-                                    lambda: self._cancelled, self._login)
+                                    lambda: self._cancelled, self._login, chosen.apps_client)
 
         self._tasks.run(work, self._opened, self._failed)
 

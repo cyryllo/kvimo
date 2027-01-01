@@ -40,6 +40,18 @@ Above the list of programs there are buttons: **“Open folder”**, **“Change
 from the next time you open a program. Windows can change and delete files in this folder, so do not choose
 your whole home folder or the Desktop.
 
+## FreeRDP or KRDC
+
+**Settings** have the field **“Windows programs open in”**:
+
+- **FreeRDP** (default): a window with the name and icon of the program.
+- **KRDC**: a window with the KRDC toolbar. Choose it if the picture in FreeRDP flickers or black areas stay
+  in it. It needs these packages: `sudo apt install krdc bubblewrap`. While a program is open, Kvimo keeps the
+  password in the KDE wallet, because KRDC takes it from there. At the first connection KRDC may ask about
+  the certificate of the machine.
+
+If the Windows account name has spaces or accented letters, the program opens in FreeRDP.
+
 ## Good to know
 
 - **One program runs at a time**, and Windows lets in one person. If someone is signed in to the

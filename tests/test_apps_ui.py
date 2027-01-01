@@ -295,11 +295,15 @@ def test_settings_dialog_saves_rdp_and_folder(app: QApplication) -> None:
     dialog.share_folder.setChecked(False)
     dialog.apply_to(saved)
     assert saved.apps_folder == ""
+    assert saved.apps_client == ""
+    dialog.apps_client.setCurrentIndex(dialog.apps_client.findData("krdc"))
     dialog.rdp_client.setCurrentIndex(dialog.rdp_client.findData("xfreerdp3"))
     dialog.share_folder.setChecked(True)
     dialog.folder.setText("/home/jan/Projekty")
     dialog.apply_to(saved)
     assert (saved.rdp_client, saved.apps_folder) == ("xfreerdp3", "/home/jan/Projekty")
+    settings.save(saved)
+    assert saved.apps_client == settings.load().apps_client == "krdc"
 
 
 def test_exchange_folder_is_ready_from_the_start() -> None:

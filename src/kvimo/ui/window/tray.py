@@ -119,7 +119,7 @@ class TrayMixin:
         from kvimo.ui.settings_dialog import SettingsDialog
 
         dialog = SettingsDialog(self, self.settings, self.tray_active(),
-                                rdp.installed_clients())
+                                rdp.installed_clients(), rdp.krdc_ready())
         if dialog.exec() != dialog.DialogCode.Accepted:
             return
         dialog.apply_to(self.settings)
