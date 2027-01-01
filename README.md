@@ -140,6 +140,8 @@ is running), add and remove a drive. "Download a system…" (also in the wizard)
 gets the current image of Debian, Ubuntu, Fedora or Linux Mint straight from its
 makers and checks its checksum.
 
+![New machine wizard: resources](docs/screenshots/en/wizard-resources.png)
+
 ### Working with your computer
 
 - **USB devices:** plug a flash drive, a camera or a programmer into a machine
@@ -149,6 +151,8 @@ makers and checks its checksum.
   (virtiofs).
 - **Shared clipboard and resolution that follows the window size.** Kvimo
   tells you what to install in the machine if something does not work.
+
+![Hint before opening the machine's screen](docs/screenshots/en/screen-hint.png)
 
 ### Terminal
 

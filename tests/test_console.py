@@ -100,6 +100,16 @@ def test_tips_explain_viewer_buttons(app: QApplication) -> None:
     assert "Przyciski na pasku okna ekranu" in text
 
 
+@pytest.mark.parametrize("info_only", [False, True])
+def test_tips_are_not_cut(app: QApplication, info_only: bool) -> None:
+    dialog = ConsoleTipsDialog(None, "Windows 11", info_only)
+    dialog.show()
+    app.processEvents()
+    assert not [label.text() for label in dialog.findChildren(QLabel)
+                if label.wordWrap() and label.height() < label.heightForWidth(label.width())]
+    dialog.close()
+
+
 def test_info_only_dialog(app: QApplication) -> None:
     dialog = ConsoleTipsDialog(None, "Windows 11", info_only=True)
     assert dialog.dont_show.isHidden()

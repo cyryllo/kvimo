@@ -189,6 +189,10 @@ class ConsoleTipsDialog(QDialog):
             buttons.addWidget(ok)
         col.addSpacing(6)
         col.addLayout(buttons)
+        # DLACZEGO ręcznie: przy pierwszym pokazaniu okno nie pyta zawijanych opisów o wysokość
+        # przy swojej szerokości, więc były ucięte. Liczymy ją z układu.
+        width = theme.METRICS.card_width
+        self.setMinimumHeight(col.totalHeightForWidth(width))
 
     def dont_show_again(self) -> bool:
         return not self._info_only and self.dont_show.isChecked()

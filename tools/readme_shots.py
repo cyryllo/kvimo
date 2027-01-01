@@ -1,7 +1,7 @@
 """Zrzuty okien do README i strony projektu: python tools/readme_shots.py [pl|en]
 
-CO: okno główne, Ustawienia → System, Ustawienia → Sieć i zakładka Programy, na sterowniku testowym
-libvirt z przykładowymi danymi. Polskie trafiają do docs/screenshots/, angielskie
+CO: okno główne, Ustawienia → System, Ustawienia → Sieć, zakładka Programy, krok „Zasoby” kreatora
+i podpowiedź przed otwarciem ekranu, na sterowniku testowym libvirt z przykładowymi danymi. Polskie trafiają do docs/screenshots/, angielskie
 do docs/screenshots/en/.
 DLACZEGO sterownik testowy i offscreen: zrzuty nie pokazują danych użytkownika,
 a okna nie pojawiają się na pulpicie.
@@ -28,9 +28,9 @@ from PyQt6.QtWidgets import QApplication  # noqa: E402
 GIB = 1024 ** 3
 ROOT = Path(__file__).resolve().parent.parent
 NAMES = {"pl": ("glowne-okno.png", "ustawienia-maszyny.png", "siec.png",
-                "programy-windows.png"),
+                "programy-windows.png", "kreator-zasoby.png", "ekran-podpowiedz.png"),
          "en": ("en/main-window.png", "en/machine-settings.png", "en/network.png",
-                "en/windows-programs.png")}
+                "en/windows-programs.png", "en/wizard-resources.png", "en/screen-hint.png")}
 
 
 def _letter_icon(name: str, color: str) -> bytes:
@@ -72,7 +72,9 @@ def main(lang: str) -> None:
     from kvimo.core.snapshots import SnapshotInfo
     from kvimo.core.winapps import WindowsApp, WindowsState
     from kvimo.ui import theme
+    from kvimo.ui.console_tips import ConsoleTipsDialog
     from kvimo.ui.main_window import MainWindow
+    from kvimo.ui.wizard_new_vm import NewMachineWizard
 
     theme.apply(app)
 
@@ -164,6 +166,27 @@ def main(lang: str) -> None:
     wait(1)
     w.machine_list._items[windows.UUIDString()].show_badge()
     w.grab().save(str(out[3]))
+    # Kreator, krok 3: dane komputera i plik płyty są przykładowe.
+    wizard = NewMachineWizard(w)
+    wizard.show()
+    assert wait(10, lambda: wizard.host is not None)
+    wizard.host.resources = HostResources(cpus=16, memory_mib=32 * 1024, free_disk_bytes=600 * GIB)
+    next(b for b in wizard._profiles.buttons() if b.property("profile") == "windows11").click()
+    wizard._go(1)
+    wizard.set_iso("/var/lib/libvirt/images/Win11_25H2_"
+                   + ("English" if english else "Polish") + "_x64.iso")
+    wizard.iso_copy = False      # pliku nie ma na dysku, więc nie ma czego kopiować
+    wizard._go(2)
+    wizard.resize(wizard.width(), 1180)   # cały krok na jednym zrzucie
+    wizard._prepare_resources()
+    wait(1)
+    wizard.grab().save(str(out[4]))
+    wizard.close()
+    tips = ConsoleTipsDialog(w, "Windows 11")
+    tips.show()
+    wait(1)
+    tips.grab().save(str(out[5]))
+    tips.close()
     w._quitting = True
     w.close()
     print("Zapisano:", *(str(p.relative_to(ROOT)) for p in out))
