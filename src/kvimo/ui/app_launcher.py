@@ -31,6 +31,8 @@ log = logging.getLogger(__name__)
 
 # Tyle czekamy, aż FreeRDP pokaże okno; błędy logowania przychodzą wcześniej.
 HIDE_AFTER_MS = 3000
+# Tyle widać zdanie, że program jest w oknie otwartym wcześniej.
+ADDED_MS = 5000
 
 
 def _tr(text: str) -> str:
@@ -66,15 +68,15 @@ class AppLauncher(QDialog):
         self.text = QLabel(_tr("Łączę z maszyną…"), objectName="cardNote")
         self.text.setWordWrap(True)
         col.addWidget(self.text)
-        bar = QProgressBar()
-        bar.setRange(0, 0)   # nie wiadomo, ile to potrwa
-        bar.setTextVisible(False)
-        col.addWidget(bar)
+        self.bar = QProgressBar()
+        self.bar.setRange(0, 0)   # nie wiadomo, ile to potrwa
+        self.bar.setTextVisible(False)
+        col.addWidget(self.bar)
         row = QHBoxLayout()
         row.addStretch(1)
-        cancel = QPushButton(icons.icon("close"), _tr("Anuluj"))
-        cancel.clicked.connect(self.reject)
-        row.addWidget(cancel)
+        self.b_cancel = QPushButton(icons.icon("close"), _tr("Anuluj"))
+        self.b_cancel.clicked.connect(self.reject)
+        row.addWidget(self.b_cancel)
         col.addLayout(row)
         self._progress.connect(self._show_step)
 
@@ -95,7 +97,7 @@ class AppLauncher(QDialog):
             log.warning("Nie można udostępnić folderu %s w Windows", folder)
             folder = ""
 
-        def work() -> subprocess.Popen:
+        def work() -> subprocess.Popen | None:
             conn = LibvirtConnection.open(self._uri)
             return openapp.open_app(conn, self._app, size, folder, self._progress.emit,
                                     lambda: self._cancelled, self._login, chosen.apps_client)
@@ -119,7 +121,18 @@ class AppLauncher(QDialog):
             Step.CONNECTING: _tr("Otwieram program…"),
         }[step])
 
-    def _opened(self, proc: subprocess.Popen) -> None:
+    def _opened(self, proc: subprocess.Popen | None) -> None:
+        if proc is None:
+            self._ended = True
+            if self._cancelled:
+                self._quit()
+                return
+            self.text.setText(_tr("Program jest w oknie, które masz już otwarte. Windows pokazuje "
+                                  "wszystkie programy w jednym oknie."))
+            self.bar.hide()
+            self.b_cancel.hide()
+            QTimer.singleShot(ADDED_MS, self._quit)
+            return
         if self._cancelled:
             proc.terminate()
         else:
@@ -169,6 +182,8 @@ class AppLauncher(QDialog):
     def reject(self) -> None:
         # Zadanie w tle samo zauważy rezygnację i zakończy program.
         self._cancelled = True
+        if self._ended:       # tylko zdanie o otwartym oknie, nic już nie działa w tle
+            self._quit()
         self.hide()
 
     def closeEvent(self, event: QCloseEvent) -> None:  # noqa: N802 (nazwa z Qt)

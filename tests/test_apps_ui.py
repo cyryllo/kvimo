@@ -44,7 +44,9 @@ def flow(monkeypatch: pytest.MonkeyPatch) -> SimpleNamespace:
                         lambda _c, _u: f.agent.pop(0) if len(f.agent) > 1 else f.agent[0])
     monkeypatch.setattr(openapp.rdp, "check", lambda _c, _u: rdp.RdpCheck("10.0.0.5"))
     monkeypatch.setattr(openapp.winapps, "choose",
-                        lambda _c, _u, command: f.steps.append(command) or "aa")
+                        lambda _c, _u, command, now: f.steps.append(command) or ("aa", now))
+    f.connected = False      # czy okno z programami jest już otwarte
+    monkeypatch.setattr(openapp.krdc, "connected", lambda _address, _table: f.connected)
     monkeypatch.setattr(openapp.winapps, "fingerprint", lambda _c, _u: "bb")
     monkeypatch.setattr(openapp.rdp, "open_session",
                         lambda session: setattr(f, "session", session) or "proces")
@@ -65,6 +67,13 @@ def test_open_running_machine_does_not_start_it(flow: SimpleNamespace) -> None:
     flow.state = MachineState.RUNNING
     openapp.open_app(None, SAVED, (800, 600))
     assert flow.steps == [CAD.command]
+
+
+@pytest.mark.parametrize("client", ["", "krdc"])
+def test_next_program_joins_the_open_window(flow: SimpleNamespace, client: str) -> None:
+    flow.state, flow.connected = MachineState.RUNNING, True
+    assert openapp.open_app(None, SAVED, (800, 600), client=client) is None
+    assert flow.steps == [CAD.command] and flow.session is None
 
 
 def test_desktop_does_not_use_the_kvimo_account(flow: SimpleNamespace) -> None:
@@ -250,14 +259,15 @@ def test_rdp_button_uses_chosen_client(window: Any, monkeypatch: pytest.MonkeyPa
 
 # --- małe okno -------------------------------------------------------------------------
 
-def _run_launcher(monkeypatch: pytest.MonkeyPatch, code: int) -> list[str]:
+def _run_launcher(monkeypatch: pytest.MonkeyPatch, code: int | None) -> list[str]:
     import subprocess
 
     from kvimo.ui import app_launcher
 
     shown: list[str] = []
     monkeypatch.setattr(app_launcher.LibvirtConnection, "open", lambda _uri: None)
-    monkeypatch.setattr(app_launcher.openapp, "open_app", lambda *_a: subprocess.Popen(
+    monkeypatch.setattr(app_launcher, "ADDED_MS", 0)
+    monkeypatch.setattr(app_launcher.openapp, "open_app", lambda *_a: None if code is None else subprocess.Popen(
         [sys.executable, "-c", f"raise SystemExit({code})"], stdout=subprocess.PIPE, text=True))
     monkeypatch.setattr(app_launcher, "ErrorDialog", lambda _p, title, _h, _d="": SimpleNamespace(
         exec=lambda: shown.append(title)))
@@ -279,6 +289,11 @@ def _run_launcher(monkeypatch: pytest.MonkeyPatch, code: int) -> list[str]:
 def test_launcher_ends_quietly_after_logoff(app: QApplication,
                                             monkeypatch: pytest.MonkeyPatch) -> None:
     assert _run_launcher(monkeypatch, 12) == []
+
+
+def test_launcher_ends_when_program_joined_the_open_window(
+        app: QApplication, monkeypatch: pytest.MonkeyPatch) -> None:
+    assert _run_launcher(monkeypatch, None) == []
 
 
 def test_launcher_shows_login_problem(app: QApplication, monkeypatch: pytest.MonkeyPatch) -> None:

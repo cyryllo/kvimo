@@ -54,12 +54,16 @@ Jeśli nazwa konta Windows ma spacje albo polskie litery, program otworzy FreeRD
 
 ## Co warto wiedzieć
 
-- **Naraz działa jeden program**, a Windows wpuszcza jedną osobę. Gdy ktoś jest zalogowany na
-  pulpicie Windows, najpierw się tam wyloguj.
+- **Kilka programów naraz działa w jednym oknie.** Gdy otworzysz drugi, pojawi się w oknie, które
+  masz już otwarte, na wierzchu pierwszego. Żeby wrócić do pierwszego, kliknij jego skrót jeszcze raz.
+  Okno zamyka się razem z ostatnim programem.
+- **Windows wpuszcza jedną osobę.** Gdy ktoś jest zalogowany na pulpicie Windows, najpierw się tam
+  wyloguj.
 - **Okno ma dwie ramki**, z Linuksa i z Windows. Minimalizuj ramką z Linuksa.
-- **Osobne konto ma własne pliki i ustawienia.** Programy zainstalowane tylko dla innego konta
-  i programy ze Sklepu Microsoft nie pojawiają się na liście.
-- **Program, który uruchamia inny i sam się kończy**, zamknie okno za wcześnie. Dodaj wtedy
-  ten właściwy, jeśli jest na liście.
+- **Osobne konto ma własne pliki i ustawienia.** Programów zainstalowanych tylko dla innego
+  konta nie ma na liście.
+- **Ze Sklepu Microsoft działa część programów**, np. Notatnik, Paint i Terminal. Pojawiają się na
+  liście po pierwszym otwarciu dowolnego programu na tym koncie. Aplikacje takie jak Kalkulator
+  potrzebują całego pulpitu Windows, więc nie ma ich na liście.
 - **„Cofnij przygotowanie”** przywraca ustawienia Windows, usuwa skróty i zapisane hasło. Konto
   `kvimo` zostaje wyłączone, ale nie usunięte, bo mogą na nim być Twoje pliki.

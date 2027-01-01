@@ -53,7 +53,7 @@ def describe(exc: Exception) -> tuple[str, str] | None:
                     "ponownie."))
     if isinstance(exc, OtherAppOpen):
         return (_tr("W Windows działa już inny program"),
-                _tr("Naraz może być otwarty jeden program. Zamknij tamten i spróbuj ponownie."))
+                _tr("Zamknij go i spróbuj ponownie."))
     if isinstance(exc, ScriptFailed):
         return (_tr("Windows nie wykonał polecenia"),
                 _tr("Szczegóły techniczne są pod przyciskiem poniżej."))

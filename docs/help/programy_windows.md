@@ -54,12 +54,15 @@ If the Windows account name has spaces or accented letters, the program opens in
 
 ## Good to know
 
-- **One program runs at a time**, and Windows lets in one person. If someone is signed in to the
-  Windows desktop, sign out there first.
+- **Several programs share one window.** When you open a second one, it appears in the window you
+  already have open, on top of the first. To go back to the first, click its shortcut again. The
+  window closes together with the last program.
+- **Windows lets in one person.** If someone is signed in to the Windows desktop, sign out there first.
 - **The window has two frames**, one from Linux and one from Windows. Minimise with the Linux one.
 - **A separate account has its own files and settings.** Programs installed only for another account
-  and programs from the Microsoft Store are not on the list.
-- **A program that starts another one and quits** closes the window too early. Add the right one
-  instead, if it is on the list.
+  are not on the list.
+- **Some Microsoft Store programs work**, for example Notepad, Paint and Terminal. They appear on the
+  list after you open any program on that account for the first time. Apps such as Calculator need the
+  whole Windows desktop, so they are not on the list.
 - **“Undo the setup”** restores the Windows settings and removes the shortcuts and the saved password.
   The account `kvimo` is disabled but not deleted, because it may hold your files.

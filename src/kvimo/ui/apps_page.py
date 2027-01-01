@@ -216,7 +216,7 @@ class AppsPage(QWidget):
                            "z importu."), self.b_prepare, self.b_own)
             return
         self._show(_tr("Programy z Windows"),
-                   _tr("Otwierają się na koncie „{account}”. Naraz działa jeden program.").format(
+                   _tr("Otwierają się na koncie „{account}”. Kilka programów naraz działa w jednym oknie.").format(
                        account=view.state.account),
                    self.b_refresh, self.b_own, self.b_undo, listing=True)
         self._set_apps(view.apps, in_menu)

@@ -13,6 +13,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass
 from enum import Enum, auto
+from pathlib import Path
 
 from kvimo.core import agent, krdc, machines, rdp, wallet, winapps
 from kvimo.core.connection import LibvirtConnection
@@ -99,8 +100,11 @@ def saved_login(app: SavedApp) -> Login | None:
 def open_app(conn: LibvirtConnection, app: SavedApp, size: tuple[int, int], folder: str = "",
              progress: Callable[[Step], None] = lambda _step: None,
              cancelled: Callable[[], bool] = lambda: False,
-             login: Login | None = None, client: str = "") -> subprocess.Popen:
+             login: Login | None = None, client: str = "") -> subprocess.Popen | None:
     """Otwiera program i zwraca proces FreeRDP albo KRDC (działa, dopóki okno jest otwarte).
+
+    None: okno z innym programem było już otwarte i ten pojawił się w nim. Windows wpuszcza
+    jedno połączenie naraz, więc drugiego okna nie da się otworzyć.
 
     `login`: konto podane przez użytkownika; bez niego bierzemy konto z portfela.
     `client`: "krdc" albo pusty (FreeRDP). Gdy KRDC nie może otworzyć programu, robi to FreeRDP.
@@ -127,9 +131,15 @@ def open_app(conn: LibvirtConnection, app: SavedApp, size: tuple[int, int], fold
     if not _wait(rdp_ready, RDP_TIMEOUT_S, cancelled):
         raise NoRdp(found[0])
     progress(Step.CONNECTING)
-    fingerprint = (winapps.choose(conn, app.machine, app.command) if app.command
-                   else winapps.fingerprint(conn, app.machine))
-    session = rdp.Session(found[0].address, login, fingerprint, app.name,
+    address = found[0].address
+    if app.command:
+        open_now = krdc.connected(address, Path("/proc/net/tcp").read_text())
+        fingerprint, added = winapps.choose(conn, app.machine, app.command, open_now)
+        if added:
+            return None
+    else:
+        fingerprint = winapps.fingerprint(conn, app.machine)
+    session = rdp.Session(address, login, fingerprint, app.name,
                           window_class(app.id), size, folder)
     if client == "krdc" and app.command:
         if rdp.krdc_ready() and krdc.supports(login.account):

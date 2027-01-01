@@ -7,8 +7,9 @@ CO:
 
 JAK program otwiera się zamiast pulpitu: konto ma własny skrypt startowy (wartość Shell
 w swoich ustawieniach Winlogon). Gdy Kvimo przed chwilą zapisało plik program.txt, skrypt
-uruchamia ten program i wylogowuje po jego zamknięciu. W każdym innym przypadku uruchamia
-zwykły pulpit, więc własne konto użytkownika działa dalej jak dawniej.
+uruchamia ten program i wylogowuje po zamknięciu ostatniego okna. W każdym innym przypadku
+uruchamia zwykły pulpit, więc własne konto użytkownika działa dalej jak dawniej.
+Gdy sesja z programem już trwa, ten sam plik dokłada do niej następny (core/winsession.py).
 
 DLACZEGO nie RemoteApp: osobne okna RemoteApp mają błąd w FreeRDP, okienka same
 odjeżdżają na bok (docs/do-przetestowania.md, 30.12.2026).
@@ -26,34 +27,11 @@ from dataclasses import dataclass
 
 from kvimo.core import agent
 from kvimo.core.connection import LibvirtConnection
+from kvimo.core.winsession import PACKAGED, SESSION_SCRIPT, START_SCRIPT
 
 log = logging.getLogger(__name__)
 
 ACCOUNT = "kvimo"            # konto zakładane przez Kvimo
-FRESH_S = 120                # tyle sekund prośba o program jest ważna
-_DIR = r"C:\ProgramData\Kvimo"
-
-START_SCRIPT = rf"""' Kvimo: otwiera program wybrany w Linuksie, a bez prosby od Kvimo zwykly pulpit.
-Set s = CreateObject("WScript.Shell")
-Set fso = CreateObject("Scripting.FileSystemObject")
-p = "{_DIR}\program.txt"
-cmd = ""
-On Error Resume Next
-If fso.FileExists(p) Then
-  If Abs(DateDiff("s", fso.GetFile(p).DateLastModified, Now)) < {FRESH_S} Then
-    Set f = fso.OpenTextFile(p, 1, False, -1)
-    cmd = f.ReadLine
-    f.Close
-  End If
-  fso.DeleteFile p, True
-End If
-If cmd = "" Then
-  s.Run "explorer.exe", 1, False
-Else
-  s.Run cmd, 3, True
-  s.Run "logoff.exe", 0, False
-End If
-"""
 
 
 @dataclass(frozen=True)
@@ -68,6 +46,8 @@ class WindowsApp:
 
     @property
     def command(self) -> str:
+        if self.path.startswith(PACKAGED):   # program ze Sklepu: to nazwa, nie ścieżka
+            return self.path
         return f'"{self.path}" {self.args}'.rstrip()
 
 
@@ -98,7 +78,7 @@ class DesktopBusy(Exception):
 
 
 class OtherAppOpen(Exception):
-    """W Windows działa już inny program otwarty przez Kvimo."""
+    """W Windows działa już inny program, a sesja nie przyjęła następnego."""
 
 
 # --- skrypty PowerShell ---------------------------------------------------------------
@@ -119,6 +99,14 @@ function With-Hive($sid,$action){
 $dir="$env:ProgramData\Kvimo"; $state="$dir\kvimo.json"
 $ts='HKLM:\SYSTEM\CurrentControlSet\Control\Terminal Server'
 $fw='@FirewallAPI.dll,-28752'
+# Skrypty sesji. Zapis tylko przy roznicy, wiec nowsza wersja Kvimo sama je odswieza.
+function Write-Scripts {
+  foreach($f in @{"$dir\start.vbs"=$in.start;"$dir\session.ps1"=$in.session}.GetEnumerator()){
+    if(-not (Test-Path $f.Key) -or [IO.File]::ReadAllText($f.Key) -cne $f.Value){
+      [IO.File]::WriteAllText($f.Key,$f.Value,[Text.Encoding]::Unicode)
+    }
+  }
+}
 """
 
 _STATE = _HIVE + r"""
@@ -133,7 +121,7 @@ $s=$null; if(Test-Path $state){$s=Get-Content $state -Raw|ConvertFrom-Json}
 _LIST = r"""
 Add-Type -AssemblyName System.Drawing
 Add-Type -Namespace Kvimo -Name Icons -MemberDefinition '[DllImport("user32.dll",CharSet=CharSet.Unicode)] public static extern uint PrivateExtractIcons(string f,int i,int cx,int cy,IntPtr[] h,uint[] id,uint n,uint fl);'
-$sh=New-Object -ComObject WScript.Shell
+$sh=New-Object -ComObject WScript.Shell; $sid=''
 $roots=@("$env:ProgramData\Microsoft\Windows\Start Menu\Programs")
 if($in.account){
   $sid=(Get-LocalUser -Name $in.account -EA SilentlyContinue).SID.Value
@@ -158,7 +146,36 @@ $out=foreach($root in $roots){ foreach($l in Get-ChildItem -LiteralPath $root -R
     [pscustomobject]@{name=$l.BaseName;folder=$l.DirectoryName.Substring($root.Length).Trim('\');path=$s.TargetPath;args=$s.Arguments;icon=$png}
   }catch{}
 }}
-ConvertTo-Json @($out) -Compress
+# Programy ze Sklepu i dostarczane w ten sam sposob (Notatnik, Paint, Terminal). Tylko "pelne" programy:
+# pozostale aplikacje Sklepu nie otwieraja sie bez pulpitu Windows (sprawdzone 01.01.2027, Kalkulator).
+Add-Type -Namespace Kvimo -Name Res -MemberDefinition '[DllImport("shlwapi.dll",CharSet=CharSet.Unicode)] public static extern int SHLoadIndirectString(string s,System.Text.StringBuilder b,int n,IntPtr r);'
+$store=if($sid){foreach($p in Get-AppxPackage -User $sid -PackageTypeFilter Main -EA SilentlyContinue){
+  try{
+    if($p.SignatureKind -eq 'System'){continue}
+    $at=$p.InstallLocation; [xml]$m=Get-Content -LiteralPath "$at\AppxManifest.xml" -Raw -Encoding UTF8
+    foreach($a in $m.Package.Applications.Application){
+      $v=$a.VisualElements
+      if($a.EntryPoint -ne 'Windows.FullTrustApplication' -or $v.AppListEntry -eq 'none'){continue}
+      $name=[string]$v.DisplayName
+      if($name -like 'ms-resource:*'){
+        $k=$name.Substring(12); $name=$p.Name.Split('.')[-1]
+        $tries=if($k.StartsWith('//')){"ms-resource:$k"}else{"ms-resource://$($p.Name)/resources/$($k.TrimStart('/'))","ms-resource://$($p.Name)/$($k.TrimStart('/'))"}
+        foreach($t in $tries){
+          $b=New-Object Text.StringBuilder 512
+          if([Kvimo.Res]::SHLoadIndirectString("@{$at\resources.pri?$t}",$b,512,[IntPtr]::Zero) -eq 0 -and $b.Length){$name="$b";break}
+        }
+      }
+      $logo=[IO.Path]::Combine($at,[string]$v.Square44x44Logo); $png=''
+      $files=@(Get-ChildItem -Path (Join-Path (Split-Path $logo) ([IO.Path]::GetFileNameWithoutExtension($logo)+'*.png')) -EA SilentlyContinue|?{$_.Name -notmatch 'contrast|light'})
+      foreach($want in 'targetsize-64.*unplated|unplated.*targetsize-64','targetsize-64','targetsize-48','scale-200','.'){
+        $f=$files|?{$_.Name -match $want}|select -First 1
+        if($f){$png=[Convert]::ToBase64String([IO.File]::ReadAllBytes($f.FullName));break}
+      }
+      [pscustomobject]@{name=$name;folder='';path="shell:AppsFolder\$($p.PackageFamilyName)!$($a.Id)";args='';icon=$png}
+    }
+  }catch{}
+}}
+ConvertTo-Json @(@($out)+@($store)|?{$_}) -Compress
 """
 
 _PREPARE = _HIVE + r"""
@@ -178,7 +195,7 @@ $sid=$u.SID.Value
 # Folder tylko do odczytu dla zwyklych kont: inaczej jedno konto mogloby podsunac program innemu.
 New-Item -ItemType Directory -Force $dir|Out-Null
 & icacls.exe $dir /inheritance:r /grant '*S-1-5-18:(OI)(CI)F' '*S-1-5-32-544:(OI)(CI)F' '*S-1-5-32-545:(OI)(CI)RX' | Out-Null
-[IO.File]::WriteAllText("$dir\start.vbs",$in.script,[Text.Encoding]::Unicode)
+Write-Scripts
 # Nowe konto nie ma jeszcze profilu, a wiec i ustawien, w ktorych zapisujemy skrypt startowy.
 if(-not (Test-Path "HKLM:\SOFTWARE\Microsoft\Windows NT\CurrentVersion\ProfileList\$sid")){
   Add-Type -Namespace Kvimo -Name Profile -MemberDefinition '[DllImport("userenv.dll",CharSet=CharSet.Unicode)] public static extern int CreateProfile(string sid,string name,System.Text.StringBuilder path,uint size);'
@@ -219,41 +236,56 @@ if(Get-LocalUser -SID $s.sid -EA SilentlyContinue){
 }
 Set-ItemProperty $ts fDenyTSConnections $s.deny
 if($s.firewall){Disable-NetFirewallRule -Group $fw}
-Remove-Item "$dir\start.vbs","$dir\program.txt","$dir\last.txt",$state -Force -EA SilentlyContinue
+Remove-Item "$dir\start.vbs","$dir\session.ps1","$dir\program.txt","$dir\last.txt",$state -Force -EA SilentlyContinue
 'OK'
 """
 
 _CHOOSE = _HIVE + r"""
 $s=Get-Content $state -Raw|ConvertFrom-Json
-$last="$dir\last.txt"
-# Sesje ludzi: explorer to pulpit, wscript to program otwarty przez Kvimo, sihost ma kazda sesja.
-$procs=@(Get-CimInstance Win32_Process -Filter "Name='explorer.exe' or Name='wscript.exe' or Name='sihost.exe'"|%{
-  $o=Invoke-CimMethod -InputObject $_ -MethodName GetOwner; if($o.User){[pscustomobject]@{name=$_.Name;session=$_.SessionId;user=$o.User}}})
-foreach($g in $procs|Group-Object session){
-  $user=$g.Group[0].user; $names=@($g.Group|% name)
-  if($user -ne $s.account -or $names -contains 'explorer.exe'){"BUSY $user";exit 0}
-  if($names -contains 'wscript.exe'){
-    # Program dziala dalej po zerwaniu polaczenia: ten sam otwieramy ponownie, inny musi poczekac.
-    if((Test-Path $last) -and (Get-Content $last -Raw).Trim() -eq $in.command){$resume=$true}else{"OTHER $user";exit 0}
-  }else{
-    # Pusta sesja: Windows wrocilby do niej zamiast zalogowac od nowa i uruchomic program.
-    & logoff.exe $g.Name; Start-Sleep 2
-  }
-}
-if(-not $resume){
-[IO.File]::WriteAllText($last,$in.command,[Text.Encoding]::Unicode)
+Write-Scripts
 $p="$dir\program.txt"
-[IO.File]::WriteAllText($p,$in.command+"`r`n",[Text.Encoding]::Unicode)
-& icacls.exe $p /grant ("*"+$s.sid+":M") | Out-Null
+function Write-Request {
+  [IO.File]::WriteAllText($p,$in.command+"`r`n",[Text.Encoding]::Unicode)
+  & icacls.exe $p /grant ("*"+$s.sid+":M") | Out-Null
 }
+$word='OK'
+foreach($try in 1,2){
+  $again=$false
+  # Sesje ludzi: explorer to pulpit, wscript to programy otwarte przez Kvimo, sihost ma kazda sesja.
+  $procs=@(Get-CimInstance Win32_Process -Filter "Name='explorer.exe' or Name='wscript.exe' or Name='sihost.exe'"|%{
+    $o=Invoke-CimMethod -InputObject $_ -MethodName GetOwner; if($o.User){[pscustomobject]@{name=$_.Name;session=$_.SessionId;user=$o.User}}})
+  foreach($g in $procs|Group-Object session){
+    $user=$g.Group[0].user; $names=@($g.Group|% name)
+    if($user -ne $s.account -or $names -contains 'explorer.exe'){"BUSY $user";exit 0}
+    if($names -contains 'wscript.exe'){
+      if(-not $in.connected){continue}    # po polaczeniu sesja sama przeczyta prosbe
+      # Okno jest otwarte: dokladamy program i czekamy, az sesja zabierze plik.
+      Write-Request
+      for($i=0;$i -lt 40 -and (Test-Path $p);$i++){Start-Sleep -Milliseconds 250}
+      if(-not (Test-Path $p)){$word='ADDED';continue}
+      Remove-Item $p -Force
+      if($try -eq 2 -or (Get-Process wscript -EA SilentlyContinue|? SessionId -eq $g.Name)){"OTHER $user";exit 0}
+      $again=$true                        # wlasnie sie wylogowuje: za chwile od nowa
+      for($i=0;$i -lt 40 -and (Get-Process sihost -EA SilentlyContinue|? SessionId -eq $g.Name);$i++){Start-Sleep -Milliseconds 250}
+    }else{
+      # Pusta sesja: Windows wrocilby do niej zamiast zalogowac od nowa i uruchomic program.
+      & logoff.exe $g.Name; Start-Sleep 2
+    }
+  }
+  if(-not $again){break}
+}
+if($word -eq 'OK'){Write-Request}
 """
 
 # Odcisk certyfikatu, którym przedstawia się Pulpit zdalny.
 _FINGERPRINT = r"""
 $h=(Get-CimInstance -Namespace root\cimv2\TerminalServices Win32_TSGeneralSetting).SSLCertificateSHA1Hash
 $c=Get-ChildItem Cert:\LocalMachine -Recurse|? Thumbprint -eq $h|select -First 1
-'OK '+([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($c.RawData))).Replace('-',':').ToLower()
+$(if($word){$word}else{'OK'})+' '+([BitConverter]::ToString([Security.Cryptography.SHA256]::Create().ComputeHash($c.RawData))).Replace('-',':').ToLower()
 """
+
+
+_SCRIPTS = {"start": START_SCRIPT, "session": SESSION_SCRIPT}
 
 
 # --- wywołania (wszystkie czekają na Windows, więc tylko w tle) --------------------------
@@ -298,7 +330,7 @@ def prepare(conn: LibvirtConnection, uuid: str, account: str = ACCOUNT, password
         # Poprzednie konto odzyskuje zwykły start; inaczej wskazywałoby na skrypt,
         # który późniejsze cofnięcie usuwa, i zostałoby bez pulpitu.
         undo(conn, uuid)
-    data = {"account": account, "own": own, "script": START_SCRIPT}
+    data = {"account": account, "own": own, **_SCRIPTS}
     if not own:
         data["password"] = password
     answer = agent.powershell(conn, uuid, _PREPARE, data)
@@ -315,15 +347,21 @@ def undo(conn: LibvirtConnection, uuid: str) -> None:
     log.info("Windows %s: cofnięto przygotowanie do otwierania programów", uuid)
 
 
-def choose(conn: LibvirtConnection, uuid: str, command: str) -> str:
-    """Wybiera program na najbliższe logowanie. Zwraca odcisk SHA-256 certyfikatu RDP."""
-    word, _, rest = agent.powershell(conn, uuid, _CHOOSE + _FINGERPRINT,
-                                        {"command": command}).partition(" ")
+def choose(conn: LibvirtConnection, uuid: str, command: str,
+           connected: bool = False) -> tuple[str, bool]:
+    """Wybiera program na najbliższe logowanie albo dokłada go do otwartej sesji.
+
+    `connected`: okno z programami jest teraz otwarte na tym komputerze.
+    Zwraca odcisk SHA-256 certyfikatu RDP i to, czy program otworzył się w tym oknie.
+    """
+    word, _, rest = agent.powershell(
+        conn, uuid, _CHOOSE + _FINGERPRINT,
+        {"command": command, "connected": connected, **_SCRIPTS}).partition(" ")
     if word == "BUSY":
         raise DesktopBusy(rest)
     if word == "OTHER":
         raise OtherAppOpen(rest)
-    return rest
+    return rest, word == "ADDED"
 
 
 def fingerprint(conn: LibvirtConnection, uuid: str) -> str:

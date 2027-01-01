@@ -12,7 +12,7 @@ from typing import Any
 
 import pytest
 
-from kvimo.core import agent, rdp, settings, shortcuts, wallet, winapps
+from kvimo.core import agent, rdp, settings, shortcuts, wallet, winapps, winsession
 from kvimo.core.machines import MachineError, MachineProblem
 from kvimo.core.wallet import Login
 from kvimo.core.winapps import WindowsApp
@@ -120,6 +120,21 @@ def test_command_quotes_the_path() -> None:
     assert WindowsApp("E", r"C:\e.exe", "--a b").command == r'"C:\e.exe" --a b'
 
 
+def test_store_app_is_opened_by_name() -> None:
+    app = WindowsApp("Paint", "shell:AppsFolder\\Microsoft.Paint_8wekyb3d8bbwe!App")
+    assert app.command == app.path
+
+
+def test_windows_scripts_fit_together() -> None:
+    scripts = winsession.START_SCRIPT + winsession.SESSION_SCRIPT
+    assert scripts.isascii()                    # VBScript czyta plik według strony kodowej
+    assert "{DIR}" not in scripts and r"C:\ProgramData\Kvimo\session.ps1" in scripts
+    assert f"Left(cmd, {len(winsession.PACKAGED)})" in winsession.START_SCRIPT
+    # Kod, po którym start.vbs wylogowuje, musi być tym, którym kończy się session.ps1.
+    assert "code <> 7" in winsession.START_SCRIPT
+    assert winsession.SESSION_SCRIPT.rstrip().endswith("exit 7")
+
+
 def test_home_edition_has_no_rdp(monkeypatch: pytest.MonkeyPatch) -> None:
     _answers(monkeypatch, _state(edition="Core"), _state())
     assert not winapps.state(None, UUID).supports_rdp
@@ -153,8 +168,12 @@ def test_prepare_problems(monkeypatch: pytest.MonkeyPatch, answer: str,
 
 
 def test_choose(monkeypatch: pytest.MonkeyPatch) -> None:
-    _answers(monkeypatch, "OK aa:bb", "BUSY Jan Kowalski", "OTHER kvimo")
-    assert winapps.choose(None, UUID, CAD.command) == "aa:bb"
+    calls = _answers(monkeypatch, "OK aa:bb", "ADDED aa:bb", "BUSY Jan Kowalski", "OTHER kvimo")
+    assert winapps.choose(None, UUID, CAD.command) == ("aa:bb", False)
+    assert winapps.choose(None, UUID, CAD.command, connected=True) == ("aa:bb", True)
+    assert [c[1]["connected"] for c in calls] == [False, True]
+    # Każde otwarcie niesie bieżące skrypty: nowa wersja Kvimo działa bez ponownego przygotowania.
+    assert calls[0][1]["start"] == winsession.START_SCRIPT
     with pytest.raises(winapps.DesktopBusy, match="Jan Kowalski"):
         winapps.choose(None, UUID, CAD.command)
     with pytest.raises(winapps.OtherAppOpen):

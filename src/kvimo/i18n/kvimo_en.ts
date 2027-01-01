@@ -1947,7 +1947,7 @@ sudo apt install virt-viewer</translation>
   <context>
     <name>apps</name>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="75" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="77" />
       <location filename="../../../src/kvimo/ui/apps_page.py" line="283" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
@@ -1968,7 +1968,7 @@ sudo apt install virt-viewer</translation>
       <translation>Undo the setup…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="118" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="120" />
       <source>Czekam na Windows. Po włączeniu maszyny może to potrwać minutę.</source>
       <translation>Waiting for Windows. After the machine starts this may take a minute.</translation>
     </message>
@@ -2013,7 +2013,7 @@ On Linux: {path}</translation>
       <translation>Windows account</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="158" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="171" />
       <source>Kvimo nie może połączyć się z usługą maszyn (libvirt). Otwórz Kvimo, pokaże, co zrobić.</source>
       <translation>Kvimo cannot connect to the machine service (libvirt). Open Kvimo, it will show you what to do.</translation>
     </message>
@@ -2040,11 +2040,6 @@ sudo apt install libsecret-tools</translation>
       <translation>The machine is shut off.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_text.py" line="56" />
-      <source>Naraz może być otwarty jeden program. Zamknij tamten i spróbuj ponownie.</source>
-      <translation>Only one program can be open at a time. Close the other one and try again.</translation>
-    </message>
-    <message>
       <location filename="../../../src/kvimo/ui/apps_page.py" line="273" />
       <location filename="../../../src/kvimo/ui/apps_page.py" line="274" />
       <source>Nazwa konta</source>
@@ -2056,7 +2051,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Could not read the programs from Windows.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="156" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="169" />
       <source>Nie udało się otworzyć „{name}”</source>
       <translation>Could not open “{name}”</translation>
     </message>
@@ -2082,16 +2077,16 @@ sudo apt install libsecret-tools</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/apps_page.py" line="219" />
-      <source>Otwierają się na koncie „{account}”. Naraz działa jeden program.</source>
-      <translation>They open on the account “{account}”. One program runs at a time.</translation>
+      <source>Otwierają się na koncie „{account}”. Kilka programów naraz działa w jednym oknie.</source>
+      <translation>They open on the account “{account}”. Several programs share one window.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="119" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="121" />
       <source>Otwieram program…</source>
       <translation>Opening the program…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="63" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="65" />
       <source>Otwieram „{name}”</source>
       <translation>Opening “{name}”</translation>
     </message>
@@ -2131,7 +2126,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Another computer answers at the machine's address</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="152" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="165" />
       <source>Podaj konto Windows z hasłem. Kvimo go nie zapisze.</source>
       <translation>Enter a Windows account with a password. Kvimo will not save it.</translation>
     </message>
@@ -2165,6 +2160,11 @@ sudo apt install libsecret-tools</translation>
 
 • “Set up Windows” creates a separate account. Kvimo makes up the password, you do not need to know it.
 • “I already have a Windows account” uses your own account with a password, for example in an imported machine.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="130" />
+      <source>Program jest w oknie, które masz już otwarte. Windows pokazuje wszystkie programy w jednym oknie.</source>
+      <translation>The program is in the window you already have open. Windows shows all programs in one window.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/apps_page.py" line="206" />
@@ -2202,7 +2202,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Check that the machine has a “Like through a router (NAT)” network. Then open the “Programs” tab and set up Windows again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="143" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="156" />
       <source>Spróbuj jeszcze raz.</source>
       <translation>Try again.</translation>
     </message>
@@ -2223,7 +2223,7 @@ sudo apt install libsecret-tools</translation>
       <translation>This edition of Windows does not accept connections.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="42" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="44" />
       <source>Ten skrót już nie działa</source>
       <translation>This shortcut no longer works</translation>
     </message>
@@ -2238,7 +2238,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Start the machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="43" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="45" />
       <source>Usuń go i dodaj ponownie w Kvimo, na zakładce „Programy”.</source>
       <translation>Remove it and add it again in Kvimo, on the “Programs” tab.</translation>
     </message>
@@ -2303,7 +2303,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Turn off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="117" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="119" />
       <source>Włączam maszynę…</source>
       <translation>Starting the machine…</translation>
     </message>
@@ -2315,12 +2315,17 @@ sudo apt install freerdp3-x11</source>
 sudo apt install freerdp3-x11</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/apps_text.py" line="56" />
+      <source>Zamknij go i spróbuj ponownie.</source>
+      <translation>Close it and try again.</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/apps_page.py" line="124" />
       <source>Zmień…</source>
       <translation>Change…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="66" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="68" />
       <source>Łączę z maszyną…</source>
       <translation>Connecting to the machine…</translation>
     </message>

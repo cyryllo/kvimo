@@ -220,6 +220,11 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
 - [ ] Programy przez KRDC (Ustawienia → „Programy z Windows otwiera” → KRDC): program z „Windows 11” się otwiera,
       pytanie o certyfikat i portfel najwyżej raz, zapis na dysku „Linux”, po zamknięciu programu okno KRDC znika.
       Podawanie hasła i sprzątanie portfela sprawdzone 01.01.2027 z zastępczym KRDC, bez prawdziwej maszyny.
+- [x] Kilka programów w jednym oknie, programy ze Sklepu i programy uruchamiające inny (01.01.2027, klon Windows 11,
+      FreeRDP w kontenerze): drugi program na wierzchu, ponowne otwarcie wyciąga okno bez drugiej kopii, Notatnik
+      na całe okno, powrót do rozłączonej sesji, 10 s przerwy między programami nie wylogowuje, po zamknięciu
+      ostatniego okna wylogowanie po 2 s. Kalkulator (aplikacja UWP) nie otwiera się bez explorer.exe.
+- [ ] To samo na pulpicie: dwa skróty z menu KDE, z KRDC i z FreeRDP.
 - [ ] Katalog wymiany plików: program z Windows zapisuje plik na dysku „Linux”, plik jest w `~/Kvimo`
       („Otwórz katalog” w zakładce „Programy”). Potem „Zmień…” na inny katalog i „Wyłącz” (dysku nie ma).
 - [ ] „Mam już konto w Windows” na koncie użytkownika; potem zwykłe zalogowanie pokazuje pulpit.
