@@ -6,7 +6,11 @@ import pytest
 
 from kvimo.core import krdc, openapp, rdp, shortcuts
 from kvimo.core.wallet import Login
-from tests.test_apps_ui import SAVED, UUID, flow  # noqa: F401 (flow to fixture)
+from tests import test_apps_ui
+from tests.test_apps_ui import SAVED, UUID
+
+# Ta sama udawana maszyna; przypisanie zamiast importu, bo pyflakes brałby go za nieużywany
+flow = test_apps_ui.flow
 
 URL = "rdp://kvimo@10.0.0.5"
 OTHER = "[hostpreferences][rdp://jan@pc]"
@@ -30,7 +34,7 @@ def test_connection_is_found_by_address_port_and_state() -> None:
     assert not krdc.connected("192.168.122.101", table.format("647AA8C0", "0D3D", "01"))
 
 
-def test_krdc_opens_programs_only_when_it_can(flow, monkeypatch: pytest.MonkeyPatch) -> None:  # noqa: F811
+def test_krdc_opens_programs_only_when_it_can(flow, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(openapp.rdp, "open_krdc_session", lambda session: "krdc")
     monkeypatch.setattr(openapp.rdp, "krdc_ready", lambda: True)
 
