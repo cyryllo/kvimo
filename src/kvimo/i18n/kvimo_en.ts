@@ -2338,102 +2338,102 @@ sudo apt install freerdp3-x11</translation>
       <translation> – copy</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="300" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="308" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="137" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="145" />
       <source>Dodaj kartę</source>
       <translation>Add an adapter</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="161" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="169" />
       <source>Jak w oryginale ({name})</source>
       <translation>As in the original ({name})</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="113" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="121" />
       <source>Jak zwykła karta (most {name})</source>
       <translation>Like a regular card (bridge {name})</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="119" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="127" />
       <source>Jak zwykła karta ({iface}); nie widzi się z tym komputerem</source>
       <translation>Like a regular card ({iface}); cannot see this computer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="239" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="247" />
       <source>Karty sieciowe</source>
       <translation>Network adapters</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="305" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="313" />
       <source>Klonuj</source>
       <translation>Clone</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="208" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="216" />
       <source>Klonuj maszynę „{name}”</source>
       <translation>Clone the machine “{name}”</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="291" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="299" />
       <source>Kopia dostaje nowy, pusty TPM. Jeśli dysk jest zaszyfrowany BitLockerem, przygotuj klucz odzyskiwania: kopia poprosi o niego przy starcie. Logowanie kodem PIN trzeba będzie ustawić od nowa.</source>
       <translation>The copy gets a new, empty TPM. If the disk is encrypted with BitLocker, have the recovery key ready: the copy will ask for it at startup. Signing in with a PIN has to be set up again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="287" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="295" />
       <source>Kopia dostaje nowy, pusty TPM. Jeśli dysk odblokowuje się przez TPM, kopia poprosi o zwykłe hasło do dysku.</source>
       <translation>The copy gets a new, empty TPM. If the disk is unlocked through the TPM, the copy will ask for the regular disk password.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="278" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="286" />
       <source>Kopia zajmie około {needed} (wolne: {free}).</source>
       <translation>The copy will take about {needed} (free: {free}).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="265" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="273" />
       <source>Nadaj własną nazwę komputera i klucze SSH przy pierwszym starcie</source>
       <translation>Give it its own hostname and SSH keys on first start</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="216" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="224" />
       <source>Nazwa</source>
       <translation>Name</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="336" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="344" />
       <source>Nazwa komputera: {name}. W maszynie musi być pakiet qemu-guest-agent; działa w Debianie, Ubuntu i podobnych.</source>
       <translation>Hostname: {name}. The machine needs the qemu-guest-agent package; works on Debian, Ubuntu and similar systems.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="205" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="213" />
       <source>Nowa maszyna z szablonu „{name}”</source>
       <translation>New machine from the template “{name}”</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="228" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="236" />
       <source>Pamięć</source>
       <translation>Memory</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="256" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="264" />
       <source>Partycję w systemie trzeba potem powiększyć samemu.</source>
       <translation>You then have to enlarge the partition in the system yourself.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="206" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="214" />
       <source>Powstanie maszyna z własnymi dyskami, niezależna od szablonu.</source>
       <translation>This creates a machine with its own disks, independent of the template.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="209" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="217" />
       <source>Powstanie niezależna kopia z własnymi dyskami. Snapshoty nie są kopiowane, tylko obecny stan maszyny.</source>
       <translation>This creates an independent copy with its own disks. Snapshots are not copied, only the current state of the machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="226" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="234" />
       <source>Procesor</source>
       <translation>Processor</translation>
     </message>
@@ -2453,7 +2453,15 @@ własną nazwę i identyfikator, a przy pierwszym starcie zapyta o konto i języ
    C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 4. Windows sam się wyłączy. Nie uruchamiaj go już,
-   tylko zmień maszynę w szablon.</source>
+   tylko zmień maszynę w szablon.
+
+Jeśli sysprep pokaże błąd, otwórz plik:
+   C:\Windows\System32\Sysprep\Panther\setuperr.log
+Zdanie „Package … was installed for a user, but not provisioned for all users”
+oznacza aplikację ze Sklepu, która przeszkadza. Usuń ją w PowerShell jako
+administrator (wpisz jej nazwę do pierwszego znaku _) i powtórz krok 3:
+   Get-AppxPackage -AllUsers NAZWA | Remove-AppxPackage -AllUsers
+Takich aplikacji może być kilka.</source>
       <translation>The sysprep tool prepares Windows for copying: every new machine gets its own name
 and identifier, and asks for an account and language at first start.
 
@@ -2468,31 +2476,39 @@ and identifier, and asks for an account and language at first start.
    C:\Windows\System32\Sysprep\sysprep.exe /generalize /oobe /shutdown
 
 4. Windows shuts down on its own. Do not start it again,
-   just turn the machine into a template.</translation>
+   just turn the machine into a template.
+
+If sysprep shows an error, open the file:
+   C:\Windows\System32\Sysprep\Panther\setuperr.log
+The sentence “Package … was installed for a user, but not provisioned for all users”
+means a Store app that gets in the way. Remove it in PowerShell as administrator
+(type its name up to the first _ character) and repeat step 3:
+   Get-AppxPackage -AllUsers NAME | Remove-AppxPackage -AllUsers
+There may be several such apps.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="252" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="260" />
       <source>Rozmiar dysku</source>
       <translation>Disk size</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="260" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="268" />
       <source>Uruchom maszynę i otwórz jej ekran po utworzeniu</source>
       <translation>Start the machine and open its screen after it is created</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="167" />
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="168" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="175" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="176" />
       <source>Usuń kartę</source>
       <translation>Remove the adapter</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="305" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="313" />
       <source>Utwórz maszynę</source>
       <translation>Create machine</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="78" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="86" />
       <source>W terminalu maszyny (Debian, Ubuntu i podobne), tuż przed wyłączeniem:
 
 1. Zainstaluj agenta. Dzięki niemu Kvimo samo nada nowym maszynom nazwę i klucze SSH:
@@ -2527,7 +2543,7 @@ Without the agent, change the name and the SSH server keys in every new machine 
    sudo reboot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="285" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="293" />
       <source>Windows w kopii może poprosić o ponowną aktywację.</source>
       <translation>Windows in the copy may ask to be activated again.</translation>
     </message>
@@ -2567,12 +2583,12 @@ Without the agent, change the name and the SSH server keys in every new machine 
    sudo reboot</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="281" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="289" />
       <source>Za mało miejsca: kopia zajmie około {needed}, a wolne jest {free}.</source>
       <translation>Not enough space: the copy will take about {needed}, and {free} is free.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="226" />
+      <location filename="../../../src/kvimo/ui/clone_dialog.py" line="234" />
       <source>{n} z {total}</source>
       <translation>{n} of {total}</translation>
     </message>

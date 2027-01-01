@@ -74,7 +74,15 @@ def template_steps(windows: bool) -> str:
             "3. Uruchom w tym samym oknie:\n"
             "   C:\\Windows\\System32\\Sysprep\\sysprep.exe /generalize /oobe /shutdown\n\n"
             "4. Windows sam się wyłączy. Nie uruchamiaj go już,\n"
-            "   tylko zmień maszynę w szablon.")
+            "   tylko zmień maszynę w szablon."
+            "\n\n"
+            "Jeśli sysprep pokaże błąd, otwórz plik:\n"
+            "   C:\\Windows\\System32\\Sysprep\\Panther\\setuperr.log\n"
+            "Zdanie „Package … was installed for a user, but not provisioned for all users”\n"
+            "oznacza aplikację ze Sklepu, która przeszkadza. Usuń ją w PowerShell jako\n"
+            "administrator (wpisz jej nazwę do pierwszego znaku _) i powtórz krok 3:\n"
+            "   Get-AppxPackage -AllUsers NAZWA | Remove-AppxPackage -AllUsers\n"
+            "Takich aplikacji może być kilka.")
     return _tr(
         "W terminalu maszyny (Debian, Ubuntu i podobne), tuż przed wyłączeniem:\n\n"
         "1. Zainstaluj agenta. Dzięki niemu Kvimo samo nada nowym maszynom nazwę i klucze SSH:\n"
