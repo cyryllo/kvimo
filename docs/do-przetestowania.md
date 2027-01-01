@@ -21,6 +21,11 @@ punkty usuwamy z listy (historia jest w gicie).
       z kartą z komputera też ma tę kartę i wspólne foldery: przed startem obu naraz trzeba ją zabrać.
 - [ ] Szablon z Windows 11: przygotowanie przez sysprep (polecenia w „Jak przygotować
       system”), potem „Utwórz maszynę”: nowy Windows pyta o konto i startuje.
+      01.01.2027 na klonie: BitLocker wyłączony (270 s), ale sysprep odmówił też przez aplikacje ze Sklepu
+      zainstalowane tylko dla jednego konta (0x80073cf2, `C:\Windows\System32\Sysprep\Panther\setuperr.log`).
+      Pomogło `Get-AppxPackage -AllUsers 'nazwa' | Remove-AppxPackage -AllUsers` dla: Microsoft.MicrosoftOfficeHub,
+      Microsoft.OneDrive.Photos, Microsoft.D3DMappingLayers. Szablon `kvimo-test-tpl` gotowy, sam się nie uruchamia.
+      Zostało: nowa maszyna z szablonu i jej start; dopisać ten krok do `template_steps()` w ui/clone_dialog.py.
 - [ ] Ustawienia → Ogólne → „Uruchamiaj maszynę razem z komputerem”: po restarcie
       komputera maszyna działa bez otwierania Kvimo.
 - [ ] Menu ikony w zasobniku: start, wyłączenie i ekran maszyny; stany maszyn
