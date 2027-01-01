@@ -6,17 +6,20 @@ Część okna głównego (MainWindow dziedziczy tę klasę).
 from __future__ import annotations
 
 import logging
+from pathlib import Path
 
-from PyQt6.QtCore import QCoreApplication
+from PyQt6.QtCore import QCoreApplication, QUrl
+from PyQt6.QtGui import QDesktopServices
+from PyQt6.QtWidgets import QFileDialog
 
-from kvimo.core import console, openapp, rdp, shortcuts, wallet, winapps
+from kvimo.core import console, openapp, rdp, settings, shortcuts, wallet, winapps
 from kvimo.core.machines import MachineState
 from kvimo.core.openapp import AppsView
 from kvimo.core.wallet import WalletUnavailable
 from kvimo.core.winapps import WindowsApp
 from kvimo.ui.apps_page import LoginDialog
 from kvimo.ui.apps_text import show_app_error
-from kvimo.ui.dialogs import ConfirmDialog
+from kvimo.ui.dialogs import ConfirmDialog, ErrorDialog
 
 log = logging.getLogger(__name__)
 
@@ -38,6 +41,44 @@ class AppsMixin:
         page.undo_requested.connect(self._apps_undo)
         page.open_requested.connect(self._apps_open)
         page.menu_requested.connect(self._apps_menu)
+        page.folder_open_requested.connect(self._apps_folder_open)
+        page.folder_pick_requested.connect(self._apps_folder_pick)
+        page.folder_off_requested.connect(lambda: self._apps_folder_save(""))
+        page.set_folder(settings.shared_folder(self.settings))
+
+    # --- folder wymiany plików ------------------------------------------------------
+
+    def _apps_folder_open(self) -> None:
+        failure = _tr("Nie udało się otworzyć katalogu")
+        try:
+            path = settings.ensure_shared_folder(self.settings)
+        except OSError as exc:
+            show_app_error(self, exc, failure)
+            return
+        if not Path(path).is_dir():
+            ErrorDialog(self, failure, _tr("Nie ma katalogu {path}. Wybierz inny.").format(path=path)).exec()
+            return
+        QDesktopServices.openUrl(QUrl.fromLocalFile(path))
+
+    def _apps_folder_pick(self) -> None:
+        start = settings.shared_folder(self.settings)
+        path = QFileDialog.getExistingDirectory(
+            self, _tr("Katalog wymiany plików z Windows"), start if Path(start).is_dir() else str(Path.home()))
+        if not path:
+            return
+        if not settings.usable_folder(path):
+            ErrorDialog(self, _tr("Nie można użyć tego katalogu"),
+                        _tr("Nazwa katalogu nie może zawierać przecinka ani znaków specjalnych.")).exec()
+            return
+        self._apps_folder_save(path)
+
+    def _apps_folder_save(self, path: str) -> None:
+        self.settings.apps_folder = None if path == settings.default_apps_folder() else path
+        try:
+            settings.save(self.settings)
+        except OSError as exc:
+            show_app_error(self, exc, _tr("Nie udało się zapisać ustawień"))
+        self.details.apps_page.set_folder(settings.shared_folder(self.settings))
 
     def _apps_start_machine(self) -> None:
         if self.details.info is not None:

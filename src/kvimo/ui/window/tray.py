@@ -123,6 +123,7 @@ class TrayMixin:
         if dialog.exec() != dialog.DialogCode.Accepted:
             return
         dialog.apply_to(self.settings)
+        self.details.apps_page.set_folder(settings.shared_folder(self.settings))
         theme.apply(QApplication.instance(), self.settings.theme)   # od razu, bez restartu
         try:
             settings.save(self.settings)

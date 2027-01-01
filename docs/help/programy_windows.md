@@ -29,8 +29,16 @@ the desktop only when Kvimo asks for it.
 
 ## Files from Linux
 
-In the Kvimo settings tick **“Folder visible in Windows”** and choose a folder. Programs see it as the drive
-“Linux” in “This PC”. Windows can change and delete files in it, so choose only what you need.
+Windows programs save files in the **exchange folder**:
+
+- in Windows: “This PC” → the **“Linux”** drive (or the address `\\tsclient\Linux`),
+- on Linux: `~/Kvimo` by default, Kvimo creates it itself.
+
+A file saved on the “Linux” drive is on Linux right away.
+
+Above the list of programs there are buttons: **“Open folder”**, **“Change…”** and **“Turn off”**. A change works
+from the next time you open a program. Windows can change and delete files in this folder, so do not choose
+your whole home folder or the Desktop.
 
 ## Good to know
 

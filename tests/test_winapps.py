@@ -281,4 +281,4 @@ def test_settings_keep_rdp_client_and_folder(tmp_path: Path) -> None:
     read = settings.load(path)
     assert (read.rdp_client, read.apps_folder) == ("xfreerdp3", folder)
     path.write_text('rdp_client = "rm"\napps_folder = 5\n')
-    assert (settings.load(path).rdp_client, settings.load(path).apps_folder) == ("", "")
+    assert (settings.load(path).rdp_client, settings.load(path).apps_folder) == ("", None)

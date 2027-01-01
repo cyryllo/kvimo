@@ -112,12 +112,12 @@
       <translation>Some files are missing or have been changed. Copy the whole exported folder again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="130" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="171" />
       <source>Cofam zmiany w Windows…</source>
       <translation>Undoing the changes in Windows…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="121" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="162" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="304" />
       <source>Cofnij przygotowanie</source>
       <translation>Undo preparation</translation>
@@ -128,7 +128,7 @@
       <translation>Undo card preparation</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="118" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="159" />
       <source>Cofnąć przygotowanie Windows?</source>
       <translation>Undo the Windows setup?</translation>
     </message>
@@ -273,6 +273,11 @@ Backup: {folder}</translation>
       <translation>NetworkManager does not manage the {iface} card, so Kvimo will not create a bridge.</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="66" />
+      <source>Katalog wymiany plików z Windows</source>
+      <translation>Exchange folder with Windows</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/main_window.py" line="398" />
       <source>Kliknij "Nowa maszyna" na górze okna. Wystarczy plik ISO z instalatorem systemu.</source>
       <translation>Click "New machine" at the top of the window. All you need is an ISO file with a system installer.</translation>
@@ -393,12 +398,12 @@ The command that will be run:
       <translation>Kvimo needs access to virtual machines</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="118" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="159" />
       <source>Kvimo przywróci w Windows ustawienia sprzed przygotowania i usunie zapisane hasło oraz skróty do programów tej maszyny. Konto założone przez Kvimo zostanie wyłączone, ale nie usunięte, bo mogą na nim być Twoje pliki.</source>
       <translation>Kvimo will restore the Windows settings from before the setup and remove the saved password and the shortcuts to this machine's programs. The account created by Kvimo will be disabled but not deleted, because it may hold your files.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="84" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="125" />
       <source>Kvimo zmieni w Windows:
 
 • włączy Pulpit zdalny i wpuści go przez zaporę Windows,
@@ -574,6 +579,11 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <translation>The drive will be removed from the machine. The disc image stays in the library.</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="71" />
+      <source>Nazwa katalogu nie może zawierać przecinka ani znaków specjalnych.</source>
+      <translation>The folder name cannot contain a comma or special characters.</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/network.py" line="134" />
       <source>Nazwa może mieć litery bez polskich znaków, cyfry, „-” i „_” (do 31 znaków).</source>
       <translation>The name can contain plain letters, digits, “-” and “_” (up to 31 characters).</translation>
@@ -582,6 +592,11 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <location filename="../../../src/kvimo/ui/window/network.py" line="154" />
       <source>NetworkManager odmówił. Poprzednie połączenie zostało przywrócone.</source>
       <translation>NetworkManager refused. The previous connection has been restored.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="59" />
+      <source>Nie ma katalogu {path}. Wybierz inny.</source>
+      <translation>The folder {path} does not exist. Choose another one.</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/window/network.py" line="45" />
@@ -609,7 +624,12 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <translation>Cannot create a bridge</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="131" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="70" />
+      <source>Nie można użyć tego katalogu</source>
+      <translation>This folder cannot be used</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="172" />
       <source>Nie udało się cofnąć przygotowania</source>
       <translation>Could not undo the setup</translation>
     </message>
@@ -659,7 +679,7 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <translation>Could not read the file</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="66" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="107" />
       <source>Nie udało się odczytać programów z Windows</source>
       <translation>Could not read the programs from Windows</translation>
     </message>
@@ -684,12 +704,17 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <translation>Could not open the machine screen</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="52" />
+      <source>Nie udało się otworzyć katalogu</source>
+      <translation>Could not open the folder</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/window/actions.py" line="297" />
       <source>Nie udało się otworzyć pulpitu przez RDP</source>
       <translation>Could not open the desktop over RDP</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="137" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="178" />
       <source>Nie udało się otworzyć „{name}”</source>
       <translation>Could not open “{name}”</translation>
     </message>
@@ -714,8 +739,8 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <translation>Could not connect to libvirt</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="96" />
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="112" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="137" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="153" />
       <source>Nie udało się przygotować Windows</source>
       <translation>Could not set up Windows</translation>
     </message>
@@ -864,8 +889,9 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <translation>Could not save the note</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="80" />
       <location filename="../../../src/kvimo/ui/window/devices.py" line="101" />
-      <location filename="../../../src/kvimo/ui/window/tray.py" line="130" />
+      <location filename="../../../src/kvimo/ui/window/tray.py" line="131" />
       <source>Nie udało się zapisać ustawień</source>
       <translation>Could not save the settings</translation>
     </message>
@@ -880,7 +906,7 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <translation>Could not change the display card</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="158" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="199" />
       <source>Nie udało się zmienić menu</source>
       <translation>Could not change the menu</translation>
     </message>
@@ -1013,7 +1039,7 @@ On the first start with the new card Windows may show no picture. Wait a minute,
       <translation>Wait until Kvimo finishes copying the machine's disks.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="102" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="143" />
       <source>Podaj konto lokalne z hasłem. Kvimo włączy w Windows Pulpit zdalny (jeśli jest wyłączony) i doda do tego konta mały skrypt, który otwiera program wybrany w Linuksie. Gdy zalogujesz się sam, zobaczysz zwykły pulpit, jak dotąd.
 
 Hasła w Windows Kvimo nie zmienia, zapisuje je tylko w portfelu Twojego systemu. Wszystko można tu cofnąć.</source>
@@ -1193,18 +1219,18 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Prepare a card for machines</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="90" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="131" />
       <source>Przygotować „{name}”?</source>
       <translation>Set up “{name}”?</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="96" />
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="112" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="137" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="153" />
       <source>Przygotowuję Windows…</source>
       <translation>Setting up Windows…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="91" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="132" />
       <source>Przygotuj Windows</source>
       <translation>Set up Windows</translation>
     </message>
@@ -1272,7 +1298,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <translation>Snapshot only after the machine is turned off</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="57" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="98" />
       <source>Sprawdzam programy w Windows…</source>
       <translation>Checking the programs in Windows…</translation>
     </message>
@@ -1320,7 +1346,7 @@ virsh -c qemu:///system net-destroy default</translation>
       <location filename="../../../src/kvimo/ui/window/actions.py" line="324" />
       <location filename="../../../src/kvimo/ui/window/devices.py" line="102" />
       <location filename="../../../src/kvimo/ui/window/setup.py" line="323" />
-      <location filename="../../../src/kvimo/ui/window/tray.py" line="131" />
+      <location filename="../../../src/kvimo/ui/window/tray.py" line="132" />
       <source>Szczegóły techniczne są pod przyciskiem poniżej.</source>
       <translation>Technical details are under the button below.</translation>
     </message>
@@ -1858,7 +1884,7 @@ sudo apt install virt-viewer</translation>
       <translation>Saving the machine…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/window/apps.py" line="107" />
+      <location filename="../../../src/kvimo/ui/window/apps.py" line="148" />
       <source>Zapisz i przygotuj</source>
       <translation>Save and set up</translation>
     </message>
@@ -1922,7 +1948,7 @@ sudo apt install virt-viewer</translation>
     <name>apps</name>
     <message>
       <location filename="../../../src/kvimo/ui/app_launcher.py" line="75" />
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="246" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="283" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
@@ -1937,43 +1963,57 @@ sudo apt install virt-viewer</translation>
       <translation>FreeRDP is missing</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="101" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="105" />
       <source>Cofnij przygotowanie…</source>
       <translation>Undo the setup…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="110" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="117" />
       <source>Czekam na Windows. Po włączeniu maszyny może to potrwać minutę.</source>
       <translation>Waiting for Windows. After the machine starts this may take a minute.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="68" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="69" />
       <source>Dodaj do menu</source>
       <translation>Add to menu</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="240" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="277" />
       <source>Hasło</source>
       <translation>Password</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="239" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="276" />
       <source>Hasło (nie PIN)</source>
       <translation>Password (not a PIN)</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="163" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="200" />
       <source>Jeśli dopiero się uruchamia, poczekaj chwilę i odśwież. W maszynie musi działać agent QEMU: zainstaluj go w Windows z płyty virtio-win (plik virtio-win-guest-tools.exe).</source>
       <translation>If it is still starting, wait a moment and refresh. The QEMU agent must be running in the machine: install it in Windows from the virtio-win disc (the file virtio-win-guest-tools.exe).</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="226" />
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="231" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="180" />
+      <source>Katalog wymiany plików
+W Windows: Ten komputer → dysk „Linux”
+Na Linuksie: {path}</source>
+      <translation>Exchange folder
+In Windows: This PC → “Linux” drive
+On Linux: {path}</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="184" />
+      <source>Katalog wymiany plików jest wyłączony. Programy z Windows nie widzą plików z Linuksa.</source>
+      <translation>The exchange folder is turned off. Windows programs cannot see files from Linux.</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="263" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="268" />
       <source>Konto w Windows</source>
       <translation>Windows account</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="150" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="157" />
       <source>Kvimo nie może połączyć się z usługą maszyn (libvirt). Otwórz Kvimo, pokaże, co zrobić.</source>
       <translation>Kvimo cannot connect to the machine service (libvirt). Open Kvimo, it will show you what to do.</translation>
     </message>
@@ -1990,12 +2030,12 @@ sudo apt install libsecret-tools</source>
 sudo apt install libsecret-tools</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="99" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="103" />
       <source>Mam już konto w Windows…</source>
       <translation>I already have a Windows account…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="153" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="190" />
       <source>Maszyna jest wyłączona.</source>
       <translation>The machine is shut off.</translation>
     </message>
@@ -2005,18 +2045,18 @@ sudo apt install libsecret-tools</translation>
       <translation>Only one program can be open at a time. Close the other one and try again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="236" />
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="237" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="273" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="274" />
       <source>Nazwa konta</source>
       <translation>Account name</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="158" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="195" />
       <source>Nie udało się odczytać programów z Windows.</source>
       <translation>Could not read the programs from Windows.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="148" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="155" />
       <source>Nie udało się otworzyć „{name}”</source>
       <translation>Could not open “{name}”</translation>
     </message>
@@ -2031,22 +2071,22 @@ sudo apt install libsecret-tools</translation>
       <translation>Kvimo did not create it, so its password stays as it is. Use the button “I already have a Windows account…”.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="103" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="107" />
       <source>Odśwież</source>
       <translation>Refresh</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="173" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="210" />
       <source>Otwieraj programy z Windows jak zwykłe okna w Linuksie.</source>
       <translation>Open Windows programs like normal windows in Linux.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="182" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="219" />
       <source>Otwierają się na koncie „{account}”. Naraz działa jeden program.</source>
       <translation>They open on the account “{account}”. One program runs at a time.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="111" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="118" />
       <source>Otwieram program…</source>
       <translation>Opening the program…</translation>
     </message>
@@ -2056,7 +2096,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Opening “{name}”</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="61" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="62" />
       <source>Otwórz</source>
       <translation>Open</translation>
     </message>
@@ -2066,12 +2106,17 @@ sudo apt install libsecret-tools</translation>
       <translation>Open Kvimo, choose the machine and set up Windows on the “Programs” tab.</translation>
     </message>
     <message>
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="122" />
+      <source>Otwórz katalog</source>
+      <translation>Open folder</translation>
+    </message>
+    <message>
       <location filename="../../../src/kvimo/ui/apps_text.py" line="67" />
       <source>Otwórz zakładkę „Programy” w Kvimo i podaj konto ponownie.</source>
       <translation>Open the “Programs” tab in Kvimo and enter the account again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="62" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="63" />
       <source>Otwórz {name}</source>
       <translation>Open {name}</translation>
     </message>
@@ -2086,12 +2131,12 @@ sudo apt install libsecret-tools</translation>
       <translation>Another computer answers at the machine's address</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="144" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="151" />
       <source>Podaj konto Windows z hasłem. Kvimo go nie zapisze.</source>
       <translation>Enter a Windows account with a password. Kvimo will not save it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="114" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="136" />
       <source>Pokaż też narzędzia Windows</source>
       <translation>Show Windows tools too</translation>
     </message>
@@ -2101,7 +2146,7 @@ sudo apt install libsecret-tools</translation>
       <translation>The password wallet is not working</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="248" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="285" />
       <source>Połącz</source>
       <translation>Connect</translation>
     </message>
@@ -2111,7 +2156,7 @@ sudo apt install libsecret-tools</translation>
       <translation>The connection to Windows was interrupted</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="174" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="211" />
       <source>Program działa w maszynie, a na Twoim pulpicie jest tylko jego okno. Najpierw wybierz konto Windows:
 
 • „Przygotuj Windows” zakłada osobne konto. Hasło wymyśla Kvimo, nie musisz go znać.
@@ -2122,17 +2167,17 @@ sudo apt install libsecret-tools</translation>
 • “I already have a Windows account” uses your own account with a password, for example in an imported machine.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="169" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="206" />
       <source>Programy otwierają się przez Pulpit zdalny, a Windows Home go nie ma. Potrzebny jest Windows Pro.</source>
       <translation>Programs open over Remote Desktop, which Windows Home does not have. You need Windows Pro.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="181" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="218" />
       <source>Programy z Windows</source>
       <translation>Windows programs</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="97" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="101" />
       <source>Przygotuj Windows…</source>
       <translation>Set up Windows…</translation>
     </message>
@@ -2142,7 +2187,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Windows Remote Desktop does not answer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="135" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="157" />
       <source>Sprawdzam programy w Windows…</source>
       <translation>Checking the programs in Windows…</translation>
     </message>
@@ -2157,7 +2202,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Check that the machine has a “Like through a router (NAT)” network. Then open the “Programs” tab and set up Windows again.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="135" />
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="142" />
       <source>Spróbuj jeszcze raz.</source>
       <translation>Try again.</translation>
     </message>
@@ -2168,12 +2213,12 @@ sudo apt install libsecret-tools</translation>
       <translation>Technical details are under the button below.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="111" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="133" />
       <source>Szukaj programu</source>
       <translation>Find a program</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="168" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="205" />
       <source>Ta wersja Windows nie przyjmuje połączeń.</source>
       <translation>This edition of Windows does not accept connections.</translation>
     </message>
@@ -2183,12 +2228,12 @@ sudo apt install libsecret-tools</translation>
       <translation>This shortcut no longer works</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="154" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="191" />
       <source>Uruchom ją, żeby zobaczyć programy z Windows. Skróty dodane do menu Linuksa same włączają maszynę.</source>
       <translation>Start it to see the Windows programs. Shortcuts added to the Linux menu start the machine by themselves.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="95" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="99" />
       <source>Uruchom maszynę</source>
       <translation>Start the machine</translation>
     </message>
@@ -2198,7 +2243,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Remove it and add it again in Kvimo, on the “Programs” tab.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="68" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="69" />
       <source>Usuń z menu</source>
       <translation>Remove from menu</translation>
     </message>
@@ -2228,7 +2273,7 @@ sudo apt install libsecret-tools</translation>
       <translation>Windows does not answer</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/apps_page.py" line="162" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="199" />
       <source>Windows nie odpowiada.</source>
       <translation>Windows does not answer.</translation>
     </message>
@@ -2253,7 +2298,12 @@ sudo apt install libsecret-tools</translation>
       <translation>Enter the local account name exactly as in Windows. The command whoami shows it after the backslash. Microsoft accounts (e-mail) are not supported yet.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/app_launcher.py" line="109" />
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="126" />
+      <source>Wyłącz</source>
+      <translation>Turn off</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/app_launcher.py" line="116" />
       <source>Włączam maszynę…</source>
       <translation>Starting the machine…</translation>
     </message>
@@ -2263,6 +2313,11 @@ sudo apt install libsecret-tools</translation>
 sudo apt install freerdp3-x11</source>
       <translation>Install it with:
 sudo apt install freerdp3-x11</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/apps_page.py" line="124" />
+      <source>Zmień…</source>
+      <translation>Change…</translation>
     </message>
     <message>
       <location filename="../../../src/kvimo/ui/app_launcher.py" line="66" />
@@ -4240,105 +4295,105 @@ Without the agent, change the name and the SSH server keys in every new machine 
   <context>
     <name>settings</name>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="121" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="122" />
       <source>Anuluj</source>
       <translation>Cancel</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="56" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="57" />
       <source>Automatycznie</source>
       <translation>Automatic</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="92" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="93" />
       <source>Ciemny</source>
       <translation>Dark</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="72" />
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="134" />
-      <source>Folder widoczny w Windows</source>
-      <translation>Folder visible in Windows</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="68" />
-      <source>Folder widoczny w Windows:</source>
-      <translation>Folder visible in Windows:</translation>
-    </message>
-    <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="91" />
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="106" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="92" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="107" />
       <source>Jak w systemie</source>
       <translation>Same as system</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="91" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="92" />
       <source>Jasny</source>
       <translation>Light</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="103" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="104" />
       <source>Język programu</source>
       <translation>Program language</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="39" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="73" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="135" />
+      <source>Katalog wymiany z Windows</source>
+      <translation>Exchange folder with Windows</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="69" />
+      <source>Katalog wymiany z Windows:</source>
+      <translation>Exchange folder with Windows:</translation>
+    </message>
+    <message>
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="40" />
       <source>Maszyny działają dalej, a Kvimo wraca po kliknięciu ikony w zasobniku. Program zamkniesz z menu tej ikony albo skrótem Ctrl+Q.</source>
       <translation>Machines keep running, and Kvimo comes back when you click its tray icon. Quit the program from that icon's menu or with Ctrl+Q.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="114" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="115" />
       <source>Nowy język pojawi się po ponownym uruchomieniu Kvimo.</source>
       <translation>The new language will appear after you restart Kvimo.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="47" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="48" />
       <source>Pokazuj podpowiedź przed otwarciem ekranu maszyny</source>
       <translation>Show tips before opening a machine screen</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="81" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="82" />
       <source>Programy otwierane z Windows i pulpit przez FreeRDP zobaczą go jako dysk „Linux” w „Ten komputer”. Mogą w nim czytać, zmieniać i usuwać pliki.</source>
       <translation>Programs opened from Windows and the desktop over FreeRDP see it as the drive “Linux” in “This PC”. They can read, change and delete files in it.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="53" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="54" />
       <source>Pulpit Windows (RDP) otwiera</source>
       <translation>Open the Windows desktop (RDP) with</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="42" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="43" />
       <source>Ten pulpit nie ma zasobnika systemowego, więc zamknięcie okna kończy program.</source>
       <translation>This desktop has no system tray, so closing the window quits the program.</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="28" />
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="33" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="29" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="34" />
       <source>Ustawienia</source>
       <translation>Settings</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="73" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="74" />
       <source>Wybierz…</source>
       <translation>Choose…</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="88" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="89" />
       <source>Wygląd</source>
       <translation>Appearance</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="35" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="36" />
       <source>Zamknięcie okna chowa Kvimo do zasobnika systemowego</source>
       <translation>Closing the window hides Kvimo in the system tray</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="123" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="124" />
       <source>Zapisz</source>
       <translation>Save</translation>
     </message>
     <message>
-      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="60" />
+      <location filename="../../../src/kvimo/ui/settings_dialog.py" line="61" />
       <source>{name} (niezainstalowany)</source>
       <translation>{name} (not installed)</translation>
     </message>

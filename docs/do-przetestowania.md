@@ -199,6 +199,8 @@ Na laptopie z GTX 1650: najpierw cofnąć ręczne zmiany z 29.12.2026
 - [x] Paczka próbna 0.8.2.1 na pulpicie: użytkownik potwierdził, że działa (30.12.2026), bez wyliczania szczegółów.
 - [ ] Szczegółowo na pulpicie: skrót w menu KDE przy wyłączonej maszynie,
       ikona na pasku zadań, ostrość przy skalowaniu 115%, polska klawiatura, dźwięk, schowek.
+- [ ] Katalog wymiany plików: program z Windows zapisuje plik na dysku „Linux”, plik jest w `~/Kvimo`
+      („Otwórz katalog” w zakładce „Programy”). Potem „Zmień…” na inny katalog i „Wyłącz” (dysku nie ma).
 - [ ] „Mam już konto w Windows” na koncie użytkownika; potem zwykłe zalogowanie pokazuje pulpit.
 - [ ] Ustawienia → „Pulpit Windows (RDP) otwiera” → FreeRDP, przycisk „Otwórz przez RDP” pyta o konto.
 - [x] Windows 11 z kartą, dopasowanie rozdzielczości do okna: z QXL nie działa (agent SPICE,

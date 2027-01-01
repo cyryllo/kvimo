@@ -8,6 +8,7 @@ przez Kvimo albo konto, które użytkownik już ma. Dane liczy core.openapp.view
 from __future__ import annotations
 
 from collections.abc import Callable
+from pathlib import Path
 
 from PyQt6.QtCore import QCoreApplication, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QPixmap
@@ -77,6 +78,9 @@ class AppsPage(QWidget):
     undo_requested = pyqtSignal()
     refresh_requested = pyqtSignal()
     start_requested = pyqtSignal()
+    folder_open_requested = pyqtSignal()
+    folder_pick_requested = pyqtSignal()
+    folder_off_requested = pyqtSignal()
 
     def __init__(self) -> None:
         super().__init__()
@@ -106,6 +110,24 @@ class AppsPage(QWidget):
             actions.addWidget(button)
         actions.addStretch(1)
         col.addLayout(actions)
+
+        # Folder wymiany plików: bez niego programu z Windows nie da się użyć do pracy z plikami Linuksa.
+        self._folder = QWidget()
+        folder = QHBoxLayout(self._folder)
+        folder.setContentsMargins(0, 0, 0, 0)
+        self.folder = QLabel(objectName="cardNote")
+        self.folder.setWordWrap(True)
+        self.folder.setTextFormat(Qt.TextFormat.PlainText)
+        folder.addWidget(self.folder, 1)
+        self.b_folder_open = _button(_tr("Otwórz katalog"), "folder")
+        self.b_folder_open.clicked.connect(self.folder_open_requested)
+        self.b_folder_pick = _button(_tr("Zmień…"), "settings")
+        self.b_folder_pick.clicked.connect(self.folder_pick_requested)
+        self.b_folder_off = _button(_tr("Wyłącz"), "close")
+        self.b_folder_off.clicked.connect(self.folder_off_requested)
+        for button in (self.b_folder_open, self.b_folder_pick, self.b_folder_off):
+            folder.addWidget(button)
+        col.addWidget(self._folder)
 
         self.search = QLineEdit()
         self.search.setPlaceholderText(_tr("Szukaj programu"))
@@ -142,12 +164,27 @@ class AppsPage(QWidget):
         self.note.setVisible(bool(note))
         for button in (self.b_start, self.b_prepare, self.b_own, self.b_undo, self.b_refresh):
             button.setVisible(button in buttons)
+        self._folder.setVisible(listing)
         self._find.setVisible(listing)
         self.scroll.setVisible(listing)
         self._spacer.setVisible(not listing)
 
     def set_busy(self, text: str) -> None:
         self._show(text, "")
+
+    def set_folder(self, path: str) -> None:
+        """Folder wymiany plików; pusty: wyłączony."""
+        home = str(Path.home())
+        shown = "~" + path[len(home):] if path.startswith(home + "/") else path
+        self.folder.setText(
+            _tr("Katalog wymiany plików\n"
+                "W Windows: Ten komputer → dysk „Linux”\n"
+                "Na Linuksie: {path}").format(path=shown)
+            if path else
+            _tr("Katalog wymiany plików jest wyłączony. Programy z Windows nie widzą plików z Linuksa."))
+        self.folder.setToolTip(path)
+        self.b_folder_open.setVisible(bool(path))
+        self.b_folder_off.setVisible(bool(path))
 
     def set_off(self) -> None:
         self._show(_tr("Maszyna jest wyłączona."),

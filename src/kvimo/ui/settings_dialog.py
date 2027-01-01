@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
 
 from PyQt6.QtCore import QCoreApplication, QSize
 from PyQt6.QtWidgets import (
@@ -10,7 +9,9 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from kvimo.core.settings import LANGUAGES, RDP_CLIENTS, Settings
+from kvimo.core.settings import (
+    LANGUAGES, RDP_CLIENTS, Settings, default_apps_folder, shared_folder,
+)
 from kvimo.ui import icons, theme
 from kvimo.ui.widgets import ignore_wheel
 
@@ -65,11 +66,11 @@ class SettingsDialog(QDialog):
         col.addLayout(rdp_row)
 
         folder_row = QHBoxLayout()
-        self.share_folder = QCheckBox(_tr("Folder widoczny w Windows:"))
-        self.share_folder.setChecked(bool(settings.apps_folder))
+        self.share_folder = QCheckBox(_tr("Katalog wymiany z Windows:"))
+        self.share_folder.setChecked(bool(shared_folder(settings)))
         folder_row.addWidget(self.share_folder)
-        self.folder = QLineEdit(settings.apps_folder or str(Path.home()))
-        self.folder.setAccessibleName(_tr("Folder widoczny w Windows"))
+        self.folder = QLineEdit(shared_folder(settings) or default_apps_folder())
+        self.folder.setAccessibleName(_tr("Katalog wymiany z Windows"))
         self.b_folder = QPushButton(icons.icon("folder"), _tr("Wybierz…"))
         self.b_folder.clicked.connect(self._choose_folder)
         folder_row.addWidget(self.folder, 1)
@@ -131,7 +132,7 @@ class SettingsDialog(QDialog):
         col.addLayout(buttons)
 
     def _choose_folder(self) -> None:
-        path = QFileDialog.getExistingDirectory(self, _tr("Folder widoczny w Windows"),
+        path = QFileDialog.getExistingDirectory(self, _tr("Katalog wymiany z Windows"),
                                                 self.folder.text())
         if path:
             self.folder.setText(path)
@@ -142,4 +143,6 @@ class SettingsDialog(QDialog):
         settings.language = self.language.currentData()
         settings.theme = self.theme.currentData()
         settings.rdp_client = self.rdp_client.currentData()
-        settings.apps_folder = (self.folder.text().strip() if self.share_folder.isChecked() else "")
+        folder = self.folder.text().strip() if self.share_folder.isChecked() else ""
+        # None: dalej folder domyślny, który Kvimo samo zakłada.
+        settings.apps_folder = None if folder == default_apps_folder() else folder

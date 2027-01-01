@@ -54,3 +54,6 @@ def isolated_config(tmp_path_factory: pytest.TempPathFactory,
                     monkeypatch: pytest.MonkeyPatch) -> None:
     """Ustawienia programu w katalogu tymczasowym, nigdy w ~/.config użytkownika."""
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path_factory.mktemp("config")))
+    # Domyślny folder wymiany plików zakłada się sam, więc w testach nie w katalogu domowym.
+    exchange = str(tmp_path_factory.mktemp("dom") / "Kvimo")
+    monkeypatch.setattr("kvimo.core.settings.default_apps_folder", lambda: exchange)

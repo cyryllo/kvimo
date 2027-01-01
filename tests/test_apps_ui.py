@@ -291,9 +291,49 @@ def test_settings_dialog_saves_rdp_and_folder(app: QApplication) -> None:
     saved = settings.Settings()
     dialog = SettingsDialog(None, saved, True, ["krdc"])
     dialog.apply_to(saved)
-    assert (saved.rdp_client, saved.apps_folder) == ("", "")
+    assert (saved.rdp_client, saved.apps_folder) == ("", None)        # zostaje folder domyślny
+    dialog.share_folder.setChecked(False)
+    dialog.apply_to(saved)
+    assert saved.apps_folder == ""
     dialog.rdp_client.setCurrentIndex(dialog.rdp_client.findData("xfreerdp3"))
     dialog.share_folder.setChecked(True)
     dialog.folder.setText("/home/jan/Projekty")
     dialog.apply_to(saved)
     assert (saved.rdp_client, saved.apps_folder) == ("xfreerdp3", "/home/jan/Projekty")
+
+
+def test_exchange_folder_is_ready_from_the_start() -> None:
+    fresh = settings.load()
+    folder = settings.ensure_shared_folder(fresh)
+    assert folder == settings.default_apps_folder() and settings.usable_folder(folder)
+    for choice in ("", "/nie/ma/takiego"):       # wyłączony; wybrany, ale go nie ma
+        settings.save(settings.Settings(apps_folder=choice))
+        assert settings.ensure_shared_folder(settings.load()) == choice
+    assert not settings.usable_folder("/nie/ma/takiego")
+
+
+def test_folder_row_on_apps_page(app: QApplication) -> None:
+    page = AppsPage()
+    page.set_folder("/dane/Druk")
+    page.set_view(READY, lambda _a: False)
+    assert all(t in page.folder.text() for t in ("/dane/Druk", "Ten komputer"))
+    assert not page._folder.isHidden() and not page.b_folder_open.isHidden()
+    page.set_folder("")
+    assert page.b_folder_open.isHidden() and not page.b_folder_pick.isHidden()
+    page.set_off()
+    assert page._folder.isHidden()
+
+
+def test_folder_chosen_on_apps_page_is_saved(app: QApplication, tmp_path: Any,
+                                             monkeypatch: pytest.MonkeyPatch) -> None:
+    from kvimo.ui.main_window import MainWindow
+    window = MainWindow("test:///default")
+    page = window.details.apps_page
+    assert settings.default_apps_folder() in page.folder.text()
+    monkeypatch.setattr("kvimo.ui.window.apps.QFileDialog.getExistingDirectory",
+                        lambda *_a: str(tmp_path))
+    page.b_folder_pick.click()
+    assert settings.load().apps_folder == str(tmp_path) and str(tmp_path) in page.folder.text()
+    page.b_folder_off.click()
+    assert settings.load().apps_folder == ""
+    window.close()

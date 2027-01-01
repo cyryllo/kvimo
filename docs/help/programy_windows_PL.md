@@ -29,9 +29,16 @@ się tylko wtedy, gdy poprosi o to Kvimo.
 
 ## Pliki z Linuksa
 
-W ustawieniach Kvimo zaznacz **„Folder widoczny w Windows”** i wybierz folder. W programach pojawi się
-jako dysk „Linux” w „Ten komputer”. Windows może w nim zmieniać i usuwać pliki, więc wybierz tylko to,
-czego potrzebujesz.
+Programy z Windows zapisują pliki w **katalogu wymiany**:
+
+- w Windows: „Ten komputer” → dysk **„Linux”** (albo adres `\\tsclient\Linux`),
+- na Linuksie: domyślnie `~/Kvimo`, Kvimo zakłada go samo.
+
+Plik zapisany na dysku „Linux” od razu jest na Linuksie.
+
+Nad listą programów są przyciski: **„Otwórz katalog”**, **„Zmień…”** i **„Wyłącz”**. Zmiana działa od następnego
+otwarcia programu. Windows może w tym katalogu zmieniać i usuwać pliki, więc nie wybieraj całego katalogu
+domowego ani Pulpitu.
 
 ## Co warto wiedzieć
 

@@ -36,7 +36,8 @@ class Settings:
     language: str = ""               # "", "pl" albo "en"; pusty: jak w systemie
     theme: str = ""                  # "", "light" albo "dark"; pusty: jak w systemie
     rdp_client: str = ""             # "" albo jeden z RDP_CLIENTS
-    apps_folder: str = ""            # folder z Linuksa widoczny w programach z Windows; "": żaden
+    # Folder wymiany plików z programami z Windows; None: domyślny, "": wyłączony.
+    apps_folder: str | None = None
     usb_rules: list[UsbRule] = field(default_factory=list)   # "zawsze do tej maszyny"
 
     def rule_for(self, vendor_id: int, product_id: int) -> UsbRule | None:
@@ -54,6 +55,37 @@ class Settings:
 def settings_path() -> Path:
     base = os.environ.get("XDG_CONFIG_HOME") or os.path.expanduser("~/.config")
     return Path(base) / "kvimo" / "settings.toml"
+
+
+def default_apps_folder() -> str:
+    """Folder wymiany plików z Windows, gdy użytkownik nie wybrał innego.
+
+    DLACZEGO osobny: programy z Windows mogą w nim zmieniać i usuwać pliki, więc bez pytania
+    nie dostają Dokumentów ani Pulpitu. Nazwa jest taka sama w każdym języku programu,
+    żeby zmiana języka nie zmieniała folderu.
+    """
+    return str(Path.home() / "Kvimo")
+
+
+def shared_folder(settings: Settings) -> str:
+    """Folder, który zobaczą programy z Windows; pusty: żaden."""
+    return default_apps_folder() if settings.apps_folder is None else settings.apps_folder
+
+
+def usable_folder(path: str) -> bool:
+    """Czy FreeRDP może udostępnić folder (przecinek rozdziela u niego części argumentu)."""
+    return Path(path).is_dir() and "," not in path and path.isprintable()
+
+
+def ensure_shared_folder(settings: Settings) -> str:
+    """To samo co shared_folder(), ale zakłada folder domyślny, jeśli go jeszcze nie ma.
+
+    Wybranego folderu nie zakłada: mógł zniknąć, bo np. dysk nie jest podłączony.
+    """
+    folder = shared_folder(settings)
+    if folder == default_apps_folder():
+        Path(folder).mkdir(parents=True, exist_ok=True)
+    return folder
 
 
 def load(path: Path | None = None) -> Settings:
@@ -103,7 +135,7 @@ def save(settings: Settings, path: Path | None = None) -> None:
         lines.append(f'theme = "{settings.theme}"')
     if settings.rdp_client in RDP_CLIENTS:
         lines.append(f'rdp_client = "{settings.rdp_client}"')
-    if settings.apps_folder:
+    if settings.apps_folder is not None:
         # Napis JSON jest też poprawnym napisem TOML (cudzysłowy i ukośniki w ścieżce).
         lines.append(f"apps_folder = {json.dumps(settings.apps_folder, ensure_ascii=False)}")
     for rule in settings.usb_rules:
